@@ -77,7 +77,7 @@ const ESTAT=[["pend","ހުށަހަޅަން ބާކީ","To be heard"],["heard","ހ
 const kName=(L,k)=>{ const s=L.find(x=>x[0]===k)||L[0]; return t(s[1],s[2]); };
 
 /* ---------- applications and motions ---------- */
-const AKIND=[["bail","ކަފާލަތުގެ ދަށުން ނުވަތަ ޝަރުތުކޮށް ބަންދުން ދޫކުރުމަށް","Release / bail"],["adj","ޝަރީއަތް ފަސްކުރުމަށް","Adjournment"],["obj","އިއުތިރާޒުކުރުން","Objection"],["amend","ދައުވާއަށް ބަދަލު ގެނައުމަށް","Amendment of the claim"],["evid","ހެކި ހާމަކުރުމަށް","Evidence / disclosure"],["travel","ފުރައިގެން ދިއުމުގެ ހުއްދައަށް / ޕާސްޕޯޓު ދޫކުރުމަށް","Travel / passport"],["dismiss","ދައުވާ ބާތިލުކުރުމަށް","Dismissal"],["other","އެހެނިހެން","Other"]];
+const AKIND=[["ptm","ޝަރީއަތުގެ ކުރިން ހުށަހަޅާ ހުށަހެޅުން (ގަވާއިދު 117)","Pre-trial motion"],["bail","ކަފާލަތުގެ ދަށުން ނުވަތަ ޝަރުތުކޮށް ބަންދުން ދޫކުރުމަށް","Release / bail"],["adj","ޝަރީއަތް ފަސްކުރުމަށް","Adjournment"],["obj","އިއުތިރާޒުކުރުން","Objection"],["amend","ދައުވާއަށް ބަދަލު ގެނައުމަށް","Amendment of the claim"],["evid","ހެކި ހާމަކުރުމަށް","Evidence / disclosure"],["travel","ފުރައިގެން ދިއުމުގެ ހުއްދައަށް / ޕާސްޕޯޓު ދޫކުރުމަށް","Travel / passport"],["dismiss","ދައުވާ ބާތިލުކުރުމަށް","Dismissal"],["other","އެހެނިހެން","Other"]];
 const ASTAT=[["pend","ނިންމަން ބާކީ","Pending"],["granted","ގަބޫލުކުރި","Granted"],["partly","ބައެއް ގަބޫލުކުރި","Partly granted"],["refused","ގަބޫލުނުކުރި","Refused"],["withdrawn","އަނބުރާ ގެނައި","Withdrawn"]];
 
 /* ---------- tasks: what the procedure asks of the court, worked out from the record, plus the magistrate's own ---------- */
@@ -86,9 +86,9 @@ function officeTasks(c){
   const out=[], x=c.dates||{}, done=c.doneDl||{}, created=D(c.created)||new Date();
   const A=(key,title,due,cite)=>{ if(due&&!isNaN(due)) out.push({key,title,due:isoDT(due),cite:cite||"",done:!!done[key],office:true}); };
   if(!(c.hearings||[]).length) A("t_first",t("ފުރަތަމަ އަޑުއެހުން ތާވަލުކުރުން","Schedule the first hearing"),addWD(created,5));
-  if(c.type==="trial"&&!x.papersServed) A("t_serve",t("ދައުވާގެ ލިޔެކިޔުން ދައުވާ ލިބޭ ފަރާތަށް ދިނުން","Hand over the case documents to the accused"),addWD(created,5));
+  if(c.type==="trial"&&!x.papersServed) A("t_serve",t("މައްސަލައިގެ ހުރިހާ ލިޔެކިޔުމުގެ ކޮޕީ ދައުވާ ލިބޭ ފަރާތަށް ފޮނުވުން","Send copies of all the papers to the accused"),addWD(D(x.acceptedAt)||created,5),"ގަވާއިދު 108(ހ)");
   if((c.group==="civ"||c.group==="fam")&&c.type!=="marriage"&&!x.servedOn) A("t_serve",t("ދައުވާ ދައުވާލިބޭ ފަރާތަށް ރައްދުކުރުން","Serve the claim on the respondent"),addWD(created,5));
-  (c.hearings||[]).filter(y=>y.status==="held"&&!(y.minutes||"").trim()).forEach(y=>A("t_min_"+y.id,t("މަހުޒަރު ލިޔުން: ","Write the minutes: ")+fD(y.at),addWD(D(y.at),2)));
+  (c.hearings||[]).filter(y=>y.status==="held"&&!y.recordDoc&&!y.noRecord).forEach(y=>A("t_min_"+y.id,t("ކާތިބުގެ ފުރިހަމަ މަހުޒަރު ހަވާލުކުރުން: ","File the clerk's full record: ")+fD(y.at),addWD(D(y.at),2)));
   (c.apps||[]).filter(a=>a.status==="pend").forEach(a=>A("t_app_"+a.id,t("ހުށަހެޅުމާމެދު ގޮތެއް ނިންމުން: ","Decide the application: ")+kName(AKIND,a.kind),addWD(D(a.filedAt)||created,5)));
   if(c.group==="crim"&&x.judgedAt&&!(c.docs||[]).some(d=>d.sec==="judg"&&d.status==="final")) A("t_copy",t("ހުކުމުގެ ކޮޕީ ފަރާތްތަކަށް ދިނުން","Give the parties a copy of the judgment"),addWD(D(x.judgedAt),2));
   if(phaseOf(c)==="trial"&&(c.evidence||[]).some(e=>e.status==="absent")) A("t_absent",t("ހާޒިރުނުވި ހެކިވެރިން ހާޒިރުކުރުމަށް އަމުރުކުރުން","Order the absent witnesses to be brought"),addWD(new Date(),1));

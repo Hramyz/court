@@ -57,8 +57,8 @@ const TYPES={
   order:{g:"ord",dv:"ކޯޓު އަމުރަށް އެދި ހުށަހެޅުން",pre:"O",proc:"order"},
   habeas:{g:"ord",dv:"ހޭބިއަސް ކޯޕަސް އަމުރަށް އެދުން",pre:"O",proc:"habeas"},
   property:{g:"ord",dv:"ހިފަހައްޓާފައިވާ މުދާ ހޯދުމަށް އެދުން",pre:"O",proc:"property"},
-  nocase:{g:"ord",dv:"ދައުވާ ކުރިއަށް ގެންދާނެ ތަނެއް އޮތްތޯ ބެލުން",pre:"O",proc:"nocase"},
-  ptm:{g:"ord",dv:"ޝަރީއަތުގެ ކުރިން ހުށަހަޅާ ހުށަހެޅުން",pre:"O",proc:"ptm"},
+  nocase:{g:"ord",dv:"ދައުވާ ކުރިއަށް ގެންދާނެ ތަނެއް އޮތްތޯ ބެލުން",pre:"O",proc:"nocase",old:1},
+  ptm:{g:"ord",dv:"ޝަރީއަތުގެ ކުރިން ހުށަހަޅާ ހުށަހެޅުން",pre:"O",proc:"ptm",old:1},
   contempt:{g:"ord",dv:"ކޯޓުގެ ހުރުމަތް ކެނޑުން",pre:"O",proc:"contempt"},
   civorder:{g:"ord",dv:"މަދަނީ ކޯޓު އަމުރު",pre:"O"},
   civil:{g:"civ",dv:"މަދަނީ ދައުވާ",pre:"CV"},
@@ -80,7 +80,7 @@ const STAGES_EN={filed:"Filed",prelim:"Preliminary hearing",disc:"Disclosure · 
 /* hearing kinds: script key from the procedure map */
 const HK={
   remand:["ބަންދާމެދު ގޮތެއް ނިންމުން","remand","ord"], ordh:["ކޯޓު އަމުރު / ކަފާލަތު","side","ord"], review:["ބަންދު އަމުރު މުރާޖައާކުރުން","review","crim"],
-  prelim:["އިބްތިދާއީ އަޑުއެހުން","prelim","crim"], exp:["އަވަސްނިޔާގެ ޝަރީއަތް","exp","crim"], s115:["ހެކި ހާމަކުރުން","s115","crim"],
+  prelim:["އިބްތިދާއީ އަޑުއެހުން","prelim","crim"], exp:["އަވަސްނިޔާގެ ޝަރީއަތް","exp","crim"], s115:["ދައުވާ ކުރިއަށް ގެންދާނެ ތަނެއް އޮތްތޯ ބެލުމުގެ އަޑުއެހުން (115)","s115","crim"], status:["މައްސަލައިގެ ހާލަތު ބެލުމުގެ ބައްދަލުވުން","status","crim"], sent:["އަދަބު ކަނޑައަޅާ މަޖިލިސް","judg","crim"],
   ptm:["ޝަރީއަތުގެ ކުރިން ހުށަހަޅާ ހުށަހެޅުން","ptm","crim"], trial:["ޝަރީއަތުގެ މަޖިލިސް (ހެކިބަސް ނެގުން)","trial","crim"], closing:["ހުލާސާ ބަޔާން ހުށަހެޅުން","trial","crim"],
   judg:["ހުކުމް އިއްވުން","judg","crim"], civfirst:["މަދަނީ · އިބްތިދާއީ އަޑުއެހުން","civ","civ"], civev:["މަދަނީ · ހެކި ހުށަހެޅުން","civ","civ"], civjudg:["މަދަނީ · ހުކުމް އިއްވުން","civj","civ"],
   famfirst:["އާއިލީ · ފުރަތަމަ އަޑުއެހުން","fam","fam"], famrecon:["އާއިލީ · ސުލްހަކުރުވުން","famr","fam"], famjudg:["އާއިލީ · ހުކުމް އިއްވުން","civj","fam"]
@@ -113,14 +113,17 @@ const DOCK={
 function datesFor(c){ const L=DATES[c.type]||[], x=c.dates||{}; const ek=ENF_DATES.map(e=>e[0]).filter(k=>k!=="#");
   return x.judgedAt||ek.some(k=>x[k])? L: L.filter(e=>!ek.includes(e[0])&&!(e[0]==="#"&&DVU(e[1])===DVU(ENF_DATES[0][1]))); }
 /* one field of the key dates: date, date and time, number, or yes/no */
-function dateField(obj,k,l,ty,on){ if(k==="#") return h("h3",{style:"grid-column:1/-1;margin:10px 0 0;font-size:14px;color:var(--muted,#687187)"},l); if(ty==="yn") return fld(l,sel(+obj[k]?"1":"",[["",t("ނޫން","No")],["1",t("އާނ","Yes")]],v=>on(v?1:""))); return fld(l,inp(obj[k],on,{type:ty==="d"?"date":ty==="dt"?"datetime-local":"number"})); }
+function dateField(obj,k,l,ty,on){ if(k==="#") return h("h3",{style:"grid-column:1/-1;margin:10px 0 0;font-size:14px;color:var(--muted,#687187)"},l); if(Array.isArray(ty)) return fld(l,sel(obj[k]||"",[["","—"]].concat(ty.map(o=>[o[0],t(o[1],o[2]||o[1])])),v=>on(v))); if(ty==="yn") return fld(l,sel(+obj[k]?"1":"",[["",t("ނޫން","No")],["1",t("އާނ","Yes")]],v=>on(v?1:""))); return fld(l,inp(obj[k],on,{type:ty==="d"?"date":ty==="dt"?"datetime-local":"number"})); }
 /* key dates a case may carry, with labels */
+/* CrPC s.60: the basis of a detention order decides how long it may run */
+const REMAND_BASIS=[["60b","60(ބ): ހެކި ފުރިހަމަނުވޭ، ސަބަބު އޮތް · 15 ދުވަސް","60(b): ground, not yet enough evidence · 15 days"],["60l","60(ޅ): ބޮޑު ކުށް، މުއްދަތު އިތުރުކުރުން · 15 ދުވަސް","60(l): serious offence, extension · 15 days"],["60k","60(ކ): ހެކި ލިބިއްޖެ · 15 ދުވަހަށްވުރެ ދިގު","60(k): evidence obtained · over 15 days"],["60sh","60(ށ): ޝަރީއަތް ނިމެންދެން","60(sh): until the trial ends"],["r14","ގަވާއިދު 14: ވަކީލަކު ހޯދަން · 5 ދުވަސް","Reg 14: time to find a lawyer · 5 days"]];
+function remandLimit(x){ return x.basis==="60b"?{days:15,cite:"ގާނޫނު 60(ބ)"}:x.basis==="60l"?{days:15,cite:"ގާނޫނު 60(ޅ)"}:x.basis==="r14"?{days:5,cite:"ގަވާއިދު 14"}:null; }
 const DATES={
-  trial:[["papersServed","ދައުވާގެ ލިޔެކިޔުން ލިބުނު ދުވަސް","d"],["prelimAt","އިބްތިދާއީ އަޑުއެހުން","dt"],["ptmBy","ކުރިން ހުށަހަޅާ ހުށަހެޅުމުގެ މުއްދަތު","d"],["detainOrderAt","ޝަރީއަތް ނިމެންދެން ބަންދުކުރުމުގެ ފަހު އަމުރު","d"],["closedAt","ޝަރީއަތުގެ އަޑުއެހުން ނިމުނު ދުވަސް","d"],["judgedAt","ހުކުމްކުރި ދުވަސް","d"]],
-  remand:[["arrestedAt","ހައްޔަރުކުރި ވަގުތު","dt"],["courtAt","ކޯޓު ބިނާއަށް ވަދެވުނު ވަގުތު","dt"],["orderAt","އަމުރު ނެރުނު ވަގުތު","dt"],["detainFrom","ބަންދު ފެށޭ ވަގުތު","dt"],["detainDays","ބަންދުގެ މުއްދަތު (ދުވަސް)","n"]],
+  trial:[["acceptedAt","މައްސަލަ ބަލައިގަތް ދުވަސް","d"],["papersServed","ދައުވާގެ ލިޔެކިޔުން ލިބުނު ދުވަސް","d"],["prelimAt","އިބްތިދާއީ އަޑުއެހުން","dt"],["pleaDealAt","އިއުތިރާފުގެ އެއްބަސްވުން ގަބޫލުކުރި ދުވަސް","d"],["ptmBy","ކުރިން ހުށަހަޅާ ހުށަހެޅުމުގެ މުއްދަތު","d"],["s115At","ދައުވާ ކުރިއަށް ގެންދެވޭތޯ ނިންމި ދުވަސް (115)","d"],["pleaChangedAt","ޝަރީއަތުގެ ތެރޭގައި ކުށަށް އިއުތިރާފުވި ދުވަސް","d"],["detainOrderAt","ޝަރީއަތް ނިމެންދެން ބަންދުކުރުމުގެ ފަހު އަމުރު","d"],["closedAt","ޝަރީއަތުގެ އަޑުއެހުން ނިމުނު ދުވަސް","d"],["guiltAt","ކުށް ސާބިތުވާކަމަށް ކަނޑައެޅި ދުވަސް (އަދަބު ފަސްކުރެވިއްޖެނަމަ)","d"],["judgedAt","ހުކުމްކުރި ދުވަސް","d"],["appealFiledAt","އިސްތިއުނާފު ހުށަހެޅި ދުވަސް","d"]],
+  remand:[["arrestedAt","ހައްޔަރުކުރި ވަގުތު","dt"],["arrestForCourt","ހައްޔަރުކުރީ ކޯޓަށް ހާޒިރުކުރުމުގެ އަމުރެއް ތަންފީޒުކުރުމަށް (40(ނ)(5))","yn"],["courtAt","ކޯޓު ބިނާއަށް ވަދެވުނު ވަގުތު","dt"],["orderAt","އަމުރު ނެރުނު ވަގުތު","dt"],["basis","ބަންދުކުރީ ކޮން މާއްދާއެއްގެ ދަށުން",REMAND_BASIS],["detainFrom","ބަންދު ފެށޭ ވަގުތު","dt"],["detainDays","ބަންދުގެ މުއްދަތު (ދުވަސް)","n"]],
   review:[["lastOrderAt","ފަހުން ނެރުނު ބަންދު އަމުރު","d"],["orderAt","ނިންމި ދުވަސް","d"]],
   bail:[["appliedAt","އެދުނު ދުވަސް","d"],["orderAt","ނިންމި ދުވަސް","d"]],
-  order:[["appliedAt","އެދުނު ވަގުތު","dt"],["orderAt","އަމުރު ނެރުނު ދުވަސް","d"],["travelBan","ފުރުން މަނާކުރަން އެދުމެއް (1 = އާނ)","n"]],
+  order:[["appliedAt","އެދުނު ވަގުތު","dt"],["orderAt","އަމުރު ނެރުނު ވަގުތު","dt"],["travelBan","ފުރުން މަނާކުރަން އެދުމެއް","yn"],["banDays","ފުރުން މަނާކުރި މުއްދަތު (ދުވަސް)","n"],["banCopyAt","އަމުރުގެ ކޮޕީ އެ މީހަކަށް ފޮނުވި ވަގުތު","dt"]],
   habeas:[["appliedAt","އެދުނު ދުވަސް","d"],["orderAt","ނިންމި ދުވަސް","d"]],
   property:[["appliedAt","އެދުނު ދުވަސް","d"],["orderAt","ނިންމި ދުވަސް","d"]],
   nocase:[["appliedAt","ހުށަހެޅި ދުވަސް","d"],["orderAt","ނިންމި ދުވަސް","d"]],
@@ -190,12 +193,18 @@ function deadlines(c){
   if(t==="trial"){
     if(x.papersServed&&!x.prelimConfessed&&!x.closedAt){ A("start","ޝަރީއަތް ފަށަންވީ އެންމެ ފަސްވެގެން",addD(D(x.papersServed),c.inCustody?70:90),"ގާނޫނު 140"); }
     if(x.prelimAt&&x.prelimConfessed&&!x.judgedAt) A("exp","އަވަސްނިޔާގެ ޝަރީއަތް",addWD(D(x.prelimAt),5),"ގާނޫނު 139(ށ)؛ ގަވާއިދު 122");
-    if(x.ptmBy) A("ptm","ކުރިން ހުށަހަޅާ ހުށަހެޅުމުގެ މުއްދަތު",D(x.ptmBy),"ގަވާއިދު 117");
+    if(x.pleaDealAt&&!x.judgedAt&&!x.guiltAt) A("deal5","އިއުތިރާފުގެ އެއްބަސްވުމާއެކު ޝަރީއަތުގެ އަޑުއެހުން (5 މަސައްކަތު ދުވަސް)",addWD(D(x.pleaDealAt),5),"ގަވާއިދު 112");
+    if(x.pleaChangedAt&&!x.judgedAt&&!x.guiltAt) A("chg5","އިއުތިރާފުވުމުން އަވަސްނިޔާގެ ޝަރީއަތް (5 މަސައްކަތު ދުވަސް)",addWD(D(x.pleaChangedAt),5),"ގާނޫނު 162؛ ގަވާއިދު 122");
+    if(x.guiltAt&&!x.judgedAt) A("sent10","އަދަބު ކަނޑައަޅައި ހުކުމްކުރަންވީ (10 މަސައްކަތު ދުވަސް)",addWD(D(x.guiltAt),10),"ގަވާއިދު 123(ކ)");
+    if(x.appealFiledAt) A("hcfile","އިސްތިއުނާފުގެ ފައިލު ހައިކޯޓަށް ފޮނުވަންވީ (7 ދުވަސް)",addD(D(x.appealFiledAt),7),"ގަވާއިދު 168");
+    if(x.ptmBy&&!x.closedAt) A("ptm","ކުރިން ހުށަހަޅާ ހުށަހެޅުމުގެ މުއްދަތު",D(x.ptmBy),"ގަވާއިދު 117");
     if(x.detainOrderAt&&!x.judgedAt){ const r=addD(D(x.detainOrderAt),30); A("review","ބަންދު މުރާޖައާކުރުން",r,"ގާނޫނު 60(ވ)؛ ގަވާއިދު 143"); A("reviewPG","ޕްރޮސިކިއުޓަރ ޖެނެރަލް މުރާޖައާއަށް ހުށަހަޅަންވީ (7 ދުވަސް ކުރިން)",addD(r,-7),"ގަވާއިދު 144"); }
     if(x.closedAt&&!x.judgedAt) A("judg","ހުކުމްކުރަންވީ (30 ދުވަސް)",addD(D(x.closedAt),30),"ގާނޫނު 151(ބ)؛ ގަވާއިދު 137");
     if(x.judgedAt) A("appeal","ހުކުމާމެދު އިސްތިއުނާފުގެ މުއްދަތު",addD(D(x.judgedAt),60),"ގާނޫނު 198-3");
   } else if(t==="remand"){
-    if(x.arrestedAt&&!x.orderAt) A("produce","ފަނޑިޔާރުގެ ކުރިމައްޗަށް ހާޒިރުކުރުން (24 ގަޑިއިރު)",addH(D(x.arrestedAt),24),"ގާނޫނު 58");
+    if(x.arrestedAt&&!x.orderAt) A("produce",+x.arrestForCourt?"ފަނޑިޔާރުގެ ކުރިމައްޗަށް ހާޒިރުކުރުން (72 ގަޑިއިރު)":"ފަނޑިޔާރުގެ ކުރިމައްޗަށް ހާޒިރުކުރުން (24 ގަޑިއިރު)",addH(D(x.arrestedAt),+x.arrestForCourt?72:24),+x.arrestForCourt?"ގާނޫނު 40(އ)":"ގާނޫނު 58");
+    { const lim=remandLimit(x); if(lim&&+x.detainDays>lim.days) A("over15","ބަންދުގެ މުއްދަތު "+lim.days+" ދުވަހަށްވުރެ ދިގު: ބަލަންޖެހޭ",new Date(),lim.cite); }
+    if(x.basis==="60sh"&&x.orderAt){ const r=addD(D(x.orderAt),30); A("review30","ބަންދު މުރާޖައާކުރުން (30 ދުވަސް)",r,"ގާނޫނު 60(ވ)"); }
     if(x.courtAt&&!x.orderAt) A("court24","ކޯޓުގައި 24 ގަޑިއިރު ހަމަވުން",addH(D(x.courtAt),24),"ގަވާއިދު 9");
     if(x.detainFrom&&x.detainDays) A("end","ބަންދުގެ މުއްދަތު ހަމަވުން",new Date(addD(D(x.detainFrom),+x.detainDays).getTime()-60000),"ކޯޓު އަމުރު");
     if(x.orderAt) A("appeal","އަމުރާމެދު އިސްތިއުނާފު (10 ދުވަސް)",addD(D(x.orderAt),10),"ގާނޫނު 198-3");
@@ -236,7 +245,9 @@ function deadlines(c){
     if(x.appliedAt&&!x.orderAt) A("decide","އަމުރާމެދު ގޮތެއް ނިންމަންވީ (14 ދުވަސް)",cpaDue(x.appliedAt,14),"މަދަނީ އިޖުރާއަތު 240(ހ)");
     if(x.orderAt) A("appeal","އަމުރާމެދު އިސްތިއުނާފު (30 ދުވަސް)",cpaDue(x.orderAt,30),"މަދަނީ އިޖުރާއަތު 283(ހ)");
   } else {
-    if(t==="order"&&+x.travelBan===1&&x.appliedAt&&!x.orderAt) A("ban24","ފުރުން މަނާކުރުމާމެދު ނިންމަންވީ (24 ގަޑިއިރު)",addH(D(x.appliedAt),24),"ގާނޫނު 75");
+    if(t==="order"&&+x.travelBan===1&&x.appliedAt&&!x.orderAt) A("ban24","ފުރުން މަނާކުރުމާމެދު ނިންމަންވީ (24 ގަޑިއިރު)",addH(D(x.appliedAt),24),"ގާނޫނު 75(ޅ)");
+    if(t==="order"&&+x.travelBan===1&&x.orderAt&&!x.banCopyAt) A("banCopy","ފުރުން މަނާކުރި އަމުރުގެ ކޮޕީ އެ މީހަކަށް ފޮނުވަންވީ (24 ގަޑިއިރު)",addH(D(x.orderAt),24),"ގާނޫނު 75(އ)");
+    if(t==="order"&&+x.travelBan===1&&x.orderAt&&+x.banDays) A("banEnd","ފުރުން މަނާކުރި މުއްދަތު ހަމަވުން",addD(D(x.orderAt),+x.banDays),"ގާނޫނު 75(ރ)(4)");
     if(x.orderAt) A("appeal","އަމުރާމެދު އިސްތިއުނާފު (10 ދުވަސް)",addD(D(x.orderAt),10),"ގާނޫނު 198-3");
   }
   (c.manualDl||[]).forEach(m=>out.push({key:"m_"+m.id,title:m.title,due:m.due,cite:m.cite||"",manual:true,done:!!m.done}));

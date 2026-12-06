@@ -27,8 +27,8 @@ function panel(icon,title,right,...body){ return h("section",{class:"panel"},h("
 
 /* ---------- shell: the menu on the right and the bar on top ---------- */
 const NAV=[
-  [null,[["dash","home","ފުރަތަމަ ސަފުހާ","My dashboard"],["cases","folder","މައްސަލަތައް","Cases"],["cal","cal","އަޑުއެހުންތަކުގެ ތާވަލު","Hearings and calendar"]]],
-  [["ނިންމުންތައް","Decisions"],[["orders","pen","ކޯޓު އަމުރުތަކާއި ހުށަހެޅުންތައް","Orders and applications"],["remand","users","ބަންދުގައި ތިބޭ މީހުން","People in detention"],["deadlines","clock","މުއްދަތުތަކާއި މަސައްކަތްތައް","Time limits"],["inbox","spark","ކަށަވަރުކުރަން ހުށަހެޅުނު ލިޔުން","AI inbox"]]],
+  [null,[["today","home","މިއަދު","Today"],["cases","folder","މައްސަލަތައް","Cases"],["cal","cal","އަޑުއެހުންތަކުގެ ތާވަލު","Hearings and calendar"],["remand","users","ބަންދުގައި ތިބޭ މީހުން","Custody board"]]],
+  [["ނިންމުންތަކާއި މަސައްކަތް","Decisions and work"],[["deadlines","clock","މުއްދަތުތަކާއި މަސައްކަތްތައް","Time limits"],["inbox","spark","ކަށަވަރުކުރަން ހުށަހެޅުނު ލިޔުން","AI inbox"],["orders","pen","ކޯޓު އަމުރުތަކާއި ހުށަހެޅުންތައް","Orders and applications"],["people","users","މީހުން (ކޮންމެ މީހެއްގެ ފައިލު)","People"],["reg","doc","ރަޖިސްޓަރީކުރާ ލިޔުންތައް","Registrations"],["stats","list","ތަފްސީލީ ހިސާބު","Statistics"],["dash","home","ކޯޓުގެ ހާލަތު","Court overview"]]],
   [["ރެކޯޑާއި ދިރާސާ","Records and research"],[["docs","doc","ލިޔެކިޔުން","Documents"],["research","book","ގާނޫނުތަކާއި ހުކުމްތައް","Laws and judgments"],["tharika","calc","ތަރިކަ ބެހުން","Inheritance"],["intake","upload","ލިޔުމެއް އަޕްލޯޑުކުރުން","Upload a file"]]],
   [null,[["settings","gear","ސެޓިންގްސް","Settings"]]]
 ];
@@ -51,22 +51,23 @@ function crumbText(r){ const m=r.match(/^c-(.+)$/); if(m){ const c=caseById(m[1]
 
 /* ---------- router ---------- */
 function route(){
-  const r=(location.hash||"#dash").slice(1)||"dash";
+  const r=(location.hash||"#today").slice(1)||"today";
   if(!Store.ready){ R(V,h("div",{class:"empty"},h("span",{class:"spin"})," ",t("ޑޭޓާ ލިބެނީ…","Loading…"))); return; }
-  drawShell(r.startsWith("c-")?"cases":r);
+  drawShell(r.startsWith("c-")?"cases":r.startsWith("p-")?"people":r);
   if(r.startsWith("c-")) $("top").firstChild.replaceWith(h("div",{class:"crumb"},I("folder"),crumbText(r)));
   const m=r.match(/^c-([a-z0-9]+)$/);
   try{
     if(m) return viewCase(m[1]);
     if(r==="tharika") return viewTharika();
-    ({dash:viewDash,cases:viewCases,cal:viewCal,deadlines:viewLimits,remand:viewRemand,orders:viewOrders,inbox:viewInbox,docs:viewDocs,research:viewResearch,intake:viewIntake,settings:viewSettings,new:viewNew}[r]||viewDash)();
+    if(r.startsWith("p-")) return viewPerson(decodeURIComponent(r.slice(2)));
+    ({today:viewToday,people:viewPeople,reg:viewReg,stats:viewStats,dash:viewDash,cases:viewCases,cal:viewCal,deadlines:viewLimits,remand:viewRemand,orders:viewOrders,inbox:viewInbox,docs:viewDocs,research:viewResearch,intake:viewIntake,settings:viewSettings,new:viewNew}[r]||viewToday)();
   }catch(e){ console.error(e); R(V,h("div",{class:"card"},t("ސަފްހާ ދައްކާއިރު މައްސަލައެއް ދިމާވެއްޖެ.","Something went wrong showing this page."))); }
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",route);
-onStore(()=>{ const r=(location.hash||"#dash").slice(1)||"dash";
+onStore(()=>{ const r=(location.hash||"#today").slice(1)||"today";
   const busy=document.querySelector("#view .embed")||$("modal").classList.contains("on")||(()=>{ const ae=document.activeElement; return ae&&ae.closest&&ae.closest("#view")&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName); })()||UI.hold;
-  if(busy){ if(Store.ready) drawShell(r.startsWith("c-")?"cases":r); return; } route(); });
+  if(busy){ if(Store.ready) drawShell(r.startsWith("c-")?"cases":r.startsWith("p-")?"people":r); return; } route(); });
 
 /* ---------- home ---------- */
 function hearingRow(c,x){
@@ -177,19 +178,20 @@ function viewCases(){
 function viewNew(){
   R(V,page(t("މައްސަލަ ރަޖިސްޓަރީކުރުން","New case"),t("މައްސަލައިގެ ބާވަތް ހޮވުން. ICMS ގެ ގަޒިއްޔާ ނަންބަރު ލިބެންދެން ދެވޭނީ "+nextNo()+".","Pick the kind. It will be numbered "+nextNo()+"."),h("a",{class:"btn ai",href:"#intake"},I("upload"),t("ލިޔުމެއް އަޕްލޯޑުކުރުން","Upload a file"))),
     ["crim","ord","civ","fam"].map(g=>h("section",{class:"panel"},h("div",{class:"ph"},h("h2",null,h("span",{class:"chip "+g},groupName(g)))),
-      h("div",{class:"pb stats"},Object.entries(TYPES).filter(([k,x])=>x.g===g).map(([k])=>{ const b=h("button",{type:"button",class:"card",style:"text-align:start;cursor:pointer;font:inherit"},h("h3",null,t(DVU(TYPES[k].dv),TYPES_EN[k]))); b.onclick=async()=>{ const c=newCase(k); await saveCase(c); await claimNo(c); UI.caseTab="parties"; location.hash="#c-"+c.id; }; return b; })))));
+      h("div",{class:"pb stats"},Object.entries(TYPES).filter(([k,x])=>x.g===g&&!x.old).map(([k])=>{ const b=h("button",{type:"button",class:"card",style:"text-align:start;cursor:pointer;font:inherit"},h("h3",null,t(DVU(TYPES[k].dv),TYPES_EN[k]))); b.onclick=async()=>{ const c=newCase(k); await saveCase(c); await claimNo(c); UI.caseTab="parties"; location.hash="#c-"+c.id; }; return b; })))));
 }
 
 /* ---------- case workspace ---------- */
+/* five tabs; the parts of each show only where they apply to the case */
 function caseMenu(c){
-  const proc=c.group==="ord", heirs=c.type==="inherit"||c.group==="fam", crim=c.group==="crim"||c.group==="ord";
+  const ord=c.group==="ord", heirs=c.type==="inherit"||c.group==="fam", crim=c.group==="crim"||ord;
   return [
-    [["މައްސަލަ","Case"],[["over","home","ހުލާސާ","Overview"],["life","list","މަރުހަލާތަކާއި އިޖުރާއަތު","Lifecycle"],["events","clock","ހިނގި ކަންތައްތައް","Events"],["recus","flag","ފަނޑިޔާރު އުޒުރުވެރިވުން","Recusals"]]],
-    [["ފަރާތްތަކާއި ދައުވާ","Parties and charges"],[["parties","users","ފަރާތްތައް","Parties"],["charges","scale",crim?"ދައުވާތައް":"ދައުވާއާއި އެދޭ ގޮތް",crim?"Charges":"Claims"]]],
-    [["ޝަރީއަތް ހިންގުން","Proceedings"],[["hear","cal","އަޑުއެހުންތައް","Hearings"],["prog","list","މައްސަލަ ކުރިއަށް ދިޔަ ގޮތް","Progress table"],["apps","inbox","ކޯޓަށް ހުށަހަޅާ ހުށަހެޅުންތައް","Applications and motions"],["tasks","check","މަސައްކަތްތަކާއި މުއްދަތުތައް","Tasks and dates"],["orders","pen","ކޯޓު އަމުރުތައް","Court orders"]]],
-    [["ރެކޯޑު","Records"],[["recs","doc","ލިޔެކިޔުމާއި ހެކި","Documents and evidence"],["evid","search","ހެކީގެ ލިސްޓު","Evidence list"],["file","folder","ގަޒިއްޔާގެ ފައިލު","Case file"],heirs?["heirs","calc","ވާރިސުންނާއި ތަރިކަ","Heirs and estate"]:null,["ask","chat","ސުވާލުކުރުން","Ask"]].filter(Boolean)],
-    [["ނިންމުން","Decision"],[proc?null:["cl","book","ސާބިގާ","Precedents"],proc?null:["ol","list","ނިންމުމުގެ ސަބަބު","Reasoning"],["dv","scale",proc?"އަމުރު":"ހުކުމް",proc?"The order":"The judgment"],["pt","check","މުރާޖައާ","Review"]].filter(Boolean)]
-  ];
+    ["over","home","ހުލާސާ","Overview",[["over","ދެން ކުރަންވީ ކަމާއި ހުލާސާ","Next step and summary"],["parties","ފަރާތްތައް","Parties"],["charges",crim?"ދައުވާތައް":"ދައުވާއާއި އެދޭ ގޮތް",crim?"Charges":"Claims"],heirs?["heirs","ވާރިސުންނާއި ތަރިކަ","Heirs and estate"]:null,["tasks","މުއްދަތުތަކާއި ތާރީހުތައް","Time limits and dates"],["life","އިޖުރާއަތު","Procedure"],["events","ހިނގި ކަންތައްތައް","Events"],["recus","ފަނޑިޔާރު އުޒުރުވެރިވުން","Recusals"]]],
+    ["hear","cal","އަޑުއެހުންތައް","Hearings",[["hear","އަޑުއެހުންތައް","Hearings"],["apps","ހުށަހެޅުންތައް","Applications and motions"],["prog","ކުރިއަށް ދިޔަ ގޮތް","Progress table"]]],
+    ["docs","doc","ލިޔެކިޔުމާއި އަމުރުތައް","Documents and orders",[["recs","ލިޔެކިޔުން","Documents"],["orders","ކޯޓު އަމުރުތައް","Court orders"],["file","ގަޒިއްޔާގެ ފައިލު","Case file"],["ask","ސުވާލުކުރުން","Ask"]]],
+    ["evid","search","ހެކި","Evidence",[["evid","ހެކީގެ ލިސްޓު","Evidence list"]]],
+    ["dec","scale",ord?"އަމުރު":"ނިންމުން",ord?"The order":"Decision",[ord?null:["cl","ސާބިގާ","Precedents"],ord?null:["ol","ނިންމުމުގެ ސަބަބު","Reasoning"],["dv",ord?"އަމުރު":"ހުކުމް",ord?"The order":"The judgment"],["pt","މުރާޖައާ","Review"],c.group==="crim"?["sent","އަދަބުގެ މިސާލުތައް","Sentences elsewhere"]:null]]
+  ].map(m=>{ m[4]=m[4].filter(Boolean); return m; });
 }
 function viewCase(id){
   const c=caseById(id); if(!c){ R(V,h("div",{class:"card"},t("މި މައްސަލައެއް ނުފެނެއެވެ. ","Case not found. "),h("a",{href:"#cases"},t("މައްސަލަތަކުގެ ލިސްޓަށް","Back to cases")))); return; }
@@ -202,7 +204,11 @@ function viewCase(id){
   const inb=Store.inbox.filter(x=>x.caseId===c.id).length;
   const tk=tasksOf(c).filter(d=>!d.done), tkOver=tk.filter(d=>urg(d.due)==="over").length;
   const counts={hear:(c.hearings||[]).length,recs:(c.docs||[]).length+(c.files||[]).length,parties:(c.parties||[]).length,charges:(c.charges||[]).length,evid:(c.evidence||[]).length,apps:(c.apps||[]).filter(a=>a.status==="pend").length,orders:(c.orders||[]).length,tasks:tk.length,recus:(c.recusals||[]).length};
-  const sub=h("nav",{class:"card sub","aria-label":t("މައްސަލައިގެ ބައިތައް","Case sections")},caseMenu(c).map(([g,items])=>[h("div",{class:"gl"},t(g[0],g[1])),items.map(([k,ic,dv,en])=>{ const b=h("button",{type:"button",class:UI.caseTab===k?"on":""},I(ic),h("span",null,t(dv,en)),counts[k]?h("span",{class:"ct"+(k==="tasks"&&tkOver?" red":"")},counts[k]):null); b.onclick=()=>{ UI.caseTab=k; viewCase(id); }; return b; })]));
+  const old={edit:"file",bench:"dv",prec:"cl",proc:"life",docs:"recs",files:"recs",dates:"tasks"}; if(old[UI.caseTab]) UI.caseTab=old[UI.caseTab];
+  const M=caseMenu(c); let main=M.find(m=>m[4].some(x=>x[0]===UI.caseTab)); if(!main){ main=M[0]; UI.caseTab="over"; }
+  const sum=m=>m[4].reduce((n,x)=>n+(counts[x[0]]||0),0);
+  const sub=h("div",{class:"card ctabs"},h("nav",{class:"mtabs","aria-label":t("މައްސަލައިގެ ބައިތައް","Case sections")},M.map(m=>{ const n=m[0]==="over"?(counts.tasks||0):sum(m); const b=h("button",{type:"button",class:main===m?"on":""},I(m[1]),h("span",null,t(m[2],m[3])),n?h("span",{class:"ct"+(m[0]==="over"&&tkOver?" red":"")},n):null); b.onclick=()=>{ UI.caseTab=m[4][0][0]; viewCase(id); }; return b; })),
+    main[4].length>1? h("div",{class:"stabs"},main[4].map(([k,dv,en])=>{ const b=h("button",{type:"button",class:UI.caseTab===k?"on":""},t(dv,en),counts[k]?h("span",{class:"ct"+(k==="tasks"&&tkOver?" red":"")},counts[k]):null); b.onclick=()=>{ UI.caseTab=k; viewCase(id); }; return b; })):null);
   const body=h("div",{style:"display:flex;flex-direction:column;gap:16px"});
   R(V,noteBar(),
     h("header",{class:"card chead"},
@@ -217,10 +223,8 @@ function viewCase(id){
           h("button",{class:"btn",type:"button",onclick:()=>orderForm(c,null)},I("pen"),t("ކޯޓު އަމުރެއް ނެރުން","Court order")),
           h("button",{class:"btn ai",type:"button",onclick:()=>{ UI.caseTab="dv"; viewCase(c.id); }},I("scale"),c.group==="ord"?t("އަމުރު","Order"):t("ހުކުމް","Judgment")))),
       stages),
-    h("div",{class:"guided"},sub,body));
-  const old={edit:"file",bench:"dv",prec:"cl",proc:"life",docs:"recs",files:"recs",dates:"tasks"}; if(old[UI.caseTab]) UI.caseTab=old[UI.caseTab];
-  if(!caseMenu(c).some(([,L])=>L.some(x=>x[0]===UI.caseTab))) UI.caseTab="over";
-  ({over:caseOverview,life:caseProc,events:caseEvents,recus:caseRecusals,parties:caseParties,charges:caseCharges,hear:caseHearings,prog:caseProgress,apps:caseApps,tasks:caseTasks,orders:caseOrders,recs:caseRecords,evid:caseEvidence,ask:caseAsk,file:caseFile,heirs:caseHeirs,cl:caseDecision,ol:caseDecision,dv:caseDecision,pt:caseDecision}[UI.caseTab]||caseOverview)(c,body);
+    sub,body);
+  ({over:caseOverview,life:caseProc,events:caseEvents,recus:caseRecusals,parties:caseParties,charges:caseCharges,hear:caseHearings,prog:caseProgress,apps:caseApps,tasks:caseTasks,orders:caseOrders,recs:caseRecords,evid:caseEvidence,ask:caseAsk,file:caseFile,heirs:caseHeirs,cl:caseDecision,ol:caseDecision,dv:caseDecision,pt:caseDecision,sent:caseSentences}[UI.caseTab]||caseOverview)(c,body);
 }
 /* stage changes go through the checklist */
 async function moveStage(c,target){
@@ -337,8 +341,8 @@ function addHearing(c,preset){
   const warn=h("div",{class:"note",style:"display:none"});
   const chk=()=>{ const d=D(at.value); if(d&&isOff(d)){ warn.style.display="block"; warn.textContent=t("މި ދުވަހަކީ ބަންދު ދުވަހެކެވެ","This is a day off")+(offName(d)?": "+offName(d):" ("+DV_D[d.getDay()]+")"); } else warn.style.display="none"; };
   at.oninput=chk; chk();
-  openModal(mhead(t("އަޑުއެހުމެއް ތާވަލުކުރުން","Schedule a hearing"),c.no),h("div",{class:"fgrid"},fld(t("ތާރީހާއި ގަޑި","Date and time"),at),fld(t("އަޑުއެހުމުގެ ބާވަތް","Kind"),k),fld(t("ކޯޓު ރޫމު","Court room"),rm)),warn,
-    h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ x.at=at.value; if(!D(x.at)){ toast(t("ތާރީހު ލިޔުން ލާޒިމުވެއެވެ.","Enter the date.")); return; } c.hearings.push(x); c.timeline.push({at:isoDT(new Date()),text:"އަޑުއެހުން ތާވަލުކުރީ: "+DVU((HK[x.kind]||[x.kind])[0])+"، "+fDT(x.at)}); closeModal(); await saveCase(c); toast(t("ތާވަލުކުރެވިއްޖެ.","Scheduled.")); }},t("ތާވަލުކުރުން","Schedule")),h("button",{class:"btn",type:"button",onclick:closeModal},t("ބާތިލުކުރުން","Cancel"))));
+  openModal(mhead(t("އަޑުއެހުމެއް ތާވަލުކުރުން","Schedule a hearing"),c.no),smartDates(c,at,chk,preset),h("div",{class:"fgrid"},fld(t("ތާރީހާއި ގަޑި","Date and time"),at),fld(t("އަޑުއެހުމުގެ ބާވަތް","Kind"),k),fld(t("ކޯޓު ރޫމު","Court room"),rm)),warn,
+    h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ x.at=at.value; if(!D(x.at)){ toast(t("ތާރީހު ލިޔުން ލާޒިމުވެއެވެ.","Enter the date.")); return; } c.hearings.push(x); c.timeline.push({at:isoDT(new Date()),text:"އަޑުއެހުން ތާވަލުކުރީ: "+DVU((HK[x.kind]||[x.kind])[0])+"، "+fDT(x.at)}); closeModal(); await saveCase(c); toast(t("ތާވަލުކުރެވިއްޖެ.","Scheduled.")); noticeModal(c,x); }},t("ތާވަލުކުރުން","Schedule")),h("button",{class:"btn",type:"button",onclick:closeModal},t("ބާތިލުކުރުން","Cancel"))));
 }
 async function runHearing(caseId,hid){
   await loadRules();
@@ -352,27 +356,43 @@ async function runHearing(caseId,hid){
   const attB=(k,l)=>{ const cb=h("input",{type:"checkbox",checked:!!x.att[k]}); cb.onchange=()=>x.att[k]=cb.checked; return h("label",{class:"bar",style:"gap:5px"},cb,l); };
   const attRow=h("div",{class:"bar"},h("span",{class:"sm mut"},t("ހާޒިރުވި:","Attended:")),attB("a",roleName(c,"a")),attB("b",roleName(c,"b")),attB("law",t("ވަކީލު","Counsel")),attB("cust",t("ބަންދުގައި ބަހައްޓައިގެން ހާޒިރުކުރި","Produced from custody")));
   const adjWhy=inp(x.adjWhy,v=>x.adjWhy=v,{placeholder:t("ފަސްކުރިނަމަ، ފަސްކުރި ސަބަބު","If adjourned, why")});
+  const adjBy=sel(x.adjBy||"",[["",t("ފަސްކުރިނަމަ، ފަސްކުރެވުނީ ކާކު ސަބަބުން","If adjourned, caused by")]].concat(ADJ_BY.map(a=>[a[0],t(a[1],a[2])])),v=>x.adjBy=v);
+  const recBox=h("div",{class:"bar"},hearingRecordBtn(c,x));
   const steps=sc? h("ol",{class:"steps"},(sc.steps||[]).map((s,i)=>{ const cb=h("input",{type:"checkbox",checked:!!x.checks[i]}); cb.onchange=()=>x.checks[i]=cb.checked; return h("li",null,h("label",null,cb,h("span",null,h("b",null,s[0]+". "),s[1],s[2]?h("span",{class:"cite"}," ("+s[2]+")"):null))); })):h("div",{class:"mut"},t("މި އަޑުއެހުމަށް ތައްޔާރުކުރެވިފައިވާ ތަރުތީބެއް ނެތެވެ.","No script for this hearing."));
   const qa=sc&&sc.qa? h("details",{class:"art"},h("summary",null,h("b",null,sc.qa.q)),h("p",null,sc.qa.a),h("ul",null,sc.qa.items.map(([tx,ci])=>h("li",null,tx,h("span",{class:"cite"}," ("+ci+")"))))):null;
   const quick=[]; let nextStage=null; /* what was recorded moves the case on once the hearing is saved, through the usual checks */
   const Q=(label,fn,to)=>quick.push(h("button",{class:"btn sm",type:"button",onclick:async()=>{ await fn(); if(to) nextStage=to; await saveCase(c); toast(t("ރެކޯޑުކުރެވިއްޖެ.","Recorded.")); }},label));
-  if(c.type==="trial"&&x.kind==="prelim"){ Q("ކުށަށް އިއުތިރާފުވި",()=>{ c.dates.prelimAt=x.at; c.dates.prelimConfessed=true; c.timeline.push({at:x.at,text:"އިބްތިދާއީ އަޑުއެހުމުގައި ކުށަށް އިއުތިރާފުވި"}); }); Q("ދައުވާއަށް އިންކާރުކުރި",()=>{ c.dates.prelimAt=x.at; c.dates.prelimConfessed=false; c.timeline.push({at:x.at,text:"އިބްތިދާއީ އަޑުއެހުމުގައި ދައުވާއަށް އިންކާރުކުރި"}); }); }
-  if(c.type==="trial"&&(x.kind==="closing"||x.kind==="trial")) Q("ޝަރީއަތުގެ އަޑުއެހުން ނިމުނީ",()=>{ c.dates.closedAt=isoD(D(x.at)); c.timeline.push({at:x.at,text:"ޝަރީއަތުގެ އަޑުއެހުން ނިމުނީ (151 ވަނަ މާއްދާ)"}); });
-  if(c.type==="trial"&&x.kind==="judg") Q("ހުކުމް އިއްވީ",()=>{ c.dates.judgedAt=isoD(D(x.at)); c.timeline.push({at:x.at,text:"ހުކުމް އިއްވީ"}); },"appeal");
+  let after=null; /* a step that opens the next hearing once this one is saved */
+  const toAdm=()=>{ c.proc=c.proc||{}; c.proc.track="crim-adm"; };
+  if(c.type==="trial"&&x.kind==="prelim"){
+    Q(t("ކުށަށް އިއުތިރާފުވި · އަވަސްނިޔާ މި މަޖިލީހުގައި","Admitted · expedited hearing now"),()=>{ c.dates.prelimAt=x.at; c.dates.prelimConfessed=1; toAdm(); c.timeline.push({at:x.at,text:"އިބްތިދާއީ އަޑުއެހުމުގައި ކުށަށް އިއުތިރާފުވި (ގަވާއިދު 111)"}); after=()=>startNow(c,"exp"); },"trial");
+    Q(t("ކުށަށް އިއުތިރާފުވި · އަވަސްނިޔާ އެހެން ދުވަހަކު","Admitted · expedited hearing later"),()=>{ c.dates.prelimAt=x.at; c.dates.prelimConfessed=1; toAdm(); c.timeline.push({at:x.at,text:"އިބްތިދާއީ އަޑުއެހުމުގައި ކުށަށް އިއުތިރާފުވި (ގަވާއިދު 111)"}); after=()=>addHearing(c,{kind:"exp",mustBy:addWD(D(x.at),5),why:t("ގަވާއިދު 111(ނ): 5 މަސައްކަތު ދުވަސް","Reg 111(ނ): 5 working days")}); },"trial");
+    Q(t("އިއުތިރާފުގެ އެއްބަސްވުން ގަބޫލުކުރި","Plea agreement accepted"),()=>{ c.dates.prelimAt=x.at; c.dates.prelimConfessed=1; c.dates.pleaDealAt=isoD(D(x.at)); toAdm(); c.timeline.push({at:x.at,text:"އިއުތިރާފުގެ އެއްބަސްވުން ޝަރީއަތަށް ގަބޫލުކުރި (ގަވާއިދު 112)"}); after=()=>addHearing(c,{kind:"exp",mustBy:addWD(D(x.at),5),why:t("ގަވާއިދު 112: 5 މަސައްކަތު ދުވަސް","Reg 112: 5 working days")}); },"trial");
+    Q(t("ދައުވާއަށް އިންކާރުކުރި","Denied"),()=>{ c.dates.prelimAt=x.at; c.dates.prelimConfessed=""; if(!c.dates.ptmBy) c.dates.ptmBy=isoD(addD(D(x.at),15)); c.timeline.push({at:x.at,text:"އިބްތިދާއީ އަޑުއެހުމުގައި ދައުވާއަށް އިންކާރުކުރި. ކުރިން ހުށަހަޅާ ހުށަހެޅުމުގެ މުއްދަތު: "+fD(c.dates.ptmBy)+" (ގަވާއިދު 113)"}); after=()=>addHearing(c,{kind:"s115",why:t("ހެކި ހާމަކުރުމަށްފަހު، ދައުވާ ކުރިއަށް ގެންދެވޭތޯ ބެލުން (115)","After disclosure: case to answer (s.115)")}); },"disc");
+  }
+  if(c.type==="trial"&&x.kind==="s115"){
+    Q(t("ކުރިއަށް ގެންދާނެ ތަނެއް އޮތް","Case to answer"),()=>{ c.dates.s115At=isoD(D(x.at)); c.timeline.push({at:x.at,text:"ދައުވާ ކުރިއަށް ގެންދާނެ ތަނެއް އޮތްކަމަށް ނިންމި (ގާނޫނު 116)"}); },"ptm");
+    Q(t("ކުރިއަށް ގެންދާނެ ތަނެއް ނެތް · ބާތިލު","No case · dismiss"),()=>{ c.dates.s115At=isoD(D(x.at)); c.dismissed=1; c.closedReason="115"; c.timeline.push({at:x.at,text:"ދައުވާ ކުރިއަށް ގެންދާނެ ތަނެއް ނެތުމުން ބާތިލުކުރި (ގާނޫނު 115(ށ))"+(c.inCustody?". ބަންދުން ދޫކުރުމަށް އަމުރުކުރަންޖެހޭ":"")}); after=()=>closeCase(c,t("ދައުވާ ބާތިލުކުރި (115)","Dismissed (s.115)")); });
+  }
+  if(c.type==="trial"&&x.kind==="ptm") Q(t("ހުށަހެޅުންތަކާމެދު ނިންމިއްޖެ","Motions decided"),()=>{ c.timeline.push({at:x.at,text:"ކުރިން ހުށަހެޅި ހުށަހެޅުންތަކާމެދު ނިންމި (ގަވާއިދު 119)"}); },"trial");
+  if(c.type==="trial"&&["trial","closing","status","ptm","s115"].includes(x.kind)) Q(t("ކުށަށް އިއުތިރާފުވި / އެއްބަސްވުމެއް · އަވަސްނިޔާ މިހާރު","Plea changed · expedited now"),()=>{ c.dates.pleaChangedAt=isoD(D(x.at)); toAdm(); c.timeline.push({at:x.at,text:"ޝަރީއަތުގެ ތެރޭގައި ކުށަށް އިއުތިރާފުވި؛ މައްސަލަ އަވަސްނިޔާއަށް (ގާނޫނު 162)"}); after=()=>startNow(c,"exp"); },"trial");
+  if(c.type==="trial"&&(x.kind==="closing"||x.kind==="trial")) Q(t("ޝަރީއަތުގެ އަޑުއެހުން ނިމުނީ","Hearings closed"),()=>{ c.dates.closedAt=isoD(D(x.at)); c.timeline.push({at:x.at,text:"ޝަރީއަތުގެ އަޑުއެހުން ނިމުނީ (151 ވަނަ މާއްދާ)"}); },"judg");
+  if(c.type==="trial"&&x.kind==="exp"){ Q(t("ކުށް ސާބިތު · އަދަބު އެހެން މަޖިލީހެއްގައި","Guilty · sentence at another sitting"),()=>{ c.dates.guiltAt=isoD(D(x.at)); c.timeline.push({at:x.at,text:"ކުށް ސާބިތުވާކަމަށް ކަނޑައަޅައި، އަދަބު ކަނޑައަޅަން އެހެން މަޖިލީހަކަށް (ގަވާއިދު 123(ކ))"}); after=()=>addHearing(c,{kind:"sent",mustBy:addWD(D(x.at),10),why:t("ގަވާއިދު 123(ކ): 10 މަސައްކަތު ދުވަސް","Reg 123(ކ): 10 working days")}); },"judg"); }
+  if(c.type==="trial"&&["judg","sent","exp"].includes(x.kind)) Q(t("ހުކުމް އިއްވީ","Judgment pronounced"),()=>{ c.dates.judgedAt=isoD(D(x.at)); c.timeline.push({at:x.at,text:"ހުކުމް އިއްވީ"}); },"appeal");
   if(c.group==="ord") Q("އަމުރު ނެރުނީ",()=>{ c.dates.orderAt=x.at; c.timeline.push({at:x.at,text:"އަމުރު ނެރުނީ"}); },"decided");
   if(c.group==="fam"&&x.kind==="famfirst") Q("ސުލްހައަށް ފޮނުވީ",()=>{ c.dates.reconFrom=isoD(D(x.at)); c.timeline.push({at:x.at,text:"ސުލްހައަށް ފޮނުވީ"}); },"recon");
   if(c.group==="fam"&&x.kind==="famrecon") Q("ސުލްހައިގެ ނަތީޖާ ލިބުނީ",()=>{ c.dates.reconAt=isoD(D(x.at)); c.timeline.push({at:x.at,text:"ސުލްހައިގެ ނަތީޖާ ލިބުނީ"}); });
   if((c.group==="fam"||c.group==="civ")&&/judg/.test(x.kind)) Q("ނިންމީ",()=>{ c.dates.judgedAt=isoD(D(x.at)); c.timeline.push({at:x.at,text:"ހުކުމް / ނިންމުން އިއްވީ"}); },"appeal");
-  const save=async(status)=>{ x.minutes=notes.value; x.outcome=outcome.value; x.adjWhy=adjWhy.value; if(status) x.status=status; const i=c.hearings.findIndex(y=>y.id===x.id); c.hearings[i]=x; if(status==="held") c.timeline.push({at:x.at,text:DVU((HK[x.kind]||[x.kind])[0])+" ބޭއްވީ"+(x.outcome?": "+x.outcome:"")}); if(status==="adj") c.timeline.push({at:x.at,text:DVU((HK[x.kind]||[x.kind])[0])+" ފަސްކުރީ"+(x.adjWhy?": "+x.adjWhy:"")}); await saveCase(c); };
+  const save=async(status)=>{ x.minutes=notes.value; x.outcome=outcome.value; x.adjWhy=adjWhy.value; x.adjBy=adjBy.value; if(status) x.status=status; const i=c.hearings.findIndex(y=>y.id===x.id); c.hearings[i]=x; if(status==="held") c.timeline.push({at:x.at,text:DVU((HK[x.kind]||[x.kind])[0])+" ބޭއްވީ"+(x.outcome?": "+x.outcome:"")}); if(status==="adj") c.timeline.push({at:x.at,text:DVU((HK[x.kind]||[x.kind])[0])+" ފަސްކުރީ"+(x.adjWhy?": "+x.adjWhy:"")}); await saveCase(c); };
   openModal(mhead(DVU(k[0])+": "+(c.title||c.partyB||""),c.no+" · "+fDT(x.at)),
     h("div",{class:"row"},
-      h("section",{class:"card col2"},h("h3",{style:"margin-bottom:6px"},sc?(sc.t||"ތަރުތީބު"):"ތަރުތީބު"),sc&&sc.lead?h("p",{class:"sm mut",style:"margin:0 0 6px"},sc.lead):null,steps,qa),
+      h("section",{class:"card col2"},briefBox(c),h("h3",{style:"margin-bottom:6px"},sc?(sc.t||"ތަރުތީބު"):"ތަރުތީބު"),sc&&sc.lead?h("p",{class:"sm mut",style:"margin:0 0 6px"},sc.lead):null,steps,qa),
       h("section",{class:"card col3",style:"display:flex;flex-direction:column;gap:10px"},
         h("h3",null,t("މަހުޒަރު (ނޯޓު)","Minutes (notes)")),notes,
         h("div",{class:"bar"},aiBtn(t("ނޯޓުން މަހުޒަރު ލިޔުން","Write minutes from my notes"),async()=>{ if(!notes.value.trim()){ toast(t("ފުރަތަމަ ނޯޓު ލިޔުން ލާޒިމުވެއެވެ.","Write notes first.")); return; } const m=await aiMinutes(c,x,notes.value); aiPreview(aiOut,m,v=>{ notes.value=v; x.minutes=v; }); },"sm")),aiOut,
-        h("h3",null,t("ނަތީޖާ","Outcome")),outcome,attRow,adjWhy,
+        h("h3",null,t("ނަތީޖާ","Outcome")),outcome,attRow,h("div",{class:"fgrid"},adjWhy,adjBy),recBox,
         quick.length?h("div",{class:"bar"},h("span",{class:"sm mut"},t("ރެކޯޑުކުރުން:","Record:")),...quick):null)),
-    h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ await save("held"); closeModal(); toast(t("ރައްކާކުރެވިއްޖެ.","Saved.")); if(nextStage&&stageIdx(c,nextStage)>stageIdx(c,c.stage)) moveStage(c,nextStage); }},t("އަޑުއެހުން ބޭއްވި · ރައްކާކުރުން","Held · save")),
+    h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ await save("held"); closeModal(); toast(t("ރައްކާކުރެވިއްޖެ.","Saved.")); if(nextStage&&stageIdx(c,nextStage)>stageIdx(c,c.stage)) await moveStage(c,nextStage); if(after&&!$("modal").classList.contains("on")) after(); }},t("އަޑުއެހުން ބޭއްވި · ރައްކާކުރުން","Held · save")),
       h("button",{class:"btn",type:"button",onclick:async()=>{ await save(); toast(t("ރައްކާކުރެވިއްޖެ.","Saved.")); }},t("ރައްކާކުރުން","Save")),
       h("button",{class:"btn",type:"button",onclick:async()=>{ await save("adj"); closeModal(); addHearing(c,{kind:x.kind}); }},t("ފަސްކޮށް އާ ތާރީހެއް ކަނޑައެޅުން","Adjourn to a new date")),
       h("button",{class:"btn",type:"button",onclick:async()=>{ await save(); await newDocFromText(c,"މަހުޒަރު، "+fD(x.at),"minutes",x.minutes,false); toast(t("މަހުޒަރު ލިޔެކިޔުމަށް ލެވިއްޖެ.","Minutes saved as a document.")); }},t("މަހުޒަރު ލިޔުމެއްގެ ގޮތުގައި ރައްކާކުރުން","Save minutes as a document")),
@@ -659,6 +679,7 @@ function showIntake(r,fd,ex,res,file){
   const st={type,title:r.title||"",partyA:r.partyA||"",partyB:r.partyB||"",offence:r.offence||"",laws:r.laws||"",no:"",regNo:r.no||r.regNo||"",summary:r.summary||"",inCustody:!!r.inCustody,dates:Object.assign({},r.dates||{}),fields:(r.fields||[]).map(f=>Object.assign({},f)),hearing:r.hearing||{},minutes:r.minutes||""};
   const tsel=ex?h("b",null,typeName(ex)):sel(st.type,Object.keys(TYPES).map(k=>[k,t(DVU(TYPES[k].dv),TYPES_EN[k])]),v=>{ st.type=v; });
   const keep=h("input",{type:"checkbox",checked:true});
+  st.charges=(r.charges||[]).filter(x=>x&&x.text); const splitBox=h("input",{type:"checkbox",checked:true});
   const tbl=h("div",{class:"list"},st.fields.map(f=>{ const i=h("input",{class:"inp",value:f.value||""}); i.onchange=()=>f.value=i.value; return h("div",{style:"display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 60px;gap:12px;align-items:center"},h("div",{class:"mut"},f.label),h("div",null,i,f.source?h("div",{class:"src"},f.source):null),h("span",{class:"conf "+(f.conf==="lo"?"lo":f.conf==="none"?"no":"hi")},f.conf==="lo"?"ބަލަންޖެހޭ":f.conf==="none"?"ލިޔަންޖެހޭ":"✓")); }));
   const dd=DATES[st.type]||[];
   const dates=h("div",{class:"fgrid"},dd.map(([k,l,ty])=>dateField(st.dates,k,l,ty,v=>st.dates[k]=v)));
@@ -678,7 +699,9 @@ function showIntake(r,fd,ex,res,file){
     await putDocText(d.id,c.id,(r.summary?"[އޭއައި ހުލާސާ]\n"+r.summary+"\n\n":"")+"[ފައިލު: "+fd.name+"]\n\n"+(fd.text||"(ސްކޭން ކުރި ލިޔުމެއް: ޓެކްސްޓް ނުނެގުނު)").slice(0,200000),[]);
     c.docs.push(d);
     if(keep.checked&&file){ try{ await storeOriginal(c,file); }catch(e){ console.error(e); toast(t("އަސްލު ފައިލު ރައްކާ ނުކުރެވުނު.","The original could not be stored.")); } }
-    await saveCase(c); if(!ex) await claimNo(c); UI.intakeCase=null; UI.caseTab="proc"; toast(ex?t("މައްސަލައަށް ލެވިއްޖެ.","Added."):t("މައްސަލަ ރަޖިސްޓަރީކުރެވިއްޖެ: ","Case opened: ")+c.no); location.hash="#c-"+c.id;
+    if(st.charges.length&&!(c.charges||[]).length) c.charges=st.charges.map(x=>Object.assign({id:uid()},x));
+    if(file&&/\.pdf$/i.test(file.name)&&splitBox.checked&&(r.sections||[]).length>1){ try{ await splitPdf(c,file,r.sections); }catch(e){ console.error(e); toast(t("ޕީޑީއެފް ބައިބަޔަށް ނުބެހުނު.","The PDF could not be split.")); } }
+    await saveCase(c); if(!ex) await claimNo(c); UI.intakeCase=null; UI.caseTab="over"; toast(ex?t("މައްސަލައަށް ލެވިއްޖެ.","Added."):t("މައްސަލަ ރަޖިސްޓަރީކުރެވިއްޖެ: ","Case opened: ")+c.no); location.hash="#c-"+c.id;
   };
   R(res,
     h("div",{class:"bar",style:"gap:8px"},h("span",{class:"chip ai"},"✓ "+t("އޭއައި ކިޔައިފި","Read by the AI")),h("span",{class:"pill done"},"✓ "+(r.paper||"ލިޔުން")),h("span",{class:"pill done"},"✓ "+st.fields.length+" ބައި"),st.fields.filter(f=>f.conf&&f.conf!=="hi").length?h("span",{class:"pill due"},st.fields.filter(f=>f.conf&&f.conf!=="hi").length+" ބަލަން ޖެހޭ"):null),
@@ -690,10 +713,24 @@ function showIntake(r,fd,ex,res,file){
       h("div",{class:"col2",style:"display:flex;flex-direction:column;gap:16px"},
         h("section",{class:"card"},h("h3",{style:"margin-bottom:6px"},t("ތާރީހުތައް (މުއްދަތުތައް ހިސާބުކުރަނީ މީގެ ބޭނުމުން)","Dates (deadlines are worked out from these)")),dates),
         (r.checklist||[]).length? h("section",{class:"card"},h("h3",{style:"margin-bottom:6px"},t("އިޖުރާއަތުގެ ލިސްޓު","Checklist")),h("div",{class:"list"},r.checklist.map(x=>h("div",{class:"bar",style:"justify-content:space-between"},h("span",null,x.item,x.cite?h("span",{class:"cite"}," ("+x.cite+")"):null),h("span",{class:"conf "+(x.ok===true?"hi":x.ok===false?"no":"lo")},x.ok===true?"✓":x.ok===false?"ނެތް":"?"))))):null,
+        (r.sections||[]).length>1? h("section",{class:"card"},h("h3",{style:"margin-bottom:6px"},t("ޕީޑީއެފްގައިވާ ލިޔުންތައް","Papers in this PDF")),h("div",{class:"list"},r.sections.map(x=>h("div",{class:"bar",style:"justify-content:space-between"},h("span",null,x.title||""),h("span",{class:"sm mut"},secName(x.sec)+" · "+t("ސަފްހާ ","pp. ")+x.from+(x.to&&x.to!==x.from?"–"+x.to:""))))),h("label",{class:"bar",style:"gap:8px;margin-top:6px"},splitBox,t("ކޮންމެ ލިޔުމެއް ވަކިން އޭގެ ބަޔަށް ފައިލުކުރުން","File each paper in its own section"))):null,
+        (r.elements||[]).length? h("section",{class:"card"},h("h3",{style:"margin-bottom:6px"},t("ކުށުގެ ރުކުންތަކާއި ހުށަހަޅާފައިވާ ހެކި","Elements of the offence and the evidence named")),h("div",{class:"list"},r.elements.map(x=>h("div",{class:"trow"},h("div",null,h("div",null,x.element||""),h("div",{class:"sm mut"},(x.charge?x.charge+" · ":"")+(x.evidence||t("ހެއްކެއް ބަޔާންކޮށްފައެއް ނެތް","No evidence named")))),h("span",{class:"conf "+(x.ok===true?"hi":x.ok===false?"no":"lo")},x.ok===true?"✓":x.ok===false?t("ނެތް","None"):"?"))))):null,
         (r.missing||[]).length? h("section",{class:"card"},h("h3",{style:"margin-bottom:6px"},t("ލިޔުމުގައި ނެތް","Missing from the paper")),h("ul",{style:"margin:0;padding-inline-start:20px"},r.missing.map(m=>h("li",null,m)))):null,
         h("section",{class:"card"},h("h3",{style:"margin-bottom:6px"},t("ކަށަވަރުކުރެއްވުމުން","On approval")),h("label",{class:"bar",style:"gap:8px"},keep,t("އަސްލު ފައިލު މައްސަލާއެކު ރައްކާކުރުން","Keep the original file with the case")),h("label",{class:"bar",style:"gap:8px"},doH,t("އަޑުއެހުމެއް ތާވަލުކުރުން","Schedule a hearing")),h("div",{class:"fgrid",style:"margin-top:6px"},hAt,hK),st.hearing&&st.hearing.why?h("div",{class:"sm",style:"margin-top:6px"},st.hearing.why):null,
           (r.nextSteps||[]).length? h("ul",{style:"margin:8px 0 0;padding-inline-start:20px"},r.nextSteps.map(s=>h("li",null,s))):null))),
     h("div",{class:"bar",style:"justify-content:flex-end"},approve));
+}
+
+/* one PDF from the PG holding several papers: each paper filed in its own section */
+async function splitPdf(c,file,sections){
+  if(!window.PDFLib) await loadScript("lib/pdf-lib.min.js");
+  const src=await PDFLib.PDFDocument.load(await file.arrayBuffer(),{ignoreEncryption:true}); const n=src.getPageCount();
+  for(const [i,x] of sections.entries()){ const a=Math.max(1,+x.from||1), b=Math.min(n,+x.to||a); if(a>b) continue;
+    const out=await PDFLib.PDFDocument.create(); const pg=await out.copyPages(src,Array.from({length:b-a+1},(_,k)=>a-1+k)); pg.forEach(p=>out.addPage(p));
+    const name=String(i+1).padStart(2,"0")+" "+(x.title||"ލިޔުން").replace(/[\\/:*?"<>|]/g," ").slice(0,60)+".pdf";
+    const f=new File([await out.save()],name,{type:"application/pdf"});
+    const r=await storeOriginal(c,f); if(r){ r.sec=DSEC.some(s=>s[0]===x.sec)?x.sec:"case"; r.src="init"; r.ref=t("ސަފްހާ ","pp. ")+a+(b>a?"–"+b:""); } }
+  logEv(c,"ޕީޖީގެ ޕީޑީއެފް "+sections.length+" ލިޔުމަކަށް ބަހައި ފައިލުކުރީ");
 }
 
 /* ---------- export to Word, in Faruma ---------- */

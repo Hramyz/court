@@ -164,6 +164,7 @@ function viewSettings(){
   const styleBox=panel("pen",t("ލިޔާ ގޮތް","Writing style"),stab,h("p",{class:"sm mut",style:"margin:0 0 8px"},t("މިތަނުގައިވާ އިރުޝާދާއި ނަމޫނާ ޕެސެޖްތައް ކޮންމެ ހުކުމަކާއި އަމުރެއް ލިޔާއިރު ބޭނުންކުރެވޭނެ.","These instructions and model passages apply to every judgment and order.")),sbox);
   setTimeout(()=>embedShow(UI.styleKind||"crim",sbox,null,"set"),0);
   R(V,page(t("ސެޓިންގްސް","Settings"),Store.mode==="db"?t("ޑޭޓާ ރައްކާވަނީ ފަނޑިޔާރުގެ Claude އެކައުންޓުގައި، ހަމައެކަނި ފަނޑިޔާރުއަށް.","Your data is kept in your Claude account, private to you."):t("ޑޭޓާ ރައްކާވަނީ މި ބްރައުޒަރުގައި.","Data is kept in this browser.")),noteBar(),
+    typeof flowSettingsPanel==="function"?flowSettingsPanel():null,
     h("div",{class:"row"},
       h("div",{class:"col3",style:"display:flex;flex-direction:column;gap:16px"},
         panel("users",t("ކޯޓާއި ފަނޑިޔާރު","Court and magistrate"),null,h("div",{class:"fgrid"},fld(t("ފަނޑިޔާރުގެ ނަން","Magistrate's name"),inp(S.judge,set("judge"))),fld(t("ކޯޓު","Court"),inp(S.court,set("court"))))),

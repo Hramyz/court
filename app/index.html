@@ -210,6 +210,27 @@ tr.adj{background:#fffaf0}
 @media(max-width:1100px){:root{--side:200px}.guided{grid-template-columns:minmax(0,1fr)}.sub{position:static;flex-direction:row;flex-wrap:wrap}.sub .gl{display:none}}
 @media(max-width:760px){.side{position:static;width:auto;flex-direction:row;flex-wrap:wrap}.side nav{grid-auto-flow:column;overflow-x:auto}.side .me,.nl{display:none}.ws{margin:0}.tops{width:150px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* case tabs: 5 main tabs with sub tabs */
+.ctabs{padding:6px 8px;display:flex;flex-direction:column;gap:4px}
+.mtabs{display:flex;gap:4px;flex-wrap:wrap}
+.mtabs button,.stabs button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:9px;font-size:16px;color:#4d5770}
+.mtabs button:hover,.stabs button:hover{background:#f3f5fa}
+.mtabs button.on{background:var(--bls);color:#3f4fcd;font-weight:700}
+.stabs{display:flex;gap:2px;flex-wrap:wrap;border-top:1px solid #eef0f5;padding-top:4px}
+.stabs button{font-size:14px;padding:5px 11px}.stabs button.on{color:#3f4fcd;font-weight:700;box-shadow:inset 0 -2px 0 #3f4fcd;border-radius:0}
+.mtabs .ct,.stabs .ct{font:11px system-ui;color:var(--mut)}.mtabs .ct.red,.stabs .ct.red{color:var(--red);font-weight:700}
+/* next step card */
+.card.ns{border-inline-start:5px solid #3f4fcd;background:linear-gradient(0deg,#fff,#f6f7ff)}
+.ns-l{font:700 11px system-ui;letter-spacing:.08em;color:#3f4fcd;margin-bottom:2px}
+.card.ns h2{margin:2px 0 4px}
+.card.warnc{border-inline-start:5px solid var(--red)}
+.trow.hot{background:#fff1f1;border-radius:8px}
+.cdn{font:12px system-ui;white-space:nowrap;padding:2px 8px;border-radius:99px}
+.cdn.ok{background:#eef7f0;color:#25683a}.cdn.due{background:#fff4e0;color:#8a5a00}.cdn.over{background:#ffe9e9;color:var(--red);font-weight:700}
+.pal{all:unset;display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;cursor:pointer}
+.pal.on,.pal:hover{background:var(--bls)}
+ol.tl{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:4px}
 </style>
 </head>
 <body>
@@ -228,5 +249,6 @@ tr.adj{background:#fffaf0}
 <script src="embed.js"></script>
 <script src="samples.js"></script>
 <script src="research.js"></script>
+<script src="flow.js"></script>
 </body>
 </html>

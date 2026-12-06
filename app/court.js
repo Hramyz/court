@@ -227,7 +227,7 @@ function caseProgress(c,body){
 
 function caseApps(c,body){
   R(body,h("div",{class:"card bar",style:"justify-content:space-between"},h("span",{class:"sm mut"},t("ފަރާތްތަކުން ހުށަހަޅާ ކޮންމެ އެދުމެއް: ކާކު، ކޮން ދުވަހަކު، ޖަވާބާއި ނިންމުން.","Each application or motion: who, when, the response and the decision.")),h("button",{class:"btn dk sm",type:"button",onclick:()=>editApp(c,null)},I("plus"),t("އެދުމެއް","Application"))),
-    h("section",{class:"panel"},c.apps.length? tbl([t("ތާރީހު","Filed"),t("ބާވަތް","Kind"),t("ހުށަހެޅި ފަރާތް","By"),t("އެދުން","Application"),t("ހާލަތު","Status"),""],
+    h("section",{class:"panel"},c.apps.length? tbl([t("ތާރީހު","Filed"),t("ބާވަތް","Kind"),t("ހުށަހެޅި ފަރާތް","By"),t("ހުށަހެޅުން","Application"),t("ހާލަތު","Status"),""],
       c.apps.slice().sort((a,b)=>D(b.filedAt)-D(a.filedAt)).map(a=>h("tr",null,h("td",{class:"n"},fD(a.filedAt)),h("td",null,kName(AKIND,a.kind)),h("td",null,a.by==="b"?roleName(c,"b"):a.by==="c"?t("ކޯޓު","Court"):roleName(c,"a")),h("td",null,(a.text||"").slice(0,140)),
         h("td",null,h("span",{class:"pill "+(a.status==="pend"?"due":a.status==="granted"?"done":"ok")},kName(ASTAT,a.status)),a.decidedAt?h("div",{class:"sm mut"},fD(a.decidedAt)):null),h("td",null,h("button",{class:"btn sm",type:"button",onclick:()=>editApp(c,a)},t("ހުޅުވާ","Open"))))),760)
       : h("div",{class:"empty"},t("އެދުމެއް ނެތް.","No applications."))));
@@ -236,11 +236,11 @@ function editApp(c,a){
   const isNew=!a; const q=Object.assign({id:uid(),kind:"bail",by:"b",filedAt:isoD(new Date()),text:"",response:"",status:"pend",decidedAt:"",reasons:""},a||{});
   openModal(mhead(isNew?t("އެދުމެއް","New application"):kName(AKIND,q.kind),c.no),
     h("div",{class:"fgrid"},fld(t("ބާވަތް","Kind"),sel(q.kind,AKIND.map(s=>[s[0],t(s[1],s[2])]),v=>q.kind=v)),fld(t("ހުށަހެޅި ފަރާތް","By"),sel(q.by,[["a",roleName(c,"a")],["b",roleName(c,"b")],["c",t("ކޯޓު","Court")]],v=>q.by=v)),fld(t("ހުށަހެޅި ތާރީހު","Filed on"),inp(q.filedAt,v=>q.filedAt=v,{type:"date"}))),
-    fld(t("އެދުން","Application"),area(q.text,v=>q.text=v,3),true),fld(t("އަނެއް ފަރާތުގެ ޖަވާބު","Response"),area(q.response,v=>q.response=v,3),true),
+    fld(t("ހުށަހެޅުން","Application"),area(q.text,v=>q.text=v,3),true),fld(t("އަނެއް ފަރާތުގެ ޖަވާބު","Response"),area(q.response,v=>q.response=v,3),true),
     h("div",{class:"fgrid"},fld(t("ނިންމުން","Decision"),sel(q.status,ASTAT.map(s=>[s[0],t(s[1],s[2])]),v=>q.status=v)),fld(t("ނިންމި ތާރީހު","Decided on"),inp(q.decidedAt,v=>q.decidedAt=v,{type:"date"}))),
     fld(t("ނިންމުމުގެ ސަބަބު","Reasons"),area(q.reasons,v=>q.reasons=v,3),true),
     h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ if(q.status!=="pend"&&!q.decidedAt) q.decidedAt=isoD(new Date());
-        if(isNew){ c.apps.push(q); logEv(c,t("އެދުން ހުށަހެޅީ: ","Application filed: ")+kName(AKIND,q.kind)); } else { if(a.status!==q.status) logEv(c,t("އެދުމާމެދު ނިންމީ: ","Application decided: ")+kName(AKIND,q.kind)+" · "+kName(ASTAT,q.status)); Object.assign(a,q); }
+        if(isNew){ c.apps.push(q); logEv(c,t("ކޯޓަށް ހުށަހެޅުމެއް ހުށަހެޅީ: ","Application filed: ")+kName(AKIND,q.kind)); } else { if(a.status!==q.status) logEv(c,t("ހުށަހެޅުމާމެދު ނިންމީ: ","Application decided: ")+kName(AKIND,q.kind)+" · "+kName(ASTAT,q.status)); Object.assign(a,q); }
         closeModal(); await saveCase(c); }},t("ރައްކާކުރޭ","Save")),
       h("button",{class:"btn",type:"button",onclick:closeModal},t("ކެންސަލް","Cancel")),
       q.status!=="pend"? h("button",{class:"btn",type:"button",onclick:()=>{ closeModal(); orderForm(c,null,{kind:q.kind}); }},I("pen"),t("އަމުރެއް ނެރޭ","Issue an order")):null,
@@ -475,8 +475,8 @@ function viewOrders(){
   const L=[]; Store.cases.forEach(c=>(c.orders||[]).forEach(o=>L.push({c,o})));
   L.sort((a,b)=>D(b.o.issuedAt)-D(a.o.issuedAt));
   const P=[]; Store.cases.forEach(c=>(c.apps||[]).filter(a=>a.status==="pend").forEach(a=>P.push({c,a})));
-  R(V,page(t("ކޯޓު އަމުރުތަކާއި އެދުންތައް","Court orders and applications"),t("ނެރުނު އަމުރުތަކާއި ނިންމަން ބާކީ އެދުންތައް","Orders issued and applications waiting")),
-    panel("inbox",t("ނިންމަން ބާކީ އެދުންތައް","Applications waiting")+" · "+P.length,null,P.length? h("div",{class:"list"},P.map(({c,a})=>h("div",{class:"bar",style:"justify-content:space-between"},h("div",null,caseLink(c)," · ",kName(AKIND,a.kind),h("div",{class:"sm mut"},fD(a.filedAt)+" · "+(a.text||"").slice(0,90))),h("button",{class:"btn sm",type:"button",onclick:()=>editApp(c,a)},t("ހުޅުވާ","Open"))))): h("div",{class:"mut sm"},t("ނެތް.","None."))),
+  R(V,page(t("ކޯޓު އަމުރުތަކާއި ހުށަހެޅުންތައް","Court orders and applications"),t("ނެރުނު އަމުރުތަކާއި ނިންމަން ބާކީ ހުށަހެޅުންތައް","Orders issued and applications waiting")),
+    panel("inbox",t("ނިންމަން ބާކީ ހުށަހެޅުންތައް","Applications waiting")+" · "+P.length,null,P.length? h("div",{class:"list"},P.map(({c,a})=>h("div",{class:"bar",style:"justify-content:space-between"},h("div",null,caseLink(c)," · ",kName(AKIND,a.kind),h("div",{class:"sm mut"},fD(a.filedAt)+" · "+(a.text||"").slice(0,90))),h("button",{class:"btn sm",type:"button",onclick:()=>editApp(c,a)},t("ހުޅުވާ","Open"))))): h("div",{class:"mut sm"},t("ނެތް.","None."))),
     h("section",{class:"panel"},L.length? tbl([t("ނަންބަރު","No."),t("އަމުރު","Order"),t("މައްސަލަ","Case"),t("ނެރުނު","Issued"),""],
       L.map(({c,o})=>h("tr",null,h("td",{class:"n"},o.no||"—"),h("td",null,t(ORDER_TPL[o.tpl].dv,ORDER_TPL[o.tpl].en)),h("td",null,caseLink(c)),h("td",{class:"n"},fDT(o.issuedAt)),h("td",null,h("button",{class:"btn sm",type:"button",onclick:()=>printHTML(orderHTML(c,o))},t("ޕްރިންޓު","Print"))))),640)
       : h("div",{class:"empty"},t("އަމުރެއް ނުނެރެވޭ. އަމުރު ނެރެވެނީ މައްސަލައިގެ «ކޯޓު އަމުރުތައް» އިން.","No orders yet. Orders are issued from a case's Court orders."))));

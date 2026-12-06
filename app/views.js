@@ -28,7 +28,7 @@ function panel(icon,title,right,...body){ return h("section",{class:"panel"},h("
 /* ---------- shell: the menu on the right and the bar on top ---------- */
 const NAV=[
   [null,[["dash","home","މައި ސަފްހާ","My dashboard"],["cases","folder","މައްސަލަތައް","Cases"],["cal","cal","އަޑުއެހުންތަކާއި ކެލެންޑަރު","Hearings and calendar"]]],
-  [["ނިންމުންތައް","Decisions"],[["orders","pen","ކޯޓު އަމުރުތަކާއި އެދުންތައް","Orders and applications"],["remand","users","ބަންދުގައި ތިބި މީހުން","People in detention"],["deadlines","clock","މުއްދަތުތަކާއި މަސައްކަތްތައް","Time limits"],["inbox","spark","އޭއައި އިންބޮކްސް","AI inbox"]]],
+  [["ނިންމުންތައް","Decisions"],[["orders","pen","ކޯޓު އަމުރުތަކާއި ހުށަހެޅުންތައް","Orders and applications"],["remand","users","ބަންދުގައި ތިބި މީހުން","People in detention"],["deadlines","clock","މުއްދަތުތަކާއި މަސައްކަތްތައް","Time limits"],["inbox","spark","އޭއައި އިންބޮކްސް","AI inbox"]]],
   [["ރެކޯޑާއި ދިރާސާ","Records and research"],[["docs","doc","ލިޔެކިޔުން","Documents"],["research","book","ގާނޫނާއި ހުކުމްތައް","Laws and judgments"],["tharika","calc","ތަރިކަ ބެހުން","Inheritance"],["intake","upload","ފައިލު އަޕްލޯޑު","Upload a file"]]],
   [null,[["settings","gear","ސެޓިންގްސް","Settings"]]]
 ];
@@ -101,7 +101,7 @@ function viewDash(){
     h("div",{class:"kpis"},
       kpi("#cases",t("ހަރަކާތްތެރި މައްސަލަ","Active caseload"),open.length,["crim","civ","ord","fam"].map(g=>open.filter(c=>c.group===g).length+" "+groupName(g)).join(" · ")),
       kpi("#cal",t("މިއަދުގެ އަޑުއެހުން","Hearings today"),todays.length,nextH?t("ދެން "+fT(nextH.x.at)+" ގައި","Next at "+fT(nextH.x.at)):t("ބާކީ އަޑުއެހުމެއް ނެތް","None left today")),
-      kpi("#inbox",t("އަޅުގަނޑުގެ ނިންމުމަށް","Awaiting my decision"),awaiting,Store.inbox.length+" "+t("އިންބޮކްސް","inbox")+" · "+apps.length+" "+t("އެދުން","applications")),
+      kpi("#inbox",t("އަޅުގަނޑުގެ ނިންމުމަށް","Awaiting my decision"),awaiting,Store.inbox.length+" "+t("އިންބޮކްސް","inbox")+" · "+apps.length+" "+t("ހުށަހެޅުން","applications")),
       kpi("#deadlines",t("ފަހަނައެޅުނު މަސައްކަތް","Overdue tasks"),over.length,soon.length+" "+t("7 ދުވަހުގެ ތެރޭ","in the next 7 days"),over.length?"red":"")),
     h("div",{class:"row"},
       h("div",{class:"col3",style:"display:flex;flex-direction:column;gap:16px"},
@@ -113,7 +113,7 @@ function viewDash(){
         panel("list",t("މަރުހަލާ ހުއްޓިފައިވާ މައްސަލަތައް","Cases waiting on a step"),null,blockedList())),
       h("div",{class:"col2",style:"display:flex;flex-direction:column;gap:16px"},
         panel("spark",t("އަވަސް ހަރަކާތް","Quick actions"),null,h("div",{class:"qa"},
-          [["#cases","folder",t("މައްސަލަތައް","Browse cases")],["#orders","pen",t("އަމުރާއި އެދުން","Orders and applications")],["#cal","cal",t("އަޑުއެހުންތައް","Hearings")],["#remand","users",t("ބަންދުގައި","In detention")],["#intake","upload",t("ފައިލު","Upload")],["#research","book",t("ގާނޫނު","Laws")]].map(([hr,ic,tx])=>h("a",{href:hr},I(ic),tx)))),
+          [["#cases","folder",t("މައްސަލަތައް","Browse cases")],["#orders","pen",t("އަމުރާއި ހުށަހެޅުން","Orders and applications")],["#cal","cal",t("އަޑުއެހުންތައް","Hearings")],["#remand","users",t("ބަންދުގައި","In detention")],["#intake","upload",t("ފައިލު","Upload")],["#research","book",t("ގާނޫނު","Laws")]].map(([hr,ic,tx])=>h("a",{href:hr},I(ic),tx)))),
         panel("folder",t("މަރުހަލާއިން މައްސަލަތައް","Cases by phase")+" · "+Store.cases.length,null,
           h("div",{class:"phbar"},PHASES.map(p=>ph[p[0]]?h("span",{class:"ph-"+p[0],style:"flex:"+ph[p[0]]}):null)),
           h("div",{class:"bar",style:"margin-top:8px"},PHASES.map(p=>h("a",{class:"ph-pill "+p[0],href:"#cases",onclick:()=>{ UI.caseP=p[0]; }},t(p[1],p[2])+" "+ph[p[0]])))),
@@ -186,7 +186,7 @@ function caseMenu(c){
   return [
     [["މައްސަލަ","Case"],[["over","home","ހުލާސާ","Overview"],["life","list","މަރުހަލާތަކާއި އިޖުރާއަތު","Lifecycle"],["events","clock","ހިނގި ކަންކަން","Events"],["recus","flag","ފަނޑިޔާރު ބަދަލުވުން","Recusals"]]],
     [["ފަރާތްތަކާއި ދައުވާ","Parties and charges"],[["parties","users","ފަރާތްތައް","Parties"],["charges","scale",crim?"ދައުވާތައް":"ދައުވާއާއި އެދޭ ގޮތް",crim?"Charges":"Claims"]]],
-    [["ޝަރީއަތް","Proceedings"],[["hear","cal","އަޑުއެހުންތައް","Hearings"],["prog","list","ކުރިއަށް ދިޔަ ގޮތް","Progress table"],["apps","inbox","އެދުންތައް","Applications and motions"],["tasks","check","މަސައްކަތާއި މުއްދަތު","Tasks and dates"],["orders","pen","ކޯޓު އަމުރުތައް","Court orders"]]],
+    [["ޝަރީއަތް","Proceedings"],[["hear","cal","އަޑުއެހުންތައް","Hearings"],["prog","list","ކުރިއަށް ދިޔަ ގޮތް","Progress table"],["apps","inbox","ކޯޓަށް ހުށަހަޅާ ހުށަހެޅުންތައް","Applications and motions"],["tasks","check","މަސައްކަތާއި މުއްދަތު","Tasks and dates"],["orders","pen","ކޯޓު އަމުރުތައް","Court orders"]]],
     [["ރެކޯޑު","Records"],[["recs","doc","ލިޔެކިޔުމާއި ހެކި","Documents and evidence"],["evid","search","ހެކީގެ ލިސްޓު","Evidence list"],["file","folder","މައްސަލައިގެ ފައިލު","Case file"],heirs?["heirs","calc","ވާރިސުންނާއި ތަރިކަ","Heirs and estate"]:null,["ask","chat","ސުވާލުކުރޭ","Ask"]].filter(Boolean)],
     [["ނިންމުން","Decision"],[proc?null:["cl","book","ސާބިގާ","Precedents"],proc?null:["ol","list","ނިންމުމުގެ ސަބަބު","Reasoning"],["dv","scale",proc?"އަމުރު":"ހުކުމް",proc?"The order":"The judgment"],["pt","check","ރިވިއު","Review"]].filter(Boolean)]
   ];

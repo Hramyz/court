@@ -1,0 +1,363 @@
+#!/usr/bin/env python3
+"""Build app/proc.json: the procedure checklists Qaziyya gates each case stage on.
+
+Usage: python3 -I tools/build_proc.py <app-folder>
+
+Sources, in order of authority:
+- rules.json SCRIPTS (criminal hearing steps, already in Dhivehi) and PROC checks
+  (orders and detention; English, with the Dhivehi from dv.json);
+- the Civil Procedure Act 32/2021 for the civil tracks, after Qaziyya's tracks;
+- the Family Act 4/2000 and the Child Rights Protection Act 19/2019 for the family
+  tracks. Those are drafts: they carry "unrev": true until the magistrate approves them.
+
+Every check: {id, dv, en, cite, refs:[[law, article]]}. A law key is an act.json key
+(crpc, reg, ja, con, pc, ea), "cpa" (civ/act.json) or a library law file ("4-2000").
+"""
+import json, os, re, sys
+
+app = sys.argv[1]
+rules = json.load(open(os.path.join(app, 'rules.json'), encoding='utf-8'))
+DV = json.load(open(os.path.join(app, 'dv.json'), encoding='utf-8'))['dict']
+
+# ---------- citations ----------
+LAWDV = {'crpc': 'ގާނޫނު', 'reg': 'ގަވާއިދު', 'ja': 'ޝަރުއީ ނިޒާމުގެ ގާނޫނު', 'con': 'ގާނޫނުއަސާސީ',
+         'cpa': 'މަދަނީ އިޖުރާއަތު', '4-2000': 'އާއިލާ', '19-2019': 'ކުޑަކުދިންގެ ހައްގު'}
+LAWEN = {'crpc': 'CrPC', 'reg': 'Reg.', 'ja': 'Judicature Act', 'con': 'Constitution',
+         'cpa': 'CPA', '4-2000': 'Family Act', '19-2019': 'Child Rights Act'}
+
+
+def refs_of(spec):
+    """'crpc 58(ހ),(ނ); reg 9' -> [['crpc','58'],['reg','9']]"""
+    out = []
+    for part in re.split(r';\s*', spec or ''):
+        m = re.match(r'(crpc|reg|ja|con|cpa|fam|crp)\s+(.*)$', part.strip())
+        if not m:
+            continue
+        law = {'fam': '4-2000', 'crp': '19-2019'}.get(m.group(1), m.group(1))
+        for n in re.findall(r'(\d+)(?:-(\d+))?', m.group(2)):
+            a, b = int(n[0]), int(n[1]) if n[1] else None
+            if b and b > a and b - a <= 12:
+                out += [[law, str(i)] for i in range(a, b + 1)]
+            else:
+                out.append([law, str(a)])
+    seen, res = set(), []
+    for r in out:
+        if tuple(r) not in seen:
+            seen.add(tuple(r)); res.append(r)
+    return res
+
+
+def cite_dv(spec):
+    parts = []
+    for part in re.split(r';\s*', spec or ''):
+        m = re.match(r'(crpc|reg|ja|con|cpa|fam|crp)\s+(.*)$', part.strip())
+        if m:
+            law = {'fam': '4-2000', 'crp': '19-2019'}.get(m.group(1), m.group(1))
+            parts.append(LAWDV[law] + ' ' + m.group(2).replace(',', '،'))
+        elif part.strip() == 'see the order\'s section':
+            parts.append('އަމުރުގެ ބާވަތަށް ގުޅޭ މާއްދާ')
+        elif part.strip():
+            parts.append(part.strip())
+    return '؛ '.join(parts)
+
+
+def cite_en(spec):
+    parts = []
+    for part in re.split(r';\s*', spec or ''):
+        m = re.match(r'(crpc|reg|ja|con|cpa|fam|crp)\s+(.*)$', part.strip())
+        if m:
+            law = {'fam': '4-2000', 'crp': '19-2019'}.get(m.group(1), m.group(1))
+            parts.append(LAWEN[law] + ' ' + m.group(2))
+        elif part.strip():
+            parts.append(part.strip())
+    return '; '.join(parts)
+
+
+# ---------- criminal: SCRIPTS steps (Dhivehi cites "ގާނޫނު 58؛ ގަވާއިދު 9") ----------
+def refs_dv(cite):
+    out = []
+    for part in re.split(r'[؛;]\s*', cite or ''):
+        law = None
+        if part.startswith('ގާނޫނު'):
+            law = 'crpc'
+        elif part.startswith('ގަވާއިދު'):
+            law = 'reg'
+        if not law:
+            continue
+        for n in re.findall(r'(\d+)(?:[–-](\d+))?', part):
+            a, b = int(n[0]), int(n[1]) if n[1] else None
+            if b and b > a and b - a <= 12:
+                out += [[law, str(i)] for i in range(a, b + 1)]
+            else:
+                out.append([law, str(a)])
+    return out
+
+
+def from_script(key, stage, prefix):
+    sc = rules['SCRIPTS'][key]
+    return [{'id': '%s%d' % (prefix, i + 1), 'stage': stage, 'dv': s[0] + ': ' + s[1], 'en': '', 'cite': s[2],
+             'refs': refs_dv(s[2])} for i, s in enumerate(sc['steps'])]
+
+
+# ---------- orders: PROC checks, English with Dhivehi ----------
+MISSING = {
+    "The accused, the surety and any depositor sign their undertakings (Schedules 06-08)":
+        "ތުހުމަތުކުރެވޭ ފަރާތާއި، ޒާމިނާއި، ފައިސާ ޖަމާކުރާ ފަރާތް އެމީހެއްގެ އެއްބަސްވުމުގައި ސޮއިކުރުން (ޖަދުވަލު 06-08)",
+    "The order is sealed and signed by you; the original goes to the applicant (Reg. 49)":
+        "އަމުރުގައި ކޯޓުގެ ތައްގަނޑު ޖަހައި ފަނޑިޔާރު ސޮއިކުރުން؛ އަސްލު އެދުނު ފަރާތަށް (ގަވާއިދު 49)",
+    "He denied the charge or did not attend (s.107(ހ))":
+        "ދައުވާއަށް އިންކާރުކުރުން ނުވަތަ ހާޒިރުނުވުން (ގާނޫނު 107(ހ))",
+}
+ORDER_STAGES = {
+    'remand': ['app', 'app', 'hear', 'hear', 'hear', 'hear', 'decided', 'decided', 'decided', 'decided', 'decided'],
+    'bail': ['hear', 'hear', 'decided', 'decided', 'decided', 'decided'],
+    'review': ['app', 'app', 'hear', 'decided'],
+    'order': ['app', 'app', 'app', 'decided', 'decided', 'decided'],
+    'habeas': ['app', 'hear', 'hear', 'decided', 'decided'],
+    'property': ['app', 'hear', 'decided', 'decided', 'decided'],
+    'nocase': ['app', 'app', 'hear', 'decided', 'decided', 'decided'],
+    'ptm': ['app', 'app', 'app', 'hear', 'decided'],
+    'contempt': ['hear', 'hear', 'decided'],
+}
+ORD_APPEAL = {'id': 'ap1', 'stage': 'appeal', 'dv': 'އަމުރާމެދު ނުވަތަ ނިންމުމާމެދު އިސްތިއުނާފުކުރުމުގެ ހައްގާއި 10 ދުވަހުގެ މުއްދަތު ފަރާތްތަކަށް އެންގުން',
+              'en': 'The parties are told of the right of appeal and the 10-day period', 'cite': 'ގާނޫނު 198-3', 'refs': [['crpc', '198']]}
+
+
+def from_proc(key):
+    P = rules['PROC'][key]
+    out = []
+    for i, (txt, cite) in enumerate(P['checks']):
+        dv = DV.get(txt) or MISSING.get(txt)
+        if not dv:
+            raise SystemExit('no Dhivehi for: ' + txt)
+        out.append({'id': 'o%d' % (i + 1), 'stage': ORDER_STAGES[key][i], 'dv': dv, 'en': txt,
+                    'cite': cite_dv(cite), 'cite_en': cite_en(cite), 'refs': refs_of(cite)})
+    return out + [ORD_APPEAL]
+
+
+# ---------- civil: Civil Procedure Act 32/2021 ----------
+def C(i, stage, dv, en, spec):
+    return {'id': i, 'stage': stage, 'dv': dv, 'en': en, 'cite': cite_dv(spec), 'cite_en': cite_en(spec), 'refs': refs_of(spec)}
+
+
+CIV_FILED = [
+    C('f1', 'filed', 'ދައުވާ ފޯމުގައި ހިމަނަންޖެހޭ ތަފްސީލުތައް ހިމެނިފައިވޭތޯ ބެލުން (ފައިސާގެ ދައުވާއެއްނަމަ ފައިސާގެ ތަފްސީލު)', 'The claim form has the required particulars (money claims: the sums)', 'cpa 91, 92'),
+    C('f2', 'filed', 'ދައުވާކުރާ ފަރާތުން ފުރިހަމަކުރަންޖެހޭ ކަންކަން ފުރިހަމަވެފައިވޭތޯ ބެލުން', 'The claimant has done what the claimant must', 'cpa 93'),
+    C('f3', 'filed', 'ދައުވާ ހުށަހެޅުމުގެ މުއްދަތު ހަމަވެފައި ނުވޭތޯ ބެލުން', 'The claim is within the limitation period', 'cpa 59, 60'),
+    C('f4', 'filed', 'ޚަސްމަކަށް ވެވޭ ހައިސިއްޔަތާއި ދައުވާ އުފުލުމުގެ މަސްލަހަތު', 'Standing to sue and an interest in the claim', 'cpa 75, 76'),
+    C('f5', 'filed', 'ދައުވާ ހުށަހެޅުމުން ކޯޓުން ފުރިހަމަކުރަންޖެހޭ އިޖުރާއަތު', 'The court\'s own steps on filing', 'cpa 99'),
+]
+CIV_SERVED = [
+    C('s1', 'served', 'ދައުވާ ލިބޭ ފަރާތަށް ދައުވާ ރައްދުކުރުން', 'The claim is served on the defendant', 'cpa 100'),
+    C('s2', 'served', 'ދައުވާ ފޯމާއެކު ފޮނުވަންޖެހޭ ލިޔެކިޔުން ފޮނުވިކަން', 'The papers that go with the claim form were sent', 'cpa 101'),
+    C('s3', 'served', 'ދައުވާ ފޯމާ ހަވާލުވިކަން އަންގައިދޭ ލިޔުން ލިބި، ދައުވާކުރާ ފަރާތަށް އެންގުން', 'The acknowledgment of service is in and the claimant told', 'cpa 106, 107, 109'),
+]
+CIV_REPLY = [
+    C('r1', 'reply', 'ރައްދުދޭންޖެހޭ މުއްދަތާއި ލިބުނު ރައްދު ރެކޯޑުކުރުން', 'The time to reply and the reply received are recorded', 'cpa 102, 103'),
+    C('r2', 'reply', 'ދައުވާއަށް އެއްބަސްވިތޯ ނުވަތަ ދިފާއު ހުށަހެޅިތޯ ބެލުން', 'Whether the claim is admitted or defended', 'cpa 104, 105'),
+    C('r3', 'reply', 'ދިފާއުގެ މުއްދަތާއި ދިފާއުގައި ހިމަނަންޖެހޭ ކަންކަން', 'The defence: its period and contents', 'cpa 139, 142'),
+    C('r4', 'reply', 'ރައްދު ދައުވާއެއް ނުވަތަ އިތުރު ދައުވާއެއް ހުށަހެޅިފައިވޭތޯ ބެލުން', 'Any counterclaim or additional claim', 'cpa 145, 154, 155, 156, 157'),
+    C('r5', 'reply', 'ދިފާއުގެ ރައްދުގައި ޖަވާބު', 'The reply to the defence', 'cpa 146, 147'),
+    C('r6', 'reply', 'ރައްދު ނުދީފިނަމަ ނުވަތަ ދިފާއު ހުށަނާޅައިފިނަމަ، ކުރިއަށް ގެންދާނެ ގޮތް', 'If no reply or no defence: how the case goes on', 'cpa 111, 141, 150'),
+]
+CIV_HEAR = [
+    C('h1', 'hear', 'އިބްތިދާއީ އަޑުއެހުން', 'The preliminary hearing', 'cpa 185'),
+    C('h2', 'hear', 'ކޯޓުން ބޭރުގައި ނުވަތަ ކޯޓު މަރުހަލާގައި މައްސަލަ ހައްލުކުރުމަށް އެދޭތޯ ބެލުން', 'Whether the parties want to settle in or out of court', 'cpa 186, 187, 188'),
+    C('h3', 'hear', 'ޓްރެކް ކަނޑައެޅުމާއި ނޯޓިސް', 'The track is allocated and notice given', 'cpa 181, 182, 183'),
+]
+CIV_TRACK = {
+    'small': [C('h4', 'hear', 'ކުދި މައްސަލަތަކުގެ ޓްރެކް: ޝަރީއަތަށް ތައްޔާރުވުމާއި ޚަސްމުންނަށް އިރުޝާދު', 'Small claims: preparation and directions', 'cpa 178, 208, 209')],
+    'fast': [C('h4', 'hear', 'އަވަސްނިޔާގެ ޓްރެކް: އިރުޝާދާއި ޝަރީއަތުގެ ކުރީގެ ތާވަލު', 'Fast track: directions and the pre-trial timetable', 'cpa 179, 216, 217'),
+             C('h5', 'hear', 'ޝަރީއަތުގެ ކުރީގެ މަރުހަލާގެ ޗެކްލިސްޓު', 'The pre-trial checklist', 'cpa 221, 222')],
+    'multi': [C('h4', 'hear', 'ބޮޑެތި މައްސަލަތަކުގެ ޓްރެކް: މައްސަލަ ތަރުތީބުކުރުމުގެ ބައްދަލުވުން', 'Multi-track: case management conference', 'cpa 180, 226, 227'),
+              C('h5', 'hear', 'ޝަރީއަތުގެ ކުރީގެ ތާވަލާއި ޗެކްލިސްޓު', 'Pre-trial timetable and checklist', 'cpa 228, 230'),
+              C('h6', 'hear', 'ޝަރީއަތުގެ ކުރީގެ މަރުހަލާގެ މުރާޖައާއާއި ޝަރީއަތުގެ ތާވަލު', 'Pre-trial review and trial timetable', 'cpa 231, 232')],
+}
+CIV_EVID = [
+    C('e1', 'evid', 'ހެކި ހާމަކުރުމާއި ހެއްކާ ގުޅޭ ނިންމުން', 'Disclosure and rulings on evidence', 'cpa 201'),
+    C('e2', 'evid', 'ހެކިބަސް ނެގުން', 'Witness evidence taken', 'cpa 202'),
+    C('e3', 'evid', 'ފަހު ބަޔާނާއި ޝަރީއަތުގެ އަޑުއެހުންތައް ނިންމާލުން', 'Closing statements and the close of hearings', 'cpa 203'),
+]
+CIV_JUDG = [
+    C('j1', 'judg', 'ކޮންމެ ކަމަކާމެދު ނިންމާ ނިންމުން ބަޔާންކުރުން', 'Every issue decided and stated', 'cpa 265'),
+    C('j2', 'judg', 'ހުކުމެއްގައި ފުރިހަމަވާންޖެހޭ މައިގަނޑު ކަންކަން (ފައިސާ ދައްކަން ކަނޑައަޅާނަމަ 262)', 'What every judgment must contain (money: s.262)', 'cpa 261, 262'),
+    C('j3', 'judg', 'ޝަރީއަތުގެ ޚަރަދު', 'Costs', 'cpa 270, 272'),
+    C('j4', 'judg', 'ހުކުމް އިއްވުން', 'Judgment delivered', 'cpa 260'),
+    C('j5', 'judg', 'ޝަރީއަތް ނިމުނު ގޮތުގެ ރިޕޯޓު', 'The report of how the trial ended', 'cpa 269'),
+]
+CIV_APPEAL = [
+    C('a1', 'appeal', 'އިސްތިއުނާފުކުރުމުގެ އިޖުރާއަތު ބަޔާންކޮށްދިނުން', 'The appeal procedure explained', 'cpa 268'),
+    C('a2', 'appeal', 'ހައިކޯޓަށް އިސްތިއުނާފުކުރުމުގެ މުއްދަތު', 'The period to appeal to the High Court', 'cpa 283'),
+    C('a3', 'appeal', 'ހުކުމް ތަންފީޒުކޮށް ނިންމަންޖެހޭ ތާރީހު', 'The date by which the judgment must be carried out', 'cpa 264'),
+]
+CIV_DEFAULT_REPLY = [
+    C('d1', 'reply', 'ގައިރު ހާޒިރުގައި ހުކުމްކޮށްދިނުމަށް އެދި ހުށަހެޅުން (ހުށަނޭޅޭނެ ހާލަތްތައް ބެލުން)', 'Application for judgment in default (and when it is barred)', 'cpa 113, 114'),
+    C('d2', 'reply', 'ގައިރު ހާޒިރުގައި ހުކުމްކުރުމުގެ ޝަރުތުތަކާއި ހުކުމް ނުކުރެވޭނެ ހާލަތްތައް', 'Conditions for default judgment and when it may not be given', 'cpa 115, 116'),
+    C('d3', 'reply', 'ހުށަހަޅާއިރު ފުރިހަމަކުރަންޖެހޭ ކަންކަމާއި އިޖުރާއަތު', 'What the application needs and the procedure', 'cpa 117, 118'),
+]
+CIV_ADMIT_REPLY = [
+    C('m1', 'reply', 'ދައުވާއަށް އެއްބަސްވުމާއި އެއްބަސްވުމުގެ މުއްދަތު', 'Admission of the claim and its period', 'cpa 125, 126'),
+    C('m2', 'reply', 'ހުކުމްކޮށްދިނުމަށް ކޯޓުގައި އެދުން', 'Request for judgment on the admission', 'cpa 127, 128, 129'),
+    C('m3', 'reply', 'އެއްބަސްނުވާ ބައިތައް ޝަރީއަތަށް ފޮނުވުން', 'The parts not admitted go to trial', 'cpa 132'),
+    C('m4', 'reply', 'ފައިސާ ދައްކާނެ ގޮތާއި ވަގުތު ކަނޑައެޅުން', 'How and when the money is to be paid', 'cpa 133, 134, 135'),
+]
+CIV_SUMMARY = [
+    C('y1', 'hear', 'ޝަރީއަތް ހިންގުމަކާ ނުލައި މައްސަލަ ނިންމޭނެ ހާލަތެއްތޯ ބެލުން', 'Whether the case can be decided without a trial', 'cpa 164'),
+    C('y2', 'hear', 'އިޖުރާއަތާއި ހުށަހަޅާ ހެކި', 'The procedure and the evidence filed', 'cpa 165, 166'),
+    C('y3', 'judg', 'ކޯޓުގެ ނިންމުމާއި ސަބަބު', 'The court\'s decision and reasons', 'cpa 167'),
+]
+
+# ---------- orders under the Civil Procedure Act ----------
+CIVORD = [
+    C('c1', 'app', 'ކޯޓު އަމުރަށް އެދޭ ފޯމު ފުރިހަމަވެފައިވޭތޯ ބެލުން', 'The application form is complete', 'cpa 235, 236'),
+    C('c2', 'app', 'އަމުރަށް އެދޭ ފޯމު ރައްދުކުރުން', 'The application is served', 'cpa 237'),
+    C('c3', 'hear', 'އަޑުއެހުމަކާ ނުލައި ނިންމާނަމަ ނުވަތަ ގައިރު ހާޒިރުގައި ކުރިއަށް ގެންދާނަމަ، އެކަމުގެ ސަބަބު', 'If decided without a hearing or in absence: why', 'cpa 238, 239'),
+    C('c4', 'hear', 'ވަގުތީ އަމުރަކަށް އެދޭނަމަ، އެދެވޭނެ ވަގުތާއި ގޮތް', 'Interim orders: when and how they are sought', 'cpa 242, 243, 244'),
+    C('c5', 'decided', 'އަމުރާމެދު ނިންމުމާއި ސަބަބު (އަސާސެއް ނެތް ހުށަހެޅުމެއްނަމަ 241)', 'The decision and reasons (no basis: s.241)', 'cpa 240, 241'),
+    C('c6', 'appeal', 'އިސްތިއުނާފުގެ ހައްގާއި މުއްދަތު އެންގުން', 'Right of appeal and period told', 'cpa 268, 283'),
+]
+
+# ---------- family: Family Act 4/2000, Child Rights Protection Act 19/2019 (drafts) ----------
+def F(i, stage, dv, en, spec):
+    x = C(i, stage, dv, en, spec); x['unrev'] = True; return x
+
+
+FAM_MAINT_CUSTODY = [
+    F('x1', 'hear', 'ދަރިންގެ ޚަރަދާއި އަނބިމީހާގެ ޚަރަދާ ބެހޭ ގޮތް ކަނޑައެޅުން (ވަރިކުރުމުގެ ހުއްދަ ދިނުމުގެ ކުރިން)', 'Maintenance of the wife and children settled before the divorce is granted', 'fam 35, 36'),
+    F('x2', 'hear', 'ވަގުތީ ގޮތުން ޚަރަދު ދޭނެ ގޮތެއް ކަނޑައަޅަން ޖެހޭތޯ ބެލުން', 'Whether interim maintenance is needed', 'fam 37'),
+    F('x3', 'hear', 'ކުދިންގެ ހަޟާނަތު ހަވާލުކުރުން (ކުއްޖާގެ މަސްލަހަތަށް)', 'Custody of the children, in their best interests', 'fam 40; crp 8'),
+    F('x4', 'hear', 'ކާވެނީގެ މުއްދަތުގައި ގުޅިގެން ހާސިލުކުރި މުދާ ބެހުމަށް އެދިފައިވާނަމަ، ބަހާނެ ގޮތް', 'If asked: fair division of property acquired during the marriage', 'fam 32'),
+]
+FAM_APPEAL = [F('p1', 'appeal', 'އިސްތިއުނާފުގެ ހައްގާއި މުއްދަތު ފަރާތްތަކަށް އެންގުން', 'Parties told of the right of appeal and its period', 'cpa 268, 283')]
+FAM = {
+    'fam-talaq': [
+        F('t1', 'filed', 'ފިރިމީހާ ވަރިކުރުމަށް ހުށަހެޅުމުގައި ގަވާއިދުގައިވާ މައުލޫމާތު ހިމެނިފައިވޭތޯ ބެލުން', 'The husband\'s application has the information the regulation requires', 'fam 23'),
+        F('t2', 'served', 'ދެމަފިރިން ކޯޓަށް ހާޒިރުކުރުން', 'Both spouses brought before the court', 'fam 23'),
+        F('t3', 'recon', 'އަނބިމީހާ ކާވެނީގައި ދެމިހުންނަން ބޭނުންވޭތޯ އެހުން؛ ބޭނުންނަމަ ސުލްހަކުރުމަށް ފޮނުވުން', 'Ask whether the wife wishes to stay married; if so, refer for reconciliation', 'fam 23'),
+        F('t4', 'recon', 'ސުލްހަ ކުރުމުގެ މަސައްކަތް: ދެމަފިރިންނާއި ތިމާގެ މީހުންގެ ތެރެއިން މައުލޫމާތު ލިބިފައިވާ ބައެއް ހާޒިރުގައި', 'Reconciliation with relatives who know the matter present', 'fam 25'),
+        F('t5', 'recon', 'ސުލްހަ ވިކަން ނުވަތަ ނުވިކަން އާއިލީ މައްސަލަތައް ހައްލުކުރާ ބައިން އެންގުން', 'The family section reports whether reconciliation succeeded', 'fam 23, 25'),
+        *FAM_MAINT_CUSTODY,
+        F('t6', 'judg', 'ވަރިކުރުމުގެ ހުއްދަ ދިނުމާމެދު ނިންމުމާއި ސަބަބު', 'The decision on permission to divorce, with reasons', 'fam 23'),
+        *FAM_APPEAL,
+    ],
+    'fam-wife': [
+        F('w1', 'filed', 'އަނބިމީހާ ވަރިވުމަށް އެދެނީ 24(ހ) ގައިވާ ސަބަބުތަކުން ކޮން ސަބަބަކަށްތޯ ބެލުން', 'Which ground under s.24(ހ) the wife relies on', 'fam 24'),
+        F('w2', 'served', 'ދެމަފިރިން ކޯޓަށް ހާޒިރުކުރުން', 'Both spouses brought before the court', 'fam 24'),
+        F('w3', 'recon', 'ސުލްހަކުރުމަށް ފޮނުވުމާއި ސުލްހަ ވިކަން ނުވަތަ ނުވިކަން އެންގުން', 'Referral for reconciliation and its result', 'fam 24, 25'),
+        F('w4', 'hear', 'ސަބަބު ސާބިތުވޭތޯ ހެކި ބެލުން', 'Evidence of the ground', 'fam 24'),
+        *FAM_MAINT_CUSTODY,
+        F('w5', 'judg', 'ވަރިކޮށްދިނުމާމެދު ނިންމުމާއި ސަބަބު', 'The decision on the divorce, with reasons', 'fam 24'),
+        *FAM_APPEAL,
+    ],
+    'fam-khul': [
+        F('k1', 'filed', 'އަނބިމީހާ ފިރިމީހާއަށް ދޭ އެއްޗާއި ހުށަހެޅުމުގެ މައުލޫމާތު', 'What the wife gives and the application details', 'fam 27'),
+        F('k2', 'hear', 'ފިރިމީހާއާއި އަނބިމީހާ ޚުލްއު ވަރިއަށް އެއްބަސްވިކަން ކަށަވަރުކުރުން', 'Both spouses\' agreement to khul\' confirmed', 'fam 27'),
+        *FAM_MAINT_CUSTODY,
+        F('k3', 'judg', 'ޚުލްއު ވަރިކޮށްދިނުމާމެދު ނިންމުން', 'The decision on khul\'', 'fam 27'),
+        *FAM_APPEAL,
+    ],
+    'fam-fasakh': [
+        F('z1', 'filed', 'ކާވެނި ފަސްޚުކުރަން އެދެނީ 28 ވަނަ މާއްދާގެ ކޮން ސަބަބަކަށްތޯ ބެލުން', 'Which ground under s.28 is relied on', 'fam 28'),
+        F('z2', 'filed', 'ސުލްހައަށް ނުފޮނުވާ (28 ވަނަ މާއްދާ)', 'Not referred for reconciliation (s.28)', 'fam 28'),
+        F('z3', 'served', 'ފިރިމީހާއަށް އެންގުމާއި ހާޒިރުކުރުން، ނުވަތަ ވީތަނެއް ނޭނގޭކަން ސާބިތުކުރުން', 'The husband notified and summoned, or his whereabouts shown unknown', 'fam 28'),
+        F('z4', 'hear', 'ސަބަބު ސާބިތުވޭތޯ ހެކި ބެލުން (ޚަރަދުގެ ސަބަބުން ނަމަ ކުރިން ދެފަހަރު ހުށަހެޅިކަން)', 'Proof of the ground (maintenance ground: the two earlier claims)', 'fam 28'),
+        *FAM_MAINT_CUSTODY,
+        F('z5', 'judg', 'ކާވެނި ފަސްޚުކުރުމާމެދު ނިންމުމާއި ސަބަބު', 'The decision on fasakh, with reasons', 'fam 28'),
+        *FAM_APPEAL,
+    ],
+    'fam-custody': [
+        F('u1', 'filed', 'ކުއްޖާގެ ނުވަތަ ކުދިންގެ މައުލޫމާތާއި އުމުރު', 'The child or children and their ages', 'fam 40, 44'),
+        F('u2', 'served', 'މައިންބަފައިން ނުވަތަ ހަޟާނަތަށް އެދޭ ފަރާތްތައް ހާޒިރުކުރުން', 'Parents or other claimants to custody summoned', 'fam 40'),
+        F('u3', 'hear', 'ހަޟާނަތުގެ އިސްކަމުގެ ތަރުތީބު', 'The order of priority for custody', 'fam 40'),
+        F('u4', 'hear', 'ހަޟާނަތު ހަވާލުކުރެވޭ މީހާގެ ޝަރުތުތައް', 'The conditions the custodian must meet', 'fam 41'),
+        F('u5', 'hear', 'ހަޟާނަތުގެ ހައްގު ގެއްލޭ ސަބަބެއް އެބަހުރިތޯ', 'Any ground on which custody is lost', 'fam 42'),
+        F('u6', 'hear', 'ކުއްޖާގެ ރައުޔު އެހުން (ރައުޔު އުފައްދާ އުމުރުގައިނަމަ)', 'The child\'s views heard, where able to form them', 'crp 9'),
+        F('u7', 'hear', 'ކުއްޖާގެ މަސްލަހަތު ވަޒަންކުރުން (8(ށ) ގެ 1-7)', 'The best-interest factors weighed (s.8(ށ)(1)-(7))', 'crp 8'),
+        F('u8', 'judg', 'ހަޟާނަތު ހަވާލުކުރުމާއި ޝަރުތުތަކާއި ބައްދަލުކުރުމުގެ ގޮތް', 'Custody granted, its conditions and access', 'fam 40, 45; crp 24'),
+        F('u9', 'judg', 'ރާއްޖެއިން ބޭރަށް ކުއްޖާ ގެންދިއުމާ ބެހޭ ގޮތް (ބޭނުންނަމަ)', 'Taking the child abroad, if it arises', 'fam 46'),
+        *FAM_APPEAL,
+    ],
+    'fam-maint': [
+        F('n1', 'filed', 'ޚަރަދަށް އެދޭ ފަރާތާއި ޚަރަދު ހައްގުވާ ފަރާތްތައް', 'Who claims and who is owed maintenance', 'fam 35'),
+        F('n2', 'served', 'ޚަރަދު ދޭންޖެހޭ ފަރާތް ހާޒިރުކުރުން', 'The person liable summoned', 'fam 35'),
+        F('n3', 'hear', 'ވަގުތީ ގޮތުން ޚަރަދު ދޭނެ ގޮތެއް ކަނޑައަޅަން ޖެހޭތޯ', 'Whether interim maintenance is needed', 'fam 37'),
+        F('n4', 'hear', 'ޚަރަދުގެ މިންވަރާއި މުއްދަތު ގަވާއިދާ އެއްގޮތަށް ކަނޑައެޅުން', 'Amount and period set under the regulation', 'fam 36'),
+        F('n5', 'judg', 'ޚަރަދު ދިނުމަށް އެންގުމާއި ދޭނެ ގޮތް', 'The order to pay and how it is paid', 'fam 35, 39'),
+        *FAM_APPEAL,
+    ],
+    'fam-marriage': [
+        F('g1', 'filed', 'ވަލީވެރިޔާގެ ވަލީ ނުލިބެނީ 9(ށ) ގެ ކޮން ސަބަބަކަށްތޯ ބެލުން', 'Which ground under s.9(ށ) the wali\'s consent is not available', 'fam 9'),
+        F('g2', 'filed', 'ކާވެނިކުރާ ދެމީހުންގެ ރުހުމާއި އުމުރު', 'Both parties\' consent and age', 'fam 4, 9'),
+        F('g3', 'hear', 'ސަބަބު ކޯޓަށް ސާބިތުވުން', 'The ground proved to the court', 'fam 9'),
+        F('g4', 'judg', 'ހާކިމުގެ ވަލީ ދިނުމާމެދު ނިންމުން', 'The decision on the hakim\'s wali', 'fam 9'),
+        *FAM_APPEAL,
+    ],
+    'fam-paternity': [
+        F('q1', 'filed', 'ނަސަބު ސާބިތުކުރަން ނުވަތަ ނަފީކުރަން އެދޭ ސަބަބާއި މައުލޫމާތު', 'What is sought (to prove or deny paternity) and why', 'fam 54'),
+        F('q2', 'served', 'މައިންބަފައިން ހާޒިރުކުރުން', 'The parents summoned', 'fam 54'),
+        F('q3', 'hear', 'ދަރި ލެއްވުމުގެ އެންމެ ކުރު އަދި އެންމެ ދިގު މުއްދަތު', 'The shortest and longest periods of gestation', 'fam 52'),
+        F('q4', 'hear', 'ލިއާންކުރުމަށް އެދޭނަމަ، ޝަރުއީ ގޮތުގެ މަތިން', 'Li\'an, if sought, by the Shari\'a', 'fam 52'),
+        F('q5', 'judg', 'ނަސަބާމެދު ނިންމުމާއި ސަބަބު', 'The decision on paternity, with reasons', 'fam 52, 54'),
+        *FAM_APPEAL,
+    ],
+}
+
+# ---------- assemble ----------
+def stamp(track, checks):
+    """ids unique within the track"""
+    seen = set()
+    for c in checks:
+        if c['id'] in seen:
+            raise SystemExit('duplicate id %s in %s' % (c['id'], track))
+        seen.add(c['id'])
+    return checks
+
+
+TR = {}
+TR['crim-trial'] = {'g': 'crim', 'dv': 'ޖިނާއީ ދައުވާ · އިންކާރުކުރާ މައްސަލަ', 'en': 'Criminal trial · denied',
+                    'checks': from_script('charge', 'filed', 'f') + from_script('prelim', 'prelim', 'p') + from_script('s115', 'disc', 'd')
+                    + from_script('ptm', 'ptm', 'm') + from_script('trial', 'trial', 't') + from_script('judg', 'judg', 'j') + from_script('appeal', 'appeal', 'a')}
+TR['crim-adm'] = {'g': 'crim', 'dv': 'ޖިނާއީ ދައުވާ · އިއުތިރާފުވާ މައްސަލަ (އަވަސް ނިޔާ)', 'en': 'Criminal trial · admitted (expedited)',
+                  'checks': from_script('charge', 'filed', 'f') + from_script('prelim', 'prelim', 'p') + from_script('exp', 'trial', 'x')
+                  + from_script('judg', 'judg', 'j') + from_script('appeal', 'appeal', 'a')}
+for k in ORDER_STAGES:
+    P = rules['PROC'][k]
+    TR['ord-' + k] = {'g': 'ord', 'dv': DV.get(P['en']) or P['dv'], 'en': P['en'], 'checks': from_proc(k)}
+TR['ord-civorder'] = {'g': 'ord', 'dv': 'މަދަނީ ކޯޓު އަމުރު', 'en': 'Civil court order', 'checks': CIVORD}
+for t, dv, en in (('small', 'ކުދި މައްސަލަތަކުގެ ޓްރެކް', 'small claims'), ('fast', 'އަވަސްނިޔާގެ ޓްރެކް', 'fast track'), ('multi', 'ބޮޑެތި މައްސަލަތަކުގެ ޓްރެކް', 'multi-track')):
+    TR['civ-' + t] = {'g': 'civ', 'dv': 'މަދަނީ ދައުވާ · ' + dv, 'en': 'Civil claim · ' + en,
+                      'checks': CIV_FILED + CIV_SERVED + CIV_REPLY + CIV_HEAR + CIV_TRACK[t] + CIV_EVID + CIV_JUDG + CIV_APPEAL}
+TR['civ-default'] = {'g': 'civ', 'dv': 'މަދަނީ ދައުވާ · ގައިރު ހާޒިރުގައި ހުކުމް', 'en': 'Civil claim · judgment in default',
+                     'checks': CIV_FILED + CIV_SERVED + CIV_DEFAULT_REPLY + CIV_JUDG + CIV_APPEAL}
+TR['civ-admit'] = {'g': 'civ', 'dv': 'މަދަނީ ދައުވާ · ދައުވާއަށް އެއްބަސްވުން', 'en': 'Civil claim · admitted',
+                   'checks': CIV_FILED + CIV_SERVED + CIV_ADMIT_REPLY + CIV_JUDG + CIV_APPEAL}
+TR['civ-summary'] = {'g': 'civ', 'dv': 'މަދަނީ ދައުވާ · ޝަރީއަތް ނުހިންގާ ނިންމުން', 'en': 'Civil claim · decided without trial',
+                     'checks': CIV_FILED + CIV_SERVED + CIV_REPLY + CIV_SUMMARY + CIV_JUDG + CIV_APPEAL}
+FAMDV = {'fam-talaq': ('ވަރިކުރުން · ފިރިމީހާ ހުށަހަޅާ (23)', 'Divorce · husband\'s application (s.23)'),
+         'fam-wife': ('ވަރިވުން · އަނބިމީހާ ހުށަހަޅާ (24)', 'Divorce · wife\'s application (s.24)'),
+         'fam-khul': ('ޚުލްއު ވަރި (27)', 'Khul\' (s.27)'),
+         'fam-fasakh': ('ކާވެނި ފަސްޚުކުރުން (28)', 'Fasakh (s.28)'),
+         'fam-custody': ('ހަޟާނަތާއި ބައްދަލުކުރުން', 'Custody and access'),
+         'fam-maint': ('ޚަރަދު (ނަފަގާ)', 'Maintenance (nafaqa)'),
+         'fam-marriage': ('ކާވެނި · ހާކިމުގެ ވަލީ (9)', 'Marriage · hakim\'s wali (s.9)'),
+         'fam-paternity': ('ނަސަބު', 'Paternity')}
+for k, checks in FAM.items():
+    TR[k] = {'g': 'fam', 'dv': FAMDV[k][0], 'en': FAMDV[k][1], 'unrev': True, 'checks': checks}
+
+for k, t in TR.items():
+    stamp(k, t['checks'])
+
+# which tracks each case type may use; the first is the default
+TYPE_TRACKS = {
+    'trial': ['crim-trial', 'crim-adm'],
+    'remand': ['ord-remand'], 'bail': ['ord-bail'], 'review': ['ord-review'], 'order': ['ord-order'], 'habeas': ['ord-habeas'],
+    'property': ['ord-property'], 'nocase': ['ord-nocase'], 'ptm': ['ord-ptm'], 'contempt': ['ord-contempt'], 'civorder': ['ord-civorder'],
+    'civil': ['civ-fast', 'civ-small', 'civ-multi', 'civ-default', 'civ-admit', 'civ-summary'],
+    'inherit': ['civ-fast', 'civ-small', 'civ-multi', 'civ-default', 'civ-admit', 'civ-summary'],
+    'divorce': ['fam-talaq', 'fam-wife', 'fam-khul', 'fam-fasakh'],
+    'custody': ['fam-custody'], 'maint': ['fam-maint'], 'marriage': ['fam-marriage'], 'paternity': ['fam-paternity'],
+}
+out = {'version': 1, 'tracks': TR, 'types': TYPE_TRACKS}
+with open(os.path.join(app, 'proc.json'), 'w', encoding='utf-8') as f:
+    json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
+print({k: len(v['checks']) for k, v in TR.items()})

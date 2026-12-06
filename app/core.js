@@ -40,7 +40,7 @@ function isOff(x){ const w=x.getDay(); if(w===5||w===6) return true; const k=iso
 function offName(x){ const k=isoD(x), S=Store.settings||{}; const h=(S.holidays||[]).find(h=>h.d===k); if(h) return h.n; const c=(S.closures||[]).find(c=>c.from<=k&&k<=(c.to||c.from)); return c?c.n||"ކޯޓު ބަންދު":""; }
 function addWD(d,n){ let x=new Date(d),k=0; while(k<n){ x=addD(x,1); if(!isOff(x)) k++; } return x; }
 const today0=()=>{ const t=new Date(); t.setHours(0,0,0,0); return t; };
-const dayDiff=(a,b)=>Math.round((D(a).setHours(0,0,0,0)-D(b).setHours(0,0,0,0))/864e5);
+const dayDiff=(a,b)=>Math.round((new Date(D(a)).setHours(0,0,0,0)-new Date(D(b)).setHours(0,0,0,0))/864e5); /* copies: the dates passed in stay as they are */
 function whenTxt(due){ const now=new Date(), d=D(due); const dd=dayDiff(d,now);
   if(d<now){ const od=dayDiff(now,d); return od>=1? od+" ދުވަސް ފަހަނައަޅާފައި":"މުއްދަތު ފަހަނައަޅާފައި"; }
   if(dd===0) return "މިއަދު "+fT(d); if(dd===1) return "މާދަމާ"; return dd+" ދުވަހުން"; }

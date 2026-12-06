@@ -87,7 +87,7 @@ function officeTasks(c){
   const A=(key,title,due,cite)=>{ if(due&&!isNaN(due)) out.push({key,title,due:isoDT(due),cite:cite||"",done:!!done[key],office:true}); };
   if(!(c.hearings||[]).length) A("t_first",t("ފުރަތަމަ އަޑުއެހުން ތާވަލުކުރުން","Schedule the first hearing"),addWD(created,5));
   if(c.type==="trial"&&!x.papersServed) A("t_serve",t("ދައުވާގެ ލިޔެކިޔުން ދައުވާ ލިބޭ ފަރާތަށް ދިނުން","Hand over the case documents to the accused"),addWD(created,5));
-  if((c.group==="civ"||c.group==="fam")&&!x.servedOn) A("t_serve",t("ދައުވާ ދައުވާލިބޭ ފަރާތަށް ރައްދުކުރުން","Serve the claim on the respondent"),addWD(created,5));
+  if((c.group==="civ"||c.group==="fam")&&c.type!=="marriage"&&!x.servedOn) A("t_serve",t("ދައުވާ ދައުވާލިބޭ ފަރާތަށް ރައްދުކުރުން","Serve the claim on the respondent"),addWD(created,5));
   (c.hearings||[]).filter(y=>y.status==="held"&&!(y.minutes||"").trim()).forEach(y=>A("t_min_"+y.id,t("މަހުޒަރު ލިޔުން: ","Write the minutes: ")+fD(y.at),addWD(D(y.at),2)));
   (c.apps||[]).filter(a=>a.status==="pend").forEach(a=>A("t_app_"+a.id,t("ހުށަހެޅުމާމެދު ގޮތެއް ނިންމުން: ","Decide the application: ")+kName(AKIND,a.kind),addWD(D(a.filedAt)||created,5)));
   if(x.judgedAt&&!(c.docs||[]).some(d=>d.sec==="judg"&&d.status==="final")) A("t_copy",t("ހުކުމުގެ ކޮޕީ ފަރާތްތަކަށް ދިނުން","Give the parties a copy of the judgment"),addWD(D(x.judgedAt),2));
@@ -104,7 +104,7 @@ function detainees(){
   const L=[];
   Store.cases.filter(c=>c.status!=="closed").forEach(c=>{
     partiesOf(c,"b").filter(p=>p.custody).forEach(p=>L.push({c,p,until:p.custodyUntil||remandEnd(c)}));
-    if(c.type==="remand"&&!partiesOf(c,"b").some(p=>p.custody)){ const e=remandEnd(c); if(e) L.push({c,p:partiesOf(c,"b")[0]||{name:c.partyB||c.title},until:e}); }
+    if(c.type==="remand"&&!partiesOf(c,"b").some(p=>p.custody)){ const x=c.dates||{}; const e=remandEnd(c)||(x.arrestedAt&&!x.orderAt? isoDT(addH(D(x.arrestedAt),24)):""); /* arrested, not yet before the court: held until the 24 hours run out */ if(e) L.push({c,p:partiesOf(c,"b")[0]||{name:c.partyB||c.title},until:e}); }
   });
   return L.sort((a,b)=>(a.until?D(a.until):9e15)-(b.until?D(b.until):9e15));
 }
@@ -395,7 +395,12 @@ function orderForm(c,o,pre){
   const box=h("div",{style:"display:flex;flex-direction:column;gap:12px"});
   const prev=h("div",{class:"ordprev"});
   const redraw=()=>{ prev.innerHTML=orderHTML(c,q); };
-  const draw=()=>{ const TT=T(); (TT.f||[]).forEach(([k,,,def])=>{ if(q.fields[k]==null&&def!=null) q.fields[k]=def; });
+  /* the next hearing on the calendar fills the date and the sitting, when the order asks for them */
+  const nh=(c.hearings||[]).filter(x=>x.status==="sched"&&D(x.at)>=new Date()).sort((a,b)=>D(a.at)-D(b.at))[0];
+  const draw=()=>{ const TT=T(); const ks=(TT.f||[]).map(f=>f[0]);
+    if(nh&&ks.includes("appearAt")&&q.fields.appearAt==null) q.fields.appearAt=nh.at;
+    if(nh&&ks.includes("hearing")&&q.fields.hearing==null) q.fields.hearing=DVU((HK[nh.kind]||[t("ޝަރީއަތުގެ މަޖިލިސް","Hearing")])[0]);
+    (TT.f||[]).forEach(([k,,,def])=>{ if(q.fields[k]==null&&def!=null) q.fields[k]=def; });
     R(box,h("div",{class:"fgrid"},
         fld(t("އަމުރު","Order"),sel(q.tpl,Object.keys(ORDER_TPL).map(k=>[k,t(ORDER_TPL[k].dv,ORDER_TPL[k].en)]),v=>{ q.tpl=v; draw(); })),
         fld(t("އަމުރު ނަންބަރު (ICMS)","Order no. (ICMS)"),inp(q.no,v=>{ q.no=v; redraw(); },{dir:"ltr",placeholder:"CO/…"})),

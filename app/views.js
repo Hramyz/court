@@ -354,15 +354,15 @@ async function runHearing(caseId,hid){
   const adjWhy=inp(x.adjWhy,v=>x.adjWhy=v,{placeholder:t("ފަސްކުރިނަމަ، ފަސްކުރި ސަބަބު","If adjourned, why")});
   const steps=sc? h("ol",{class:"steps"},(sc.steps||[]).map((s,i)=>{ const cb=h("input",{type:"checkbox",checked:!!x.checks[i]}); cb.onchange=()=>x.checks[i]=cb.checked; return h("li",null,h("label",null,cb,h("span",null,h("b",null,s[0]+". "),s[1],s[2]?h("span",{class:"cite"}," ("+s[2]+")"):null))); })):h("div",{class:"mut"},t("މި އަޑުއެހުމަށް ތައްޔާރުކުރެވިފައިވާ ތަރުތީބެއް ނެތެވެ.","No script for this hearing."));
   const qa=sc&&sc.qa? h("details",{class:"art"},h("summary",null,h("b",null,sc.qa.q)),h("p",null,sc.qa.a),h("ul",null,sc.qa.items.map(([tx,ci])=>h("li",null,tx,h("span",{class:"cite"}," ("+ci+")"))))):null;
-  const quick=[];
-  const Q=(label,fn)=>quick.push(h("button",{class:"btn sm",type:"button",onclick:async()=>{ await fn(); await saveCase(c); toast(t("ރެކޯޑުކުރެވިއްޖެ.","Recorded.")); }},label));
+  const quick=[]; let nextStage=null; /* what was recorded moves the case on once the hearing is saved, through the usual checks */
+  const Q=(label,fn,to)=>quick.push(h("button",{class:"btn sm",type:"button",onclick:async()=>{ await fn(); if(to) nextStage=to; await saveCase(c); toast(t("ރެކޯޑުކުރެވިއްޖެ.","Recorded.")); }},label));
   if(c.type==="trial"&&x.kind==="prelim"){ Q("ކުށަށް އިއުތިރާފުވި",()=>{ c.dates.prelimAt=x.at; c.dates.prelimConfessed=true; c.timeline.push({at:x.at,text:"އިބްތިދާއީ އަޑުއެހުމުގައި ކުށަށް އިއުތިރާފުވި"}); }); Q("ދައުވާއަށް އިންކާރުކުރި",()=>{ c.dates.prelimAt=x.at; c.dates.prelimConfessed=false; c.timeline.push({at:x.at,text:"އިބްތިދާއީ އަޑުއެހުމުގައި ދައުވާއަށް އިންކާރުކުރި"}); }); }
   if(c.type==="trial"&&(x.kind==="closing"||x.kind==="trial")) Q("ޝަރީއަތުގެ އަޑުއެހުން ނިމުނީ",()=>{ c.dates.closedAt=isoD(D(x.at)); c.timeline.push({at:x.at,text:"ޝަރީއަތުގެ އަޑުއެހުން ނިމުނީ (151 ވަނަ މާއްދާ)"}); });
-  if(c.type==="trial"&&x.kind==="judg") Q("ހުކުމް އިއްވީ",()=>{ c.dates.judgedAt=isoD(D(x.at)); c.timeline.push({at:x.at,text:"ހުކުމް އިއްވީ"}); });
-  if(c.group==="ord") Q("އަމުރު ނެރުނީ",()=>{ c.dates.orderAt=x.at; c.timeline.push({at:x.at,text:"އަމުރު ނެރުނީ"}); });
-  if(c.group==="fam"&&x.kind==="famfirst") Q("ސުލްހައަށް ފޮނުވީ",()=>{ c.dates.reconFrom=isoD(D(x.at)); c.timeline.push({at:x.at,text:"ސުލްހައަށް ފޮނުވީ"}); });
+  if(c.type==="trial"&&x.kind==="judg") Q("ހުކުމް އިއްވީ",()=>{ c.dates.judgedAt=isoD(D(x.at)); c.timeline.push({at:x.at,text:"ހުކުމް އިއްވީ"}); },"appeal");
+  if(c.group==="ord") Q("އަމުރު ނެރުނީ",()=>{ c.dates.orderAt=x.at; c.timeline.push({at:x.at,text:"އަމުރު ނެރުނީ"}); },"decided");
+  if(c.group==="fam"&&x.kind==="famfirst") Q("ސުލްހައަށް ފޮނުވީ",()=>{ c.dates.reconFrom=isoD(D(x.at)); c.timeline.push({at:x.at,text:"ސުލްހައަށް ފޮނުވީ"}); },"recon");
   if(c.group==="fam"&&x.kind==="famrecon") Q("ސުލްހައިގެ ނަތީޖާ ލިބުނީ",()=>{ c.dates.reconAt=isoD(D(x.at)); c.timeline.push({at:x.at,text:"ސުލްހައިގެ ނަތީޖާ ލިބުނީ"}); });
-  if((c.group==="fam"||c.group==="civ")&&/judg/.test(x.kind)) Q("ނިންމީ",()=>{ c.dates.judgedAt=isoD(D(x.at)); c.timeline.push({at:x.at,text:"ހުކުމް / ނިންމުން އިއްވީ"}); });
+  if((c.group==="fam"||c.group==="civ")&&/judg/.test(x.kind)) Q("ނިންމީ",()=>{ c.dates.judgedAt=isoD(D(x.at)); c.timeline.push({at:x.at,text:"ހުކުމް / ނިންމުން އިއްވީ"}); },"appeal");
   const save=async(status)=>{ x.minutes=notes.value; x.outcome=outcome.value; x.adjWhy=adjWhy.value; if(status) x.status=status; const i=c.hearings.findIndex(y=>y.id===x.id); c.hearings[i]=x; if(status==="held") c.timeline.push({at:x.at,text:DVU((HK[x.kind]||[x.kind])[0])+" ބޭއްވީ"+(x.outcome?": "+x.outcome:"")}); if(status==="adj") c.timeline.push({at:x.at,text:DVU((HK[x.kind]||[x.kind])[0])+" ފަސްކުރީ"+(x.adjWhy?": "+x.adjWhy:"")}); await saveCase(c); };
   openModal(mhead(DVU(k[0])+": "+(c.title||c.partyB||""),c.no+" · "+fDT(x.at)),
     h("div",{class:"row"},
@@ -372,7 +372,7 @@ async function runHearing(caseId,hid){
         h("div",{class:"bar"},aiBtn(t("ނޯޓުން މަހުޒަރު ލިޔުން","Write minutes from my notes"),async()=>{ if(!notes.value.trim()){ toast(t("ފުރަތަމަ ނޯޓު ލިޔުން ލާޒިމުވެއެވެ.","Write notes first.")); return; } const m=await aiMinutes(c,x,notes.value); aiPreview(aiOut,m,v=>{ notes.value=v; x.minutes=v; }); },"sm")),aiOut,
         h("h3",null,t("ނަތީޖާ","Outcome")),outcome,attRow,adjWhy,
         quick.length?h("div",{class:"bar"},h("span",{class:"sm mut"},t("ރެކޯޑުކުރުން:","Record:")),...quick):null)),
-    h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ await save("held"); closeModal(); toast(t("ރައްކާކުރެވިއްޖެ.","Saved.")); }},t("އަޑުއެހުން ބޭއްވި · ރައްކާކުރުން","Held · save")),
+    h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ await save("held"); closeModal(); toast(t("ރައްކާކުރެވިއްޖެ.","Saved.")); if(nextStage&&stageIdx(c,nextStage)>stageIdx(c,c.stage)) moveStage(c,nextStage); }},t("އަޑުއެހުން ބޭއްވި · ރައްކާކުރުން","Held · save")),
       h("button",{class:"btn",type:"button",onclick:async()=>{ await save(); toast(t("ރައްކާކުރެވިއްޖެ.","Saved.")); }},t("ރައްކާކުރުން","Save")),
       h("button",{class:"btn",type:"button",onclick:async()=>{ await save("adj"); closeModal(); addHearing(c,{kind:x.kind}); }},t("ފަސްކޮށް އާ ތާރީހެއް ކަނޑައެޅުން","Adjourn to a new date")),
       h("button",{class:"btn",type:"button",onclick:async()=>{ await save(); await newDocFromText(c,"މަހުޒަރު، "+fD(x.at),"minutes",x.minutes,false); toast(t("މަހުޒަރު ލިޔެކިޔުމަށް ލެވިއްޖެ.","Minutes saved as a document.")); }},t("މަހުޒަރު ލިޔުމެއްގެ ގޮތުގައި ރައްކާކުރުން","Save minutes as a document")),

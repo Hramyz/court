@@ -207,11 +207,13 @@ function migrate(c){
   if(!c.proc){ /* a case from before the checklists: stages already passed are not gated */
     c.proc={track:null,from:c.stage,recs:{}}; c._migrated=true; }
   c.proc.recs=c.proc.recs||{};
+  if(typeof migrateCourt==="function") migrateCourt(c);
   return c;
 }
 const pending={};
 async function saveCase(c){
   c.updated=isoDT(new Date()); delete c._migrated;
+  if(typeof abToParties==="function"){ abToParties(c); syncAB(c); }
   const i=Store.cases.findIndex(x=>x.id===c.id); if(i<0) Store.cases.push(c); else Store.cases[i]=c;
   if(Store.mode==="db"){
     if(JSON.stringify(c).length>240000){ toast("މި މައްސަލައިގެ ޑޭޓާ ބޮޑުވެއްޖެ. ބައެއް ލިޔުން އެހެން ތަނަކަށް ބަދަލުކުރައްވާ."); }
@@ -273,7 +275,7 @@ async function claimNo(c){ const m=String(c.no||"").match(/^(\d{4})\/(\d{4})$/);
 function newCase(type){
   const g=TYPES[type].g, st=STAGES[g][0][0];
   return {id:uid(),type,group:g,no:nextNo(),title:"",partyA:"",partyB:"",offence:"",laws:"",summary:"",inCustody:false,stage:st,status:"open",
-    dates:{},fields:{},findings:{},hearings:[],docs:[],files:[],timeline:[{at:isoDT(new Date()),text:"މައްސަލަ ހުޅުވީ"}],manualDl:[],doneDl:{},prec:[],chat:[],
+    dates:{},fields:{},findings:{},hearings:[],docs:[],files:[],timeline:[{at:isoDT(new Date()),text:"މައްސަލަ ހުޅުވީ"}],manualDl:[],doneDl:{},prec:[],chat:[],parties:[],charges:[],evidence:[],apps:[],orders:[],recusals:[],
     proc:{track:null,from:st,recs:{}},format:"",created:isoDT(new Date())};
 }
 const caseById=id=>Store.cases.find(c=>c.id===id);
@@ -313,6 +315,10 @@ function caseRecord(c,opts){
   const dd=DATES[c.type]||[]; dd.forEach(([k,l])=>{ if(c.dates&&c.dates[k]) L.push(l+": "+c.dates[k]); });
   if(c.dates&&c.dates.prelimConfessed) L.push("އިބްތިދާއީ އަޑުއެހުމުގައި އިއުތިރާފުވެފައި");
   const f=c.fields||{}; Object.keys(f).forEach(k=>{ if(f[k]&&String(f[k]).trim()) L.push(k+": "+f[k]); });
+  if((c.parties||[]).length){ L.push("\nފަރާތްތައް:"); c.parties.forEach(p=>L.push("- "+(p.role==="a"?"ދައުވާކުރާ / އެދޭ ފަރާތް":p.role==="b"?"ދައުވާ ލިބޭ / ތުހުމަތުކުރެވޭ ފަރާތް":"އެހެން ފަރާތް")+": "+[p.name,p.idNo,p.address,p.dob&&("އުފަން "+p.dob),p.lawyer&&("ވަކީލު "+p.lawyer),p.custody&&("ބަންދުގައި"+(p.custodyUntil?" "+p.custodyUntil+" އަށް":""))].filter(Boolean).join("، "))); }
+  if((c.charges||[]).length>1||((c.charges||[])[0]||{}).plea){ L.push("\nދައުވާތައް:"); c.charges.forEach((x,i)=>L.push((i+1)+". "+[x.no,x.text,[x.law,x.arts].filter(Boolean).join(" "),x.plea&&("ޖަވާބު: "+({admit:"އިއުތިރާފުވި",deny:"އިންކާރުކުރި",silent:"ޖަވާބެއް ނުދިން"}[x.plea]||x.plea)),x.outcome&&("ނިންމުން: "+x.outcome),x.sentence].filter(Boolean).join(" · "))); }
+  if((c.evidence||[]).length&&typeof evidenceText==="function"){ L.push("\nހެކީގެ ލިސްޓު:"); L.push(evidenceText(c)); }
+  if((c.apps||[]).length){ L.push("\nއެދުންތައް:"); c.apps.forEach(a=>L.push("- "+a.filedAt+" · "+a.kind+" · "+(a.text||"")+(a.response?" · ޖަވާބު: "+a.response:"")+" · "+a.status+(a.reasons?" · "+a.reasons:""))); }
   if(c.hearings.length){ L.push("\nއަޑުއެހުންތައް:"); c.hearings.slice().sort((a,b)=>D(a.at)-D(b.at)).forEach(x=>{ L.push("- "+fDT(x.at)+" · "+(HK[x.kind]||[x.kind])[0]+" · "+({sched:"ތާވަލުކޮށްފައި",held:"ބޭއްވިއްޖެ",adj:"ފަސްކުރެވިފައި"}[x.status]||"")+(x.minutes?"\n  މަހުޒަރު: "+x.minutes.replace(/\n/g,"\n  "):"")+(x.outcome?"\n  ނަތީޖާ: "+x.outcome:"")); }); }
   if(c.timeline&&c.timeline.length&&!(opts&&opts.short)){ L.push("\nހިނގި ކަންތައް:"); c.timeline.forEach(t=>L.push("- "+fD(t.at)+": "+t.text)); }
   const T=trackOf(c);

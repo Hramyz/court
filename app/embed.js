@@ -67,7 +67,7 @@ function embedMount(kind){
   if(EMB[kind]&&EMB[kind].lang===lang) return EMB[kind].ready;
   if(EMB[kind]) EMB[kind].host.remove();
   const E=EMB[kind]={kind,lang,api:null,caseId:null};
-  E.ready=(async()=>{
+  E.ready=Promise.resolve().then(async()=>{ /* started after E.ready is set: a redraw during the start finds it */
     if(kind!=="tharika") await benchMigrate(kind);
     if(!(window.EMBED&&window.EMBED[kind])) await loadScript("embed/"+kind+".js");
     if(lang==="dv"&&kind!=="tharika"&&!window.DVI18N) await loadScript("i18n.js");
@@ -110,7 +110,7 @@ function embedMount(kind){
     if(lang==="dv"&&kind!=="tharika"&&window.DVI18N) window.DVI18N.attach(page);
     def.run.call(W,D,W,HOST);
     return E;
-  })();
+  });
   return E.ready;
 }
 /* draw a part in a container; with a case, open that case's record in it */

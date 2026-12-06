@@ -13,7 +13,7 @@ const terms=q=>DVN(q).split(/\s+/).filter(x=>x.length>1);
 function viewResearch(){
   const tabs=h("div",{class:"tabs"},[["judg",t("ހުކުމްތައް","Judgments")],["laws",t("ގާނޫނުތައް","Laws")],["up",t("އަޕްލޯޑުކުރި ގާނޫނު","Uploaded laws")],["cur",t("ހޮވާފައިވާ ސާބިގާ","Curated precedents")]].map(([k,tx])=>{ const b=h("button",{type:"button",class:RS.tab===k?"on":""},tx); b.onclick=()=>{ RS.tab=k; viewResearch(); }; return b; }));
   const body=h("div",{style:"display:flex;flex-direction:column;gap:16px"});
-  R(V,page(t("ގާނޫނާއި ހުކުމްތައް","Laws and judgments"),t("Saeed Lex ގެ ސްނެޕްޝޮޓް: ","Saeed Lex snapshot: ")+"2026-12-05",tabs),body);
+  R(V,page(t("ގާނޫނުތަކާއި ހުކުމްތައް","Laws and judgments"),t("Saeed Lex ގެ ސްނެޕްޝޮޓް: ","Saeed Lex snapshot: ")+"2026-12-05",tabs),body);
   ({judg:resJudg,laws:resLaws,up:resUp,cur:resCur}[RS.tab])(body);
 }
 /* ---- judgments: index search, filters, opt-in full-text search ---- */
@@ -23,7 +23,7 @@ function resJudg(body){
     if(RS.tab!=="judg") return;
     const years=[...new Set(ix.cases.map(r=>String(r[4]).slice(0,4)).filter(Boolean))].sort().reverse();
     const cats=[...new Set(ix.cases.map(r=>r[5]).filter(Boolean))].sort();
-    const q=h("input",{class:"inp",value:RS.q,placeholder:t("ނަންބަރު، ފަރާތް، މައުޟޫއު، ސުވާލު…","Number, party, subject, issue…"),style:"flex:1 1 280px"});
+    const q=h("input",{class:"inp",value:RS.q,placeholder:t("ގަޒިއްޔާ ނަންބަރު، ފަރާތް، މައުޒޫއު، ސުވާލު…","Number, party, subject, issue…"),style:"flex:1 1 280px"});
     const list=h("div",{class:"list"}), info=h("div",{class:"sm mut"}), more=h("div");
     const draw=()=>{
       const w=terms(RS.q);
@@ -37,15 +37,15 @@ function resJudg(body){
     q.oninput=()=>{ RS.q=q.value; RS.page=0; draw(); };
     const S=(k,opts)=>sel(RS[k],[["",t("ހުރިހާ","All")]].concat(opts),v=>{ RS[k]=v; RS.page=0; draw(); });
     const prog=h("span",{class:"sm mut"});
-    const full=h("button",{class:"btn sm",type:"button"},I("search"),t("ހުކުމްތަކުގެ ފުރިހަމަ ލަފުޒުން ހޯދާ","Search the full texts"));
-    full.onclick=async()=>{ const w=terms(RS.q); if(!w.length){ toast(t("ހޯދަން ބަހެއް ލިޔުއްވާ.","Type something to search for.")); return; }
+    const full=h("button",{class:"btn sm",type:"button"},I("search"),t("ހުކުމްތަކުގެ ފުރިހަމަ ލަފުޒުން ހޯދުން","Search the full texts"));
+    full.onclick=async()=>{ const w=terms(RS.q); if(!w.length){ toast(t("ހޯދަން ބޭނުންވާ ބަސް ލިޔުން ލާޒިމުވެއެވެ.","Type something to search for.")); return; }
       full.disabled=true; const hit=new Set(); const n=ix.info.tshards;
       for(let i=0;i<n;i++){ prog.textContent=(i+1)+" / "+n; const s=await shard("t",i,TSH); for(const id in s){ const tx=DVN(s[id].map(b=>b[1]).join(" ")); if(w.every(x=>tx.includes(x))) hit.add(id); } }
       // rows whose index fields match count too
       ix.cases.forEach(r=>{ if(w.every(x=>r._h.includes(x))) hit.add(r[0]); });
       RS.full=hit; RS.fullQ=RS.q; prog.textContent=""; full.disabled=false; RS.page=0; draw(); };
     R(body,h("div",{class:"card bar"},q,S("court",[["SC",courtName("SC")],["HC",courtName("HC")]]),S("year",years.map(y=>[y,y])),S("cat",cats.map(c=>[c,DVU(c)]))),
-      h("div",{class:"bar",style:"justify-content:space-between"},info,h("div",{class:"bar"},prog,full,RS.full?h("button",{class:"btn sm ghost",type:"button",onclick:()=>{ RS.full=null; draw(); }},t("ފުރިހަމަ ލަފުޒު ދޫކޮށްލާ","Clear full text")):null)),
+      h("div",{class:"bar",style:"justify-content:space-between"},info,h("div",{class:"bar"},prog,full,RS.full?h("button",{class:"btn sm ghost",type:"button",onclick:()=>{ RS.full=null; draw(); }},t("ފުރިހަމަ ލަފުޒުން ހޯދުން ދޫކޮށްލުން","Clear full text")):null)),
       h("section",{class:"panel"},h("div",{class:"pb"},list,more)),
       h("p",{class:"sm mut"},t("ފުރިހަމަ ލަފުޒު ހުރީ "+ix.info.texts+" ހުކުމެއްގެ. ބާކީ ހުކުމްތަކުގެ ހުލާސާ ހުރީ.","Full texts are available for "+ix.info.texts+" judgments; the rest show their summary.")));
     draw();
@@ -55,7 +55,7 @@ function judgRow(r){
   return h("div",{class:"bar",style:"justify-content:space-between;align-items:flex-start"},
     h("div",{style:"flex:1"},h("div",{class:"bar",style:"gap:8px"},h("b",{class:"n"},r[2]||r[1]),h("span",{class:"sm mut"},courtName(r[3])+" · "+r[4]+(r[5]?" · "+DVU(r[5]):"")),r[16]>=0?h("span",{class:"chip gr"},t("ލަފުޒު","Text")):null,r[18]?h("span",{class:"pill due"},t("އިސްތިއުނާފުގައި","Pending")):null),
       h("div",null,DVU([r[6],r[7]].filter(Boolean).join(" ވ. "))),r[9]?h("div",{class:"sm"},DVU(r[9])):null,r[12]?h("div",{class:"sm mut"},DVU(r[12]).slice(0,240)):null),
-    h("button",{class:"btn sm",type:"button",onclick:()=>openJudg(r)},t("ކިޔާ","Read")));
+    h("button",{class:"btn sm",type:"button",onclick:()=>openJudg(r)},t("ކިޔުން","Read")));
 }
 async function openJudg(r){
   openModal(h("div",{class:"empty"},h("span",{class:"spin"})));
@@ -79,7 +79,7 @@ function resLaws(body){
   loadLibLaws().then(L=>{
     const q=h("input",{class:"inp",value:RS.lawQ,placeholder:t("ގާނޫނުގެ ނަމާއި ނަންބަރު","Law title or number"),style:"flex:1"});
     const list=h("div",{class:"list"});
-    const draw=()=>{ const w=terms(RS.lawQ); R(list,L.filter(r=>w.every(x=>DVN(r[0]+" "+r[1]).includes(x))).map(r=>h("div",{class:"bar",style:"justify-content:space-between"},h("div",null,h("b",{class:"n"},r[0])," ",DVU(r[1])),h("button",{class:"btn sm",type:"button",disabled:r[4]<0?"":null,onclick:()=>{ RS.law=r[2]; RS.lawIn=""; viewResearch(); }},t("ކިޔާ","Read"))))); };
+    const draw=()=>{ const w=terms(RS.lawQ); R(list,L.filter(r=>w.every(x=>DVN(r[0]+" "+r[1]).includes(x))).map(r=>h("div",{class:"bar",style:"justify-content:space-between"},h("div",null,h("b",{class:"n"},r[0])," ",DVU(r[1])),h("button",{class:"btn sm",type:"button",disabled:r[4]<0?"":null,onclick:()=>{ RS.law=r[2]; RS.lawIn=""; viewResearch(); }},t("ކިޔުން","Read"))))); };
     q.oninput=()=>{ RS.lawQ=q.value; draw(); };
     R(body,h("div",{class:"card bar"},q,h("span",{class:"sm mut"},L.length+" "+t("ގާނޫނު","laws"))),h("section",{class:"panel"},h("div",{class:"pb"},list)));
     draw();
@@ -110,9 +110,9 @@ function lawReader(body){
 function resUp(body){
   R(body,h("div",{class:"empty"},h("span",{class:"spin"})," ",t("ލޯޑުކުރަނީ…","Loading…")));
   (LIBUP?Promise.resolve(LIBUP):fetch("lib-data/uploaded.json").then(r=>r.json()).then(j=>{ j.forEach(x=>x._h=DVN(x.title+" "+x.number+" "+x.text)); return LIBUP=j; })).then(U=>{
-    const q=h("input",{class:"inp",value:RS.upQ,placeholder:t("ނަމާއި ލަފުޒުން ހޯދާ","Search titles and text"),style:"flex:1"});
+    const q=h("input",{class:"inp",value:RS.upQ,placeholder:t("ނަމާއި ލަފުޒުން ހޯދުން","Search titles and text"),style:"flex:1"});
     const list=h("div",{class:"list"});
-    const draw=()=>{ const w=terms(RS.upQ); R(list,U.filter(x=>w.every(y=>x._h.includes(y))).map(x=>h("div",{class:"bar",style:"justify-content:space-between"},h("div",null,h("b",null,DVU(x.title))," ",h("span",{class:"sm mut"},[x.number,x.note,x.file].filter(Boolean).join(" · "))),h("button",{class:"btn sm",type:"button",onclick:()=>openModal(mhead(DVU(x.title),x.number),h("div",{class:"card",style:"white-space:pre-wrap;max-height:70vh;overflow:auto"},x.text||t("ލަފުޒެއް ނުނެގުނު.","No text was extracted.")))},t("ކިޔާ","Read"))))); };
+    const draw=()=>{ const w=terms(RS.upQ); R(list,U.filter(x=>w.every(y=>x._h.includes(y))).map(x=>h("div",{class:"bar",style:"justify-content:space-between"},h("div",null,h("b",null,DVU(x.title))," ",h("span",{class:"sm mut"},[x.number,x.note,x.file].filter(Boolean).join(" · "))),h("button",{class:"btn sm",type:"button",onclick:()=>openModal(mhead(DVU(x.title),x.number),h("div",{class:"card",style:"white-space:pre-wrap;max-height:70vh;overflow:auto"},x.text||t("ލަފުޒެއް ނުނެގުނު.","No text was extracted.")))},t("ކިޔުން","Read"))))); };
     q.oninput=()=>{ RS.upQ=q.value; draw(); };
     R(body,h("div",{class:"card bar"},q,h("span",{class:"sm mut"},U.length+" "+t("ފައިލު","files"))),h("section",{class:"panel"},h("div",{class:"pb"},list)));
     draw();
@@ -122,10 +122,10 @@ function resUp(body){
 function resCur(body){
   R(body,h("div",{class:"empty"},h("span",{class:"spin"})));
   loadCaselaw(RS.curLib).then(LIB=>{
-    const q=h("input",{class:"inp",value:RS.curQ,placeholder:t("މައުޟޫއު، ސުވާލު، ނަންބަރު…","Subject, issue, number…"),style:"flex:1"});
+    const q=h("input",{class:"inp",value:RS.curQ,placeholder:t("މައުޒޫއު، ސުވާލު، ނަންބަރު…","Subject, issue, number…"),style:"flex:1"});
     const list=h("div",{class:"list"});
     const draw=()=>{ const w=terms(RS.curQ); const L=(w.length?LIB.filter(c=>w.every(x=>c._hay.includes(x))):LIB).slice(0,80);
-      R(list,L.map(c=>h("details",{class:"art"},h("summary",null,h("b",{class:"n"},c.cite||c.no)," · "+courtName(c.court)+" · "+(c.date||"")+" · ",c.parties||"",c.status==="setaside"?h("span",{class:"pill over"},t("ބާތިލު","Set aside")):null),
+      R(list,L.map(c=>h("details",{class:"art"},h("summary",null,h("b",{class:"n"},c.cite||c.no)," · "+courtName(c.court)+" · "+(c.date||"")+" · ",c.parties||"",c.status==="setaside"?h("span",{class:"pill over"},t("އަނބުރާ ގެނައުން","Set aside")):null),
         c.outcome?h("p",null,c.outcome):null,h("ul",{style:"padding-inline-start:20px"},(c.hn||[]).map(x=>h("li",null,x[0]?h("b",null,x[0]+" "):null,x[1]))),c.later?h("div",{class:"note"},c.later):null,c.url&&/^https:\/\//.test(c.url)?h("a",{href:c.url,target:"_blank",rel:"noopener"},"Saeed Lex"):null))); };
     q.oninput=()=>{ RS.curQ=q.value; draw(); };
     R(body,h("div",{class:"card bar"},q,sel(RS.curLib,[["crim",groupName("crim")],["civ",groupName("civ")]],v=>{ RS.curLib=v; viewResearch(); }),h("span",{class:"sm mut"},LIB.length)),h("section",{class:"panel"},h("div",{class:"pb"},list)));
@@ -143,7 +143,7 @@ function viewSettings(){
     h("div",null,h("span",{class:"n"},x.d)," · "+DV_D[D(x.d).getDay()]+" · ",x.n,x.verify?h("span",{class:"pill due",style:"margin-inline-start:6px"},t("ކަށަވަރުކުރަން","To verify")):null),
     h("div",{class:"bar"},x.verify?h("button",{class:"btn sm",type:"button",onclick:async()=>{ x.verify=false; await saveSettings(); drawH(); }},I("check"),t("ކަށަވަރު","Verified")):null,h("button",{class:"btn sm ghost red",type:"button",onclick:async()=>{ S.holidays=S.holidays.filter(y=>y!==x); await saveSettings(); drawH(); }},"✕")))));
   drawH();
-  const hd=h("input",{class:"inp",type:"date"}), hn=h("input",{class:"inp",placeholder:t("ބަންދުގެ ނަން","Name")});
+  const hd=h("input",{class:"inp",type:"date"}), hn=h("input",{class:"inp",placeholder:t("ބަންދު ދުވަހުގެ ނަން","Name")});
   const cf=h("input",{class:"inp",type:"date"}), ct=h("input",{class:"inp",type:"date"}), cn=h("input",{class:"inp",placeholder:t("ސަބަބު (މިސާލު: ކޯޓު ބަދަލުވުން)","Reason")});
   const cl=h("div",{class:"list"},(S.closures||[]).map(x=>h("div",{class:"bar",style:"justify-content:space-between"},h("span",null,h("span",{class:"n"},x.from+(x.to&&x.to!==x.from?" – "+x.to:""))," · "+(x.n||"")),h("button",{class:"btn sm ghost red",type:"button",onclick:async()=>{ S.closures=S.closures.filter(y=>y!==x); await saveSettings(); }},"✕"))));
   const tracks=PROC? Object.entries(PROC.tracks).filter(([k,v])=>v.unrev): [];
@@ -157,32 +157,32 @@ function viewSettings(){
     const dl=window.claude&&window.claude.use? await cdUse("downloads"):null;
     if(dl) await dl.save({filename:name,data:blob}); else { const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click(); }
     toast(t("ބެކަޕް ޑައުންލޯޑުކުރެވިއްޖެ.","Backup downloaded."));
-  }catch(e){ toast(e&&e.code==="declined"?t("ކެންސަލްކުރެވިއްޖެ.","Cancelled."):t("ބެކަޕް ނުހެދުނު.","Backup failed.")); } backup.disabled=false; };
+  }catch(e){ toast(e&&e.code==="declined"?t("ބާތިލުކުރެވިއްޖެ.","Cancelled."):t("ބެކަޕް ނުހެދުނު.","Backup failed.")); } backup.disabled=false; };
   /* writing style: the judgment pages' own style instructions, confirmed law and model passages */
   const sbox=h("div");
   const stab=h("div",{class:"tabs"},[["crim",t("ޖިނާއީ · އަމުރު","Criminal · orders")],["civ",t("މަދަނީ · އާއިލީ","Civil · family")]].map(([k,tx])=>{ const bt=h("button",{type:"button",class:(UI.styleKind||"crim")===k?"on":""},tx); bt.onclick=()=>{ UI.styleKind=k; [...stab.children].forEach(x=>x.classList.toggle("on",x===bt)); embedShow(k,sbox,null,"set"); }; return bt; }));
   const styleBox=panel("pen",t("ލިޔާ ގޮތް","Writing style"),stab,h("p",{class:"sm mut",style:"margin:0 0 8px"},t("މިތަނުގައިވާ އިރުޝާދާއި ނަމޫނާ ޕެސެޖްތައް ކޮންމެ ހުކުމަކާއި އަމުރެއް ލިޔާއިރު ބޭނުންކުރެވޭނެ.","These instructions and model passages apply to every judgment and order.")),sbox);
   setTimeout(()=>embedShow(UI.styleKind||"crim",sbox,null,"set"),0);
-  R(V,page(t("ސެޓިންގްސް","Settings"),Store.mode==="db"?t("ޑޭޓާ ރައްކާވަނީ ތިޔަ ބޭފުޅާގެ Claude އެކައުންޓުގައި، ހަމައެކަނި ތިޔަ ބޭފުޅާއަށް.","Your data is kept in your Claude account, private to you."):t("ޑޭޓާ ރައްކާވަނީ މި ބްރައުޒަރުގައި.","Data is kept in this browser.")),noteBar(),
+  R(V,page(t("ސެޓިންގްސް","Settings"),Store.mode==="db"?t("ޑޭޓާ ރައްކާވަނީ ފަނޑިޔާރުގެ Claude އެކައުންޓުގައި، ހަމައެކަނި ފަނޑިޔާރުއަށް.","Your data is kept in your Claude account, private to you."):t("ޑޭޓާ ރައްކާވަނީ މި ބްރައުޒަރުގައި.","Data is kept in this browser.")),noteBar(),
     h("div",{class:"row"},
       h("div",{class:"col3",style:"display:flex;flex-direction:column;gap:16px"},
         panel("users",t("ކޯޓާއި ފަނޑިޔާރު","Court and magistrate"),null,h("div",{class:"fgrid"},fld(t("ފަނޑިޔާރުގެ ނަން","Magistrate's name"),inp(S.judge,set("judge"))),fld(t("ކޯޓު","Court"),inp(S.court,set("court"))))),
         panel("pen",t("ހުކުމުގެ ފޯމެޓު (ޑިފޯލްޓު)","Judgment formats (default)"),null,h("div",{class:"fgrid"},
           fld(t("ޖިނާއީ / އަމުރު","Criminal / orders"),sel(S.format,[["t12","12 ބައިގެ ފޯމެޓު"],["crc","ކްރިމިނަލް ކޯޓުގެ ފޯމެޓު"]],set("format"))),
-          fld(t("މަދަނީ / އާއިލީ","Civil / family"),sel(S.formatCiv,[["hs","ސުޕްރީމް ކޯޓުގެ ސުރުޚީ · ސިވިލް ކޯޓުގެ ހެޑަރު"],["sc","ސުޕްރީމް ކޯޓުގެ ލޭއައުޓު"],["cc","ސިވިލް ކޯޓުގެ ފޯމެޓު"]],set("formatCiv"))),
+          fld(t("މަދަނީ / އާއިލީ","Civil / family"),sel(S.formatCiv,[["hs","ސުޕްރީމް ކޯޓުގެ ސުރުޚީ · ސިވިލް ކޯޓުގެ ހެޑަރު"],["sc","ސުޕްރީމް ކޯޓުގެ ފޯމެޓު"],["cc","ސިވިލް ކޯޓުގެ ފޯމެޓު"]],set("formatCiv"))),
           fld(t("ސްކްރީނުގެ ބަސް","Screen language"),sel(S.lang,[["dv","ދިވެހި"],["en","English"]],async v=>{ S.lang=v; await saveSettings(); }))),
-          h("p",{class:"sm mut",style:"margin:8px 0 0"},t("ކޮންމެ މައްސަލައެއްގެ ފޯމެޓު ޑްރާފްޓު ހަދާއިރު ބަދަލުކުރެވޭނެ. ހުކުމްތައް ލިޔެވެނީ އަބަދުވެސް ދިވެހިން.","Each case's format can be changed when drafting. Judgments are always written in Dhivehi."))),
+          h("p",{class:"sm mut",style:"margin:8px 0 0"},t("ކޮންމެ މައްސަލައެއްގެ ފޯމެޓު ޑްރާފްޓު ލިޔާއިރު ބަދަލުކުރެވޭނެއެވެ. ހުކުމްތައް ލިޔެވެނީ އަބަދުވެސް ދިވެހިބަހުންނެވެ.","Each case's format can be changed when drafting. Judgments are always written in Dhivehi."))),
         styleBox,
-        panel("home",t("ކޯޓު ރޫމުތައް","Court rooms"),null,h("p",{class:"sm mut",style:"margin:0 0 6px"},t("ކޮންމެ ރޫމެއް ވަކި ސަތަރެއްގައި. އަޑުއެހުން ތާވަލުކުރާއިރު ހޮވޭނެ.","One per line; picked when scheduling a hearing.")),(()=>{ const ta=h("textarea",{class:"inp",rows:3}); ta.value=(Store.settings.rooms||[]).join("\n"); ta.onchange=async()=>{ Store.settings.rooms=ta.value.split("\n").map(x=>x.trim()).filter(Boolean); await saveSettings(); }; return ta; })()),
+        panel("home",t("ކޯޓު ރޫމުތައް","Court rooms"),null,h("p",{class:"sm mut",style:"margin:0 0 6px"},t("ކޮންމެ ރޫމެއް ވަކި ސަތަރެއްގައި ލިޔުން. އަޑުއެހުން ތާވަލުކުރާއިރު ހޮވޭނެއެވެ.","One per line; picked when scheduling a hearing.")),(()=>{ const ta=h("textarea",{class:"inp",rows:3}); ta.value=(Store.settings.rooms||[]).join("\n"); ta.onchange=async()=>{ Store.settings.rooms=ta.value.split("\n").map(x=>x.trim()).filter(Boolean); await saveSettings(); }; return ta; })()),
     orderTplSettings(),
     panel("cal",t("ސަރުކާރު ބަންދު ދުވަސްތައް","Public holidays"),null,
           h("div",{class:"note"},t("މި ތާރީހުތަކަކީ ހަމައެކަނި ލަފާކުރެވޭ ތާރީހުތަކެވެ. ހަނދު ފެނުމާ ގުޅިފައިވާ ދުވަސްތައް («ކަށަވަރުކުރަން») ސަރުކާރުން އިއުލާނުކުރުމުން ބަދަލުކުރައްވާ.","These dates are provisional. Moon-dependent days («To verify») should be corrected when the government announces them.")),
-          hy,h("div",{class:"fgrid",style:"margin-top:10px"},hd,hn),h("button",{class:"btn sm",style:"margin-top:8px",type:"button",onclick:async()=>{ if(!hd.value||!hn.value){ toast(t("ތާރީހާއި ނަން ލިޔުއްވާ.","Enter date and name.")); return; } S.holidays.push({d:hd.value,n:hn.value,verify:false}); await saveSettings(); }},I("plus"),t("އިތުރުކުރޭ","Add"))),
-        panel("flag",t("ކޯޓު ބަންދު ދުވަސްތައް","Court closure days"),null,cl,h("div",{class:"fgrid",style:"margin-top:10px"},cf,ct,cn),h("button",{class:"btn sm",style:"margin-top:8px",type:"button",onclick:async()=>{ if(!cf.value){ toast(t("ތާރީހު ލިޔުއްވާ.","Enter the date.")); return; } S.closures.push({from:cf.value,to:ct.value||cf.value,n:cn.value}); await saveSettings(); }},I("plus"),t("އިތުރުކުރޭ","Add")))),
+          hy,h("div",{class:"fgrid",style:"margin-top:10px"},hd,hn),h("button",{class:"btn sm",style:"margin-top:8px",type:"button",onclick:async()=>{ if(!hd.value||!hn.value){ toast(t("ތާރީހާއި ނަން ލިޔުން ލާޒިމުވެއެވެ.","Enter date and name.")); return; } S.holidays.push({d:hd.value,n:hn.value,verify:false}); await saveSettings(); }},I("plus"),t("އިތުރުކުރުން","Add"))),
+        panel("flag",t("ކޯޓު ބަންދު ދުވަސްތައް","Court closure days"),null,cl,h("div",{class:"fgrid",style:"margin-top:10px"},cf,ct,cn),h("button",{class:"btn sm",style:"margin-top:8px",type:"button",onclick:async()=>{ if(!cf.value){ toast(t("ތާރީހު ލިޔުން ލާޒިމުވެއެވެ.","Enter the date.")); return; } S.closures.push({from:cf.value,to:ct.value||cf.value,n:cn.value}); await saveSettings(); }},I("plus"),t("އިތުރުކުރުން","Add")))),
       h("div",{class:"col2",style:"display:flex;flex-direction:column;gap:16px"},
-        panel("list",t("އާއިލީ ޗެކްލިސްޓުތައް","Family checklists"),null,h("p",{class:"sm mut",style:"margin:0 0 8px"},t("އާއިލާގެ ގާނޫނާއި (4/2000) ކުޑަކުދިންގެ ހައްގުތަކުގެ ގާނޫނުން (19/2019) ތައްޔާރުކުރި ޑްރާފްޓު. ކަށަވަރުކުރުމުން މަރުހަލާ ބަދަލުކުރުމަށް ހުރަސް އަޅާނެ.","Drafted from the Family Act (4/2000) and the Child Rights Act (19/2019). Once approved they block a stage until done.")),
-          tracks.length? h("div",{class:"list"},tracks.map(([k,v])=>h("div",{class:"bar",style:"justify-content:space-between"},h("span",null,t(DVU(v.dv),v.en)," ",h("span",{class:"sm mut"},v.checks.length)),S.reviewedTracks[k]? h("span",{class:"bar"},h("span",{class:"pill done"},t("ކަށަވަރު ","Approved ")+S.reviewedTracks[k]),h("button",{class:"btn sm ghost",type:"button",onclick:async()=>{ delete S.reviewedTracks[k]; await saveSettings(); }},t("ބާތިލު","Undo"))): h("button",{class:"btn sm",type:"button",onclick:async()=>{ S.reviewedTracks[k]=isoD(new Date()); await saveSettings(); }},I("check"),t("ކަށަވަރުކުރޭ","Approve"))))): h("span",{class:"spin"})),
-        panel("down",t("ބެކަޕް","Backup"),null,h("p",{class:"sm mut",style:"margin:0 0 8px"},t("ހުރިހާ މައްސަލައެއް، ލިޔުމެއް، އިންބޮކްސް އަދި ސެޓިންގްސް އެއް JSON ފައިލަކަށް. އަސްލު ފައިލުތައް ނުހިމެނޭ.","All cases, documents, inbox and settings in one JSON file. Stored originals are not included.")),backup),
+        panel("list",t("އާއިލީ މައްސަލަތަކުގެ އިޖުރާއަތުގެ ލިސްޓު","Family checklists"),null,h("p",{class:"sm mut",style:"margin:0 0 8px"},t("އާއިލާއާބެހޭ ގާނޫނާއި (4/2000) ކުޑަކުދިންގެ ހައްގުތައް ރައްކާތެރިކުރުމުގެ ގާނޫނުން (19/2019) ތައްޔާރުކުރި ޑްރާފްޓެކެވެ. ކަށަވަރުކުރުމުން، މި އިޖުރާއަތުތައް ފުރިހަމަނުވެ މަރުހަލާ ބަދަލު ނުކުރެވޭނެއެވެ.","Drafted from the Family Act (4/2000) and the Child Rights Act (19/2019). Once approved they block a stage until done.")),
+          tracks.length? h("div",{class:"list"},tracks.map(([k,v])=>h("div",{class:"bar",style:"justify-content:space-between"},h("span",null,t(DVU(v.dv),v.en)," ",h("span",{class:"sm mut"},v.checks.length)),S.reviewedTracks[k]? h("span",{class:"bar"},h("span",{class:"pill done"},t("ކަށަވަރު ","Approved ")+S.reviewedTracks[k]),h("button",{class:"btn sm ghost",type:"button",onclick:async()=>{ delete S.reviewedTracks[k]; await saveSettings(); }},t("އަނބުރާ ގެނައުން","Undo"))): h("button",{class:"btn sm",type:"button",onclick:async()=>{ S.reviewedTracks[k]=isoD(new Date()); await saveSettings(); }},I("check"),t("ކަށަވަރުކުރުން","Approve"))))): h("span",{class:"spin"})),
+        panel("down",t("ބެކަޕް","Backup"),null,h("p",{class:"sm mut",style:"margin:0 0 8px"},t("ހުރިހާ މައްސަލައެއް، ލިޔުމެއް، ކަށަވަރުކުރަން ހުށަހެޅުނު ލިޔުމާއި ސެޓިންގްސް، އެއް JSON ފައިލަކަށް. އަސްލު ފައިލުތައް ނުހިމެނޭ.","All cases, documents, inbox and settings in one JSON file. Stored originals are not included.")),backup),
         panel("book",t("ލައިބްރަރީ","Library"),null,h("div",{class:"sm"},t("Saeed Lex ސްނެޕްޝޮޓް: 2026-12-05 · 236 ގާނޫނު · 2,125 ހުކުމުގެ ފުރިހަމަ ލަފުޒު","Saeed Lex snapshot 2026-12-05 · 236 laws · 2,125 full-text judgments"))))));
 }
 

@@ -28,7 +28,7 @@ function panel(icon,title,right,...body){ return h("section",{class:"panel"},h("
 /* ---------- shell: the menu on the right and the bar on top ---------- */
 const NAV=[
   [null,[["dash","home","މައި ސަފްހާ","Home"],["cases","folder","މައްސަލަތައް","Cases"],["cal","cal","ކެލެންޑަރު","Calendar"],["deadlines","clock","މުއްދަތުތައް","Deadlines"],["inbox","spark","އޭއައި އިންބޮކްސް","AI inbox"],["intake","upload","ފައިލު އަޕްލޯޑު","Upload a file"]]],
-  [["ލިޔުމާއި ދިރާސާ","Writing and research"],[["bench-crim","scale","ޖިނާއީ ހުކުމް · އަމުރު","Criminal judgments"],["bench-civ","pen","މަދަނީ · އާއިލީ ހުކުމް","Civil · family judgments"],["tharika","calc","ތަރިކަ ބެހުން","Inheritance"],["research","book","ގާނޫނާއި ހުކުމްތައް","Laws and judgments"],["docs","doc","ލިޔެކިޔުން","Documents"]]],
+  [["ލިޔުމާއި ދިރާސާ","Writing and research"],[["tharika","calc","ތަރިކަ ބެހުން","Inheritance"],["research","book","ގާނޫނާއި ހުކުމްތައް","Laws and judgments"],["docs","doc","ލިޔެކިޔުން","Documents"]]],
   [null,[["settings","gear","ސެޓިންގްސް","Settings"]]]
 ];
 function drawShell(r){
@@ -56,15 +56,14 @@ function route(){
   const m=r.match(/^c-([a-z0-9]+)$/);
   try{
     if(m) return viewCase(m[1]);
-    if(r==="tharika") return viewBench("tharika");
-    if(r.startsWith("bench-")&&BENCH[r.slice(6)]) return viewBench(r.slice(6));
+    if(r==="tharika") return viewTharika();
     ({dash:viewDash,cases:viewCases,cal:viewCal,deadlines:viewDeadlines,inbox:viewInbox,docs:viewDocs,research:viewResearch,intake:viewIntake,settings:viewSettings,new:viewNew}[r]||viewDash)();
   }catch(e){ console.error(e); R(V,h("div",{class:"card"},t("ސަފްހާ ދައްކާއިރު މައްސަލައެއް ދިމާވެއްޖެ.","Something went wrong showing this page."))); }
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",route);
 onStore(()=>{ const r=(location.hash||"#dash").slice(1)||"dash";
-  const busy=document.querySelector("#view iframe.bench")||$("modal").classList.contains("on")||(()=>{ const ae=document.activeElement; return ae&&ae.closest&&ae.closest("#view")&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName); })()||UI.hold;
+  const busy=document.querySelector("#view .embed")||$("modal").classList.contains("on")||(()=>{ const ae=document.activeElement; return ae&&ae.closest&&ae.closest("#view")&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName); })()||UI.hold;
   if(busy){ if(Store.ready) drawShell(r.startsWith("c-")?"cases":r); return; } route(); });
 
 /* ---------- home ---------- */
@@ -146,11 +145,14 @@ function viewNew(){
 }
 
 /* ---------- case workspace ---------- */
-const CASE_MENU=[
-  [["މައްސަލަ","Case"],[["proc","list","އިޖުރާއަތު","Procedure"],["over","home","ހުލާސާ","Overview"],["hear","cal","އަޑުއެހުންތައް","Hearings"],["dates","clock","މުއްދަތާއި ތާރީހު","Dates"]]],
-  [["ރެކޯޑު","Record"],[["edit","users","ފަރާތްތަކާއި މައުލޫމާތު","Parties and details"],["docs","doc","ލިޔެކިޔުން","Documents"],["files","clip","އަސްލު ފައިލުތައް","Original files"],["ask","chat","ސުވާލުކުރޭ","Ask"]]],
-  [["ނިންމުން","Decision"],[["bench","scale","ހުކުމް · އަމުރު ލިޔުން","Write the decision"],["prec","book","ސާބިގާތައް","Precedents"]]]
-];
+function caseMenu(c){
+  const proc=c.group==="ord", heirs=c.type==="inherit"||c.group==="fam";
+  return [
+    [["މައްސަލަ","Case"],[["proc","list","އިޖުރާއަތު","Procedure"],["over","home","ހުލާސާ","Overview"],["hear","cal","އަޑުއެހުންތައް","Hearings"],["dates","clock","މުއްދަތާއި ތާރީހު","Dates"]]],
+    [["ރެކޯޑު","Record"],[["file","users","މައްސަލައިގެ ފައިލު","Case file"],heirs?["heirs","calc","ވާރިސުންނާއި ތަރިކަ","Heirs and estate"]:null,["docs","doc","ލިޔެކިޔުން","Documents"],["files","clip","އަސްލު ފައިލުތައް","Original files"],["ask","chat","ސުވާލުކުރޭ","Ask"]].filter(Boolean)],
+    [["ނިންމުން","Decision"],[proc?null:["cl","book","ސާބިގާ","Precedents"],proc?null:["ol","list","ނިންމުމުގެ ސަބަބު","Reasoning"],["dv","scale",proc?"އަމުރު":"ހުކުމް",proc?"The order":"The judgment"],["pt","check","ރިވިއު","Review"]].filter(Boolean)]
+  ];
+}
 function viewCase(id){
   const c=caseById(id); if(!c){ R(V,h("div",{class:"card"},t("މި މައްސަލައެއް ނުފެނުނު. ","Case not found. "),h("a",{href:"#cases"},t("މައްސަލަތަކަށް","Back to cases")))); return; }
   if(!PROC){ R(V,h("div",{class:"empty"},h("span",{class:"spin"}))); Promise.all([loadProc(),loadRules()]).then(()=>{ if(location.hash==="#c-"+id) viewCase(id); }); return; }
@@ -160,17 +162,19 @@ function viewCase(id){
     b.onclick=()=>moveStage(c,s[0]); return h("li",{class:i<si?"done":(i===si?"cur":"")},b); }));
   const inb=Store.inbox.filter(x=>x.caseId===c.id).length;
   const counts={hear:(c.hearings||[]).length,docs:(c.docs||[]).length,files:(c.files||[]).length,prec:(c.prec||[]).length};
-  const sub=h("nav",{class:"card sub","aria-label":t("މައްސަލައިގެ ބައިތައް","Case sections")},CASE_MENU.map(([g,items])=>[h("div",{class:"gl"},t(g[0],g[1])),items.map(([k,ic,dv,en])=>{ const b=h("button",{type:"button",class:UI.caseTab===k?"on":""},I(ic),h("span",null,k==="bench"?benchLabel(c):t(dv,en)),counts[k]?h("span",{class:"ct"},counts[k]):null); b.onclick=()=>{ UI.caseTab=k; viewCase(id); }; return b; })]));
+  const sub=h("nav",{class:"card sub","aria-label":t("މައްސަލައިގެ ބައިތައް","Case sections")},caseMenu(c).map(([g,items])=>[h("div",{class:"gl"},t(g[0],g[1])),items.map(([k,ic,dv,en])=>{ const b=h("button",{type:"button",class:UI.caseTab===k?"on":""},I(ic),h("span",null,t(dv,en)),counts[k]?h("span",{class:"ct"},counts[k]):null); b.onclick=()=>{ UI.caseTab=k; viewCase(id); }; return b; })]));
   const body=h("div",{style:"display:flex;flex-direction:column;gap:16px"});
   R(V,noteBar(),
     h("header",{class:"card chead"},
       h("div",{class:"bar",style:"justify-content:space-between;align-items:flex-start"},
         h("div",null,h("div",{class:"bar",style:"gap:8px"},h("b",{class:"n"},c.no||"—"),chip(c),c.type==="trial"?h("span",{class:"pill "+(c.inCustody?"due":"ok")},c.inCustody?t("ބަންދުގައި","In custody"):t("ބަންދުގައި ނޫން","Not in custody")):null,c.status==="closed"?h("span",{class:"pill done"},t("ނިމިފައި","Closed")):null),
           h("h1",{style:"margin-top:4px"},c.title||c.partyB||t("(ނަމެއް ނެތް)","(untitled)")),h("div",{class:"mut sm"},[c.offence,c.laws].filter(Boolean).join(" · "))),
-        h("div",{class:"bar"},inb?h("a",{class:"btn ai",href:"#inbox"},I("spark"),inb+" "+t("އިންބޮކްސްގައި","in inbox")):null,h("button",{class:"btn",type:"button",onclick:()=>{ UI.intakeCase=c.id; location.hash="#intake"; }},I("upload"),t("ލިޔުމެއް","Add a paper")),h("button",{class:"btn",type:"button",onclick:()=>addHearing(c)},I("cal"),t("އަޑުއެހުމެއް","Hearing")),h("button",{class:"btn ai",type:"button",onclick:()=>draftWizard(c)},I("spark"),t("ޑްރާފްޓެއް","Draft")))),
+        h("div",{class:"bar"},inb?h("a",{class:"btn ai",href:"#inbox"},I("spark"),inb+" "+t("އިންބޮކްސްގައި","in inbox")):null,h("button",{class:"btn",type:"button",onclick:()=>{ UI.intakeCase=c.id; location.hash="#intake"; }},I("upload"),t("ލިޔުމެއް","Add a paper")),h("button",{class:"btn",type:"button",onclick:()=>addHearing(c)},I("cal"),t("އަޑުއެހުމެއް","Hearing")),h("button",{class:"btn ai",type:"button",onclick:()=>{ UI.caseTab="dv"; viewCase(c.id); }},I("scale"),c.group==="ord"?t("އަމުރު","Order"):t("ހުކުމް","Judgment")))),
       stages),
     h("div",{class:"guided"},sub,body));
-  ({proc:caseProc,over:caseOverview,hear:caseHearings,docs:caseDocs,files:caseFiles,dates:caseDates,prec:casePrec,bench:caseBench,ask:caseAsk,edit:caseEdit}[UI.caseTab]||caseProc)(c,body);
+  if(UI.caseTab==="edit") UI.caseTab="file"; if(UI.caseTab==="bench") UI.caseTab="dv"; if(UI.caseTab==="prec") UI.caseTab="cl";
+  if(!caseMenu(c).some(([,L])=>L.some(x=>x[0]===UI.caseTab))) UI.caseTab="proc";
+  ({proc:caseProc,over:caseOverview,hear:caseHearings,docs:caseDocs,files:caseFiles,dates:caseDates,ask:caseAsk,file:caseFile,heirs:caseHeirs,cl:caseDecision,ol:caseDecision,dv:caseDecision,pt:caseDecision}[UI.caseTab]||caseProc)(c,body);
 }
 /* stage changes go through the checklist */
 async function moveStage(c,target){
@@ -250,7 +254,7 @@ function caseOverview(c,body){
       panel("clock",t("ހިނގައިދިޔަ ގޮތް","Timeline"),null,
         h("div",{class:"list"},(c.timeline||[]).slice().sort((a,b)=>D(b.at)-D(a.at)).slice(0,30).map(x=>h("div",{style:"display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px"},h("div",{class:"mut sm"},fD(x.at)),h("div",null,x.text)))))),
     h("aside",{class:"col2",style:"display:flex;flex-direction:column;gap:16px"},
-      h("section",{class:"card ai"},h("h3",null,t("އޭއައި","AI")),h("p",{style:"margin:6px 0 10px"},nextHint(c)),h("div",{class:"bar"},h("button",{class:"btn ai",type:"button",onclick:()=>draftWizard(c)},I("spark"),t("ޑްރާފްޓެއް ހަދާ","Draft")),aiBtn(t("ސާބިގާ ހޯދާ","Find precedents"),async()=>{ await findPrec(c); },"sm")),h("p",{class:"sm mut",style:"margin:8px 0 0"},t("އޭއައި ލިޔާ ކޮންމެ އެއްޗެއް މައްސަލައަށް ވަންނަނީ އިންބޮކްސުން ތިޔަ ބޭފުޅާ ކަށަވަރުކުރުމުންނެވެ.","Whatever the AI writes enters the case only after you approve it in the inbox."))),
+      h("section",{class:"card ai"},h("h3",null,t("އޭއައި","AI")),h("p",{style:"margin:6px 0 10px"},nextHint(c)),h("div",{class:"bar"},h("button",{class:"btn ai",type:"button",onclick:()=>{ UI.caseTab=c.group==="ord"?"dv":"cl"; viewCase(c.id); }},I("spark"),c.group==="ord"?t("އަމުރު ލިޔުން","Write the order"):t("ސާބިގާއާއި ހުކުމް","Precedents and judgment"))),h("p",{class:"sm mut",style:"margin:8px 0 0"},t("އޭއައި ލިޔާ ކޮންމެ އެއްޗެއް މައްސަލައަށް ވަންނަނީ އިންބޮކްސުން ތިޔަ ބޭފުޅާ ކަށަވަރުކުރުމުންނެވެ.","Whatever the AI writes enters the case only after you approve it in the inbox."))),
       panel("cal",t("ދެން އަޑުއެހުން","Next hearings"),null,nx.length? h("div",{class:"list"},nx.slice(0,3).map(x=>h("div",{class:"bar",style:"justify-content:space-between"},h("span",null,fDT(x.at)+" · "+DVU((HK[x.kind]||[x.kind])[0])),h("button",{class:"btn sm dk",type:"button",onclick:()=>runHearing(c.id,x.id)},t("ފަށާ","Start"))))): h("div",{class:"mut"},t("ތާވަލުކުރެވިފައިވާ އަޑުއެހުމެއް ނެތް.","None scheduled."))),
       panel("clock",t("މުއްދަތުތައް","Deadlines"),null,dls.length? h("div",{style:"display:flex;flex-direction:column;gap:8px"},dls.map(d=>dlRow(c,d))): h("div",{class:"mut"},t("ހިސާބުކުރެވޭނެ މުއްދަތެއް ނެތް. «މުއްދަތާއި ތާރީހު» ގައި ތާރީހުތައް ލިޔުއްވާ.","No deadlines yet: enter the dates."))),
       benchCard(c))));
@@ -323,7 +327,7 @@ function docRow(c,d){
   return h("div",{class:"bar",style:"justify-content:space-between"},h("div",null,h("b",null,d.title)," ",docChip(d),d.status==="final"&&d.ai?h("span",{class:"pill done"},t("ފައިނަލް","Final")):null,h("div",{class:"sm mut"},DVU((DOCK[d.kind]||{dv:d.kind==="source"?"އަޕްލޯޑުކުރި ލިޔުން":"ލިޔުން"}).dv)+" · "+fDT(d.updated)+(d.ver>1?" · "+d.ver+" ވަނަ ވާޝަން":""))),h("button",{class:"btn sm",type:"button",onclick:()=>openDoc(c.id,d.id)},t("ހުޅުވާ","Open")));
 }
 function caseDocs(c,body){
-  R(body,panel("doc",t("ލިޔެކިޔުން","Documents"),h("div",{class:"bar"},h("button",{class:"btn sm",type:"button",onclick:async()=>{ const d=await newDocFromText(c,"ލިޔުމެއް","note","",false); openDoc(c.id,d.id); }},I("plus"),t("ހުސް ލިޔުމެއް","Blank")),h("button",{class:"btn ai sm",type:"button",onclick:()=>draftWizard(c)},I("spark"),t("އޭއައި ޑްރާފްޓެއް","AI draft"))),
+  R(body,panel("doc",t("ލިޔެކިޔުން","Documents"),h("div",{class:"bar"},h("button",{class:"btn sm",type:"button",onclick:async()=>{ const d=await newDocFromText(c,"ލިޔުމެއް","note","",false); openDoc(c.id,d.id); }},I("plus"),t("ހުސް ލިޔުމެއް","Blank"))),
     (c.docs||[]).length? h("div",{class:"list"},c.docs.slice().reverse().map(d=>docRow(c,d))): h("div",{class:"empty"},t("ލިޔުމެއް ނެތް.","No documents."))));
 }
 async function newDocFromText(c,title,kind,text,ai){
@@ -502,14 +506,15 @@ async function inboxOpen(id){
     openModal(h("div",{class:"empty"},h("span",{class:"spin"})));
     const rec=await getDocText(it.docId)||{text:""};
     const ta=h("textarea",{class:"doctext ai",rows:22}); ta.value=rec.text||"";
-    openModal(mhead(it.title,c.no+" · "+t(k[1],k[2])),h("div",{class:"note ai"},t("ބައްލަވައި، ބޭނުންނަމަ ބަދަލުކުރައްވާ. ކަށަވަރުކުރުމުން މައްސަލައިގެ ލިޔެކިޔުމަށް ވަންނާނެ، «އޭއައި» ކަމަށް ފާހަގަކުރެވިގެން.","Read and edit as needed. Approving adds it to the case's documents, marked as AI.")),ta,
+    openModal(mhead(it.title,c.no+" · "+t(k[1],k[2])),h("div",{class:"note ai"},t("ބައްލަވައި، ބޭނުންނަމަ ބަދަލުކުރައްވާ. ކަށަވަރުކުރުމުން މައްސަލައިގެ ލިޔެކިޔުމަށް ވަންނާނެ، «އޭއައި» ކަމަށް ފާހަގަކުރެވިގެން.","Read and edit as needed. Approving adds it to the case's documents, marked as AI.")),
+      (it.review||[]).length? h("details",{class:"art",open:""},h("summary",null,I("check")," ",t("ރިވިއުގެ ނަތީޖާ ("+it.review.length+")","Review results ("+it.review.length+")")),h("ul",{style:"padding-inline-start:20px;margin:6px 0"},it.review.map(x=>h("li",null,x)))): (it.docKind&&/judg|order|remand|bail|review|habeas|property|nocase|ptm|contempt/.test(it.docKind)? h("div",{class:"note"},t("މި ޑްރާފްޓަށް ރިވިއު ހިންގާފައެއް ނުވޭ. މައްސަލައިގެ «ރިވިއު» އިން ހިންގުއްވޭނެ.","No review was run on this draft. Run it from the case's Review step.")):null),ta,
       h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ await putDocText(it.docId,c.id,ta.value,[]); c.docs.push({id:it.docId,title:it.title,kind:it.docKind||"note",ai:true,aiApproved:isoDT(new Date()),status:"",ver:1,updated:isoDT(new Date())}); c.timeline.push({at:isoDT(new Date()),text:"އޭއައި ޑްރާފްޓު ކަށަވަރުކުރީ: "+it.title}); await saveCase(c); await inboxDrop(it.id); closeModal(); toast(t("މައްސަލައަށް ލެވިއްޖެ.","Added to the case.")); }},I("check"),t("ކަށަވަރުކޮށް މައްސަލައަށް ލާ","Approve")),reject,h("a",{class:"btn",href:"#c-"+c.id,onclick:closeModal},t("މައްސަލަ","Case"))));
   } else if(it.kind==="decision"){
     const s=(it.payload||{}).s||{}, kind=(it.payload||{}).kind;
     const lab={outcome:"ނިންމުން",reasons:"ސަބަބުތައް",sentence:"އަދަބު / މުއްދަތު / ޝަރުތު",orders:"އިތުރު އަމުރު",questions:"ސުވާލުތައް",gaps:"ރެކޯޑުގައި ނެތް"};
     openModal(mhead(it.title,c.no),h("div",{class:"card ai list"},Object.keys(lab).filter(x=>s[x]).map(x=>h("div",null,h("b",null,lab[x]),h("div",{style:"white-space:pre-wrap"},s[x])))),
       h("p",{class:"sm mut",style:"margin:0"},t("ކަށަވަރުކުރުމުން މި ހުށަހެޅުން ޑްރާފްޓުގެ ނިންމުމުގެ ބައިތަކަށް ލެވޭނީ «[އޭއައި ހުށަހެޅުން]» ކަމަށް ފާހަގަކުރެވިގެން. ނިންމާނީ ތިޔަ ބޭފުޅާއެވެ.","Approving puts it into the decision fields marked «[AI proposal]». The decision stays yours.")),
-      h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ c.findings=c.findings||{}; const dec=c.findings[kind]=c.findings[kind]||{}; ["outcome","reasons","sentence","orders","questions"].forEach(x=>{ if(s[x]) dec[x]="[އޭއައި ހުށަހެޅުން] "+s[x]; }); if(s.gaps) dec.notes=(dec.notes?dec.notes+"\n":"")+"ރެކޯޑުގައި ނެތް: "+s.gaps; c.timeline.push({at:isoDT(new Date()),text:"އޭއައި ނިންމުމުގެ ހުށަހެޅުން ބަލައިގަތީ"}); await saveCase(c); await inboxDrop(it.id); closeModal(); draftWizard(c,kind); }},I("check"),t("ބަލައިގަނެ ޑްރާފްޓަށް","Approve into the draft")),reject));
+      h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ c.findings=c.findings||{}; const dec=c.findings[kind]=c.findings[kind]||{}; ["outcome","reasons","sentence","orders","questions"].forEach(x=>{ if(s[x]) dec[x]="[އޭއައި ހުށަހެޅުން] "+s[x]; }); if(s.gaps) dec.notes=(dec.notes?dec.notes+"\n":"")+"ރެކޯޑުގައި ނެތް: "+s.gaps; c.timeline.push({at:isoDT(new Date()),text:"އޭއައި ނިންމުމުގެ ހުށަހެޅުން ބަލައިގަތީ"}); await saveCase(c); await inboxDrop(it.id); closeModal(); UI.caseTab=c.group==="ord"?"dv":"ol"; location.hash="#c-"+c.id; viewCase(c.id); }},I("check"),t("ބަލައިގަނެ ޑްރާފްޓަށް","Approve into the draft")),reject));
   } else if(it.kind==="prec"){
     const P=((it.payload||{}).picked||[]).map(p=>Object.assign({},p,{on:true}));
     openModal(mhead(it.title,c.no),h("div",{class:"card list"},P.map(p=>{ const cb=h("input",{type:"checkbox",checked:true}); cb.onchange=()=>p.on=cb.checked; return h("label",{class:"bar",style:"align-items:flex-start;gap:10px"},cb,h("div",null,h("b",{class:"n"},p.label)," · "+(p.court==="SC"?"ސުޕްރީމް ކޯޓު":"ހައިކޯޓު")+" · "+p.date,h("div",null,p.prop),h("div",{class:"sm mut"},p.fit))); })),
@@ -657,42 +662,67 @@ async function exportDocx(title,text,c){
   }catch(e){ console.error(e); toast(e&&e.code==="declined"?t("ޑައުންލޯޑު ކެންސަލްކުރެވިއްޖެ.","Cancelled."):t("ޑައުންލޯޑު ނުކުރެވުނު.","Download failed.")); }
 }
 
-/* ---------- the judgement benches and the inheritance calculator, in frames ---------- */
-const BENCH={crim:"bench-crim.html",civ:"civ/bench.html",tharika:"tharika.html"};
-const BENCH_NAME={crim:["ޖިނާއީ ހުކުމާއި އަމުރު ލިޔުން","Criminal judgments and orders"],civ:["މަދަނީ އަދި އާއިލީ ހުކުމް ލިޔުން","Civil and family judgments"],tharika:["ތަރިކަ ބެހުން","Inheritance (tharika)"]};
-const benchKindOf=c=>c.type==="inherit"?"tharika":(c.group==="civ"||c.group==="fam")?"civ":"crim";
-function benchLabel(c){ const k=benchKindOf(c); return k==="tharika"?t("ތަރިކަ ބަހާ","Divide the estate"):(c.group==="ord"?t("އަމުރު ލިޔުން","Write the order"):t("ހުކުމް ލިޔުން","Write the judgment")); }
-const BENCH_PENDING={};
-function benchFrame(kind,c){
-  BENCH_PENDING[kind]=c? c.id: null;
-  return h("iframe",{class:"bench",src:BENCH[kind]+(Store.settings.lang==="en"?"?lang=en":""),title:t(...BENCH_NAME[kind]),style:"width:100%;height:calc(100vh - 170px);min-height:620px;border:1px solid var(--line);border-radius:16px;background:#fff;display:block"});
-}
+/* ---------- the judgment work and the inheritance calculator, drawn inside the case (embed.js) ---------- */
+const benchKindOf=c=>(c.group==="civ"||c.group==="fam")?"civ":"crim";
 function benchPayload(c){
   const T=TYPES[c.type]||{};
   return {id:c.id,no:c.no||"",regNo:c.regNo||"",type:c.type,group:c.group==="fam"?"civ":c.group,proc:T.proc||(c.type==="trial"?"trial":null),title:c.title||"",partyA:c.partyA||"",partyB:c.partyB||"",offence:c.offence||"",laws:c.laws||"",summary:c.summary||"",inCustody:!!c.inCustody,filedOn:(c.dates&&(c.dates.filedOn||c.dates.appliedAt))||"",tharikaState:c.tharikaState||""};
 }
-function viewBench(kind){
-  drawShell(kind==="tharika"?"tharika":"bench-"+kind);
-  R(V,page(t(...BENCH_NAME[kind]),kind==="tharika"?"ޝާފިއީ މަޛްހަބު · އައުލް، ރައްދު، ޖައްދާ، ޛަވުލްއަރްހާމް، ތަޚާރުޖް، 600 އަކަފޫޓުގެ ގޯތި (ބިމުގެ ގާނޫނު 15)":t("މައްސަލައަކާ ގުޅޭ ހުކުމެއް ލިޔުއްވާނީ މައްސަލައިގެ «ހުކުމް ލިޔުން» އިން. މިތަނުން ހުޅުވޭނީ މައްސަލައަކާ ގުޅުމެއް ނެތް ކޮޕީއެކެވެ.","To write a case's judgment, open it from the case. This copy is not linked to a case.")),benchFrame(kind,null));
+/* the case file: one record, the judgment page's numbered boxes plus what only Qaziyya keeps */
+function caseFile(c,body){
+  const box=h("div");
+  const S=(k)=>async v=>{ c[k]=v; await saveCase(c); };
+  const fam=c.group==="fam";
+  const more=h("div",{class:"fgrid"},Object.keys(c.fields||{}).filter(k=>k!=="ތަރިކަ ބެހުމުގެ ހިސާބު").map(k=>fld(k,inp(c.fields[k],async v=>{ c.fields[k]=v; await saveCase(c); }))));
+  const nk=h("input",{class:"inp",placeholder:t("ނަން","Label")}), nv=h("input",{class:"inp",placeholder:t("އަގު","Value")});
+  R(body,box,
+    panel("users",t("ގަޒިއްޔާގައި އިތުރަށް","Also kept by Qaziyya"),null,
+      h("div",{class:"fgrid"},
+        fld(t("ބާވަތް","Kind"),sel(c.type,Object.keys(TYPES).map(k=>[k,t(DVU(TYPES[k].dv),TYPES_EN[k])]),async v=>{ c.type=v; c.group=TYPES[v].g; c.stage=STAGES[c.group][0][0]; c.proc={track:null,from:c.stage,recs:c.proc&&c.proc.recs||{}}; await saveCase(c); viewCase(c.id); })),
+        fld(t("މައްސަލަ (ސުރުހީ)","Title"),inp(c.title,S("title"))),
+        c.type==="trial"? fld(t("ބަންދުގައި","In custody"),sel(c.inCustody?"1":"",[["",t("ނޫން","No")],["1",t("އާނ","Yes")]],async v=>{ c.inCustody=!!v; await saveCase(c); })):null,
+        fld(t("ގާނޫނާއި މާއްދާ","Law and articles"),inp(c.laws,S("laws"))),
+        fam? fld(t("ކުދިން (ނަމާއި އުފަން ތާރީހު)","Children (names, dates of birth)"),area(c.fields["ކުދިން"],async v=>{ c.fields["ކުދިން"]=v; await saveCase(c); },2),true):null,
+        fld(t("ހުލާސާ","Summary"),area(c.summary,S("summary"),4),true)),
+      more,h("div",{class:"fgrid",style:"margin-top:8px"},nk,nv),
+      h("div",{class:"bar",style:"margin-top:8px;justify-content:space-between"},h("button",{class:"btn sm",type:"button",onclick:async()=>{ if(!nk.value) return; c.fields=c.fields||{}; c.fields[nk.value]=nv.value; await saveCase(c); caseFile(c,body); }},I("plus"),t("އިތުރުކުރޭ","Add")),
+        h("button",{class:"btn ghost red sm",type:"button",onclick:async()=>{ if(c._confirmDel){ await deleteCase(c.id); location.hash="#cases"; } else { c._confirmDel=true; toast(t("ފުހެލަން އަނެއްކާވެސް ފިއްތަވާ.","Press again to delete.")); setTimeout(()=>c._confirmDel=false,5000); } }},t("މި މައްސަލަ ފުހެލާ","Delete this case")))));
+  embedShow(benchKindOf(c),box,c,"in");
 }
-function caseBench(c,body){
-  const k=benchKindOf(c);
-  R(body,c.bench&&c.bench.stage?h("div",{class:"sm mut"},t("ހާލަތު: ","Status: ")+c.bench.stage):null,c.group==="fam"&&k==="civ"?h("div",{class:"note blue"},t("އާއިލީ މައްސަލަތަކުގެ ހުކުމް ލިޔެވެނީ މަދަނީ ފޯމެޓުން. «ޑްރާފްޓެއް» ން އާއިލީ ހުކުމުގެ ޑްރާފްޓެއް ވެސް ހެދޭނެ.","Family judgments use the civil format here. «Draft» also writes a family judgment.")):null,
-    c.group==="fam"?h("div",{class:"bar"},h("button",{class:"btn sm",type:"button",onclick:()=>location.hash="#tharika"},I("calc"),t("ތަރިކަ ބަހާ ހިސާބު","Inheritance calculator"))):null,benchFrame(k,c));
+/* precedents, reasoning, the judgment or order, and the review */
+function caseDecision(c,body){
+  const box=h("div");
+  const top=h("div");
+  R(body,top,box);
+  embedShow(benchKindOf(c),box,c,UI.caseTab).then(E=>{
+    if(!E||!E.api||UI.caseTab!=="dv") return;
+    const send=h("button",{class:"btn ai",type:"button"},I("inbox"),t("ކަށަވަރުކުރުމަށް އިންބޮކްސަށް ފޮނުވާ","Send to the inbox for approval"));
+    send.onclick=async()=>{
+      if(!E.api.hasDraft()){ toast(c.group==="ord"?t("ފުރަތަމަ އަމުރު ލިޔުއްވާ.","Write the order first."):t("ފުރަތަމަ ހުކުމް ލިޔުއްވާ.","Write the judgment first.")); return; }
+      await E.api.flush();
+      const review=E.api.review();
+      const kind=c.group==="civ"?"civjudg":c.group==="fam"?"famjudg":c.group==="ord"?((TYPES[c.type]||{}).proc||"order"):"judg";
+      const it=await inboxDoc(c,E.api.title(),kind,E.api.text());
+      it.review=review; it.reviewed=review.length>0; await inboxPut(it);
+      c.bench={kind:benchKindOf(c),stage:E.api.stage()}; await saveCase(c);
+      toast(t("އިންބޮކްސަށް ފޮނުވިއްޖެ. ކަށަވަރުކުރުމުން މައްސަލައިގެ ލިޔެކިޔުމަށް ވަންނާނެ.","Sent to the inbox. It joins the case's documents when you approve it."));
+    };
+    R(top,h("div",{class:"card bar",style:"justify-content:space-between"},h("span",{class:"sm mut"},t("ލިޔެވުނު ޑްރާފްޓު މައްސަލައަށް ވަންނަނީ ތިޔަ ބޭފުޅާ އިންބޮކްސުން ކަށަވަރުކުރުމުން. ފޮނުވުމުގެ ކުރިން «ރިވިއު» ހިންގުއްވުން ރަނގަޅު.","The draft joins the case when you approve it in the inbox. Run the Review first.")),
+      h("div",{class:"bar"},h("button",{class:"btn sm",type:"button",onclick:()=>{ UI.caseTab="pt"; viewCase(c.id); }},I("check"),t("ރިވިއު","Review")),send)));
+  });
+}
+function caseHeirs(c,body){
+  const box=h("div");
+  R(body,h("div",{class:"note blue"},t("ވާރިސުންނާއި ތަރިކަ މި މައްސަލައާއެކު ރައްކާވާނެ. «މައްސަލައަށް ރައްކާކުރޭ» އިން ހިސާބު ލިޔުމެއްގެ ގޮތުގައި ރައްކާވެ، ހުކުމް ލިޔުމުގައި ބޭނުންކުރެވޭނެ.","The heirs and estate stay with this case. «Save to the case» keeps the working as a document for the judgment.")),box);
+  embedShow("tharika",box,c);
+}
+function viewTharika(){
+  const box=h("div");
+  R(V,page(t("ތަރިކަ ބަހާ ހިސާބު","Inheritance calculator"),t("އެއްވެސް މައްސަލައަކާ ނުގުޅޭ ހިސާބެއް. މައްސަލައެއްގެ ހިސާބު ރައްކާވަނީ އެ މައްސަލައިގެ «ވާރިސުންނާއި ތަރިކަ» ގައި.","A quick working, not linked to a case. A case's working is kept under its «Heirs and estate».")),box);
+  embedShow("tharika",box,null);
 }
 function benchCard(c){
-  const k=benchKindOf(c);
-  const st=k==="tharika"?(c.tharikaAt?t("ހިސާބު ރައްކާކުރެވިފައި · ","Saved · ")+fD(c.tharikaAt):t("އަދި ހިސާބު ނުކުރެވޭ","Not yet worked out")):(c.bench&&c.bench.stage)||t("އަދި ފަށާފައެއް ނުވޭ","Not started");
-  return panel("scale",t(...BENCH_NAME[k]),h("button",{class:"btn sm dk",type:"button",onclick:()=>{ UI.caseTab="bench"; viewCase(c.id); }},t("ހުޅުވާ","Open")),h("div",{class:"sm mut"},st));
+  const st=(c.bench&&c.bench.stage)||t("އަދި ފަށާފައެއް ނުވޭ","Not started");
+  return panel("scale",c.group==="ord"?t("އަމުރު","The order"):t("ހުކުމް","The judgment"),h("button",{class:"btn sm dk",type:"button",onclick:()=>{ UI.caseTab="dv"; viewCase(c.id); }},t("ހުޅުވާ","Open")),
+    h("div",{class:"sm mut"},st),c.tharikaAt?h("div",{class:"sm mut"},t("ތަރިކަ ހިސާބު ރައްކާކުރެވިފައި · ","Inheritance working saved · ")+fD(c.tharikaAt)):null);
 }
-window.addEventListener("message",async e=>{
-  const fr=[...document.querySelectorAll("iframe.bench")].find(f=>f.contentWindow===e.source); if(!fr) return;
-  const d=e.data||{};
-  if(d.cd==="ready"){ const id=BENCH_PENDING[d.kind]; const c=id&&caseById(id); if(c) e.source.postMessage({cd:"open",c:benchPayload(c)},"*"); return; }
-  const c=d.courtId&&caseById(d.courtId); if(!c) return;
-  if(d.cd==="bench"){ if(c.bench&&c.bench.id===d.benchId&&c.bench.stage===d.stage) return; c.bench={kind:d.kind,id:d.benchId,stage:d.stage}; c.timeline.push({at:isoDT(new Date()),text:"ހުކުމް ލިޔުން: "+d.stage}); await saveCase(c); return; }
-  /* a judgment from the bench is the AI's draft: it waits in the inbox */
-  if(d.cd==="doc"&&d.text){ await inboxDoc(c,d.title||"ހުކުމް",(c.group==="civ"?"civjudg":c.group==="fam"?"famjudg":c.group==="ord"?(TYPES[c.type]||{}).proc||"order":"judg"),d.text); return; }
-  if(d.cd==="tharika"&&d.text){ c.tharikaState=d.state||""; c.tharikaAt=isoDT(new Date()); c.fields=c.fields||{}; c.fields["ތަރިކަ ބެހުމުގެ ހިސާބު"]=d.text.slice(0,20000);
-    await newDocFromText(c,"ތަރިކަ ބެހުމުގެ ހިސާބު، "+fD(new Date()),"note",d.text,false); toast(t("ތަރިކަ ބެހުމުގެ ހިސާބު މައްސަލައަށް ރައްކާކުރެވިއްޖެ.","The inheritance working is saved to the case.")); }
-});

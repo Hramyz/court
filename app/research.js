@@ -158,6 +158,11 @@ function viewSettings(){
     if(dl) await dl.save({filename:name,data:blob}); else { const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click(); }
     toast(t("ބެކަޕް ޑައުންލޯޑުކުރެވިއްޖެ.","Backup downloaded."));
   }catch(e){ toast(e&&e.code==="declined"?t("ކެންސަލްކުރެވިއްޖެ.","Cancelled."):t("ބެކަޕް ނުހެދުނު.","Backup failed.")); } backup.disabled=false; };
+  /* writing style: the judgment pages' own style instructions, confirmed law and model passages */
+  const sbox=h("div");
+  const stab=h("div",{class:"tabs"},[["crim",t("ޖިނާއީ · އަމުރު","Criminal · orders")],["civ",t("މަދަނީ · އާއިލީ","Civil · family")]].map(([k,tx])=>{ const bt=h("button",{type:"button",class:(UI.styleKind||"crim")===k?"on":""},tx); bt.onclick=()=>{ UI.styleKind=k; [...stab.children].forEach(x=>x.classList.toggle("on",x===bt)); embedShow(k,sbox,null,"set"); }; return bt; }));
+  const styleBox=panel("pen",t("ލިޔާ ގޮތް","Writing style"),stab,h("p",{class:"sm mut",style:"margin:0 0 8px"},t("މިތަނުގައިވާ އިރުޝާދާއި ނަމޫނާ ޕެސެޖްތައް ކޮންމެ ހުކުމަކާއި އަމުރެއް ލިޔާއިރު ބޭނުންކުރެވޭނެ.","These instructions and model passages apply to every judgment and order.")),sbox);
+  setTimeout(()=>embedShow(UI.styleKind||"crim",sbox,null,"set"),0);
   R(V,page(t("ސެޓިންގްސް","Settings"),Store.mode==="db"?t("ޑޭޓާ ރައްކާވަނީ ތިޔަ ބޭފުޅާގެ Claude އެކައުންޓުގައި، ހަމައެކަނި ތިޔަ ބޭފުޅާއަށް.","Your data is kept in your Claude account, private to you."):t("ޑޭޓާ ރައްކާވަނީ މި ބްރައުޒަރުގައި.","Data is kept in this browser.")),noteBar(),
     h("div",{class:"row"},
       h("div",{class:"col3",style:"display:flex;flex-direction:column;gap:16px"},
@@ -167,6 +172,7 @@ function viewSettings(){
           fld(t("މަދަނީ / އާއިލީ","Civil / family"),sel(S.formatCiv,[["hs","ސުޕްރީމް ކޯޓުގެ ސުރުޚީ · ސިވިލް ކޯޓުގެ ހެޑަރު"],["sc","ސުޕްރީމް ކޯޓުގެ ލޭއައުޓު"],["cc","ސިވިލް ކޯޓުގެ ފޯމެޓު"]],set("formatCiv"))),
           fld(t("ސްކްރީނުގެ ބަސް","Screen language"),sel(S.lang,[["dv","ދިވެހި"],["en","English"]],async v=>{ S.lang=v; await saveSettings(); }))),
           h("p",{class:"sm mut",style:"margin:8px 0 0"},t("ކޮންމެ މައްސަލައެއްގެ ފޯމެޓު ޑްރާފްޓު ހަދާއިރު ބަދަލުކުރެވޭނެ. ހުކުމްތައް ލިޔެވެނީ އަބަދުވެސް ދިވެހިން.","Each case's format can be changed when drafting. Judgments are always written in Dhivehi."))),
+        styleBox,
         panel("cal",t("ސަރުކާރު ބަންދު ދުވަސްތައް","Public holidays"),null,
           h("div",{class:"note"},t("މި ތާރީހުތަކަކީ ހަމައެކަނި ލަފާކުރެވޭ ތާރީހުތަކެވެ. ހަނދު ފެނުމާ ގުޅިފައިވާ ދުވަސްތައް («ކަށަވަރުކުރަން») ސަރުކާރުން އިއުލާނުކުރުމުން ބަދަލުކުރައްވާ.","These dates are provisional. Moon-dependent days («To verify») should be corrected when the government announces them.")),
           hy,h("div",{class:"fgrid",style:"margin-top:10px"},hd,hn),h("button",{class:"btn sm",style:"margin-top:8px",type:"button",onclick:async()=>{ if(!hd.value||!hn.value){ toast(t("ތާރީހާއި ނަން ލިޔުއްވާ.","Enter date and name.")); return; } S.holidays.push({d:hd.value,n:hn.value,verify:false}); await saveSettings(); }},I("plus"),t("އިތުރުކުރޭ","Add"))),

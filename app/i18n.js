@@ -1,9 +1,8 @@
 /* Dhivehi labels for the bench pages. The bench code writes its labels in English; this layer
    swaps each label for its Dhivehi as the page draws it. Stored values never change. */
 (function(){
-  /* Qaziyya passes ?lang=en when its screens are in English: the bench then keeps its English labels */
   if(/[?&]lang=en\b/.test(location.search)){ document.documentElement.lang="en"; document.documentElement.dir="ltr"; window.__dvCite=s=>s; window.__dvDur=s=>s; return; }
-  const base=(document.currentScript&&document.currentScript.src||"").replace(/[^/]*$/,"");
+  const base="";
   let DV={}, RX=[];
   const norm=s=>s.replace(/\s+/g," ").trim();
   const SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,CODE:1,PRE:1};
@@ -62,12 +61,18 @@
     }
     if(!sched){ sched=true; Promise.resolve().then(flush); }
   });
-  function start(){
-    walk(document.body); if(document.title) { const t=tr(document.title); if(t) document.title=t; }
-    mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+  /* Qaziyya: translate the English labels of a judgment or inheritance part drawn inside the case page */
+  function attach(root){
+    walk(root);
+    const mo2=new MutationObserver(ms=>{
+      for(const m of ms){ if(m.type==="characterData"||m.type==="attributes") queued.add(m.target); else m.addedNodes.forEach(n=>queued.add(n)); }
+      if(!sched){ sched=true; Promise.resolve().then(flush); }
+    });
+    mo2.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+    return mo2;
   }
+  window.DVI18N={attach};
   window.dvT=s=>{ const t=tr(s); return t==null?s:t; };
   const req=new XMLHttpRequest(); req.open("GET",base+"dv.json",false);
   try{ req.send(); const j=JSON.parse(req.responseText); DV=j.dict||{}; RX=(j.rx||[]).map(([p,r])=>[new RegExp(p),m=>{ let bad=false; const out=r.replace(/\$([cdtl]?)(\d)/g,(_,f,i)=>{ const v=m[i]===undefined?"":m[i]; if(f==="c"){ const c=cite(v); if(c==null){ bad=true; return v; } return c; } if(f==="d") return dur(v); if(f==="t"){ const x=core(norm(v)); return x==null?v:x; } if(f==="l") return v.split(/;\s*/).map(it=>{ const q=it.match(/^(.*?)\s*\(box ([^)]*)\)$/); const a=q?core(norm(q[1])):core(norm(it)); return q?(a==null?q[1]:a)+" (ބޮކްސް "+q[2]+")":(a==null?it:a); }).join("؛ "); const x=DV[norm(v)]; return x==null?v:x; }); return bad?null:out; }]); }catch(e){}
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start); else start();
 })();

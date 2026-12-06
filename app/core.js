@@ -52,11 +52,11 @@ const GROUPS_EN={crim:"Criminal",civ:"Civil",ord:"Orders · detention",fam:"Fami
 const TYPES={
   trial:{g:"crim",dv:"ޖިނާއީ ދައުވާ (ޝަރީއަތް)",pre:"C"},
   remand:{g:"ord",dv:"ބަންދާމެދު ގޮތެއް ނިންމުން",pre:"R",proc:"remand"},
-  bail:{g:"ord",dv:"ކަފާލަތު",pre:"O",proc:"bail"},
-  review:{g:"ord",dv:"ބަންދު މުރާޖައާކުރުން",pre:"O",proc:"review"},
+  bail:{g:"ord",dv:"ކަފާލަތުގެ ދަށުން ދޫކުރުން",pre:"O",proc:"bail"},
+  review:{g:"ord",dv:"ބަންދު މުރާޖާކުރުން",pre:"O",proc:"review"},
   order:{g:"ord",dv:"ކޯޓު އަމުރު",pre:"O",proc:"order"},
   habeas:{g:"ord",dv:"ހޭބިއަސް ކޯޕަސް",pre:"O",proc:"habeas"},
-  property:{g:"ord",dv:"ހިފަހައްޓާފައިވާ މުދާ",pre:"O",proc:"property"},
+  property:{g:"ord",dv:"ހިފަހައްޓާފައިވާ މުދާ ހޯދުން",pre:"O",proc:"property"},
   nocase:{g:"ord",dv:"ދައުވާ ކުރިއަށް ގެންދާނެ ތަނެއް އޮތްތޯ ބެލުން",pre:"O",proc:"nocase"},
   ptm:{g:"ord",dv:"ޝަރީއަތުގެ ކުރިން ހުށަހަޅާ ހުށަހެޅުން",pre:"O",proc:"ptm"},
   contempt:{g:"ord",dv:"ކޯޓުގެ ހުރުމަތް ކެނޑުން",pre:"O",proc:"contempt"},
@@ -69,7 +69,7 @@ const TYPES={
   marriage:{g:"fam",dv:"ކާވެނި · ހާކިމުގެ ވަލީ",pre:"F"},
   paternity:{g:"fam",dv:"ނަސަބު",pre:"F"}
 };
-const TYPES_EN={trial:"Criminal charge (trial)",remand:"Remand",bail:"Bail",review:"Detention review",order:"Court order",habeas:"Habeas corpus",property:"Seized property",nocase:"No case to answer",ptm:"Pre-trial submissions",contempt:"Contempt",civorder:"Civil court order",civil:"Civil claim",inherit:"Inheritance (tharika)",divorce:"Divorce (talaq, khul', fasakh)",custody:"Custody and access",maint:"Maintenance (nafaqa)",marriage:"Marriage · hakim's wali",paternity:"Paternity"};
+const TYPES_EN={trial:"Criminal charge (trial)",remand:"Remand: deciding on detention",bail:"Bail",review:"Review of detention during trial",order:"Court order on application",habeas:"Habeas corpus",property:"Return of property held by law enforcement",nocase:"No case to answer: civil standard",ptm:"Pre-trial submission",contempt:"Contempt of court",civorder:"Civil court order",civil:"Civil claim",inherit:"Inheritance (tharika)",divorce:"Divorce (talaq, khul', fasakh)",custody:"Custody and access",maint:"Maintenance (nafaqa)",marriage:"Marriage · hakim's wali",paternity:"Paternity"};
 const STAGES={
   crim:[["filed","ހުށަހެޅުން"],["prelim","އިބްތިދާއީ އަޑުއެހުން"],["disc","ހެކި ހާމަކުރުން · 115"],["ptm","ކުރިން ހުށަހަޅާ ހުށަހެޅުން"],["trial","ޝަރީއަތް"],["judg","ހުކުމް"],["appeal","އިސްތިއުނާފުގެ މުއްދަތު"],["closed","ނިމިފައި"]],
   civ:[["filed","ހުށަހެޅުން"],["served","ފޮނުވުން"],["reply","ޖަވާބު"],["hear","އަޑުއެހުން"],["evid","ހެކި"],["judg","ހުކުމް"],["appeal","އިސްތިއުނާފުގެ މުއްދަތު"],["closed","ނިމިފައި"]],

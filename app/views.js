@@ -494,7 +494,7 @@ async function draftWizard(c,kindPre){
 /* dates and deadlines */
 function caseDates(c,body){
   const dd=DATES[c.type]||[]; c.dates=c.dates||{};
-  const grid=h("div",{class:"fgrid"},dd.map(([k,l,ty])=>fld(l,inp(c.dates[k],async v=>{ c.dates[k]=v; await saveCase(c); },{type:ty==="d"?"date":ty==="dt"?"datetime-local":"number"}))));
+  const grid=h("div",{class:"fgrid"},dd.map(([k,l,ty])=>dateField(c.dates,k,l,ty,async v=>{ c.dates[k]=v; await saveCase(c); })));
   if(c.type==="trial") grid.appendChild(fld("އިބްތިދާއީ އަޑުއެހުމުގައި އިއުތިރާފުވި",sel(c.dates.prelimConfessed?"1":"",[["","ނޫން / ނޭނގޭ"],["1","އާނ"]],async v=>{ c.dates.prelimConfessed=!!v; await saveCase(c); })));
   const dls=deadlines(c);
   const mt=h("input",{class:"inp",placeholder:t("މުއްދަތު","Deadline")}), md=h("input",{class:"inp",type:"datetime-local"}), mc=h("input",{class:"inp",placeholder:t("މާއްދާ","Article")});
@@ -661,7 +661,7 @@ function showIntake(r,fd,ex,res,file){
   const keep=h("input",{type:"checkbox",checked:true});
   const tbl=h("div",{class:"list"},st.fields.map(f=>{ const i=h("input",{class:"inp",value:f.value||""}); i.onchange=()=>f.value=i.value; return h("div",{style:"display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 60px;gap:12px;align-items:center"},h("div",{class:"mut"},f.label),h("div",null,i,f.source?h("div",{class:"src"},f.source):null),h("span",{class:"conf "+(f.conf==="lo"?"lo":f.conf==="none"?"no":"hi")},f.conf==="lo"?"ބަލަންޖެހޭ":f.conf==="none"?"ލިޔަންޖެހޭ":"✓")); }));
   const dd=DATES[st.type]||[];
-  const dates=h("div",{class:"fgrid"},dd.map(([k,l,ty])=>fld(l,inp(st.dates[k],v=>st.dates[k]=v,{type:ty==="d"?"date":ty==="dt"?"datetime-local":"number"}))));
+  const dates=h("div",{class:"fgrid"},dd.map(([k,l,ty])=>dateField(st.dates,k,l,ty,v=>st.dates[k]=v)));
   const doH=h("input",{type:"checkbox",checked:!!(st.hearing&&st.hearing.kind)}); const hAt=h("input",{class:"inp",type:"datetime-local",value:(st.hearing&&st.hearing.at)||isoD(new Date())+"T13:30"}); const hK=sel((st.hearing&&st.hearing.kind)||"",Object.entries(HK).map(([k,v])=>[k,DVU(v[0])]),v=>st.hearing.kind=v);
   const approve=h("button",{class:"btn dk",type:"button"},I("check"),ex?t("ކަށަވަރުކޮށް މައްސަލައަށް އިތުރުކުރުން","Approve and add to the case"):t("ކަށަވަރުކޮށް މައްސަލަ ރަޖިސްޓަރީކުރުން","Approve and open the case"));
   approve.onclick=async()=>{

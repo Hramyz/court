@@ -90,7 +90,7 @@ function officeTasks(c){
   if((c.group==="civ"||c.group==="fam")&&c.type!=="marriage"&&!x.servedOn) A("t_serve",t("ދައުވާ ދައުވާލިބޭ ފަރާތަށް ރައްދުކުރުން","Serve the claim on the respondent"),addWD(created,5));
   (c.hearings||[]).filter(y=>y.status==="held"&&!(y.minutes||"").trim()).forEach(y=>A("t_min_"+y.id,t("މަހުޒަރު ލިޔުން: ","Write the minutes: ")+fD(y.at),addWD(D(y.at),2)));
   (c.apps||[]).filter(a=>a.status==="pend").forEach(a=>A("t_app_"+a.id,t("ހުށަހެޅުމާމެދު ގޮތެއް ނިންމުން: ","Decide the application: ")+kName(AKIND,a.kind),addWD(D(a.filedAt)||created,5)));
-  if(x.judgedAt&&!(c.docs||[]).some(d=>d.sec==="judg"&&d.status==="final")) A("t_copy",t("ހުކުމުގެ ކޮޕީ ފަރާތްތަކަށް ދިނުން","Give the parties a copy of the judgment"),addWD(D(x.judgedAt),2));
+  if(c.group==="crim"&&x.judgedAt&&!(c.docs||[]).some(d=>d.sec==="judg"&&d.status==="final")) A("t_copy",t("ހުކުމުގެ ކޮޕީ ފަރާތްތަކަށް ދިނުން","Give the parties a copy of the judgment"),addWD(D(x.judgedAt),2));
   if(phaseOf(c)==="trial"&&(c.evidence||[]).some(e=>e.status==="absent")) A("t_absent",t("ހާޒިރުނުވި ހެކިވެރިން ހާޒިރުކުރުމަށް އަމުރުކުރުން","Order the absent witnesses to be brought"),addWD(new Date(),1));
   partiesOf(c).filter(p=>p.custody&&p.custodyUntil).forEach(p=>A("t_cust_"+p.id,t("ބަންދުގެ މުއްދަތު ހަމަވުން: ","Detention ends: ")+(p.name||""),D(p.custodyUntil)));
   return out;
@@ -261,7 +261,7 @@ function caseTasks(c,body){
 /* the key dates the limits are worked out from */
 function datesPanel(c){
   const dd=DATES[c.type]||[]; c.dates=c.dates||{};
-  const grid=h("div",{class:"fgrid"},dd.map(([k,l,ty])=>fld(l,inp(c.dates[k],async v=>{ c.dates[k]=v; logEv(c,l+": "+(v||"—")); await saveCase(c); },{type:ty==="d"?"date":ty==="dt"?"datetime-local":"number"}))));
+  const grid=h("div",{class:"fgrid"},dd.map(([k,l,ty])=>dateField(c.dates,k,l,ty,async v=>{ c.dates[k]=v; logEv(c,l+": "+(v||"—")); await saveCase(c); })));
   if(c.type==="trial") grid.appendChild(fld("އިބްތިދާއީ އަޑުއެހުމުގައި އިއުތިރާފުވި",sel(c.dates.prelimConfessed?"1":"",[["","ނޫން / ނޭނގޭ"],["1","އާނ"]],async v=>{ c.dates.prelimConfessed=!!v; await saveCase(c); })));
   return panel("cal",t("ތާރީހުތައް","Key dates"),null,grid);
 }

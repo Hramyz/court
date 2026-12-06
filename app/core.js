@@ -109,6 +109,8 @@ const DOCK={
   minutes:{dv:"މަހުޒަރު",for:Object.keys(TYPES)}
 };
 
+/* one field of the key dates: date, date and time, number, or yes/no */
+function dateField(obj,k,l,ty,on){ if(ty==="yn") return fld(l,sel(+obj[k]?"1":"",[["",t("ނޫން","No")],["1",t("އާނ","Yes")]],v=>on(v?1:""))); return fld(l,inp(obj[k],on,{type:ty==="d"?"date":ty==="dt"?"datetime-local":"number"})); }
 /* key dates a case may carry, with labels */
 const DATES={
   trial:[["papersServed","ދައުވާގެ ލިޔެކިޔުން ލިބުނު ދުވަސް","d"],["prelimAt","އިބްތިދާއީ އަޑުއެހުން","dt"],["ptmBy","ކުރިން ހުށަހަޅާ ހުށަހެޅުމުގެ މުއްދަތު","d"],["detainOrderAt","ޝަރީއަތް ނިމެންދެން ބަންދުކުރުމުގެ ފަހު އަމުރު","d"],["closedAt","ޝަރީއަތުގެ އަޑުއެހުން ނިމުނު ދުވަސް","d"],["judgedAt","ހުކުމްކުރި ދުވަސް","d"]],
@@ -121,12 +123,33 @@ const DATES={
   nocase:[["appliedAt","ހުށަހެޅި ދުވަސް","d"],["orderAt","ނިންމި ދުވަސް","d"]],
   ptm:[["appliedAt","ހުށަހެޅި ދުވަސް","d"],["orderAt","ނިންމި ދުވަސް","d"]],
   contempt:[["appliedAt","ހާދިސާ ހިނގި ދުވަސް","d"],["orderAt","ނިންމި ދުވަސް","d"]],
-  civil:[["filedOn","ހުށަހެޅި ދުވަސް","d"],["servedOn","ދައުވާ ރައްދުކުރި ދުވަސް","d"],["closedAt","ޝަރީއަތުގެ އަޑުއެހުން ނިމުނު ދުވަސް","d"],["judgedAt","ހުކުމްކުރި ދުވަސް","d"]],
-  inherit:[["filedOn","ހުށަހެޅި ދުވަސް","d"],["servedOn","ދައުވާ ރައްދުކުރި ދުވަސް","d"],["closedAt","ޝަރީއަތުގެ އަޑުއެހުން ނިމުނު ދުވަސް","d"],["judgedAt","ހުކުމްކުރި ދުވަސް","d"]],
+  civil:null, inherit:null,
   civorder:[["appliedAt","އެދުނު ދުވަސް","d"],["orderAt","ނިންމި ދުވަސް","d"]],
 };
-["divorce","custody","maint","marriage","paternity"].forEach(t=>DATES[t]=[["filedOn","ހުށަހެޅި ދުވަސް","d"],["servedOn","ހާޒިރުކުރި / އެންގި ދުވަސް","d"],["reconFrom","ސުލްހައަށް ފޮނުވި ދުވަސް","d"],["reconAt","ސުލްހައިގެ ނަތީޖާ ލިބުނު ދުވަސް","d"],["judgedAt","ނިންމި ދުވަސް","d"]]);
+/* civil: the dates the Civil Procedure Act (32/2021) counts its time limits from, in the order they come */
+DATES.civil=[["filedOn","ދައުވާ ހުށަހެޅި ދުވަސް","d"],["servedOn","ދައުވާ ފޯމު ދައުވާލިބޭ ފަރާތަށް ރައްދުކުރި ދުވަސް","d"],["servedAbroad","ދައުވާ ފޯމު ފޮނުވީ ރާއްޖެއިން ބޭރަށް","yn"],
+  ["ackAt","ދައުވާ ފޯމާ ހަވާލުވިކަން އަންގައިދޭ ލިޔުން ހުށަހެޅި ދުވަސް","d"],["defenceAt","ދައުވާއަށް ރައްދު / ދިފާއު ހުށަހެޅި ދުވަސް","d"],["defenceCopyAt","ދިފާއުގެ ކޮޕީ ދައުވާކުރާ ފަރާތަށް ލިބުނު ދުވަސް","d"],["defReplyAt","ދިފާއުގެ ރައްދުގައި ޖަވާބު ހުށަހެޅި ދުވަސް","d"],
+  ["counterAt","ރައްދު ދައުވާ / އިތުރު ދައުވާ ހުށަހެޅި ދުވަސް","d"],["counterServedAt","ރައްދު ދައުވާ / އިތުރު ދައުވާ ފޮނުވި ދުވަސް","d"],
+  ["trackAt","ޓްރެކް ކަނޑައެޅިކަން އެންގި ދުވަސް","d"],["adrFrom","ކޯޓުން ބޭރުގައި ހައްލުކުރުމަށް މުއްދަތު ދިން ދުވަސް","d"],["adrEnd","ކޯޓުން ބޭރުގައި ހައްލުކުރުމުގެ ނަތީޖާ ލިބުނު ދުވަސް","d"],
+  ["mediateFrom","ކޯޓު މަރުހަލާގައި ހައްލުކުރަން ފޮނުވި ދުވަސް","d"],["mediateFirstAt","ހައްލުކުރުމުގެ ފުރަތަމަ ބައްދަލުވުން","d"],["summaryAt","ޝަރީއަތް ހިންގުމަކާ ނުލައި ނިންމުމުގެ އަޑުއެހުން","d"],["finalAt","ޝަރީއަތުގެ ފަހު އަޑުއެހުން","d"],
+  ["closedAt","ޝަރީއަތުގެ އަޑުއެހުން ނިމުނު ދުވަސް","d"],["judgDateSetAt","ހުކުމްކުރާނެ ތާރީހު ޚަސްމުންނަށް އެންގި ދުވަސް","d"],["judgedAt","ހުކުމްކުރި ދުވަސް","d"],["reportAt","ޝަރީއަތް ނިމުނު ގޮތުގެ ރިޕޯޓު ފޮނުވި ދުވަސް","d"],
+  ["absentJudg","ހުކުމަކީ ޣައިރު ހާޒިރުގައި ކުރި ހުކުމެއް","yn"],["moneyJudg","ހުކުމަކީ ފައިސާ ދެއްކުމަށް ކުރި ހުކުމެއް","yn"],["enforcedAt","ހުކުމް ތަންފީޒުކޮށް ނިމުނު ދުވަސް","d"]].map(x=>[x[0],DVU(x[1]),x[2]]);
+DATES.inherit=DATES.civil;
+["divorce","custody","maint","marriage","paternity"].forEach(t=>DATES[t]=[["filedOn","ހުށަހެޅި ދުވަސް","d"],["servedOn","ހާޒިރުކުރި / އެންގި ދުވަސް","d"],["reconFrom","ސުލްހައަށް ފޮނުވި ދުވަސް","d"],["reconAt","ސުލްހައިގެ ނަތީޖާ ލިބުނު ދުވަސް","d"],["closedAt","ޝަރީއަތުގެ އަޑުއެހުން ނިމުނު ދުވަސް","d"],["judgDateSetAt","ހުކުމްކުރާނެ ތާރީހު އެންގި ދުވަސް","d"],["judgedAt","ނިންމި ދުވަސް","d"],["reportAt","ޝަރީއަތް ނިމުނު ގޮތުގެ ރިޕޯޓު ފޮނުވި ދުވަސް","d"]]);
 
+/* Civil Procedure Act s.424: the day a period starts on is not counted; a period shorter than 7 days skips
+   public holidays; a period that ends on a holiday ends on the next working day */
+function cpaDue(from,n){ const d0=D(from); if(!d0) return null; if(n<7) return addWD(d0,n); let d=addD(d0,n); while(isOff(d)) d=addD(d,1); d.setHours(23,59,0,0); return d; }
+/* "at least n days before": the last day it can be done, moved back off a holiday */
+function cpaBefore(at,n){ const d0=D(at); if(!d0) return null; let d=addD(d0,-n); while(isOff(d)) d=addD(d,-1); d.setHours(23,59,0,0); return d; }
+/* judgment, its report and the appeal: the same for civil and family cases */
+function cpaJudgment(c,x,A,M){
+  if(x.closedAt&&!x.judgedAt){
+    if(!x.judgDateSetAt) A("judgDate","ހުކުމްކުރާނެ ތާރީހު ޚަސްމުންނަށް އަންގަންވީ (3 ދުވަސް)",cpaDue(x.closedAt,3),M+"259(ށ)");
+    A("judg","ހުކުމްކުރަންވީ އެންމެ ފަސްވެގެން (30 ދުވަސް)",cpaDue(x.closedAt,30),M+"259(ނ)"); }
+  if(x.judgedAt&&!x.reportAt) A("report","ޝަރީއަތް ނިމުނު ގޮތުގެ ރިޕޯޓު ޚަސްމުންނަށް ފޮނުވަންވީ (15 ދުވަސް)",cpaDue(x.judgedAt,15),M+"269(ރ)");
+  if(x.judgedAt) A("appeal","ހައިކޯޓަށް އިސްތިއުނާފުކުރުމުގެ މުއްދަތު (30 ދުވަސް)",cpaDue(x.judgedAt,30),M+"283(ހ)");
+}
 /* statutory deadlines worked out from the case dates */
 function deadlines(c){
   const x=c.dates||{}, out=[], A=(key,title,due,cite)=>{ if(due&&!isNaN(due)) out.push({key,title,due:isoDT(due),cite,done:!!(c.doneDl||{})[key]}); };
@@ -147,9 +170,34 @@ function deadlines(c){
     if(x.lastOrderAt&&!x.orderAt){ const r=addD(D(x.lastOrderAt),30); A("review","ބަންދު މުރާޖައާކުރުން",r,"ގާނޫނު 60(ވ)"); }
     if(x.orderAt) A("appeal","ނިންމުމާމެދު އިސްތިއުނާފު (10 ދުވަސް)",addD(D(x.orderAt),10),"ގާނޫނު 198-3");
   } else if(t==="civil"||t==="inherit"){
-    /* civil time limits are entered by hand */
+    const M="މަދަނީ އިޖުރާއަތު ";
+    /* pleadings */
+    if(x.servedOn&&!x.defenceAt){ const n=(x.ackAt?28:14)+(+x.servedAbroad?14:0);
+      A("defence","ދައުވާއަށް ރައްދު / ދިފާއު ހުށަހަޅަންވީ ("+n+" ދުވަސް)",cpaDue(x.servedOn,n),M+(x.ackAt?"142(ހ)(2)":"103، 142(ހ)(1)")+(+x.servedAbroad?"، 142(ށ)":""));
+      const lapse=cpaDue(x.servedOn,n); lapse.setMonth(lapse.getMonth()+6);
+      A("nodef","ދިފާއު ހުށަނާޅައި 6 މަސް: ދައުވާ ކުރިއަށް ނުގެންދެވޭނެ",lapse,M+"150(ހ)(1)"); }
+    if(x.ackAt&&!x.defenceAt) A("juris","ކޯޓުގެ އިޚްތިސާސާމެދު ސުވާލު އުފައްދަންވީ (14 ދުވަސް)",cpaDue(x.ackAt,14),M+"106(ނ)، 110(ރ)");
+    if(x.defenceCopyAt&&!x.defReplyAt&&!x.trackAt&&!x.closedAt&&!x.judgedAt) A("defreply","ދިފާއުގެ ރައްދުގައި ޖަވާބު ހުށަހަޅާނަމަ (14 ދުވަސް)",cpaDue(x.defenceCopyAt,14),M+"146");
+    if(x.counterAt&&!x.counterServedAt) A("counter","ރައްދު ދައުވާ / އިތުރު ދައުވާ ކޯޓުން ފޮނުވަންވީ (14 ދުވަސް)",cpaDue(x.counterAt,14),M+"158(ނ)");
+    /* settling the dispute */
+    if(x.adrFrom&&!x.adrEnd) A("adr","ކޯޓުން ބޭރުގައި ހައްލުކުރުމަށް ދިން މުއްދަތު (30 ދުވަސް)",cpaDue(x.adrFrom,30),M+"186(ށ)");
+    if(x.mediateFrom&&!x.mediateFirstAt) A("mediate","ހައްލުކުރުމުގެ ފުރަތަމަ ބައްދަލުވުން ބާއްވަންވީ (7 ދުވަސް)",cpaDue(x.mediateFrom,7),M+"190(ށ)");
+    /* the fast track's timetable, counted from the notice of the track */
+    if(x.trackAt&&!x.closedAt&&trackKey(c)==="civ-fast") [[4,"ހެކި ހާމަކުރުމުގެ މަރުހަލާ ފުރިހަމަކުރުން","217(ހ)(1)"],[10,"ހެކީންގެ ބަޔާން ބަދަލުކުރުން","217(ހ)(2)"],[14,"ހަބީރުންގެ ރިޕޯޓު ބަދަލުކުރުން","217(ހ)(3)"],[20,"ޝަރީއަތުގެ ކުރީގެ މަރުހަލާގެ ޗެކްލިސްޓު ޚަސްމުންނަށް ފޮނުވުން","217(ހ)(4)"],[22,"ޗެކްލިސްޓު ފުރިހަމަކޮށް ކޯޓަށް ހުށަހެޅުން","217(ހ)(5)"],[30,"ޝަރީއަތުގެ އަޑުއެހުން","217(ހ)(6)"]]
+      .forEach(([w,tx,ci])=>A("tt"+w,tx+" ("+w+" ހަފްތާ)",cpaDue(x.trackAt,w*7),M+ci));
+    /* notices before hearings */
+    if(x.summaryAt) A("sumNotice","ޝަރީއަތް ހިންގުމަކާ ނުލައި ނިންމުމުގެ އަޑުއެހުމުގެ ނޯޓިސް ދޭންވީ (14 ދުވަސް ކުރިން)",cpaBefore(x.summaryAt,14),M+"165(ނ)");
+    if(x.finalAt&&!x.closedAt){ A("finalNotice","ޝަރީއަތުގެ ފަހު އަޑުއެހުމުގެ ނޯޓިސް ދޭންވީ (21 ދުވަސް ކުރިން)",cpaBefore(x.finalAt,21),M+"208(އ)، 209(ނ)(1)");
+      A("bundle","ޝަރީއަތަށް ބޭނުންވާ ލިޔެކިޔުން ޚަސްމުން ބަދަލުކުރަންވީ (14 ދުވަސް ކުރިން)",cpaBefore(x.finalAt,14),M+"208(ށ)"); }
+    cpaJudgment(c,x,A,M);
+    if(x.judgedAt&&+x.moneyJudg&&!x.enforcedAt) A("enforce","ފައިސާގެ ހުކުމް ތަންފީޒުކޮށް ނިންމަންވީ (14 ދުވަސް)",cpaDue(x.judgedAt,14),M+"264(ހ)");
+    if(x.judgedAt&&+x.absentJudg) A("setaside","ޣައިރު ހާޒިރުގައި ކުރި ހުކުމް ބާތިލުކުރަން އެދެވޭނީ (14 ދުވަސް)",cpaDue(x.judgedAt,14),M+"213(ށ)");
   } else if(TYPES[t]&&TYPES[t].g==="fam"){
     if(x.reconFrom&&!x.reconAt) A("recon","ސުލްހަ ކުރުމުގެ މަސައްކަތް ނިންމަންވީ (3 މަސް)",(()=>{ const d=D(x.reconFrom); d.setMonth(d.getMonth()+3); return d; })(),"އާއިލާ 25(ހ)");
+    cpaJudgment(c,x,A,"މަދަނީ އިޖުރާއަތު ");
+  } else if(t==="civorder"){
+    if(x.appliedAt&&!x.orderAt) A("decide","އަމުރާމެދު ގޮތެއް ނިންމަންވީ (14 ދުވަސް)",cpaDue(x.appliedAt,14),"މަދަނީ އިޖުރާއަތު 240(ހ)");
+    if(x.orderAt) A("appeal","އަމުރާމެދު އިސްތިއުނާފު (30 ދުވަސް)",cpaDue(x.orderAt,30),"މަދަނީ އިޖުރާއަތު 283(ހ)");
   } else {
     if(t==="order"&&+x.travelBan===1&&x.appliedAt&&!x.orderAt) A("ban24","ފުރުން މަނާކުރުމާމެދު ނިންމަންވީ (24 ގަޑިއިރު)",addH(D(x.appliedAt),24),"ގާނޫނު 75");
     if(x.orderAt) A("appeal","އަމުރާމެދު އިސްތިއުނާފު (10 ދުވަސް)",addD(D(x.orderAt),10),"ގާނޫނު 198-3");

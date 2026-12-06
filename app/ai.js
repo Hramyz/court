@@ -39,7 +39,7 @@ async function readFile(file,onStep){
 
 /* ---------- intake: what is this paper and what does it say ---------- */
 async function aiIntake(fileData,existing,onText){
-  const keys={}; Object.keys(DATES).forEach(t=>keys[t]=DATES[t].map(x=>x[0]+" ("+x[1]+")"));
+  const keys={}; Object.keys(DATES).forEach(t=>keys[t]=DATES[t].filter(x=>x[0]!=="#").map(x=>x[0]+" ("+x[1]+")"));
   const prompt=[
 "You are the intake clerk of the B. Eydhafushi Magistrate Court, Maldives. Read the court paper below (page images and/or extracted text; extracted Thaana text from PDFs is often garbled, so trust the images where they differ) and fill in the case record. Answer with ONE JSON object only.",
 existing? "This paper is being ADDED to an existing case. The existing record:\n"+caseRecord(existing,{short:true})+"\nFill in only what this paper adds or changes; keep type '"+existing.type+"'.":"This paper may open a NEW matter.",

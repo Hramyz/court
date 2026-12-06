@@ -493,7 +493,7 @@ async function draftWizard(c,kindPre){
 }
 /* dates and deadlines */
 function caseDates(c,body){
-  const dd=DATES[c.type]||[]; c.dates=c.dates||{};
+  const dd=datesFor(c); c.dates=c.dates||{};
   const grid=h("div",{class:"fgrid"},dd.map(([k,l,ty])=>dateField(c.dates,k,l,ty,async v=>{ c.dates[k]=v; await saveCase(c); })));
   if(c.type==="trial") grid.appendChild(fld("އިބްތިދާއީ އަޑުއެހުމުގައި އިއުތިރާފުވި",sel(c.dates.prelimConfessed?"1":"",[["","ނޫން / ނޭނގޭ"],["1","އާނ"]],async v=>{ c.dates.prelimConfessed=!!v; await saveCase(c); })));
   const dls=deadlines(c);

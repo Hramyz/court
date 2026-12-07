@@ -17,7 +17,7 @@ const inMonth=(v,y,m)=>{ const d=D(v); return !!d&&d.getFullYear()===y&&d.getMon
 const dots=v=>{ const d=D(v); if(!d) return ""; const p=n=>String(n).padStart(2,"0"); return p(d.getDate())+"."+p(d.getMonth()+1)+"."+d.getFullYear(); };
 const monthName=(y,m)=>fD(new Date(y,m,15)).replace(/^\d+\s*/,"").replace(/\s*\d{4}$/,"");
 const confessed=c=>{ const x=c.dates||{}; return !!(x.prelimConfessed||x.pleaDealAt||x.pleaChangedAt); };
-const judgWritten=c=>(c.docs||[]).filter(d=>/judg/.test(d.kind||"")).map(d=>d.aiApproved||d.at||d.created||d.date).filter(Boolean).sort()[0]||null;
+const judgWritten=c=>(c.disposal&&c.disposal.madeAt)||(c.docs||[]).filter(d=>/judg/.test(d.kind||"")).map(d=>d.aiApproved||d.at||d.created||d.date).filter(Boolean).sort()[0]||null;
 const accused=c=>partiesOf(c,"b").length?partiesOf(c,"b"):[{name:c.partyB||""}];
 const lawOf=c=>{ const L=[...new Set((c.charges||[]).map(y=>y.law).filter(Boolean))], A=[...new Set((c.charges||[]).map(y=>y.arts).filter(Boolean))]; return [L.join("\n")||c.laws||"",A.join("\n")]; };
 const hearingsIn=(c,a,b)=>(c.hearings||[]).filter(y=>{ const d=D(y.at); return d&&d>=a&&d<b; });

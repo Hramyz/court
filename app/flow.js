@@ -151,7 +151,7 @@ function nextStep(c){
     if(S==="judg"){
       const due=deadlines(c).find(d=>d.key==="sent10"||d.key==="judg");
       return R0(t("ހުކުމް: ނިންމުމާއި އަދަބު","Judgment and sentence"),due?due.title+": "+fD(due.due)+" ("+due.cite+")":"",
-        [nsBtn(t("ހުކުމް ލިޔުން","Write the judgment"),()=>{ UI.caseTab="dv"; viewCase(c.id); },"ai"),nextOr(null,t("ހުކުމް އިއްވުމުގެ މަޖިލިސް","Judgment hearing"),{kind:x.guiltAt?"sent":"judg"}),nsBtn(t("އަދަބުގެ މިސާލުތައް","Sentences elsewhere"),()=>{ UI.caseTab="sent"; viewCase(c.id); })]);
+        [nsBtn(t("ހުކުމް ލިޔުން","Write the judgment"),()=>{ UI.caseTab="dv"; viewCase(c.id); },"ai"),nsBtn(t("ޝަރީޢަތް ނިމުނު ގޮތުގެ ރިޕޯޓު","Disposal report"),()=>openDisposal(c),"dk"),nextOr(null,t("ހުކުމް އިއްވުމުގެ މަޖިލިސް","Judgment hearing"),{kind:x.guiltAt?"sent":"judg"}),nsBtn(t("އަދަބުގެ މިސާލުތައް","Sentences elsewhere"),()=>{ UI.caseTab="sent"; viewCase(c.id); })]);
     }
     if(S==="appeal"){
       const ap=deadlines(c).find(d=>d.key==="appeal");

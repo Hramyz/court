@@ -123,6 +123,7 @@ const FORMS=[
  /* after judgment */
  ["j45","45","އިސްތިއުނާފުކުރުމަށް އެދި ހުށަހަޅާ ފޯމު","Appeal form","app",c=>isCrim(c)?(c.stage==="appeal"?2:(judged(c)||decided(c)?1:0)):0],
  ["j17","17","ހުކުމް ތަންފީޒުކުރުމުގެ އަމުރު","Order to enforce the judgment","ord",c=>c.type==="enforce"?(decided(c)&&dx(c).outcome!=="refuse"?2:1):c.type==="trial"&&judged(c)?(c.stage==="appeal"?2:1):0],
+ ["disposal","","ޝަރީޢަތް ނިމުނު ގޮތުގެ ރިޕޯޓު","Disposal report (how the case was concluded)","dec",c=>c.type==="trial"?(c.stage==="judg"||judged(c)?2:1):0],
  ["enf-decision","","އަދަބު މުރާޖަޢާކޮށް ނިންމި ގޮތުގެ ރިޕޯޓު","Sentence review: decision report","dec",c=>c.type==="enforce"?(decided(c)?2:1):0],
  ["j17-01","17.01","ޖޫރިމަނާކުރިކަން އަންގާ ޗިޓު","Notice of a fine","note",c=>c.type==="enforce"?1:c.type==="trial"&&judged(c)?(hasFine(c)?2:1):0],
  ["j17-02","17.02","މި ދަރަނި ސާބިތުވެއްޖެ","Debt established (compensation)","note",c=>c.type==="trial"&&judged(c)?1:0],
@@ -332,6 +333,7 @@ async function saveBlobAs(name,blob){
 /* ---------- the fill-in window ---------- */
 const LONG=/ސަބަބ|ތަފްސީލ|ތަފްޞީލ|ފާހަގަކުރެވުނު|ނިންމުން|ނިންމިގޮތް|އެދުނު ގޮތް|އެދޭ ގޮތް|ހުލާސާ|ޚުލާޞާ|ބަޔާން|ތަޢާރަފް|ތައާރަފް|ޝަރުތު|ހުށަހެޅުން/;
 async function openForm(c,key,ctx0){
+  if(key==="disposal"&&typeof openDisposal==="function") return openDisposal(c);
   const f=formByKey(key); if(!f) return;
   openModal(mhead(t(DVU(f[2]),f[3]),(f[1]?t("ޖަދުވަލު ","Schedule ")+f[1]+" · ":"")+(c.no||"")),h("div",{class:"empty"},h("span",{class:"spin"})));
   let F; try{ F=await parseForm(key); }catch(e){ console.error(e); openModal(mhead(f[3],""),h("div",{class:"note"},t("ފޯމު ލޯޑެއް ނުވި.","The form did not load."))); return; }

@@ -333,7 +333,7 @@ function caseHearings(c,body){
       : h("div",{class:"empty"},t("އަޑުއެހުމެއް ނެތް.","No hearings."))));
 }
 function hkOpts(c){ return Object.entries(HK).filter(([k,v])=>c.group==="civ"? v[2]==="civ": c.group==="fam"? v[2]==="fam": v[2]!=="civ"&&v[2]!=="fam").map(([k,v])=>[k,DVU(v[0])]); }
-function defaultHK(c){ return c.type==="remand"?"remand":c.group==="ord"?(c.type==="review"?"review":"ordh"):c.group==="civ"?"civfirst":c.group==="fam"?(c.stage==="recon"?"famrecon":c.stage==="judg"?"famjudg":"famfirst"):({filed:"prelim",prelim:"prelim",disc:"s115",ptm:"ptm",trial:"trial",judg:"judg"}[c.stage]||"trial"); }
+function defaultHK(c){ return c.type==="remand"?"remand":c.type==="enforce"?"enf":c.group==="ord"?(c.type==="review"?"review":"ordh"):c.group==="civ"?"civfirst":c.group==="fam"?(c.stage==="recon"?"famrecon":c.stage==="judg"?"famjudg":"famfirst"):({filed:"prelim",prelim:"prelim",disc:"s115",ptm:"ptm",trial:"trial",judg:"judg"}[c.stage]||"trial"); }
 function addHearing(c,preset){
   const x={id:uid(),at:preset&&preset.at||isoD(addWD(new Date(),1))+"T10:00",kind:preset&&preset.kind||defaultHK(c),status:"sched",minutes:"",outcome:"",checks:{}};
   const at=h("input",{class:"inp",type:"datetime-local",value:x.at}); const k=sel(x.kind,hkOpts(c),v=>x.kind=v);
@@ -739,7 +739,12 @@ async function exportDocx(title,text,c){
     if(!window.JSZip) await loadScript("lib/jszip.min.js");
     const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
     const heads=new Set(["ދައުވާގެ ހުލާސާ","ދައުވާއަށް ޖަވާބުދީފައިވާ ގޮތް","ހެކިބަހުން ފާހަގަކުރެވޭ ކަންކަން","ދިފާއުގެ ކަންކަމަށް ޝަރީއަތުން ޖަވާބުދީފައިވުން","ހެކި އަދި ގަރީނާ ވަޒަންކުރި ގޮތް","ނިންމުމަށް ވާސިލްވި ސަބަބު","ހުކުމް","ކަނޑައެޅި އަދަބު","ފިޔަވަޅު އެޅުން","ހިންގާ ފިޔަވަޅުތަކާއި ޕްރޮގްރާމްތައް","ފިޔަވަޅުތަކުގެ މުރާޖައާ","ފަހު ނިންމުން","ތައާރަފު","ތަޢާރުފު","ނިންމުން","ޙުކުމް","މައްސަލައިގައި ކަން ހިނގާފައިވާ ގޮތް","ދެފަރާތުން ހުށަހެޅި ހެކި","ޚަރަދު","މައްސަލަ ނިންމަން ފެންނަ ގޮތް","ދައުވާގެ ގާނޫނީ އަސާސް","ޝަރީއަތް ހިނގައިދިޔަ ގޮތް","ދައުވާއާމެދު ނިންމާ ގޮތް","އަދަބު ކަނޑައެޅުން"]);
-    const lines=text.split(/\n/); let top=0;
+    /* every document carries this court's header: other courts' names in the heading lines become this court's, and a missing header is added */
+    const court=Store.settings.court||"", isl=(typeof COURT_ISLAND==="function"?COURT_ISLAND():"");
+    let L0=text.split(/\n/);
+    if(court){ L0=L0.map((ln,i)=>i<10? ln.replace(/^(\s*)(ކްރިމިނަލް ކޯޓު|ސިވިލް ކޯޓު|ފެމިލީ ކޯޓު|ޖުވެނައިލް ކޯޓު|\(ކޯޓުގެ ނަން\))(\s*)$/,"$1"+court+"$3").replace(/^(\s*)(މާލެ|\(ރަށް\))([،.]?\s*)$/,"$1"+(isl||"$2")+"$3"): ln);
+      if(!L0.slice(0,10).some(ln=>DVU(ln).includes(DVU(court)))){ const bi=L0.findIndex((ln,i)=>i<4&&/^\s*(بسم الله|بِسْمِ)/.test(ln)); L0.splice(bi>=0?bi+1:0,0,court,...(isl?[isl]:[]),"ދިވެހިރާއްޖެ",""); } }
+    const lines=L0; let top=0;
     const paras=lines.map((line,i)=>{ const tx=line.trim(); if(tx==="=====") return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
       const bold=heads.has(tx)||heads.has(tx.replace(/[:：]$/,""));
       const center=/^بسم الله|^بِسْمِ/.test(tx)||(i<8&&tx&&tx.length<70&&top++<6&&!/[.،؛]$/.test(tx));

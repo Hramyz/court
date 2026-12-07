@@ -378,6 +378,9 @@ function orderHTML(c,o){
 }
 function printHTML(html){
   let P=$("print"); if(!P){ P=h("div",{id:"print"}); document.body.appendChild(P); }
+  /* the court's header: island and country under the court's name */
+  const isl=typeof COURT_ISLAND==="function"?COURT_ISLAND():"";
+  html=String(html).replace(/(<div class='ct'>[^<]*<\/div>)/g,"$1<div class='ci'>"+isl.replace(/[&<>]/g,"")+" · ދިވެހިރާއްޖެ</div>");
   P.innerHTML=html; window.print();
 }
 function caseOrders(c,body){

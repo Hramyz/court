@@ -122,10 +122,11 @@ const FORMS=[
  ["cc5","5","ތަނާޒުލުވާ / ތަހުވީލުކުރާ / ނަގާ މައްސަލައިގެ މައުލޫމާތު ސާފުކުރާ ފޯމު","Details of a withdrawn or transferred case","note",c=>c.type==="trial"?1:0],
  /* after judgment */
  ["j45","45","އިސްތިއުނާފުކުރުމަށް އެދި ހުށަހަޅާ ފޯމު","Appeal form","app",c=>isCrim(c)?(c.stage==="appeal"?2:(judged(c)||decided(c)?1:0)):0],
- ["j17","17","ހުކުމް ތަންފީޒުކުރުމުގެ އަމުރު","Order to enforce the judgment","ord",c=>c.type==="trial"&&judged(c)?(c.stage==="appeal"?2:1):0],
- ["j17-01","17.01","ޖޫރިމަނާކުރިކަން އަންގާ ޗިޓު","Notice of a fine","note",c=>c.type==="trial"&&judged(c)?(hasFine(c)?2:1):0],
+ ["j17","17","ހުކުމް ތަންފީޒުކުރުމުގެ އަމުރު","Order to enforce the judgment","ord",c=>c.type==="enforce"?(decided(c)&&dx(c).outcome!=="refuse"?2:1):c.type==="trial"&&judged(c)?(c.stage==="appeal"?2:1):0],
+ ["enf-decision","","އަދަބު މުރާޖަޢާކޮށް ނިންމި ގޮތުގެ ރިޕޯޓު","Sentence review: decision report","dec",c=>c.type==="enforce"?(decided(c)?2:1):0],
+ ["j17-01","17.01","ޖޫރިމަނާކުރިކަން އަންގާ ޗިޓު","Notice of a fine","note",c=>c.type==="enforce"?1:c.type==="trial"&&judged(c)?(hasFine(c)?2:1):0],
  ["j17-02","17.02","މި ދަރަނި ސާބިތުވެއްޖެ","Debt established (compensation)","note",c=>c.type==="trial"&&judged(c)?1:0],
- ["enf-notice","","އަދަބު ތަންފީޒުކުރަން ހުށަހެޅިކަން އަންގާ އެންގުން","Notice of an application to enforce a sentence","note",c=>c.type==="trial"&&judged(c)?1:0]
+ ["enf-notice","","އަދަބު ތަންފީޒުކުރަން ހުށަހެޅިކަން އަންގާ އެންގުން","Notice of an application to enforce a sentence","note",c=>c.type==="enforce"?(!dx(c).noticeAt?2:1):0]
 ];
 const formByKey=k=>FORMS.find(f=>f[0]===k);
 function formsFor(c){ return FORMS.map(f=>({f,r:(()=>{ try{ return f[5](c)||0; }catch(e){ return 0; } })()})).filter(x=>x.r>0); }
@@ -172,9 +173,7 @@ const KNOWN=/ނަން|އެޑްރެސް|އައި\.?ޑީ|ޕާސްޕޯޓ|އުފަނ
 const SECT=/މައުލޫމާތު|މަޢުލޫމާތު|ފަރާތް[:：]?$|ފަރާތުގެ[:：]?$|މީހާގެ[:：]?$|ހާޒިރުވާންޖެހޭ|ޙާޟިރުވާންޖެހޭ/;
 async function parseForm(key){
   if(!window.JSZip) await loadScript("lib/jszip.min.js");
-  if(!window._FORMB) window._FORMB=fetch("forms.json").then(r=>{if(!r.ok) throw new Error("forms.json");return r.json();}).catch(e=>{window._FORMB=null;throw e;});
-  const B=await window._FORMB; if(!B[key]) throw new Error("form "+key);
-  const zip=await JSZip.loadAsync(B[key],{base64:true});
+  const zip=await formZip(key);
   const doc=new DOMParser().parseFromString(await zip.file("word/document.xml").async("string"),"application/xml");
   const body=doc.getElementsByTagNameNS(WNS,"body")[0];
   const ps=[...body.getElementsByTagNameNS(WNS,"p")].filter(p=>!wAnc(p,"Fallback")&&!wAnc(p,"txbxContent"));
@@ -241,6 +240,20 @@ function guessSlot(s,c,ctx){
   const role=roleOf(s,c), who=role==="a"?A:role==="b"?P:role==="lawyer"?{name:P.lawyer||""}:null;
   const sexT=p=>p.sex==="m"?"ފިރިހެން":p.sex==="f"?"އަންހެން":"";
   if(s.kind==="num") return ctx.number||c.no||"";
+  if(c.type==="enforce"){ const E=c.enf||{}, S=DVU(s.sect||"");
+    if(/ތަންފީ[ޒޛ]ު? މައްސަލައަށް ދީފައިވާ/.test(L)) return c.no||"";
+    if(/ގަޒިއްޔާ ނަންބަރ|ގަޝިއްޔާ ނަންބަރ|ގަޒިއްޔާގެ ފައިލު/.test(L)) return E.origNo||"";
+    if(/ޕީޖީގެ ފޯމު|ޕީޖީ އޮފީހުގެ ރެފަރެންސް/.test(L)) return c.refNo||"";
+    if(/ކުރިން ކަނޑައެޅުނު އަދަބު/.test(L)) return E.sentence||"";
+    if(/ތަންފީ[ޒޛ]ުކުރެވުނު އަދަބުގެ/.test(L)) return E.served||"";
+    if(/ތަންފީ[ޒޛ]ުކުރަންވީ ހުކުމް/.test(L)) return x.outcome==="revise"?(E.result||""):(E.sentence||"");
+    if(/މުރާޖަ.*ނިންމި ސަބަބު/.test(L)) return (ENF_GROUND0.find(g=>g[0]===E.ground)||[])[1]||"";
+    if(/މުރާޖަ.*ނިންމި ގޮތް/.test(L)) return E.result||"";
+    if(/ހުކުމްކުރި ކޯޓ/.test(L)) return E.origCourt||Store.settings.court||"";
+    if(/ހުކުމްކުރި ތާރީ/.test(L)) return E.judgedAt?fD(E.judgedAt):"";
+    if(ctx.key==="enf-decision"){ if(/^ހުށަހެޅި ތާރީ/.test(L)) return fD(x.appliedAt||c.created); if(/^ނިމުނު ތާރީ/.test(L)) return x.orderAt?fD(x.orderAt):""; if(/^ނިޔާ ކަނޑައެޅި ގާޒީ$/.test(L)) return Store.settings.judge||""; }
+    else { if(/^ހުށަހެޅ[ިު]ނ?ު? ?ތާރީ/.test(L)) return E.origFiled?fD(E.origFiled):""; if(/^ނިމުނު ތާރީ/.test(L)) return E.judgedAt?fD(E.judgedAt):""; }
+  }
   if(s.label==="#title") return JUDGE_TITLE();
   if(/ހިޖުރީ ތާރީ/.test(L)) return hijriD(ctx.date);
   if(/މީލާދީ ތާ/.test(L)) return fD(ctx.date||now);
@@ -272,7 +285,7 @@ function guessSlot(s,c,ctx){
   if(/^ގަޑި$/.test(L)) return hn&&s.inline?fT(hn.at):fT(now);
   if(/ސެކްޝަނ|^ސ\.?ނ/.test(L)) return "";
   if(!who) return "";
-  if(/ބައްޕަ|މަންމަ/.test(L)) return "";
+  if(/ބައްޕަ|މަންމަ|އައި ބަދަލު|ބަދަލުވި/.test(L)) return "";
   if(/ނަމާއި އެޑްރެސް|ނަމާއި އެޑްރެހ|އެޑްރެހާއި ފުރިހަމަ ނަން/.test(L)) return [who.name,who.address].filter(Boolean).join("، ");
   if(/ފުރިހަމަ ނަން|^ނަން$|ފަރާތުގެ ނަން$/.test(L)) return who.name||"";
   if(/ދާއިމީ އެޑްރެސް|^އެޑްރެސް$/.test(L)) return who.address||"";
@@ -299,7 +312,9 @@ async function buildForm(F,vals){
   const fix=d=>[...d.getElementsByTagNameNS(WNS,"p")].forEach(p=>{ const raw=pTxt(p), T=raw.trim();
     if(/^(ކްރިމިނަލް ކޯޓު|ކްރިމިނަލް ކޯޓް|\(ކޯޓުގެ ނަން\))$/.test(T)) replaceInPara(p,raw.indexOf(T),raw.indexOf(T)+T.length,court);
     else if(/^(މާލެ|\(ރަށް\))[،.]?$/.test(T)){ const m=T.match(/[،.]$/); replaceInPara(p,raw.indexOf(T),raw.indexOf(T)+T.length,isl+(m?m[0]:"")); }
-    else { let r=pTxt(p), k; while((k=r.indexOf("ކްރިމިނަލް ކޯޓ"))>=0){ replaceInPara(p,k,k+"ކްރިމިނަލް ކޯޓ".length,stem); r=pTxt(p); } }
+    else { let r=pTxt(p), k, m; while((k=r.indexOf("ކްރިމިނަލް ކޯޓ"))>=0){ replaceInPara(p,k,k+"ކްރިމިނަލް ކޯޓ".length,stem); r=pTxt(p); }
+      while((k=r.indexOf("ކްރިމިނަލްކޯޓ"))>=0){ replaceInPara(p,k,k+"ކްރިމިނަލްކޯޓ".length,stem); r=pTxt(p); }
+      if(court&&(m=r.match(/ކޯޓ[ުް]?\s*[\/،]\s*(މާލެ)(?=\s*[\/،]|\s*$)/))){ const k2=m.index+m[0].length-m[1].length; replaceInPara(p,k2,k2+m[1].length,isl); } }
     if(!Store.settings.formsDotted) ownTs(p).forEach(t=>{ const u=DVU(t.textContent); if(u!==t.textContent) t.textContent=u; }); });
   fix(doc);
   const ser=new XMLSerializer();
@@ -323,7 +338,7 @@ async function openForm(c,key,ctx0){
   const WIT=/^oath-|^j42$/.test(key), NOBODY=/^(interp-oath|cc3|j46|trainee)$/.test(key);
   const wits=(c.evidence||[]).filter(e=>e.kind==="wit").map(e=>({name:e.name||String(e.title||"").replace(/^ހެކިވެރިޔާ\s*\d*\s*[:：]\s*/,""),wit:1,pend:e.status==="pend"}));
   const B=WIT? wits.sort((a,b)=>b.pend-a.pend).concat(partiesOf(c,"b")): partiesOf(c,"b");
-  const ctx=Object.assign({person:WIT?(wits[0]||{}):NOBODY?{}:(B[0]||{}),hearing:nextH(c),date:new Date()},ctx0||{});
+  const ctx=Object.assign({key,person:WIT?(wits[0]||{}):NOBODY?{}:(B[0]||{}),hearing:nextH(c),date:new Date()},ctx0||{});
   if(WIT||NOBODY) F.slots.forEach(s=>{ if(!/ދައުވާލިބޭ|ތުހުމަތު/.test(DVU(s.sect||""))) s.fixedRole="b"; });
   const vals={}; const fillGuess=()=>F.slots.forEach(s=>{ vals[s.i]=guessSlot(s,c,ctx); });
   fillGuess();

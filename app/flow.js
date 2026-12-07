@@ -120,7 +120,16 @@ function nextStep(c){
   const openH=y=>nsBtn(t("އަޑުއެހުން ހުޅުވުން","Open the hearing")+" · "+fDT(y.at),()=>runHearing(c.id,y.id),"dk");
   const nextOr=(kind,label,o)=>n&&(!kind||n.kind===kind)? openH(n): hearBtn(kind,label,o);
   const R0=(title,why,acts,more)=>({title,why,acts:(acts||[]).filter(Boolean),more});
-  if(c.status==="closed") return R0(t("މައްސަލަ ނިމިފައި","Closed"),c.closedReason?t("ނިމުނު ސަބަބު: ","Why: ")+c.closedReason:"",[]);
+  if(c.status==="closed") return R0(t("މައްސަލަ ނިމިފައި","Closed"),c.closedReason?t("ނިމުނު ސަބަބު: ","Why: ")+c.closedReason:"",[c.type==="trial"&&judgedC(c)?nsBtn(t("އަދަބު ތަންފީޒުކުރަން އެދުމެއް","Sentence enforcement request"),()=>newEnforce(c)):null]);
+  if(c.type==="enforce"){ const E=c.enf||{};
+    if(S==="app"||S==="hear"){
+      if(!E.origNo||!E.sentence) return R0(t("ތަންފީޒުކުރަން އެދޭ ހުކުމުގެ މައުލޫމާތު","The sentence to be enforced"),t("ހުކުމުގެ ގަޒިއްޔާ ނަންބަރާއި ކަނޑައެޅުނު އަދަބު ލިޔުން","Enter the case number and the sentence given"),[nsBtn(t("މައުލޫމާތު ލިޔުން","Enter the details"),()=>editEnf(c),"dk")]);
+      if(!x.noticeAt) return R0(t("ކުށްވެރިޔާއަށް އެންގުން ފޮނުވުން","Send the notice to the convicted person"),t("ހުށަހެޅި ފޯމާއި ލިޔުންތަކުގެ ކޮޕީއާއެކު · އާއްމުކޮށް އެންމެ އެއް އަޑުއެހުން · އެފިޑެވިޓް 1 ގަޑިއިރު ކުރިން","With copies of the application · normally one hearing · affidavit 1 hour before"),
+        [nsBtn(t("އެންގުން ފުރުން","Fill the notice"),()=>openForm(c,"enf-notice"),"dk"),nsBtn(t("މިއަދު ފޮނުވީ","Sent today"),async()=>{ c.dates.noticeAt=isoD(now); logEv(c,"އަދަބު ތަންފީޒުކުރަން ހުށަހެޅިކަން ކުށްވެރިޔާއަށް އެންގީ"); await saveCase(c); }),n?openH(n):hearBtn("enf",t("އަޑުއެހުން ތާވަލުކުރުން","Schedule the hearing"))]);
+      return R0(t("އަދަބު މުރާޖައާކުރުމުގެ އަޑުއެހުން","Sentence review hearing"),t("ހާޒިރުނުވިނަމަ ޣައިރު ހާޒިރުގައި ނިންމިދާނެ","May be decided in absence if the person does not attend"),[n?openH(n):hearBtn("enf"),nsBtn(t("މި މަޖިލީހުގައި ބެލުން","Hear it now"),()=>startNow(c,"enf")),nsBtn(t("ނިންމުން ރެކޯޑުކުރުން","Record the decision"),()=>recordEnf(c))]);
+    }
+    if(S==="decided") return R0(t("ނިންމިއްޔެ: ","Decided: ")+(E.result||""),"",[nsBtn(t("ނިންމި ގޮތުގެ ރިޕޯޓު","Decision report"),()=>openForm(c,"enf-decision"),"dk"),x.outcome!=="refuse"?nsBtn(t("ހުކުމް ތަންފީޒުކުރުމުގެ އަމުރު (17)","Enforcement order (17)"),()=>openForm(c,"j17"),"dk"):null,nsBtn(t("ނިންމާލުން","Close"),()=>moveStage(c,"closed"))]);
+  }
   if(c.type==="trial"){
     if(S==="filed"){
       if(isIcmsLess(c)) return R0(t("ރަޖިސްޓަރީކުރުން: ICMS ނަންބަރާއި ފުރަތަމަ އަޑުއެހުން","Register: ICMS number and first hearing"),t("ފުރަތަމަ އަޑުއެހުން 5 މަސައްކަތު ދުވަހުގެ ތެރޭގައި","First hearing within 5 working days"),[nsBtn(t("ރަޖިސްޓަރީކުރުން","Register"),()=>registerCase(c),"dk")]);
@@ -178,7 +187,7 @@ function nextCard(c){
 const _caseOverview=caseOverview;
 caseOverview=function(c,body){
   const inner=h("div",{style:"display:flex;flex-direction:column;gap:16px"});
-  R(body,nextCard(c),jurisdictionBox(c),c.group==="crim"?priorCases(c):null,c.type==="bail"?bailPanel(c):null,(c.group==="ord"||c.group==="crim")?custodyLink(c):null,inner);
+  R(body,nextCard(c),jurisdictionBox(c),c.group==="crim"?priorCases(c):null,c.type==="bail"?bailPanel(c):null,c.type==="enforce"?enfPanel(c):null,(c.group==="ord"||c.group==="crim")?custodyLink(c):null,inner);
   _caseOverview(c,inner);
 };
 
@@ -201,6 +210,42 @@ function recordOrder(c){
       c.timeline.push({at:x.orderAt,text:"ނިންމުން: "+OUT.find(o=>o[0]===q.out)[1]+(q.out==="detain"?" · "+(REMAND_BASIS.find(b=>b[0]===q.basis)||[])[1]+(x.detainDays?" · "+x.detainDays+" ދުވަސް":""):"")});
       (c.hearings||[]).filter(y=>y.status==="sched"&&D(y.at)<=new Date()).forEach(y=>y.status="held");
       closeModal(); await saveCase(c); await moveStage(c,"decided"); if(!$("modal").classList.contains("on")) openForm(c,c.type==="remand"?(q.out==="detain"?"j36":"j03"):(formsFor(c).find(z=>z.r===2&&z.f[4]==="ord")||{f:["j13"]}).f[0]); }},t("ރެކޯޑުކޮށް އަމުރު ނެރުން","Record and issue the order")),h("button",{class:"btn",type:"button",onclick:closeModal},t("ބާތިލުކުރުން","Cancel"))));
+}
+/* ======================= sentence enforcement ======================= */
+const judgedC=c=>!!((c.dates||{}).judgedAt||c.sentence||(c.charges||[]).some(y=>y.sentence));
+const ENF_GROUND0=[["fine","ޖޫރިމަނާ ނުދެއްކުން","Fine not paid"],["susp","ހުއްޓާލާފައިވާ އަދަބުގެ ޝަރުތު ފުށުއެރުން","Suspended sentence breached"],["comp","ގެއްލުމުގެ ބަދަލު ނުދިނުން","Compensation not paid"],["other","އެހެން","Other"]];
+const ENF_GROUND=()=>ENF_GROUND0.map(g=>[g[0],t(g[1],g[2])]);
+const ENF_OUT0=[["enforce","ކަނޑައެޅުނު އަދަބު ތަންފީޒުކުރުން","Enforce the sentence"],["revise","އަދަބު މުރާޖައާކޮށް ބަދަލުކުރުން","Review and change the sentence"],["refuse","އެދުން ގަބޫލުނުކުރުން","Refuse the application"]];
+const ENF_OUT=()=>ENF_OUT0.map(g=>[g[0],t(g[1],g[2])]);
+async function newEnforce(c){
+  const n=newCase("enforce"); n.title=c.title; n.offence=c.offence; n.partyA=c.partyA; n.partyB=c.partyB; n.parties=clone(c.parties||[]).map(q=>Object.assign(q,{id:uid(),custody:false}));
+  n.enf={origNo:c.no||"",origCourt:Store.settings.court||"",origFiled:(c.dates||{}).acceptedAt||c.created||"",judgedAt:(c.dates||{}).judgedAt||"",sentence:c.sentence||(c.charges||[]).map(y=>y.sentence).filter(Boolean).join("، "),served:"",ground:"fine"};
+  n.dates.appliedAt=isoD(new Date()); n.linked=[c.id]; c.linked=(c.linked||[]).concat(n.id);
+  n.timeline.push({at:isoDT(new Date()),text:"އަދަބު ތަންފީޒުކުރަން އެދުނީ. ހުކުމް: "+(c.no||"")});
+  await saveCase(c); await saveCase(n); await claimNo(n); UI.caseTab="over"; location.hash="#c-"+n.id; editEnf(n);
+}
+function editEnf(c){ const E=c.enf=c.enf||{ground:"fine"};
+  openModal(mhead(t("ތަންފީޒުކުރަން އެދޭ ހުކުމް","The sentence to be enforced"),c.no),h("div",{class:"fgrid"},
+    fld(t("ހުކުމުގެ ގަޒިއްޔާ ނަންބަރު","Case number of the judgment"),inp(E.origNo||"",v=>E.origNo=v)),fld(t("ހުކުމްކުރި ކޯޓު","Court"),inp(E.origCourt||Store.settings.court||"",v=>E.origCourt=v)),
+    fld(t("ހުށަހެޅުނު ތާރީޚު","Filed on"),inp(E.origFiled||"",v=>E.origFiled=v,{type:"date"})),fld(t("ހުކުމްކުރި ތާރީޚު","Judgment date"),inp(E.judgedAt||"",v=>E.judgedAt=v,{type:"date"})),
+    fld(t("ކަނޑައެޅުނު އަދަބު","Sentence given"),area(E.sentence||"",v=>E.sentence=v,2)),fld(t("ތަންފީޒުކުރެވުނު މިންވަރު","Part already carried out"),area(E.served||"",v=>E.served=v,2)),
+    fld(t("އެދޭ ސަބަބު","Ground"),sel(E.ground||"fine",ENF_GROUND(),v=>E.ground=v)),fld(t("ޕީޖީގެ ފޯމު / ރެފަރެންސް ނަންބަރު","PG form / reference no."),inp(c.refNo||"",v=>c.refNo=v))),
+    h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ closeModal(); await saveCase(c); }},t("ރައްކާކުރުން","Save")),h("button",{class:"btn",type:"button",onclick:closeModal},t("ބާތިލުކުރުން","Cancel"))));
+}
+function enfPanel(c){ const E=c.enf||{};
+  return h("section",{class:"card"},h("h3",null,t("ތަންފީޒުކުރަން އެދޭ ހުކުމް","Sentence to be enforced")),
+    h("div",{class:"sm"},[E.origNo,E.judgedAt?fD(E.judgedAt):"",(ENF_GROUND0.find(g=>g[0]===E.ground)||[])[1]].filter(Boolean).join(" · ")),
+    E.sentence?h("p",null,E.sentence):null,E.served?h("div",{class:"sm"},t("ތަންފީޒުކުރެވުނު: ","Carried out: ")+E.served):null,E.result?h("div",{class:"note"},t("ނިންމި ގޮތް: ","Decided: ")+E.result):null,
+    h("div",{class:"bar"},h("button",{class:"btn",type:"button",onclick:()=>editEnf(c)},t("ބަދަލުކުރުން","Edit"))));
+}
+function recordEnf(c){ const E=c.enf=c.enf||{}, q={out:"enforce",present:E.present||"yes",text:E.result||""};
+  const box=h("div",{class:"fgrid"},fld(t("ނިންމުން","Decision"),sel(q.out,ENF_OUT(),v=>q.out=v)),fld(t("ކުށްވެރިޔާ","Convicted person"),sel(q.present,[["yes",t("ހާޒިރުގައި","Present")],["no",t("ޣައިރު ހާޒިރުގައި","In absence")]],v=>q.present=v)),
+    fld(t("ނިންމި ގޮތް (އަދަބު)","What was decided (sentence)"),area(q.text,v=>q.text=v,3,{placeholder:t("މިސާލު: ދައްކާނުލާ ޖޫރިމަނާއަށް ބަދަލުގައި ...","e.g. in place of the unpaid fine ...")})));
+  openModal(mhead(t("އަދަބު މުރާޖައާކޮށް ނިންމުން","Record the sentence review"),c.no),box,h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{
+    const x=c.dates; x.orderAt=isoDT(new Date()); x.outcome=q.out; E.present=q.present; E.result=q.text||ENF_OUT0.find(o=>o[0]===q.out)[1];
+    c.timeline.push({at:x.orderAt,text:"ނިންމުން: "+E.result+(q.present==="no"?" (ޣައިރު ހާޒިރުގައި)":"")});
+    (c.hearings||[]).filter(y=>y.status==="sched"&&D(y.at)<=new Date()).forEach(y=>y.status="held");
+    closeModal(); await saveCase(c); await moveStage(c,"decided"); if(!$("modal").classList.contains("on")) openForm(c,"enf-decision"); }},t("ރެކޯޑުކުރުން","Record")),h("button",{class:"btn",type:"button",onclick:closeModal},t("ބާތިލުކުރުން","Cancel"))));
 }
 /* an extension is a new request with its own ICMS number, on the same person's file */
 async function extendRemand(c){
@@ -432,6 +477,7 @@ function viewStats(){
   const seg=h("div",{class:"tabs"},[["m",t("މަސް","Month")],["q",t("ތިންމަސް","Quarter")],["y",t("އަހަރު","Year")]].map(([k,tx])=>{ const bt=h("button",{type:"button",class:P===k?"on":""},tx); bt.onclick=()=>{ UI.statP=k; UI.statOff=0; viewStats(); }; return bt; }));
   R(V,page(t("ތަފްސީލީ ހިސާބު","Statistics"),lab,h("button",{class:"btn",type:"button",onclick:()=>{ UI.statOff=off+1; viewStats(); }},t("ކުރީގެ","Previous")),off?h("button",{class:"btn",type:"button",onclick:()=>{ UI.statOff=off-1; viewStats(); }},t("ފަހުގެ","Next")):null,h("button",{class:"btn dk",type:"button",onclick:()=>exportDocx("ތަފްސީލީ ހިސާބު "+lab,text)},I("down"),t("ވޯޑް","Word"))),
     h("div",{class:"card bar"},seg,h("label",{class:"bar sm",style:"gap:6px"},(()=>{ const cb=h("input",{type:"checkbox",checked:!!UI.statSamples}); cb.onchange=()=>{ UI.statSamples=cb.checked; viewStats(); }; return cb; })(),t("ނަމޫނާ މައްސަލަތައް ހިމަނާ","Include sample cases"))),
+    P==="m"&&typeof reportsCard==="function"?reportsCard(a):null,
     h("section",{class:"panel"},tbl([t("ބާވަތް","Kind"),t("ހުށަހެޅުނު","Filed"),t("ނިމުނު","Disposed"),t("ބާކީ","Pending"),t("ނިމުމަށް ދުވަސް","Days to dispose"),"≤90","91–180","181–365",">365"],rows.map(r=>h("tr",null,h("td",null,groupName(r.g)),h("td",{class:"n"},r.filed),h("td",{class:"n"},r.disp),h("td",{class:"n"},r.pend),h("td",{class:"n"},r.avg),...r.age.map(v=>h("td",{class:"n"},v)))).concat([h("tr",null,h("td",null,h("b",null,t("ޖުމްލަ","Total"))),h("td",{class:"n"},h("b",null,tot.filed)),h("td",{class:"n"},h("b",null,tot.disp)),h("td",{class:"n"},h("b",null,tot.pend)),h("td",{colspan:5}))]),700)),
     h("div",{class:"kpis"},h("div",{class:"card kpi"},h("div",{class:"kl"},t("ބޭއްވި އަޑުއެހުން","Hearings held")),h("b",null,heard)),h("div",{class:"card kpi"},h("div",{class:"kl"},t("ފަސްކުރި","Adjourned")),h("b",null,Object.values(adj).reduce((n,v)=>n+v,0)),h("div",{class:"ks"},ADJ_BY.filter(x=>adj[x[0]]).map(x=>t(x[1],x[2])+" "+adj[x[0]]).join(" · "))),h("div",{class:"card kpi"},h("div",{class:"kl"},t("މިހާރު ބަންދުގައި","In custody now")),h("b",null,cust)),h("div",{class:"card kpi"},h("div",{class:"kl"},t("ރަޖިސްޓަރީކުރި ލިޔުން","Registrations")),h("b",null,regs))));
 }

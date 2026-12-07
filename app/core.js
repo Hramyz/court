@@ -61,6 +61,7 @@ const TYPES={
   ptm:{g:"ord",dv:"ޝަރީއަތުގެ ކުރިން ހުށަހަޅާ ހުށަހެޅުން",pre:"O",proc:"ptm",old:1},
   contempt:{g:"ord",dv:"ކޯޓުގެ ހުރުމަތް ކެނޑުން",pre:"O",proc:"contempt"},
   civorder:{g:"ord",dv:"މަދަނީ ކޯޓު އަމުރު",pre:"O"},
+  enforce:{g:"ord",dv:"އަދަބު ތަންފީޒުކުރުން (އަދަބު މުރާޖައާކުރުން)",pre:"O"},
   civil:{g:"civ",dv:"މަދަނީ ދައުވާ",pre:"CV"},
   inherit:{g:"civ",dv:"ތަރިކަ ބެހުން",pre:"CV"},
   divorce:{g:"fam",dv:"ވަރި (ވަރިކުރުން، ޚުލްއު، ފަސްޚު)",pre:"F"},
@@ -69,7 +70,7 @@ const TYPES={
   marriage:{g:"fam",dv:"ކާވެނި (ހާކިމުގެ ވަލީ)",pre:"F"},
   paternity:{g:"fam",dv:"ނަސަބު",pre:"F"}
 };
-const TYPES_EN={trial:"Criminal charge (trial)",remand:"Remand: deciding on detention",bail:"Bail",review:"Review of detention during trial",order:"Court order on application",habeas:"Habeas corpus",property:"Return of property held by law enforcement",nocase:"No case to answer: civil standard",ptm:"Pre-trial submission",contempt:"Contempt of court",civorder:"Civil court order",civil:"Civil claim",inherit:"Inheritance (tharika)",divorce:"Divorce (talaq, khul', fasakh)",custody:"Custody and access",maint:"Maintenance (nafaqa)",marriage:"Marriage · hakim's wali",paternity:"Paternity"};
+const TYPES_EN={trial:"Criminal charge (trial)",remand:"Remand: deciding on detention",bail:"Bail",review:"Review of detention during trial",order:"Court order on application",habeas:"Habeas corpus",property:"Return of property held by law enforcement",nocase:"No case to answer: civil standard",ptm:"Pre-trial submission",contempt:"Contempt of court",civorder:"Civil court order",enforce:"Sentence enforcement (review of sentence)",civil:"Civil claim",inherit:"Inheritance (tharika)",divorce:"Divorce (talaq, khul', fasakh)",custody:"Custody and access",maint:"Maintenance (nafaqa)",marriage:"Marriage · hakim's wali",paternity:"Paternity"};
 const STAGES={
   crim:[["filed","މައްސަލަ ބަލައިގަތުން"],["prelim","އިބްތިދާއީ އަޑުއެހުން"],["disc","ހެކި ހާމަކުރުން"],["ptm","ޝަރީއަތުގެ ކުރިން ހުށަހަޅާ ހުށަހެޅުން"],["trial","ޝަރީއަތް ހިންގުން"],["judg","ހުކުމްކުރުން"],["appeal","އިސްތިއުނާފުކުރުމުގެ މުއްދަތު"],["closed","މައްސަލަ ނިމިފައި"]],
   civ:[["filed","ދައުވާ ބަލައިގަތުން"],["served","ދައުވާލިބޭ ފަރާތަށް ރައްދުކުރުން"],["reply","ދައުވާއަށް ރައްދުދިނުން"],["hear","އިބްތިދާއީ އަޑުއެހުން"],["evid","ހެކި ހުށަހެޅުމާއި ޝަރީއަތް ހިންގުން"],["judg","ހުކުމްކުރުން"],["appeal","އިސްތިއުނާފުކުރުމުގެ މުއްދަތު"],["closed","މައްސަލަ ނިމިފައި"]],
@@ -79,6 +80,7 @@ const STAGES={
 const STAGES_EN={filed:"Filed",prelim:"Preliminary hearing",disc:"Disclosure · s.115",ptm:"Pre-trial submissions",trial:"Trial",judg:"Judgment",appeal:"Appeal period",closed:"Closed",served:"Served",reply:"Reply",hear:"Hearing",evid:"Evidence",app:"Application",decided:"Decided",recon:"Reconciliation"};
 /* hearing kinds: script key from the procedure map */
 const HK={
+  enf:["އަދަބު މުރާޖައާކުރުމުގެ އަޑުއެހުން","enf","ord"],
   remand:["ބަންދާމެދު ގޮތެއް ނިންމުން","remand","ord"], ordh:["ކޯޓު އަމުރު / ކަފާލަތު","side","ord"], review:["ބަންދު އަމުރު މުރާޖައާކުރުން","review","crim"],
   prelim:["އިބްތިދާއީ އަޑުއެހުން","prelim","crim"], exp:["އަވަސްނިޔާގެ ޝަރީއަތް","exp","crim"], s115:["ދައުވާ ކުރިއަށް ގެންދާނެ ތަނެއް އޮތްތޯ ބެލުމުގެ އަޑުއެހުން (115)","s115","crim"], status:["މައްސަލައިގެ ހާލަތު ބެލުމުގެ ބައްދަލުވުން","status","crim"], sent:["އަދަބު ކަނޑައަޅާ މަޖިލިސް","judg","crim"],
   ptm:["ޝަރީއަތުގެ ކުރިން ހުށަހަޅާ ހުށަހެޅުން","ptm","crim"], trial:["ޝަރީއަތުގެ މަޖިލިސް (ހެކިބަސް ނެގުން)","trial","crim"], closing:["ހުލާސާ ބަޔާން ހުށަހެޅުން","trial","crim"],
@@ -86,6 +88,7 @@ const HK={
   famfirst:["އާއިލީ · ފުރަތަމަ އަޑުއެހުން","fam","fam"], famrecon:["އާއިލީ · ސުލްހަކުރުވުން","famr","fam"], famjudg:["އާއިލީ · ހުކުމް އިއްވުން","civj","fam"]
 };
 const CIV_SCRIPTS={
+  enf:{t:"އަދަބު މުރާޖައާކުރުމުގެ އަޑުއެހުން",steps:[["ހާޒިރުވުން","ކުށްވެރިޔާ ހާޒިރުވެފައިވޭތޯ ބެލުން. ހާޒިރުނުވާނަމަ، އެންގުން ރައްދުވެފައިވޭތޯ ކަށަވަރުކޮށް، ޣައިރު ހާޒިރުގައި ކުރިއަށް ގެންދާނަމަ އެކަން ރެކޯޑުކުރުން.",""],["ކުރިން ކަނޑައެޅުނު އަދަބު","ހުކުމްގައިވާ އަދަބާއި ތަންފީޒުކުރެވުނު މިންވަރު ސާފުކުރުން.",""],["ދައުލަތުގެ ވާހަކަ","އަދަބު ތަންފީޒުކުރަން އެދޭ ސަބަބު ޕްރޮސިކިއުޝަނުން ބަޔާންކުރުން.",""],["ކުށްވެރިޔާގެ ޖަވާބު","ކުށްވެރިޔާއާއި ވަކީލުގެ ވާހަކަ. އެފިޑެވިޓެއް ހުށަހަޅާނަމަ އަޑުއެހުމުގެ 1 ގަޑިއިރު ކުރިން.",""],["ނިންމުން","އަދަބު މުރާޖައާކޮށް ނިންމި ގޮތް އިއްވައި، އިސްތިއުނާފުގެ ހައްގު އެންގުން.",""]]},
   civ:{t:"މަދަނީ އަޑުއެހުން",steps:[["ޝަރީއަތުގެ މަޖިލިސް ފެށުން","ބިސްމީގެ ބަރަކާތުން ފަށައި، ދެފަރާތާއި ވަކީލުން ހާޒިރުވެފައިވޭތޯ ކަށަވަރުކުރުން.",""],["ދައުވާ ބަޔާންކުރުން","ދައުވާކުރާ ފަރާތުން ދައުވާއާއި އެދޭ ގޮތް ބަޔާންކުރުން.",""],["ދައުވާއަށް ރައްދުދިނުން","ދައުވާލިބޭ ފަރާތުން ދައުވާއަށް ރައްދުދިނުން: އެއްބަސްވާ ކަންކަމާއި ދިފާއުކުރާ ކަންކަން ވަކިކޮށް ރެކޯޑުކުރުން.",""],["ސާބިތުކުރަންޖެހޭ ކަންކަން","ދެފަރާތާ ޚިލާފުވާ ނުކުތާތައް ކަނޑައަޅައި، ސާބިތުކޮށްދިނުމުގެ ޒިންމާ އޮތީ ކޮން ފަރާތެއްގެ މައްޗަށްކަން ބަޔާންކުރުން.",""],["ހެކި ހުށަހެޅުން","ލިޔުމުން ހުށަހަޅާ ހެކި ބަލައިގަނެ، ހެކިވެރިންގެ ހެކިބަސް ނެގުން.",""],["ދެން ކުރާނެ ކަންތައް","ދެން އަޑުއެހުމުގެ ތާރީހާއި ދެފަރާތުން ތައްޔާރުވާންވީ ކަންތައް އިއުލާނުކުރުން.",""]]},
   fam:{t:"އާއިލީ މައްސަލައިގެ އަޑުއެހުން",steps:[["ޝަރީއަތުގެ މަޖިލިސް ފެށުން","ބިސްމީގެ ބަރަކާތުން ފަށައި، ދެފަރާތް ހާޒިރުވެފައިވޭތޯ ކަށަވަރުކުރުން.",""],["އެދޭ ގޮތް","ހުށަހެޅި ފަރާތުން އެދޭ ގޮތާއި ސަބަބު ބަޔާންކުރުން.",""],["ދައުވާއަށް ރައްދުދިނުން","ދައުވާލިބޭ ފަރާތުގެ ޖަވާބު: އެއްބަސްވާ ކަންކަމާއި އެއްބަސްނުވާ ކަންކަން ވަކިކޮށް ރެކޯޑުކުރުން.",""],["ކުދިން","ކުދިން ހުރިނަމަ، ހަޒާނަތާއި ޚަރަދާއި ބައްދަލުކުރުމާ ބެހޭ ގޮތް ސާފުކުރުން.","އާއިލާ 35، 40"],["ދެން ކުރާނެ ކަންތައް","ސުލްހައަށް ފޮނުވާނަމަ ނުވަތަ ދެން އަޑުއެހުމުގެ ތާރީހު އިއުލާނުކުރުން.",""]]},
   famr:{t:"ސުލްހަކުރުވުން",steps:[["ހާޒިރުވުން","ދެމަފިރިންނާއި، ދެފަރާތުގެ ތިމާގެ މީހުންގެ ތެރެއިން މައްސަލައިގެ މައުލޫމާތު ލިބިފައިވާ ބައެއް ހާޒިރުވުން.","އާއިލާ 25"],["ސުލްހަ ކުރުމުގެ މަސައްކަތް","ތަފާތުވާ ކަންކަން ސާފުކޮށް، ކާވެނީގައި ދެމިހުރެވޭނެ ގޮތެއް ހޯދުން.","އާއިލާ 25"],["ނަތީޖާ","ދެމަފިރިން ސުލްހަވިކަން ނުވަތަ ސުލްހަ ނުކުރެވުނުކަން ރެކޯޑުކޮށް ކޯޓަށް އެންގުން.","އާއިލާ 23، 24"]]},
@@ -105,6 +108,7 @@ const DOCK={
   property:{dv:"މުދާ ހޯދުމަށް އެދުމާމެދު ނިންމި ގޮތް",for:["property"],proc:"property"},
   civjudg:{dv:"މަދަނީ ހުކުމް",for:["civil","inherit"]},
   civord:{dv:"މަދަނީ ކޯޓު އަމުރު",for:["civorder"]},
+  enforce:{dv:"އަދަބު މުރާޖައާކޮށް ނިންމި ގޮތް",for:["enforce"]},
   famjudg:{dv:"އާއިލީ މައްސަލައިގެ ހުކުމް / ނިންމުން",for:["divorce","custody","maint","marriage","paternity"]},
   minutes:{dv:"މަހުޒަރު",for:Object.keys(TYPES)}
 };
@@ -131,6 +135,7 @@ const DATES={
   contempt:[["appliedAt","ހާދިސާ ހިނގި ދުވަސް","d"],["orderAt","ނިންމި ދުވަސް","d"]],
   civil:null, inherit:null,
   civorder:[["appliedAt","އެދުނު ދުވަސް","d"],["orderAt","ނިންމި ދުވަސް","d"]],
+  enforce:[["appliedAt","ހުށަހެޅި ދުވަސް","d"],["noticeAt","ކުށްވެރިޔާއަށް އެންގުން ފޮނުވި ދުވަސް","d"],["orderAt","ނިންމި ދުވަސް","d"]],
 };
 /* civil: the dates the Civil Procedure Act (32/2021) counts its time limits from, in the order they come */
 const ENF_DATES=[["#","ހުކުމް ތަންފީޒުކުރުން"],["exemptDecAt","ހިފެހެއްޓުމުން އިސްތިސްނާވާ މުދަލާމެދު ކޯޓުން ނިންމި ދުވަސް","d"],["seizeDecAt","މުދާ ހިފަހައްޓަން / ވިއްކަން ކޯޓުން ނިންމި ދުވަސް","d"],["seizedAt","މުދާ ހިފެހެއްޓި ދުވަސް (ނޯޓިސް ދިން)","d"],

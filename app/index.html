@@ -231,6 +231,14 @@ tr.adj{background:#fffaf0}
 .pal{all:unset;display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;cursor:pointer}
 .pal.on,.pal:hover{background:var(--bls)}
 ol.tl{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:4px}
+
+/* official forms */
+.fslots{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto;padding:2px}
+.fslot{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:10px;align-items:center}
+.fslot>span{font-size:14px;color:#4d5770}.fslot.has>span{color:#1f2a44}
+.fsect{font-weight:700;margin-top:8px;color:#3f4fcd;font-size:14px}
+.fprev{border:1px solid #e3e6ef;border-radius:10px;padding:16px 22px;margin-top:10px;background:#fff;font-family:Faruma,serif;max-height:60vh;overflow:auto}
+.fprev table{border-collapse:collapse;width:100%}.fprev td{border:1px solid #d8dce6;padding:4px 6px;vertical-align:top}
 </style>
 </head>
 <body>
@@ -250,5 +258,6 @@ ol.tl{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:
 <script src="samples.js"></script>
 <script src="research.js"></script>
 <script src="flow.js"></script>
+<script src="forms.js"></script>
 </body>
 </html>

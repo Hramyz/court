@@ -382,7 +382,7 @@ function printHTML(html){
 }
 function caseOrders(c,body){
   R(body,h("div",{class:"card bar",style:"justify-content:space-between"},h("span",{class:"sm mut"},t("ކޯޓުގެ ފޯމު އަމުރުތައް ފުރެނީ މައްސަލައިގެ ރެކޯޑުންނެވެ. ސަބަބު ބަޔާންކުރަންޖެހޭ އަމުރުތައް ލިޔެވެނީ «ނިންމުން» ގައެވެ.","Standard court forms, filled from the record. Reasoned orders are written under Decision.")),
-      h("div",{class:"bar"},Object.keys(ORDER_TPL).map(k=>h("button",{class:"btn sm",type:"button",onclick:()=>orderForm(c,null,{tpl:k})},I("plus"),t(ORDER_TPL[k].dv,ORDER_TPL[k].en))))),
+      (c.group==="crim"||c.group==="ord")? h("button",{class:"btn dk",type:"button",onclick:()=>{ UI.caseTab="forms"; viewCase(c.id); }},I("doc"),t("ގަވާއިދުގެ ޖަދުވަލުތަކުގެ ފޯމުތައް","The regulation's official forms")): h("div",{class:"bar"},Object.keys(ORDER_TPL).map(k=>h("button",{class:"btn sm",type:"button",onclick:()=>orderForm(c,null,{tpl:k})},I("plus"),t(ORDER_TPL[k].dv,ORDER_TPL[k].en))))),
     h("section",{class:"panel"},c.orders.length? tbl([t("ނަންބަރު","No."),t("އަމުރު","Order"),t("ފަރާތް","Party"),t("ނެރުނު","Issued"),""],
       c.orders.slice().reverse().map(o=>{ const p=(c.parties||[]).find(x=>x.id===o.party); return h("tr",null,h("td",{class:"n"},o.no||"—"),h("td",null,t(ORDER_TPL[o.tpl].dv,ORDER_TPL[o.tpl].en)),h("td",null,p?p.name:""),h("td",{class:"n"},fDT(o.issuedAt)),
         h("td",null,h("div",{class:"bar",style:"gap:4px"},h("button",{class:"btn sm",type:"button",onclick:()=>orderForm(c,o)},t("ހުޅުވުން","Open")),h("button",{class:"btn sm",type:"button",onclick:()=>printHTML(orderHTML(c,o))},t("ޗާޕުކުރުން","Print"))))); }),700)

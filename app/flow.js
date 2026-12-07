@@ -159,7 +159,7 @@ function nextStep(c){
     }
     if(S==="decided"){ const ap=deadlines(c).find(d=>d.key==="appeal"); const e=c.type==="remand"?remandEnd(c):"";
       return R0(e?t("ބަންދު ހަމަވަނީ ","Detention ends ")+fDT(e):t("ނިންމިއްޖެ","Decided"),ap?t("އިސްތިއުނާފުގެ މުއްދަތު ހަމަވަނީ: ","Appeal period ends: ")+fD(ap.due):"",
-        [!(c.orders||[]).length?nsBtn(t("އަމުރު ނެރުން (ނަމޫނާ)","Issue the order (template)"),()=>orderForm(c,null),"dk"):null,c.type==="remand"?nsBtn(t("މުއްދަތު އިތުރުކުރަން އެދުމެއް","Extension request"),()=>extendRemand(c)):null,nsBtn(t("ނިންމާލުން","Close"),()=>moveStage(c,"closed"))]); }
+        [nsBtn(t("އަމުރުގެ ފޯމު ފުރުން","Fill the order form"),()=>{ const f=formsFor(c).find(z=>z.r===2&&(z.f[4]==="ord"||z.f[4]==="dec")); if(f) openForm(c,f.f[0]); else { UI.caseTab="forms"; viewCase(c.id); } },"dk"),c.type==="remand"?nsBtn(t("މުއްދަތު އިތުރުކުރަން އެދުމެއް","Extension request"),()=>extendRemand(c)):null,nsBtn(t("ނިންމާލުން","Close"),()=>moveStage(c,"closed"))]); }
   }
   /* civil and family: to be gone through step by step next */
   const tk=tasksOf(c).filter(d=>!d.done)[0];
@@ -172,7 +172,7 @@ function nextCard(c){
   conflictsOf(c).forEach(m=>warns.push(t("އުޒުރުވެރިވުމާ ބެހޭ ލިސްޓުގައިވާ ނަމެއް: ","On your recusal list: ")+m));
   return h("section",{class:"card ns"},h("div",{class:"ns-l"},t("ދެން ކުރަންވީ","NEXT STEP")),h("h2",null,ns.title),ns.why?h("div",{class:"sm"},ns.why):null,
     warns.map(w=>h("div",{class:"note"},w)),
-    ns.acts.length?h("div",{class:"bar",style:"margin-top:8px"},ns.acts):null);
+    ns.acts.length?h("div",{class:"bar",style:"margin-top:8px"},ns.acts):null,typeof stepForms==="function"&&isCrim(c)?stepForms(c):null);
 }
 /* the overview gets the next step on top */
 const _caseOverview=caseOverview;
@@ -200,7 +200,7 @@ function recordOrder(c){
       if(q.banDays) x.banDays=q.banDays;
       c.timeline.push({at:x.orderAt,text:"ނިންމުން: "+OUT.find(o=>o[0]===q.out)[1]+(q.out==="detain"?" · "+(REMAND_BASIS.find(b=>b[0]===q.basis)||[])[1]+(x.detainDays?" · "+x.detainDays+" ދުވަސް":""):"")});
       (c.hearings||[]).filter(y=>y.status==="sched"&&D(y.at)<=new Date()).forEach(y=>y.status="held");
-      closeModal(); await saveCase(c); await moveStage(c,"decided"); if(!$("modal").classList.contains("on")) orderForm(c,null); }},t("ރެކޯޑުކޮށް އަމުރު ނެރުން","Record and issue the order")),h("button",{class:"btn",type:"button",onclick:closeModal},t("ބާތިލުކުރުން","Cancel"))));
+      closeModal(); await saveCase(c); await moveStage(c,"decided"); if(!$("modal").classList.contains("on")) openForm(c,c.type==="remand"?(q.out==="detain"?"j36":"j03"):(formsFor(c).find(z=>z.r===2&&z.f[4]==="ord")||{f:["j13"]}).f[0]); }},t("ރެކޯޑުކޮށް އަމުރު ނެރުން","Record and issue the order")),h("button",{class:"btn",type:"button",onclick:closeModal},t("ބާތިލުކުރުން","Cancel"))));
 }
 /* an extension is a new request with its own ICMS number, on the same person's file */
 async function extendRemand(c){
@@ -231,7 +231,7 @@ function jurisdictionBox(c){
     F.map(f=>h("div",{class:"note"},t("މެޖިސްޓްރޭޓް ކޯޓަކުން ނުބެލޭނެ: ","Not for a magistrate court: ")+f.txt+" ("+t("ޖަދުވަލު 5، ","Sch. 5, ")+f.n+")")),
     island? h("div",{class:"sm"},t("މި ރަށުގެ ބިމާއި ޢިމާރާތާއި، ރަށްވެއްސެއްގެ ތަރިކައިގެ މައްސަލަ ބަލާނީ މި ކޯޓުން (ޖަދުވަލު 5، 3).","Land on the island and an islander's estate are heard here (Sch. 5, item 3).")):null,
     needV? h("div",{class:"bar",style:"margin-top:6px"},h("span",{class:"sm mut"},t("މައްސަލައިގެ އަގު / ފައިސާގެ އަދަދު:","Value involved:")),v):null,
-    F.length&&c.status!=="closed"? h("div",{class:"bar",style:"margin-top:8px"},nsBtn(t("ޕީޖީއަށް / އެދުނު ފަރާތަށް އަނބުރާ ފޮނުވުން","Return to the PG / applicant"),async()=>{ c.closedReason=t("އިޚްތިސާސް ނެތުމުން އަނބުރާ ފޮނުވި","Returned: no jurisdiction")+" ("+F.map(f=>f.n).join("، ")+")"; await closeCase(c,c.closedReason); },"red")):null);
+    F.length&&c.status!=="closed"? h("div",{class:"bar",style:"margin-top:8px"},nsBtn(t("ޕީޖީއަށް / އެދުނު ފަރާތަށް އަނބުރާ ފޮނުވުން","Return to the PG / applicant"),async()=>{ c.closedReason=t("އިޚްތިސާސް ނެތުމުން އަނބުރާ ފޮނުވި","Returned: no jurisdiction")+" ("+F.map(f=>f.n).join("، ")+")"; await closeCase(c,c.closedReason); if(c.type==="trial") openForm(c,"j31"); },"red")):null);
 }
 
 /* ======================= people: one file for each person ======================= */
@@ -477,5 +477,9 @@ document.addEventListener("keydown",e=>{ if((e.ctrlKey||e.metaKey)&&(e.key==="k"
 function flowSettingsPanel(){
   const ag=area(agencies().join("\n"),async v=>{ Store.settings.agencies=v.split(/\n/).map(s=>s.trim()).filter(Boolean); await saveSettings(); },6);
   const cf=area(Store.settings.conflicts||"",async v=>{ Store.settings.conflicts=v; await saveSettings(); },5);
-  return panel("users",t("އެދޭ މުއައްސަސާތަކާއި އުޒުރުވެރިވުން","Agencies and recusal"),null,h("div",{class:"fgrid"},fld(t("ބަންދަށް / އަމުރަށް އެދޭ މުއައްސަސާތައް (ކޮންމެ ސަތަރެއްގައި އެއް)","Agencies that apply (one per line)"),ag,true),fld(t("ފަނޑިޔާރު އުޒުރުވެރިވާންޖެހިދާނެ ފަރާތްތައް: ނަން ނުވަތަ އައިޑީ (ކޮންމެ ސަތަރެއްގައި އެއް). މި ލިސްޓު ހުންނަނީ ހަމައެކަނި މި ސިސްޓަމުގައި.","People you may need to recuse from: name or ID, one per line. Kept only here."),cf,true)));
+  const isl=inp(Store.settings.island||"ބ. އޭދަފުށި",async v=>{ Store.settings.island=v; await saveSettings(); });
+  const jt=inp(Store.settings.judgeTitle||"މެޖިސްޓްރޭޓް",async v=>{ Store.settings.judgeTitle=v; await saveSettings(); });
+  const dot=h("input",{type:"checkbox",checked:!!Store.settings.formsDotted}); dot.onchange=async()=>{ Store.settings.formsDotted=dot.checked; await saveSettings(); };
+  return h("div",{style:"display:flex;flex-direction:column;gap:16px"},panel("doc",t("ގަވާއިދުގެ ފޯމުތައް","Official forms"),null,h("div",{class:"fgrid"},fld(t("ކޯޓު ހުންނަ ރަށް (ފޯމުތަކުގެ ބޮލުގައި)","Island (form header)"),isl),fld(t("ފަނޑިޔާރުގެ މަގާމު (ސޮއިކުރާ ތަނުގައި)","Judge's title (signature)"),jt)),h("label",{class:"bar sm",style:"gap:8px;margin-top:6px"},dot,t("ފޯމުތަކުގެ އަސްލު ލިޔުމުގެ ތިކިޖެހި އަކުރުތައް ބަދަލުނުކުރުން","Keep the forms' original dotted spelling"))),
+  panel("users",t("އެދޭ މުއައްސަސާތަކާއި އުޒުރުވެރިވުން","Agencies and recusal"),null,h("div",{class:"fgrid"},fld(t("ބަންދަށް / އަމުރަށް އެދޭ މުއައްސަސާތައް (ކޮންމެ ސަތަރެއްގައި އެއް)","Agencies that apply (one per line)"),ag,true),fld(t("ފަނޑިޔާރު އުޒުރުވެރިވާންޖެހިދާނެ ފަރާތްތައް: ނަން ނުވަތަ އައިޑީ (ކޮންމެ ސަތަރެއްގައި އެއް). މި ލިސްޓު ހުންނަނީ ހަމައެކަނި މި ސިސްޓަމުގައި.","People you may need to recuse from: name or ID, one per line. Kept only here."),cf,true))));
 }

@@ -115,3 +115,8 @@ dump('laws.json', lrows)  # the small list the procedure checklists read to find
 print(json.dumps(info), 'index bytes', n)
 tot = sum(os.path.getsize(p) for p in glob.glob(os.path.join(out, '*.json')))
 print('files', len(glob.glob(os.path.join(out, '*.json'))), 'total MB', round(tot / 1e6, 1))
+
+# Keep the criminal bench desk and research library on the same snapshot.
+import runpy
+from pathlib import Path
+runpy.run_path(str(Path(__file__).with_name('build_precedents.py')))['build'](Path(app))

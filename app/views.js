@@ -13,14 +13,51 @@ function allDeadlines(){ const L=[]; Store.cases.filter(c=>c.status!=="closed").
 function chip(c){ return h("span",{class:"chip "+(c.group||"crim")},typeName(c)); }
 const stageName=c=>stageLabel(c.group,c.stage);
 function caseLink(c){ return h("a",{href:"#c-"+c.id,class:"n",style:"font-weight:700"},c.no||"—"); }
-function page(title,sub,...right){ return h("div",{class:"bar",style:"justify-content:space-between;align-items:flex-end"},h("div",null,h("h1",null,title),sub?h("div",{class:"mut"},sub):null),h("div",{class:"bar"},...right)); }
-function noteBar(){ return Store.note? h("div",{class:"note"},Store.note):null; }
+function page(title,sub,...right){ return h("header",{class:"page-heading"},h("div",null,h("h1",null,title),sub?h("div",{class:"mut"},sub):null),h("div",{class:"bar"},...right)); }
+function noteBar(){ return Store.note? h("div",{class:"note"},Store.mode==="local"?t(Store.note,"Cases are saved in this browser. AI tools require the Claude workspace."):Store.note):null; }
 function aiBtn(label,fn,cls){ const b=h("button",{class:"btn ai "+(cls||""),type:"button",disabled:!aiOn()?"":null,title:aiOn()?"":"އޭއައި ބޭނުންކުރެވޭނީ Claude ގެ ތެރެއިން"},I("spark"),label); b.onclick=async()=>{ if(!aiOn()) return; const old=[...b.childNodes]; b.disabled=true; R(b,h("span",{class:"spin"})," ",label); try{ await fn(b); }catch(e){ console.error(e); toast(aiErr(e)); } b.disabled=false; R(b,...old); }; return b; }
-function openModal(...kids){ const m=$("modal"); R($("mbox"),...kids); m.classList.add("on"); m.onclick=e=>{ if(e.target===m) closeModal(); }; }
-function closeModal(){ $("modal").classList.remove("on"); R($("mbox"),); }
+let modalTrigger=null;
+function openModal(...kids){
+  const modal=$("modal"), box=$("mbox");
+  if(!modal.classList.contains("on")) modalTrigger=document.activeElement;
+  R(box,...kids);
+  modal.classList.add("on");
+  for(const node of [$("side"),document.querySelector(".ws")]) node.inert=true;
+  const heading=box.querySelector("h2,h3");
+  modal.setAttribute("aria-label",heading?.textContent||t("މެނޫ","Dialog"));
+  modal.onclick=e=>{ if(e.target===modal) closeModal(); };
+  const focusable=()=>[...box.querySelectorAll("button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,[tabindex='0']")].filter(el=>el.getClientRects().length);
+  box.tabIndex=-1;
+  (focusable()[0]||box).focus({preventScroll:true});
+  modal.onkeydown=e=>{
+    if(e.key==="Escape"){ e.preventDefault(); closeModal(); return; }
+    if(e.key!=="Tab") return;
+    const nodes=focusable(), first=nodes[0], last=nodes.at(-1);
+    if(!first){ e.preventDefault(); box.focus(); }
+    else if(e.shiftKey&&[first,box].includes(document.activeElement)){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey&&document.activeElement===last){ e.preventDefault(); first.focus(); }
+  };
+}
+function closeModal(restoreRoute=true){
+  const modal=$("modal");
+  if(!modal.classList.contains("on")) return;
+  modal.classList.remove("on");
+  for(const node of [$("side"),document.querySelector(".ws")]) node.inert=false;
+  R($("mbox"));
+  const target=modalTrigger?.isConnected?modalTrigger:modalTrigger?.matches?.(".workspace-search")?document.querySelector(".workspace-search"):null;
+  target?.focus({preventScroll:true});
+  modalTrigger=null;
+  if(restoreRoute&&caseRoute()?.[3]){
+    if(history.state?.docOverlay) history.back();
+    else history.replaceState(null,"",location.hash.split("/doc/")[0]);
+  }
+}
 function mhead(title,sub){ return h("div",{class:"bar",style:"justify-content:space-between;align-items:flex-start"},h("div",null,sub?h("div",{class:"mut sm"},h("bdi",null,sub)):null,h("h2",null,title)),h("button",{class:"btn ghost",type:"button",onclick:closeModal,"aria-label":t("ނިންމާލުން","Close")},"✕")); }
-function fld(label,input,full){ return h("div",{class:"fld"+(full?" full":"")},h("label",null,label),input); }
-function inp(val,on,attrs){ const e=h("input",Object.assign({class:"inp",value:val||""},attrs||{})); e.onchange=()=>on(e.value); return e; }
+function fld(label,input,full){
+  const control=input?.matches?.("input,select,textarea")?input:input?.querySelector?.("input,select,textarea");
+  if(control&&!control.id) control.id="field-"+uid();
+  return h("div",{class:"fld"+(full?" full":"")},h("label",{for:control?.id},label),input); }
+function inp(val,on,attrs){ const e=h("input",Object.assign({class:"inp",value:val||""},attrs||{})); if(on) e.onchange=()=>on(e.value); return e; }
 function area(val,on,rows,attrs){ const e=h("textarea",Object.assign({class:"inp",rows:rows||4},attrs||{})); e.value=val||""; e.onchange=()=>on(e.value); return e; }
 function sel(val,opts,on){ const e=h("select",{class:"inp"},opts.map(([v,tx])=>h("option",{value:v},tx))); e.value=val||""; e.onchange=()=>on(e.value); return e; }
 function panel(icon,title,right,...body){ return h("section",{class:"panel"},h("div",{class:"ph"},h("h2",null,icon?I(icon):null,title),right||null),h("div",{class:"pb"},...body)); }
@@ -37,37 +74,55 @@ function drawShell(r){
   const open=Store.cases.filter(c=>c.status!=="closed").length, over=allTasks().filter(a=>urg(a.d.due)==="over").length, inb=Store.inbox.length;
   const det=detainees().filter(x=>x.until&&dayDiff(x.until,new Date())<=3).length, apps=Store.cases.reduce((n,c)=>n+(c.apps||[]).filter(a=>a.status==="pend").length,0);
   const cnt={cases:open?[open,""]:null,deadlines:over?[over,"red"]:null,inbox:inb?[inb,"ai"]:null,remand:det?[det,"red"]:null,orders:apps?[apps,""]:null};
-  R($("side"),h("div",{class:"brand"},h("div",{class:"mk"},I("scale")),h("div",null,h("b",null,t("ގަޒިއްޔާ","Qaziyya")),h("small",null,DVU(Store.settings.court||"")))),
+  const menu=h("button",{class:"nav-toggle",type:"button","aria-expanded":"false"},I("list"),t("މެނޫ","Menu"));
+  function toggleMenu(open){
+    $("side").classList.toggle("expanded",open);
+    menu.setAttribute("aria-expanded",String(open));
+  }
+  toggleMenu(false);
+  menu.onclick=()=>toggleMenu(menu.getAttribute("aria-expanded")!=="true");
+  $("side").onkeydown=e=>{ if(e.key==="Escape"){ toggleMenu(false); menu.focus(); } };
+  R($("side"),menu,h("div",{class:"brand"},h("div",{class:"mk"},I("scale")),h("div",null,h("b",null,t("ގަޒިއްޔާ","Qaziyya")),h("small",null,DVU(Store.settings.court||"")))),
     NAV.map(([lab,items])=>[lab?h("div",{class:"nl"},t(lab[0],lab[1])):null,h("nav",null,items.map(([k,ic,dv,en])=>h("a",{href:"#"+k,class:r===k?"on":"","aria-current":r===k?"page":null},I(ic),h("span",null,t(dv,en)),cnt[k]?h("span",{class:"ct "+cnt[k][1]},cnt[k][0]):null)))]),
     h("div",{class:"me"},h("div",{class:"av"},I("users")),h("div",null,Store.settings.judge||t("ފަނޑިޔާރު","Magistrate"),h("small",null,t("މެޖިސްޓްރޭޓް","Magistrate")))));
-  const q=h("input",{placeholder:t("ގަޒިއްޔާ ނަންބަރު، ފަރާތުގެ ނަން…","Case, party, number…"),"aria-label":t("ހޯދުން","Search"),value:UI.caseQ||""});
-  q.onkeydown=e=>{ if(e.key==="Enter"){ UI.caseQ=q.value; if(location.hash==="#cases") route(); else location.hash="#cases"; } };
+  const search=h("button",{type:"button",class:"workspace-search",onclick:()=>palette(),title:t("ހޯދުން","Search workspace")},I("search"),h("span",null,t("ހޯދުން","Search workspace")),h("kbd",null,/Mac/.test(navigator.platform)?"⌘ K":"Ctrl K"));
   const lang=h("button",{class:"btn sm",type:"button",title:t("English ސްކްރީން","ދިވެހި ސްކްރީން")},Store.settings.lang==="en"?"ދިވެހި":"English");
   lang.onclick=async()=>{ Store.settings.lang=Store.settings.lang==="en"?"dv":"en"; await saveSettings(); };
-  R($("top"),h("div",{class:"crumb"},I("folder"),crumbText(r)),h("div",{class:"bar"},h("label",{class:"tops"},I("search"),q),lang,h("a",{class:"btn dk sm",href:"#new"},I("plus"),t("މައްސަލަ ރަޖިސްޓަރީކުރުން","New case"))));
+  R($("top"),h("div",{class:"crumb"},I("folder"),crumbText(r)),h("div",{class:"bar"},search,lang,h("a",{class:"btn dk sm",href:"#new"},I("plus"),t("މައްސަލަ ރަޖިސްޓަރީކުރުން","New case"))));
 }
 function crumbText(r){ const m=r.match(/^c-(.+)$/); if(m){ const c=caseById(m[1]); return [h("a",{href:"#cases"},t("މައްސަލަތައް","Cases"))," › ",h("span",{class:"n"},c?c.no:"")]; }
   for(const [,items] of NAV) for(const [k,,dv,en] of items) if(k===r) return t(dv,en); return t("ގަޒިއްޔާ","Qaziyya"); }
 
 /* ---------- router ---------- */
+const caseRoute=()=>/^#c-([a-z0-9]+)(?:\/([a-z]+))?(?:\/doc\/([a-z0-9]+))?$/.exec(location.hash);
+let registerScroll=0;
+window.addEventListener("scroll",()=>{ if(location.hash==="#cases") registerScroll=window.scrollY; },{passive:true});
 function route(){
   const r=(location.hash||"#today").slice(1)||"today";
   if(!Store.ready){ R(V,h("div",{class:"empty"},h("span",{class:"spin"})," ",t("ޑޭޓާ ލިބެނީ…","Loading…"))); return; }
   drawShell(r.startsWith("c-")?"cases":r.startsWith("p-")?"people":r);
-  if(r.startsWith("c-")) $("top").firstChild.replaceWith(h("div",{class:"crumb"},I("folder"),crumbText(r)));
-  const m=r.match(/^c-([a-z0-9]+)$/);
+  if(r.startsWith("c-")) $("top").firstChild.replaceWith(h("div",{class:"crumb"},I("folder"),crumbText(r.split("/")[0])));
+  const m=caseRoute();
   try{
-    if(m) return viewCase(m[1]);
+    if(m){
+      if(m[2]) UI.caseTab=m[2];
+      viewCase(m[1]);
+      if(m[3]&&caseById(m[1])&&!$("modal").classList.contains("on")) openDoc(m[1],m[3]);
+      return;
+    }
     if(r==="tharika") return viewTharika();
     if(r.startsWith("p-")) return viewPerson(decodeURIComponent(r.slice(2)));
     ({today:viewToday,people:viewPeople,reg:viewReg,stats:viewStats,dash:viewDash,cases:viewCases,cal:viewCal,deadlines:viewLimits,remand:viewRemand,orders:viewOrders,inbox:viewInbox,docs:viewDocs,research:viewResearch,intake:viewIntake,settings:viewSettings,new:viewNew}[r]||viewToday)();
   }catch(e){ console.error(e); R(V,h("div",{class:"card"},t("ސަފްހާ ދައްކާއިރު މައްސަލައެއް ދިމާވެއްޖެ.","Something went wrong showing this page."))); }
-  window.scrollTo(0,0);
+  window.scrollTo(0,r==="cases"?registerScroll:0);
 }
-window.addEventListener("hashchange",route);
+window.addEventListener("hashchange",()=>{
+  if($("modal").classList.contains("on")) closeModal(false);
+  route();
+});
 onStore(()=>{ const r=(location.hash||"#today").slice(1)||"today";
   const busy=document.querySelector("#view .embed")||$("modal").classList.contains("on")||(()=>{ const ae=document.activeElement; return ae&&ae.closest&&ae.closest("#view")&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName); })()||UI.hold;
-  if(busy){ if(Store.ready) drawShell(r.startsWith("c-")?"cases":r.startsWith("p-")?"people":r); return; } route(); });
+  if(busy){ if(Store.ready&&!$("modal").classList.contains("on")) drawShell(r.startsWith("c-")?"cases":r.startsWith("p-")?"people":r); return; } route(); });
 
 /* ---------- home ---------- */
 function hearingRow(c,x){
@@ -141,6 +196,8 @@ function blockedList(){
 /* ---------- case list ---------- */
 function viewCases(){
   const q=h("input",{class:"inp",value:UI.caseQ,placeholder:t("ނަމާއި، ގަޒިއްޔާ ނަންބަރާއި، އައިޑީ ކާޑު ނަންބަރުން ހޯދުން…","Search by name, number, ID…"),style:"flex:1 1 260px","aria-label":t("ހޯދުން","Search")});
+  const columns=[t("ނަންބަރު","No."),t("ފަރާތްތައް","Parties"),t("ބާވަތާއި ދައުވާ","Kind and charge"),t("މަރުހަލާ","Phase"),t("ބަންދު","Custody"),t("ހުށަހެޅި ތާރީހު","Filed"),t("ފަހުން ބޭއްވި އަޑުއެހުން","Last hearing"),t("ދެން ބާއްވާ އަޑުއެހުން","Next hearing"),t("ކުރަންޖެހޭ މަސައްކަތް","Next task")];
+  const tally=h("span",{class:"sm mut",role:"status"});
   const tbody=h("tbody");
   const P=UI.caseP||"open";
   const draw=()=>{
@@ -148,7 +205,8 @@ function viewCases(){
     let L=Store.cases.slice();
     if(P==="open") L=L.filter(c=>c.status!=="closed"); else if(P!=="all") L=L.filter(c=>phaseOf(c)===P);
     if(UI.caseG!=="all") L=L.filter(c=>c.group===UI.caseG);
-    if(UI.caseCust) L=L.filter(c=>c.inCustody);
+    if(UI.caseCust) L=L.filter(c=>c.inCustody||(c.parties||[]).some(p=>p.custody));
+    if(UI.caseToday) L=L.filter(c=>(c.hearings||[]).some(x=>x.status==="sched"&&dayDiff(x.at,new Date())===0));
     if(w.length) L=L.filter(c=>{ const hay=DVN([c.no,c.regNo,c.title,c.partyA,c.partyB,c.offence,c.laws,c.summary].concat((c.parties||[]).map(p=>p.name+" "+p.idNo)).concat((c.charges||[]).map(x=>x.no)).join(" ")); return w.every(x=>hay.includes(x)); });
     const info=c=>{ const tk=tasksOf(c).filter(d=>!d.done); return {dl:tk[0],nx:nextSched(c),ls:lastHeld(c)}; };
     if(UI.caseOver) L=L.filter(c=>{ const i=info(c); return i.dl&&urg(i.dl.due)==="over"; });
@@ -160,25 +218,47 @@ function viewCases(){
         h("td",{class:"n"},fD(filed),h("div",{class:"ag"},t(daysSince(filed)+" ދުވަސް",daysSince(filed)+" days"))),dcell(i.ls&&i.ls.at,-1),dcell(i.nx&&i.nx.at,1),
         h("td",{style:i.dl&&u==="over"?"color:var(--red)":""},i.dl?[i.dl.title,h("div",{class:"sm mut"},whenTxt(i.dl.due))]:"—")); }):
       [h("tr",null,h("td",{colspan:9,class:"empty"},Store.cases.length?t("ހޯދި ގޮތަށް މައްސަލައެއް ނުފެނެއެވެ.","No case matches."):t("އަދި މައްސަލައެއް ރަޖިސްޓަރީކޮށްފައެއް ނުވެއެވެ.","No cases yet.")))]));
+    tally.textContent=t("ނަތީޖާ","Results")+" · "+L.length;
+    for(const row of tbody.querySelectorAll(".rg")) [...row.cells].forEach((cell,index)=>cell.dataset.label=columns[index]);
   };
   q.oninput=()=>{ UI.caseQ=q.value; draw(); };
   const cntP=k=>k==="open"?Store.cases.filter(c=>c.status!=="closed").length:k==="all"?Store.cases.length:Store.cases.filter(c=>phaseOf(c)===k).length;
   const seg=h("div",{class:"tabs",role:"group"},[["open",t("ބަލަމުންދާ","Open")]].concat(PHASES.map(p=>[p[0],t(p[1],p[2])])).concat([["all",t("ހުރިހާ","All")]]).map(([k,tx])=>{ const b=h("button",{type:"button",class:P===k?"on":""},tx+" ",h("span",{class:"n mut"},cntP(k))); b.onclick=()=>{ UI.caseP=k; viewCases(); }; return b; }));
   const gs=sel(UI.caseG,[["all",t("ހުރިހާ ބާވަތެއް","Every kind")],["crim",groupName("crim")],["civ",groupName("civ")],["ord",groupName("ord")],["fam",groupName("fam")]],v=>{ UI.caseG=v; viewCases(); }); gs.style.width="auto";
-  const ov=h("button",{type:"button",class:"btn sm"+(UI.caseOver?" red":"")},I("alert"),t("މުއްދަތު ފަހަނައަޅާފައިވާ","Overdue only")); ov.onclick=()=>{ UI.caseOver=!UI.caseOver; viewCases(); };
-  const cu=h("button",{type:"button",class:"btn sm"+(UI.caseCust?" red":"")},I("users"),t("ބަންދުގައި","In custody")); cu.onclick=()=>{ UI.caseCust=!UI.caseCust; viewCases(); };
+  const ov=h("button",{type:"button","aria-pressed":String(!!UI.caseOver),class:"btn sm"+(UI.caseOver?" red":"")},I("alert"),t("މުއްދަތު ފަހަނައަޅާފައިވާ","Overdue only")); ov.onclick=()=>{ UI.caseOver=!UI.caseOver; viewCases(); };
+  const cu=h("button",{type:"button","aria-pressed":String(!!UI.caseCust),class:"btn sm"+(UI.caseCust?" red":"")},I("users"),t("ބަންދުގައި","In custody")); cu.onclick=()=>{ UI.caseCust=!UI.caseCust; viewCases(); };
+  const today=h("button",{class:"btn sm",type:"button","aria-pressed":String(!!UI.caseToday),onclick:()=>{UI.caseToday=!UI.caseToday;viewCases();}},I("cal"),t("މިއަދުގެ އަޑުއެހުން","Hearings today"));
+  const clear=h("button",{class:"btn ghost sm",type:"button",onclick:()=>{Object.assign(UI,{caseP:"open",caseQ:"",caseG:"all",caseOver:false,caseCust:false,caseToday:false});viewCases();}},t("ފިލްޓަރު ފޮހެލާ","Clear filters"));
   const open=Store.cases.filter(c=>c.status!=="closed");
   R(V,page(t("މައްސަލަތައް","Cases"),open.length+" "+t("ބަލަމުންދާ","open")+" · "+PHASES.map(p=>cntP(p[0])+" "+t(p[1],p[2])).join(" · "),h("a",{class:"btn ai",href:"#intake"},I("upload"),t("ލިޔުމަކުން","From a file")),h("a",{class:"btn dk",href:"#new"},I("plus"),t("މައްސަލަ ރަޖިސްޓަރީކުރުން","New case"))),
-    noteBar(), h("div",{class:"card",style:"display:flex;flex-direction:column;gap:10px"},seg,h("div",{class:"bar"},q,gs,cu,ov)),
-    h("section",{class:"panel"},h("div",{class:"scroll"},h("table",{class:"grid",style:"min-width:1100px"},h("thead",null,h("tr",null,[t("ނަންބަރު","No."),t("ފަރާތްތައް","Parties"),t("ބާވަތާއި ދައުވާ","Kind and charge"),t("މަރުހަލާ","Phase"),t("ބަންދު","Custody"),t("ހުށަހެޅި ތާރީހު","Filed"),t("ފަހުން ބޭއްވި އަޑުއެހުން","Last hearing"),t("ދެން ބާއްވާ އަޑުއެހުން","Next hearing"),t("ކުރަންޖެހޭ މަސައްކަތް","Next task")].map(x=>h("th",{scope:"col"},x)))),tbody))));
+    noteBar(), h("div",{class:"card",style:"display:flex;flex-direction:column;gap:10px"},seg,h("div",{class:"bar"},q,gs,cu,ov,today,clear,tally)),
+    h("section",{class:"panel"},h("div",{class:"scroll"},h("table",{class:"grid case-register",style:"min-width:1100px"},h("thead",null,h("tr",null,columns.map(x=>h("th",{scope:"col"},x)))),tbody))));
   draw();
 }
 
 /* ---------- new matter by hand ---------- */
 function viewNew(){
+  const searchLabel=t("މައްސަލައިގެ ބާވަތް ހޯދާ","Find a case type");
+  const search=h("input",{type:"search",class:"inp",placeholder:searchLabel,"aria-label":searchLabel});
+  const empty=h("p",{class:"empty",hidden:true,role:"status"},t("ބާވަތެއް ނުފެނުނު","No matching case types."));
+  search.oninput=()=>{
+    const words=DVN(search.value).trim().split(/\s+/);
+    let count=0;
+    for(const group of V.querySelectorAll(".filing-group")){
+      const buttons=[...group.querySelectorAll("[data-type]")];
+      for(const button of buttons){
+        const key=button.dataset.type;
+        const names=DVN([key,TYPES_EN[key],TYPES[key].dv,group.querySelector("h2").textContent].join(" "));
+        button.hidden=!words.every(word=>names.includes(word));
+        if(!button.hidden) count++;
+      }
+      group.hidden=buttons.every(button=>button.hidden);
+    }
+    empty.hidden=count>0;
+  };
   R(V,page(t("މައްސަލަ ރަޖިސްޓަރީކުރުން","New case"),t("މައްސަލައިގެ ބާވަތް ހޮވުން. ICMS ގެ ގަޒިއްޔާ ނަންބަރު ލިބެންދެން ދެވޭނީ "+nextNo()+".","Pick the kind. It will be numbered "+nextNo()+"."),h("a",{class:"btn ai",href:"#intake"},I("upload"),t("ލިޔުމެއް އަޕްލޯޑުކުރުން","Upload a file"))),
-    ["crim","ord","civ","fam"].map(g=>h("section",{class:"panel"},h("div",{class:"ph"},h("h2",null,h("span",{class:"chip "+g},groupName(g)))),
-      h("div",{class:"pb stats"},Object.entries(TYPES).filter(([k,x])=>x.g===g&&!x.old).map(([k])=>{ const b=h("button",{type:"button",class:"card",style:"text-align:start;cursor:pointer;font:inherit"},h("h3",null,t(DVU(TYPES[k].dv),TYPES_EN[k]))); b.onclick=async()=>{ const c=newCase(k); await saveCase(c); await claimNo(c); UI.caseTab="parties"; location.hash="#c-"+c.id; }; return b; })))));
+    search,empty,["crim","ord","civ","fam"].map(g=>h("section",{class:"panel filing-group"},h("div",{class:"ph"},h("h2",null,h("span",{class:"chip "+g},groupName(g)))),
+      h("div",{class:"pb stats"},Object.entries(TYPES).filter(([k,x])=>x.g===g&&!x.old).map(([k])=>{ const b=h("button",{type:"button",class:"filing-choice","data-type":k},h("h3",null,t(DVU(TYPES[k].dv),TYPES_EN[k])),I("plus")); b.onclick=async()=>{ const c=newCase(k); await saveCase(c); await claimNo(c); UI.caseTab="parties"; location.hash="#c-"+c.id; }; return b; })))));
 }
 
 /* ---------- case workspace ---------- */
@@ -190,12 +270,12 @@ function caseMenu(c){
     ["hear","cal","އަޑުއެހުންތައް","Hearings",[["hear","އަޑުއެހުންތައް","Hearings"],["apps","ހުށަހެޅުންތައް","Applications and motions"],["prog","ކުރިއަށް ދިޔަ ގޮތް","Progress table"]]],
     ["docs","doc","ލިޔެކިޔުމާއި އަމުރުތައް","Documents and orders",[["recs","ލިޔެކިޔުން","Documents"]].concat(c.group==="crim"||c.group==="ord"?[["forms","ފޯމުތައް (ޖަދުވަލުތައް)","Official forms"]]:c.group==="civ"?[["forms","ފޯމުތައް","Forms"]]:[]).concat([["orders","ކޯޓު އަމުރުތައް","Court orders"],["file","ގަޒިއްޔާގެ ފައިލު","Case file"],["ask","ސުވާލުކުރުން","Ask"]])],
     ["evid","search","ހެކި","Evidence",[["evid","ހެކީގެ ލިސްޓު","Evidence list"]]],
-    ["dec","scale",ord?"އަމުރު":"ނިންމުން",ord?"The order":"Decision",[ord?null:["cl","ސާބިގާ","Precedents"],ord?null:["ol","ނިންމުމުގެ ސަބަބު","Reasoning"],["dv",ord?"އަމުރު":"ހުކުމް",ord?"The order":"The judgment"],["pt","މުރާޖައާ","Review"],c.group==="crim"?["sent","އަދަބުގެ މިސާލުތައް","Sentences elsewhere"]:null]]
+    ["dec","scale",ord?"އަމުރު":"ނިންމުން",ord?"The order":"Decision",[["cl","ސާބިގާ","Precedents"],ord?null:["ol","ނިންމުމުގެ ސަބަބު","Reasoning"],["dv",ord?"އަމުރު":"ހުކުމް",ord?"The order":"The judgment"],["pt","މުރާޖައާ","Review"],c.group==="crim"?["sent","އަދަބުގެ މިސާލުތައް","Sentences elsewhere"]:null]]
   ].map(m=>{ m[4]=m[4].filter(Boolean); return m; });
 }
 function viewCase(id){
   const c=caseById(id); if(!c){ R(V,h("div",{class:"card"},t("މި މައްސަލައެއް ނުފެނެއެވެ. ","Case not found. "),h("a",{href:"#cases"},t("މައްސަލަތަކުގެ ލިސްޓަށް","Back to cases")))); return; }
-  if(!PROC){ R(V,h("div",{class:"empty"},h("span",{class:"spin"}))); Promise.all([loadProc(),loadRules()]).then(()=>{ if(location.hash==="#c-"+id) viewCase(id); }); return; }
+  if(!PROC){ R(V,h("div",{class:"empty"},h("span",{class:"spin"}))); Promise.all([loadProc(),loadRules()]).then(()=>{ if(caseRoute()?.[1]===id) route(); }); return; }
   if(typeof migrateCourt==="function"&&!Array.isArray(c.parties)) migrateCourt(c);
   const st=STAGES[c.group], si=Math.max(0,stageIdx(c,c.stage));
   const stages=h("ol",{class:"stages","aria-label":t("މަރުހަލާ","Stages")},st.map((s,i)=>{ const p=stageProgress(c,s[0]);
@@ -206,9 +286,24 @@ function viewCase(id){
   const counts={hear:(c.hearings||[]).length,recs:(c.docs||[]).length+(c.files||[]).length,parties:(c.parties||[]).length,charges:(c.charges||[]).length,evid:(c.evidence||[]).length,apps:(c.apps||[]).filter(a=>a.status==="pend").length,orders:(c.orders||[]).length,tasks:tk.length,recus:(c.recusals||[]).length};
   const old={edit:"file",bench:"dv",prec:"cl",proc:"life",docs:"recs",files:"recs",dates:"tasks"}; if(old[UI.caseTab]) UI.caseTab=old[UI.caseTab];
   const M=caseMenu(c); let main=M.find(m=>m[4].some(x=>x[0]===UI.caseTab)); if(!main){ main=M[0]; UI.caseTab="over"; }
+  const path=caseRoute();
+  if(path?.[1]===id&&!path[3]&&path[2]!==UI.caseTab){
+    const href="#c-"+id+"/"+UI.caseTab;
+    if(path[2]) history.pushState(null,"",href);
+    else history.replaceState(null,"",href);
+  }
+  const switchSection=key=>{
+    UI.caseTab=key;
+    viewCase(id);
+    const selected=V.querySelector(matchMedia("(max-width:760px)").matches?".section-picker":".stabs .on, .mtabs .on:only-child");
+    (selected||V.querySelector(".mtabs .on"))?.focus({preventScroll:true});
+  };
+  const picker=h("select",{class:"inp section-picker","aria-label":t("މައްސަލައިގެ ބައިތައް","Case sections")},M.map(m=>h("optgroup",{label:t(m[2],m[3])},m[4].map(([key,dv,en])=>h("option",{value:key},t(dv,en))))));
+  picker.value=UI.caseTab;
+  picker.onchange=()=>switchSection(picker.value);
   const sum=m=>m[4].reduce((n,x)=>n+(counts[x[0]]||0),0);
-  const sub=h("div",{class:"card ctabs"},h("nav",{class:"mtabs","aria-label":t("މައްސަލައިގެ ބައިތައް","Case sections")},M.map(m=>{ const n=m[0]==="over"?(counts.tasks||0):sum(m); const b=h("button",{type:"button",class:main===m?"on":""},I(m[1]),h("span",null,t(m[2],m[3])),n?h("span",{class:"ct"+(m[0]==="over"&&tkOver?" red":"")},n):null); b.onclick=()=>{ UI.caseTab=m[4][0][0]; viewCase(id); }; return b; })),
-    main[4].length>1? h("div",{class:"stabs"},main[4].map(([k,dv,en])=>{ const b=h("button",{type:"button",class:UI.caseTab===k?"on":""},t(dv,en),counts[k]?h("span",{class:"ct"+(k==="tasks"&&tkOver?" red":"")},counts[k]):null); b.onclick=()=>{ UI.caseTab=k; viewCase(id); }; return b; })):null);
+  const sub=h("div",{class:"card ctabs"},picker,h("nav",{class:"mtabs","aria-label":t("މައްސަލައިގެ ބައިތައް","Case sections")},M.map(m=>{ const n=m[0]==="over"?(counts.tasks||0):sum(m); const b=h("button",{type:"button",class:main===m?"on":"","aria-current":main===m?"true":null},I(m[1]),h("span",null,t(m[2],m[3])),n?h("span",{class:"ct"+(m[0]==="over"&&tkOver?" red":"")},n):null); b.onclick=()=>{ switchSection(m[4][0][0]); }; return b; })),
+    main[4].length>1? h("div",{class:"stabs"},main[4].map(([k,dv,en])=>{ const b=h("button",{type:"button",class:UI.caseTab===k?"on":"","aria-current":UI.caseTab===k?"page":null},t(dv,en),counts[k]?h("span",{class:"ct"+(k==="tasks"&&tkOver?" red":"")},counts[k]):null); b.onclick=()=>{ switchSection(k); }; return b; })):null);
   const body=h("div",{style:"display:flex;flex-direction:column;gap:16px"});
   R(V,noteBar(),
     h("header",{class:"card chead"},
@@ -336,10 +431,11 @@ function hkOpts(c){ return Object.entries(HK).filter(([k,v])=>c.group==="civ"? v
 function defaultHK(c){ return c.type==="remand"?"remand":c.type==="enforce"?"enf":c.group==="ord"?(c.type==="review"?"review":"ordh"):c.group==="civ"?"civfirst":c.group==="fam"?(c.stage==="recon"?"famrecon":c.stage==="judg"?"famjudg":"famfirst"):({filed:"prelim",prelim:"prelim",disc:"s115",ptm:"ptm",trial:"trial",judg:"judg"}[c.stage]||"trial"); }
 function addHearing(c,preset){
   const x={id:uid(),at:preset&&preset.at||isoD(addWD(new Date(),1))+"T10:00",kind:preset&&preset.kind||defaultHK(c),status:"sched",minutes:"",outcome:"",checks:{}};
-  const at=h("input",{class:"inp",type:"datetime-local",value:x.at}); const k=sel(x.kind,hkOpts(c),v=>x.kind=v);
+  if(preset?.reviewParty){x.reviewParty=preset.reviewParty;x.reviewDue=preset.reviewDue;}
+  const at=h("input",{class:"inp",type:"datetime-local",value:x.at}); const k=sel(x.kind,hkOpts(c),v=>{ x.kind=v; chk(); });
   const rooms=Store.settings.rooms||[]; const rm=rooms.length? sel(rooms[0],rooms.map(r=>[r,r]),v=>x.room=v): inp("",v=>x.room=v,{placeholder:t("ކޯޓު ރޫމު","Court room")}); x.room=rooms[0]||"";
   const warn=h("div",{class:"note",style:"display:none"});
-  const chk=()=>{ const d=D(at.value); if(d&&isOff(d)){ warn.style.display="block"; warn.textContent=t("މި ދުވަހަކީ ބަންދު ދުވަހެކެވެ","This is a day off")+(offName(d)?": "+offName(d):" ("+DV_D[d.getDay()]+")"); } else warn.style.display="none"; };
+  const chk=()=>{ const d=D(at.value); const timing=d && trialTimingWarning(c,x.kind,d); if(timing){ warn.style.display="block"; warn.textContent=timing; } else if(d&&isOff(d)){ warn.style.display="block"; warn.textContent=t("މި ދުވަހަކީ ބަންދު ދުވަހެކެވެ","This is a day off")+(offName(d)?": "+offName(d):" ("+DV_D[d.getDay()]+")"); } else warn.style.display="none"; };
   at.oninput=chk; chk();
   openModal(mhead(t("އަޑުއެހުމެއް ތާވަލުކުރުން","Schedule a hearing"),c.no),smartDates(c,at,chk,preset),h("div",{class:"fgrid"},fld(t("ތާރީހާއި ގަޑި","Date and time"),at),fld(t("އަޑުއެހުމުގެ ބާވަތް","Kind"),k),fld(t("ކޯޓު ރޫމު","Court room"),rm)),warn,
     h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ x.at=at.value; if(!D(x.at)){ toast(t("ތާރީހު ލިޔުން ލާޒިމުވެއެވެ.","Enter the date.")); return; } c.hearings.push(x); c.timeline.push({at:isoDT(new Date()),text:"އަޑުއެހުން ތާވަލުކުރީ: "+DVU((HK[x.kind]||[x.kind])[0])+"، "+fDT(x.at)}); closeModal(); await saveCase(c); toast(t("ތާވަލުކުރެވިއްޖެ.","Scheduled.")); noticeModal(c,x); }},t("ތާވަލުކުރުން","Schedule")),h("button",{class:"btn",type:"button",onclick:closeModal},t("ބާތިލުކުރުން","Cancel"))));
@@ -419,18 +515,32 @@ async function newDocFromText(c,title,kind,text,ai){
 }
 async function openDoc(caseId,docId){
   const c=caseById(caseId); const d=(c.docs||[]).find(x=>x.id===docId); if(!d) return;
+  const path=caseRoute();
+  if(path?.[1]===caseId&&!path[3]) history.pushState({docOverlay:true},"","#c-"+caseId+"/"+UI.caseTab+"/doc/"+docId);
   openModal(h("div",{class:"empty"},h("span",{class:"spin"})));
+  const loader=$("mbox").firstChild;
   const rec=await getDocText(d.id)||{text:"",versions:[]};
+  if(!loader.isConnected) return;
   const ta=h("textarea",{class:"doctext"+(d.ai?" ai":""),"aria-label":d.title,rows:24}); ta.value=rec.text||"";
-  const title=inp(d.title,v=>d.title=v);
+  const title=inp(d.title,null);
   const vers=(rec.versions||[]).slice().reverse();
   const aiOut=h("div");
-  const save=async(final)=>{ const changed=ta.value!==rec.text; const prev=(rec.versions||[]).concat(rec.text?[{at:rec.updated||d.updated,text:rec.text}]:[]); const r2=await putDocText(d.id,c.id,ta.value,changed?prev:rec.versions); Object.assign(rec,r2); if(changed) d.ver=(d.ver||1)+1; d.updated=isoDT(new Date()); if(final){ d.status="final"; c.timeline.push({at:isoDT(new Date()),text:d.title+" ނިހާއީކުރީ"}); } await saveCase(c); toast(final?t("ނިހާއީ ކުރެވިއްޖެ.","Finalised."):t("ރައްކާކުރެވިއްޖެ.","Saved.")); };
+  const save=async(final)=>{
+    const changed=ta.value!==rec.text||title.value!==d.title;
+    if(d.status==="final"){
+      if(!changed) return;
+      const draft=await newDocFromText(c,title.value,d.kind,ta.value,d.ai);
+      draft.sec=d.sec; draft.src=d.src; await saveCase(c);
+      if(caseRoute()?.[3]) history.replaceState(history.state,"",location.hash.split("/doc/")[0]+"/doc/"+draft.id);
+      await openDoc(c.id,draft.id);
+      return;
+    }
+    d.title=title.value; const prev=(rec.versions||[]).concat(rec.text?[{at:rec.updated||d.updated,text:rec.text}]:[]); const r2=await putDocText(d.id,c.id,ta.value,changed?prev:rec.versions); Object.assign(rec,r2); if(changed) d.ver=(d.ver||1)+1; d.updated=isoDT(new Date()); if(final){ d.status="final"; c.timeline.push({at:isoDT(new Date()),text:d.title+" ނިހާއީކުރީ"}); } await saveCase(c); toast(final?t("ނިހާއީ ކުރެވިއްޖެ.","Finalised."):t("ރައްކާކުރެވިއްޖެ.","Saved.")); };
   openModal(
     h("div",{class:"bar",style:"justify-content:space-between"},h("div",{style:"flex:1 1 300px"},h("div",{class:"mut sm"},N(c.no||"")," · ",DVU((DOCK[d.kind]||{dv:"ލިޔުން"}).dv)," ",docChip(d)),title),h("button",{class:"btn ghost",type:"button",onclick:closeModal,"aria-label":t("ނިންމާލުން","Close")},"✕")),
     d.ai? h("div",{class:"note ai"},t("މި ލިޔުމުގެ އަސްލު ލިޔުނީ އޭއައި އިންނެވެ"+(d.aiApproved?" ("+fD(d.aiApproved)+" ގައި ކަށަވަރުކުރި)":"")+". [ ] ތެރޭގައިވާ ތަންތަނާއި ޔަގީންކުރަން ބުނާ ތަންތަން ބައްލަވާ.","The AI wrote the first version of this document"+(d.aiApproved?" (approved "+d.aiApproved.slice(0,10)+")":"")+". Check every [ ] and every point marked to verify.")):null,
-    ta, aiOut,
-    h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:()=>save(false)},t("ރައްކާކުރުން","Save")),h("button",{class:"btn",type:"button",onclick:()=>save(true)},I("check"),t("ނިހާއީކުރުން","Finalise")),
+    draftSourceDesk(c,ta), aiOut,
+    h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:()=>save(false)},d.status==="final"?t("އާ ޑްރާފްޓެއް","Save as new draft"):t("ޑްރާފްޓު ރައްކާކުރުން","Save draft")),d.status!=="final"?h("button",{class:"btn",type:"button",onclick:()=>save(true)},I("check"),t("ނިހާއީކުރުން","Finalise")):null,
       h("button",{class:"btn",type:"button",onclick:()=>exportDocx(d.title,ta.value,c)},I("down"),t("ވޯޑް (docx)","Word (.docx)")),
       h("button",{class:"btn",type:"button",onclick:async()=>{ try{ await navigator.clipboard.writeText(ta.value); toast(t("ކޮޕީކުރެވިއްޖެ.","Copied.")); }catch(e){ toast(t("ކޮޕީ ނުކުރެވުނު.","Could not copy.")); } }},t("ކޮޕީކުރުން","Copy")),
       aiBtn(t("ބަސް ރަނގަޅުކުރުން","Correct the Dhivehi"),async()=>{ const r=await ask("Correct the Dhivehi of this court document to formal court register and the Dhivehi Academy 2024 rules (court words undotted, ވަނަ with a space after numbers, joining suffixes attached). Change nothing of substance: no fact, number, name, finding or order. Return the whole corrected text only.\n\n"+ta.value,{modelTier:"complex"}); if(r.text&&r.text.trim()) aiPreview(aiOut,r.text.trim(),v=>{ ta.value=v; d.ai=true; }); },"sm"),
@@ -532,9 +642,23 @@ async function findPrec(c,onStep){
   await inboxPut({caseId:c.id,kind:"prec",title:picked.length+" "+t("ސާބިގާ","precedents"),payload:{picked}});
   toast(t(picked.length+" ސާބިގާ ކަށަވަރުކުރުމަށް ހުށަހަޅައިފި.",picked.length+" precedents are in the inbox."));
 }
+function relatedJudgments(c){
+  const box=h("div");
+  const words=terms([c.offence,c.laws,...(c.charges||[]).map(q=>[q.law,q.text].join(" "))].filter(Boolean).join(" ")).filter(w=>w.length>2);
+  if(!words.length) return box;
+  loadLibIndex().then(ix=>{
+    const matches=libSearch(words,5,ix.cases.map(r=>({_hay:r._h,court:r[3],row:r})));
+    if(matches.length) R(box,h("details",{class:"art"},h("summary",null,t("މައުޟޫޢާ ގުޅޭ ހުކުމްތައް","Judgments matching case terms")+" · "+matches.length),matches.map(x=>judgRow(x.row))));
+  }).catch(()=>R(box,t("ހުކުމްތައް ލޯޑެއް ނުވި","Could not load related judgments.")));
+  return box;
+}
 function casePrec(c,body){
   const st=h("div",{class:"sm mut"});
-  R(body,panel("book",t("ސާބިގާތައް","Precedents"),aiBtn((c.prec||[]).length?t("އަލުން ހޯދުން","Search again"):t("ސާބިގާ ހޯދުން","Find precedents"),async()=>{ await findPrec(c,m=>st.textContent=m); },"sm"),st,
+  R(body,panel("book",t("ސާބިގާތައް","Precedents"),aiBtn((c.prec||[]).length?t("އަލުން ހޯދުން","Search again"):t("ސާބިގާ ހޯދުން","Find precedents"),async()=>{ await findPrec(c,m=>st.textContent=m); },"sm"),st,h("button",{class:"btn",type:"button",onclick:async()=>{
+      let doc=(c.docs||[]).find(d=>d.kind==="researchNote");
+      if(!doc) doc=await newDocFromText(c,t("ދިރާސާ ނޯޓު","Research note"),"researchNote","",false);
+      openDoc(c.id,doc.id);
+    }},I("pen"),t("ދިރާސާ ނޯޓު","Research note")),relatedJudgments(c),
     h("p",{class:"sm mut",style:"margin:0 0 8px"},t("ސުޕްރީމް ކޯޓާއި ހައިކޯޓުގެ ހުކުމްތަކުން (saeedlex.com). ބަރޯސާވުމުގެ ކުރިން ހުކުމުގެ ލަފުޒު ބައްލަވާ: «ގާނޫނާއި ހުކުމްތައް» ގައި ހުރިހާ ހުކުމެއްގެ ލަފުޒު ހުރި.","From Supreme Court and High Court judgments (saeedlex.com). Read the judgment before relying on it: full texts are under Laws and judgments.")),
     (c.prec||[]).length? h("div",{class:"list"},c.prec.map(p=>h("div",null,h("div",{class:"bar",style:"gap:8px"},h("b",{class:"n"},p.label),h("span",{class:"sm mut"},(p.court==="SC"?"ސުޕްރީމް ކޯޓު":"ހައިކޯޓު")+" · "+p.date+(p.para?" · ޕެރ. "+p.para:"")),p.ai?h("span",{class:"chip ai"},t("އޭއައި · ކަށަވަރުކުރި","AI · approved")):null,p.later?h("span",{class:"pill due"},p.later):null),h("div",null,p.prop),h("div",{class:"sm mut"},p.fit),h("div",{class:"bar sm"},p.url&&/^https:\/\//.test(p.url)?h("a",{href:p.url,target:"_blank",rel:"noopener"},"Saeed Lex"):null,h("button",{class:"btn sm ghost",type:"button",onclick:async()=>{ c.prec=c.prec.filter(q=>q!==p); await saveCase(c); }},t("ނަގާލުން","Remove"))))))
       : h("div",{class:"empty"},t("އަދި ސާބިގާއެއް ހޮވާފައެއް ނުވެއެވެ.","None chosen yet."))));
@@ -617,16 +741,16 @@ function viewCal(){
   let grid, title;
   if(v==="month"){
     const first=new Date(at.getFullYear(),at.getMonth(),1), start=addD(first,-first.getDay());
-    const days=[...Array(42)].map((_,i)=>addD(start,i)); title=DV_M[at.getMonth()]+" "+at.getFullYear();
-    grid=h("div",{class:"cal7"},DV_D.map(n=>h("div",{class:"cwd"},n)),days.map(d=>dayCell(d,d.getMonth()!==at.getMonth()?"out":"")));
+    const days=[...Array(42)].map((_,i)=>addD(start,i)); title=t(DV_M[at.getMonth()]+" "+at.getFullYear(),at.toLocaleDateString("en-GB",{month:"long",year:"numeric"}));
+    grid=h("div",{class:"cal7"},DV_D.map((n,i)=>h("div",{class:"cwd"},t(n,["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][i]))),days.map(d=>dayCell(d,d.getMonth()!==at.getMonth()?"out":"")));
   } else if(v==="week"){
-    const s=addD(at,-at.getDay()); const days=[0,1,2,3,4].map(i=>addD(s,i)); title=fD(days[0])+" – "+fD(days[4]);
-    grid=h("div",{class:"scroll"},h("div",{class:"cal5 week"},days.map(d=>h("div",{class:"cwd"},DV_D[d.getDay()])),days.map(d=>dayCell(d))));
-  } else { title=DV_D[at.getDay()]+"، "+fD(at); const it=calItems(at); grid=h("div",{class:"pb"},offName(at)?h("div",{class:"note"},offName(at)):null,it.length?it.map(x=>{ x.style.whiteSpace="normal"; x.style.padding="8px 10px"; return x; }):h("div",{class:"empty"},t("މި ދުވަހު އެއްވެސް ކަމެއް ނެތެވެ.","Nothing on this day."))); }
-  const step=n=>{ const d=new Date(at); if(v==="month") d.setMonth(d.getMonth()+n); else d.setDate(d.getDate()+(v==="week"?7:1)*n); UI.calAt=d; viewCal(); };
+    const s=addD(at,-at.getDay()); const days=[0,1,2,3,4].map(i=>addD(s,i)); title=t(fD(days[0])+" – "+fD(days[4]),days[0].toLocaleDateString("en-GB")+" – "+days[4].toLocaleDateString("en-GB"));
+    grid=h("div",{class:"scroll"},h("div",{class:"cal5 week"},days.map(d=>h("div",{class:"cwd"},t(DV_D[d.getDay()],d.toLocaleDateString("en-GB",{weekday:"short"})))),days.map(d=>dayCell(d))));
+  } else { title=t(DV_D[at.getDay()]+"، "+fD(at),at.toLocaleDateString("en-GB",{dateStyle:"full"})); const it=calItems(at); grid=h("div",{class:"pb"},offName(at)?h("div",{class:"note"},offName(at)):null,it.length?it.map(x=>{ x.style.whiteSpace="normal"; x.style.padding="8px 10px"; return x; }):h("div",{class:"empty"},t("މި ދުވަހު އެއްވެސް ކަމެއް ނެތެވެ.","Nothing on this day."))); }
+  const step=n=>{ const d=new Date(at); if(v==="month"){ d.setDate(1); d.setMonth(d.getMonth()+n); } else d.setDate(d.getDate()+(v==="week"?7:1)*n); UI.calAt=d; viewCal(); };
   const seg=h("div",{class:"tabs"},[["month",t("މަސް","Month")],["week",t("ހަފްތާ","Week")],["day",t("ދުވަސް","Day")]].map(([k,tx])=>{ const b=h("button",{type:"button",class:v===k?"on":""},tx); b.onclick=()=>{ UI.calView=k; viewCal(); }; return b; }));
   const upcoming=allHearings().filter(a=>D(a.x.at)>=today0()&&a.x.status==="sched").slice(0,8);
-  R(V,page(t("ކެލެންޑަރު","Calendar"),title,seg,h("button",{class:"btn",type:"button","aria-label":t("ކުރީގެ","Previous"),onclick:()=>step(-1)},"›"),h("button",{class:"btn",type:"button",onclick:()=>{ UI.calAt=today0(); viewCal(); }},t("މިއަދު","Today")),h("button",{class:"btn",type:"button","aria-label":t("ދެން","Next"),onclick:()=>step(1)},"‹")),
+  R(V,page(t("ކެލެންޑަރު","Calendar"),title,seg,h("button",{class:"btn",type:"button","aria-label":t("ކުރީގެ","Previous"),onclick:()=>step(-1)},t("›","‹")),h("button",{class:"btn",type:"button",onclick:()=>{ UI.calAt=today0(); viewCal(); }},t("މިއަދު","Today")),h("button",{class:"btn",type:"button","aria-label":t("ދެން","Next"),onclick:()=>step(1)},t("‹","›"))),
     h("div",{class:"row"},h("section",{class:"panel col3"},grid),
       h("div",{class:"col1"},panel("cal",t("ކުރިއަށް ބާއްވާ","Coming up"),null,upcoming.length? h("div",{class:"list"},upcoming.map(a=>h("div",null,h("div",{class:"sm mut"},fDT(a.x.at)),h("button",{class:"btn ghost sm",style:"padding:0",type:"button",onclick:()=>runHearing(a.c.id,a.x.id)},DVU((HK[a.x.kind]||[a.x.kind])[0])+" · "),N(a.c.no||""),h("div",{class:"sm"},a.c.title||"")))):h("div",{class:"mut"},t("ތާވަލުކުރެވިފައިވާ އަޑުއެހުމެއް ނެތް.","Nothing scheduled.")),
         h("p",{class:"sm mut"},t("އަޑުއެހުމެއް ތާވަލުކުރެވޭނީ މައްސަލައިގެ ސަފުހާއިންނެވެ. ބަންދު ދުވަސްތައް ކަނޑައަޅަނީ ސެޓިންގްސްއިންނެވެ.","Hearings are scheduled from a case. Days off are in Settings."))))));
@@ -797,9 +921,10 @@ function caseDecision(c,body){
   const box=h("div");
   const top=h("div");
   R(body,top,box);
+  if(UI.caseTab==="cl"){ casePrec(c,top); if(c.group==="ord") return; }
   embedShow(benchKindOf(c),box,c,UI.caseTab).then(E=>{
     if(!E||!E.api||UI.caseTab!=="dv") return;
-    const send=h("button",{class:"btn ai",type:"button"},I("inbox"),t("ކަށަވަރުކުރުމަށް ހުށަހެޅުން","Send to the inbox for approval"));
+    const send=h("button",{class:"btn ai",type:"button"},I("inbox"),t("ކަށަވަރުކުރުމަށް ހުށަހެޅުން","Send for review"));
     send.onclick=async()=>{
       if(!E.api.hasDraft()){ toast(c.group==="ord"?t("ފުރަތަމަ އަމުރު ލިޔުން ލާޒިމުވެއެވެ.","Write the order first."):t("ފުރަތަމަ ހުކުމް ލިޔުން ލާޒިމުވެއެވެ.","Write the judgment first.")); return; }
       await E.api.flush();

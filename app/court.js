@@ -96,8 +96,8 @@ function officeTasks(c){
   return out;
 }
 const tasksOf=c=>deadlines(c).concat(officeTasks(c)).sort((a,b)=>D(a.due)-D(b.due));
-function allTasks(){ const L=[]; Store.cases.filter(c=>c.status!=="closed").forEach(c=>tasksOf(c).forEach(d=>{ if(!d.done) L.push({c,d}); })); return L.sort((a,b)=>D(a.d.due)-D(b.d.due)); }
-async function setTaskDone(c,d,on){ if(d.manual){ const m=c.manualDl.find(x=>"m_"+x.id===d.key); if(m) m.done=on; } else { c.doneDl=c.doneDl||{}; c.doneDl[d.key]=on; } if(on) logEv(c,t("ފުރިހަމަވި: ","Done: ")+d.title); await saveCase(c); }
+function allTasks(){ const L=[]; Store.cases.forEach(c=>(c.status==="closed"?juvenileReviews(c):tasksOf(c)).forEach(d=>{ if(!d.done) L.push({c,d}); })); return L.sort((a,b)=>D(a.d.due)-D(b.d.due)); }
+async function setTaskDone(c,d,on){ if(d.partyId&&d.key.startsWith("juvenileReview_")) return doTask(c,d); if(d.manual){ const m=c.manualDl.find(x=>"m_"+x.id===d.key); if(m) m.done=on; } else { c.doneDl=c.doneDl||{}; c.doneDl[d.key]=on; } if(on) logEv(c,t("ފުރިހަމަވި: ","Done: ")+d.title); await saveCase(c); }
 
 /* ---------- people in detention ---------- */
 function detainees(){
@@ -144,8 +144,13 @@ function editParty(c,p,isNew){
     h("div",{class:"fgrid"},fld(t("ބައި","Role"),sel(q.role,["a","b","o"].map(r=>[r,roleName(c,r)]),v=>q.role=v)),f("name",t("ނަން","Name")),f("idNo",t("އައިޑީ ކާޑު / ރަޖިސްޓްރީ ނަންބަރު","ID card / registration no.")),f("dob",t("އުފަން ތާރީހު","Date of birth"),"date"),
       fld(t("ޖިންސު","Sex"),sel(q.sex,[["",""],["m",t("ފިރިހެން","Male")],["f",t("އަންހެން","Female")]],v=>q.sex=v)),f("nat",t("ގައުމު","Nationality")),f("address",t("އެޑްރެސް","Address")),f("phone",t("ފޯނު","Phone")),f("lawyer",t("ވަކީލު","Counsel"))),
     q.role==="b"? h("div",{class:"card fgrid",style:"align-items:end"},h("label",{class:"bar"},cust,t("ބަންދުގައި","In custody")),f("custodyWhere",t("ބަންދުކޮށްފައިވާ ތަން","Held at")),f("custodyUntil",t("ބަންދުގެ މުއްދަތު ހަމަވާ ތާރީހު","Detention ends"),"datetime-local")):null,
+    q.role==="b"&&c.type==="remand"&&q.custody?f("reviewedAt",t("ބަންދު މުރާޖަޢާކުރި ފަހު ވަގުތު","Last judicial custody review"),"datetime-local"):null,
     fld(t("ނޯޓު","Note"),area(q.note,v=>q.note=v,2),true),
     h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ if(!q.name.trim()){ toast(t("ނަން ލިޔުން ލާޒިމުވެއެވެ.","Enter the name.")); return; }
+        if(q.reviewedAt!==p.reviewedAt&&q.reviewedAt){
+          if(!D(q.reviewedAt)||D(q.reviewedAt)>new Date()||D(q.reviewedAt)<D(c.dates.orderAt)){ toast(t("ތާރީޚު ބަލާ","Check the review date against the order date and today.")); return; }
+          logEv(c,t("ބަންދު މުރާޖަޢާކުރި","Custody review recorded")+" · "+q.name+" · "+q.reviewedAt);
+        }
         if(isNew){ c.parties.push(q); logEv(c,t("ފަރާތް އިތުރުކުރީ: ","Party added: ")+q.name); } else { Object.assign(p,q); }
         if(p.custody!==q.custody||isNew&&q.custody) logEv(c,(q.custody?t("ބަންދުގައި: ","In custody: "):t("ބަންދުން ދޫކުރެވުނު: ","Released: "))+q.name);
         closeModal(); await saveSync(c); }},t("ރައްކާކުރުން","Save")),
@@ -386,6 +391,7 @@ function printHTML(html){
 function caseOrders(c,body){
   R(body,h("div",{class:"card bar",style:"justify-content:space-between"},h("span",{class:"sm mut"},t("ކޯޓުގެ ފޯމު އަމުރުތައް ފުރެނީ މައްސަލައިގެ ރެކޯޑުންނެވެ. ސަބަބު ބަޔާންކުރަންޖެހޭ އަމުރުތައް ލިޔެވެނީ «ނިންމުން» ގައެވެ.","Standard court forms, filled from the record. Reasoned orders are written under Decision.")),
       (c.group==="crim"||c.group==="ord")? h("button",{class:"btn dk",type:"button",onclick:()=>{ UI.caseTab="forms"; viewCase(c.id); }},I("doc"),t("ގަވާއިދުގެ ޖަދުވަލުތަކުގެ ފޯމުތައް","The regulation's official forms")): h("div",{class:"bar"},Object.keys(ORDER_TPL).map(k=>h("button",{class:"btn sm",type:"button",onclick:()=>orderForm(c,null,{tpl:k})},I("plus"),t(ORDER_TPL[k].dv,ORDER_TPL[k].en))))),
+    (c.orderDrafts||[]).map(d=>h("button",{class:"btn",type:"button",onclick:()=>orderForm(c,null,{draft:d})},I("pen"),t("ޑްރާފްޓު","Resume draft")+" · "+t(ORDER_TPL[d.tpl].dv,ORDER_TPL[d.tpl].en))),
     h("section",{class:"panel"},c.orders.length? tbl([t("ނަންބަރު","No."),t("އަމުރު","Order"),t("ފަރާތް","Party"),t("ނެރުނު","Issued"),""],
       c.orders.slice().reverse().map(o=>{ const p=(c.parties||[]).find(x=>x.id===o.party); return h("tr",null,h("td",{class:"n"},o.no||"—"),h("td",null,t(ORDER_TPL[o.tpl].dv,ORDER_TPL[o.tpl].en)),h("td",null,p?p.name:""),h("td",{class:"n"},fDT(o.issuedAt)),
         h("td",null,h("div",{class:"bar",style:"gap:4px"},h("button",{class:"btn sm",type:"button",onclick:()=>orderForm(c,o)},t("ހުޅުވުން","Open")),h("button",{class:"btn sm",type:"button",onclick:()=>printHTML(orderHTML(c,o))},t("ޗާޕުކުރުން","Print"))))); }),700)
@@ -393,7 +399,7 @@ function caseOrders(c,body){
 }
 function orderForm(c,o,pre){
   pre=pre||{}; const kindTpl={bail:"bailcond",travel:"passhold"}[pre.kind];
-  const isNew=!o; const q=o?clone(o):{id:uid(),tpl:pre.tpl||kindTpl||"produce",no:"",party:(partiesOf(c,"b")[0]||{}).id||"",to:AUTH_DEFAULT,issuedAt:isoDT(new Date()),fields:{}};
+  const isNew=!o; const q=pre.draft?clone(pre.draft):o?clone(o):{id:uid(),tpl:pre.tpl||kindTpl||"produce",no:"",party:(partiesOf(c,"b")[0]||{}).id||"",to:AUTH_DEFAULT,issuedAt:isoDT(new Date()),fields:{}};
   const T=()=>tplOf(q.tpl);
   const box=h("div",{style:"display:flex;flex-direction:column;gap:12px"});
   const prev=h("div",{class:"ordprev"});
@@ -417,9 +423,22 @@ function orderForm(c,o,pre){
   box.addEventListener("input",e=>{ const el=e.target; if(el&&el.onchange) el.onchange(); });
   openModal(mhead(isNew?t("ކޯޓު އަމުރެއް ނެރުން","Court order"):t(ORDER_TPL[q.tpl].dv,ORDER_TPL[q.tpl].en),c.no),box,
     h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ if(!q.party){ toast(t("ފަރާތެއް ހޮވުން ލާޒިމުވެއެވެ.","Pick the party.")); return; }
+        const doc=(c.docs||[]).find(d=>d.id===q.docId);
+        const version=isNew?1:(doc?.ver||o.version||1)+1;
+        const party=(c.parties||[]).find(p=>p.id===q.party);
+        if(!await confirmIssue(c,party?.name,t(T().dv,T().en),version)) return;
+        q.version=version;
         if(isNew){ c.orders.push(q); logEv(c,t("އަމުރު ނެރުނީ: ","Order issued: ")+ORDER_TPL[q.tpl].dv+(q.no?" "+q.no:"")); const d=await newDocFromText(c,ORDER_TPL[q.tpl].dv+(q.no?" · "+q.no:""),"order",orderText(c,q),false); d.sec="ord"; d.src="court"; d.status="final"; q.docId=d.id; }
-        else { const i=c.orders.findIndex(x=>x.id===q.id); c.orders[i]=q; if(q.docId) await putDocText(q.docId,c.id,orderText(c,q),[]); }
-        closeModal(); await saveCase(c); toast(t("ރައްކާކުރެވިއްޖެ.","Saved.")); }},t("އަމުރު ނެރުން · ރައްކާކުރުން","Issue · save")),
+        else { const i=c.orders.findIndex(x=>x.id===q.id); c.orders[i]=q; if(q.docId){
+          const old=await getDocText(q.docId);
+          await putDocText(q.docId,c.id,orderText(c,q),[...(old?.versions||[]),...(old?.text?[{at:old.updated,text:old.text}]:[])]);
+          if(doc){doc.ver=version;doc.updated=isoDT(new Date());}
+        } }
+        c.orderDrafts=(c.orderDrafts||[]).filter(d=>d.id!==q.id);
+        closeModal(); await saveCase(c); toast(t("ރައްކާކުރެވިއްޖެ.","Saved.")); }},t("އަމުރު ބެލުން","Review for issue")),
+      isNew?h("button",{class:"btn",type:"button",onclick:async()=>{
+        c.orderDrafts=(c.orderDrafts||[]).filter(d=>d.id!==q.id).concat(clone(q));closeModal();await saveCase(c);
+      }},t("ޑްރާފްޓު ރައްކާކުރުން","Save draft")):null,
       h("button",{class:"btn",type:"button",onclick:()=>printHTML(orderHTML(c,q))},t("ޗާޕުކުރުން","Print")),
       h("button",{class:"btn",type:"button",onclick:()=>exportDocx(ORDER_TPL[q.tpl].dv,orderText(c,q),c)},I("down"),t("ވޯޑް","Word")),
       h("button",{class:"btn",type:"button",onclick:closeModal},t("ނިންމާލުން","Close")),

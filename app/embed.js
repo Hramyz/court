@@ -5,15 +5,15 @@
 const EMB={};
 const embLang=()=>Store.settings.lang==="en"?"en":"dv";
 const EMB_SKIN=`
-:host{display:block;--bg:transparent;--surface:#fff;--ink:#20253a;--muted:#687187;--line:#e8ebf2;--accent:#4656d9;--accent-ink:#fff;--accent-soft:#e9edff;
+:host{display:block;--bg:transparent;--surface:#fff;--ink:#20253a;--muted:#687187;--line:#d7e1dc;--accent:#175d4e;--accent-ink:#fff;--accent-soft:#e2f1e7;
   --f-display:Faruma,"MV Boli",sans-serif;--f-body:Faruma,"MV Boli",sans-serif;--f-thaana:Faruma,"MV Boli",sans-serif;--panel:#fff;--soft:#f5f7fc}
 .page{background:transparent!important;padding:0!important;margin:0!important;font-family:Faruma,"MV Boli",system-ui,sans-serif;color:var(--ink)}
 .app{display:block!important;min-height:0!important}
 .side,header.top,#view-home,#view-lib,#view-act,#exBanner,#homeEx{display:none!important}
 .main,.wrap{max-width:none!important;margin:0!important;padding:0!important}
-.card{background:#ffffffef!important;border:1px solid #e8ebf2!important;border-radius:16px!important;box-shadow:0 3px 13px #283c7009!important}
-.btn.primary,.btn.pri{background:#4656d9!important;border-color:#4656d9!important;color:#fff!important}
-.bar{position:sticky!important;bottom:0!important;left:auto!important;right:auto!important;margin-top:16px;border-radius:14px;border:1px solid #e8ebf2;box-shadow:0 -4px 18px #283c7012;background:#fff!important}
+.card{background:#ffffffef!important;border:1px solid #d7e1dc!important;border-radius:16px!important;box-shadow:0 3px 13px #283c7009!important}
+.btn.primary,.btn.pri{background:#175d4e!important;border-color:#175d4e!important;color:#fff!important}
+.bar{position:sticky!important;bottom:0!important;left:auto!important;right:auto!important;margin-top:16px;border-radius:14px;border:1px solid #d7e1dc;box-shadow:0 -4px 18px #283c7012;background:#fff!important}
 .bar .in{max-width:none!important}
 .n,.num{font-family:system-ui,sans-serif}
 :host([data-view=set]) .bar{display:none!important}
@@ -22,6 +22,14 @@ const EMB_SKIN_THARIKA=`
 :host{display:block}
 .page{background:transparent!important}
 .wrap{max-width:none!important;padding-block:0 24px!important}
+`;
+const EMB_WORKSPACE=`
+.page[lang=en]{font-family:system-ui,Faruma,sans-serif}
+.card{border-radius:14px!important;border-color:#d7e1dc!important;background:#fff}
+.btn.pri,.btn.primary{background:#175d4e!important;border-color:#175d4e!important;color:white!important}
+input:not([type=checkbox]):not([type=radio]),select,textarea{max-width:100%;border-radius:8px}
+:focus-visible{outline:3px solid #197662;outline-offset:2px}
+@media(max-width:760px){.card{padding:12px!important}.bar .in{flex-wrap:wrap}.page{overflow-wrap:anywhere}}
 `;
 /* bench records saved before Qaziyya: link each to its case by number, or open a case for it */
 async function benchMigrate(kind){
@@ -75,7 +83,7 @@ function embedMount(kind){
     const host=E.host=document.createElement("div"); host.className="embed"; host.dataset.kind=kind;
     const sh=host.attachShadow({mode:"open"});
     const dir=kind==="tharika"||lang==="dv"?"rtl":"ltr";
-    sh.innerHTML="<style>"+def.css+"</style><style>"+(kind==="tharika"?EMB_SKIN_THARIKA:EMB_SKIN)+"</style><div class=\"page\" dir=\""+dir+"\" lang=\""+lang+"\">"+def.html+"</div>";
+    sh.innerHTML="<style>"+def.css+"</style><style>"+(kind==="tharika"?EMB_SKIN_THARIKA:EMB_SKIN)+EMB_WORKSPACE+"</style><div class=\"page\" dir=\""+dir+"\" lang=\""+lang+"\">"+def.html+"</div>";
     const page=sh.querySelector(".page");
     const onRoot=new Set(["click","input","change","keydown","keyup","focusin","focusout","submit"]);
     const D=new Proxy(document,{get(tg,k){

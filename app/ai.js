@@ -143,14 +143,14 @@ async function aiAsk(c,q,onText){
 async function aiPrecedents(c,onStep){
   const LIB=await loadCaselaw(libFor(c));
   onStep&&onStep("ސުވާލުތައް ދެނެގަނެނީ…");
-  const plan=await askJSON("A magistrate of the B. Eydhafushi Magistrate Court, Maldives, needs binding precedent (Supreme Court and High Court) for this case. List the 1-4 LEGAL questions the case turns on, each with 10-16 search terms: Dhivehi words and short phrases as written in Maldivian judgements and headnotes (e.g. ހެކިބަސް، އިއުތިރާފު، ބަންދު، ކުޑަކުއްޖާ، ވައްކަން، ޤާނޫނުއަސާސީ) plus a few English terms. JSON only: [{\"q\":\"the question in Dhivehi\",\"terms\":[\"…\"]}]\n\n"+caseRecord(c,{short:true}),{modelTier:"default"});
-  const qs=Array.isArray(plan)?plan:[]; const picked=[];
+  const plan=await askJSON("A magistrate of the B. Eydhafushi Magistrate Court, Maldives, needs potentially relevant precedent (Supreme Court and High Court) for this case. List the 1-4 LEGAL questions the case turns on, each with 10-16 search terms: Dhivehi words and short phrases as written in Maldivian judgements and headnotes (e.g. ހެކިބަސް، އިއުތިރާފު، ބަންދު، ކުޑަކުއްޖާ، ވައްކަން، ޤާނޫނުއަސާސީ) plus a few English terms. JSON only: [{\"q\":\"the question in Dhivehi\",\"terms\":[\"…\"]}]\n\n"+caseRecord(c,{short:true}),{modelTier:"default"});
+  const qs=Array.isArray(plan)?plan.filter(q=>q&&Array.isArray(q.terms)).slice(0,4):[]; const picked=[];
   for(let i=0;i<qs.length;i++){
     const cands=libSearch(qs[i].terms||[],24,LIB); if(!cands.length) continue;
     onStep&&onStep("ސުވާލު "+(i+1)+": "+cands.length+" ހުކުމް ބަލަނީ…");
     const ctext=cands.map(x=>"ID "+x.id+" | "+(x.court==="SC"?"ސުޕްރީމް ކޯޓު":"ހައިކޯޓު")+" | "+[x.cite,x.no].filter(Boolean).join(" · ")+" | "+x.date+(x.later?" | later: "+x.later:"")+"\n  "+(x.question||x.outcome||"")+"\n"+(x.hn||[]).slice(0,8).map((p,j)=>"  ["+(j+1)+"]"+(p[0]?" ¶"+p[0]:"")+" "+p[1]).join("\n")).join("\n\n");
     const r=await askJSON("You screen precedents for a Maldivian magistrate, bound by the ratio of Supreme Court and High Court decisions. A judgement is ON POINT only if it decided the SAME legal question in comparable circumstances. A wrong precedent is worse than none. Pick at most 3, prefer the Supreme Court and the more recent. JSON only: [{\"id\":\"…\",\"para\":\"paragraph number(s) if given\",\"prop\":\"what the court held on this point, one or two sentences in Dhivehi, faithful to the note\",\"fit\":\"why it fits this case, Dhivehi, one sentence\"}]\n\nQUESTION: "+qs[i].q+"\n\nCASE:\n"+caseRecord(c,{short:true})+"\n\nCANDIDATES:\n"+ctext,{modelTier:"complex"});
-    (Array.isArray(r)?r:[]).forEach(p=>{ const x=LIB.find(y=>String(y.id)===String(p.id)); if(x&&!picked.some(q=>q.id===x.id)) picked.push({id:x.id,label:[x.cite,x.no].filter(Boolean).join(" · "),court:x.court,date:x.date,para:p.para||"",prop:p.prop||"",fit:p.fit||"",q:qs[i].q,url:x.url||"",pdf:x.pdf||"",later:x.later||""}); });
+    (Array.isArray(r)?r:[]).forEach(p=>{ if(!p) return; const x=cands.find(y=>String(y.id)===String(p.id)); if(x&&!picked.some(q=>q.id===x.id)) picked.push({id:x.id,label:[x.cite,x.no].filter(Boolean).join(" · "),court:x.court,date:x.date,para:(p.para && (x.hn||[]).some(([n])=>n && String(n)===String(p.para)))?p.para:"",prop:p.prop||"",fit:p.fit||"",q:qs[i].q,url:x.url||"",pdf:x.pdf||"",later:x.later||""}); });
   }
   return picked;
 }

@@ -11,7 +11,7 @@ const courtName=k=>k==="SC"?t("ސުޕްރީމް ކޯޓު","Supreme Court"):k==="
 const terms=q=>DVN(q).split(/\s+/).filter(x=>x.length>1);
 
 function viewResearch(){
-  const tabs=h("div",{class:"tabs"},[["judg",t("ހުކުމްތައް","Judgments")],["laws",t("ގާނޫނުތައް","Laws")],["up",t("އަޕްލޯޑުކުރި ގާނޫނު","Uploaded laws")],["cur",t("ހޮވާފައިވާ ސާބިގާ","Curated precedents")]].map(([k,tx])=>{ const b=h("button",{type:"button",class:RS.tab===k?"on":""},tx); b.onclick=()=>{ RS.tab=k; viewResearch(); }; return b; }));
+  const tabs=h("div",{class:"tabs"},[["judg",t("ހުކުމްތައް","Judgments")],["laws",t("ގާނޫނުތައް","Laws")],["up",t("އަޕްލޯޑުކުރި ގާނޫނު","Uploaded laws")],["cur",t("ހޮވާފައިވާ ސާބިގާ","Precedent library")]].map(([k,tx])=>{ const b=h("button",{type:"button",class:RS.tab===k?"on":""},tx); b.onclick=()=>{ RS.tab=k; viewResearch(); }; return b; }));
   const body=h("div",{style:"display:flex;flex-direction:column;gap:16px"});
   R(V,page(t("ގާނޫނުތަކާއި ހުކުމްތައް","Laws and judgments"),t("Saeed Lex ގެ ސްނެޕްޝޮޓް: ","Saeed Lex snapshot: ")+"2026-12-05",tabs),body);
   ({judg:resJudg,laws:resLaws,up:resUp,cur:resCur}[RS.tab])(body);
@@ -27,8 +27,8 @@ function resJudg(body){
     const list=h("div",{class:"list"}), info=h("div",{class:"sm mut"}), more=h("div");
     const draw=()=>{
       const w=terms(RS.q);
-      let L=ix.cases.filter(r=>(!RS.court||r[3]===RS.court)&&(!RS.year||String(r[4]).startsWith(RS.year))&&(!RS.cat||r[5]===RS.cat)&&w.every(x=>r._h.includes(x)));
-      if(RS.full&&RS.fullQ===RS.q) L=L.filter(r=>RS.full.has(r[0]));
+      clear.hidden=!(RS.full&&RS.fullQ===RS.q);
+      const L=ix.cases.filter(r=>(!RS.court||r[3]===RS.court)&&(!RS.year||String(r[4]).startsWith(RS.year))&&(!RS.cat||r[5]===RS.cat)&&(RS.full&&RS.fullQ===RS.q?RS.full.has(r[0]):w.every(x=>r._h.includes(x))));
       L.sort((a,b)=>String(b[4]).localeCompare(String(a[4])));
       info.textContent=L.length+" "+t("ހުކުމް","judgments")+(RS.full&&RS.fullQ===RS.q?" · "+t("ފުރިހަމަ ލަފުޒުން ހޯދި","full-text match"):"");
       R(list,L.slice(0,(RS.page+1)*50).map(judgRow));
@@ -38,14 +38,15 @@ function resJudg(body){
     const S=(k,opts)=>sel(RS[k],[["",t("ހުރިހާ","All")]].concat(opts),v=>{ RS[k]=v; RS.page=0; draw(); });
     const prog=h("span",{class:"sm mut"});
     const full=h("button",{class:"btn sm",type:"button"},I("search"),t("ހުކުމްތަކުގެ ފުރިހަމަ ލަފުޒުން ހޯދުން","Search the full texts"));
-    full.onclick=async()=>{ const w=terms(RS.q); if(!w.length){ toast(t("ހޯދަން ބޭނުންވާ ބަސް ލިޔުން ލާޒިމުވެއެވެ.","Type something to search for.")); return; }
+    const clear=h("button",{class:"btn sm ghost",type:"button",onclick:()=>{ RS.full=null; draw(); }},t("ފުރިހަމަ ލަފުޒުން ހޯދުން ދޫކޮށްލުން","Clear full text"));
+    full.onclick=async()=>{ const query=RS.q, w=terms(query); if(!w.length){ toast(t("ހޯދަން ބޭނުންވާ ބަސް ލިޔުން ލާޒިމުވެއެވެ.","Type something to search for.")); return; }
       full.disabled=true; const hit=new Set(); const n=ix.info.tshards;
-      for(let i=0;i<n;i++){ prog.textContent=(i+1)+" / "+n; const s=await shard("t",i,TSH); for(const id in s){ const tx=DVN(s[id].map(b=>b[1]).join(" ")); if(w.every(x=>tx.includes(x))) hit.add(id); } }
+      try{ for(let i=0;i<n;i++){ prog.textContent=(i+1)+" / "+n; const s=await shard("t",i,TSH); for(const id in s){ const tx=DVN(s[id].map(b=>b[1]).join(" ")); if(w.every(x=>tx.includes(x))) hit.add(id); } }
       // rows whose index fields match count too
       ix.cases.forEach(r=>{ if(w.every(x=>r._h.includes(x))) hit.add(r[0]); });
-      RS.full=hit; RS.fullQ=RS.q; prog.textContent=""; full.disabled=false; RS.page=0; draw(); };
+      if(query===RS.q){ RS.full=hit; RS.fullQ=query; RS.page=0; draw(); } }catch(error){ toast(t("ހޯދުން ނުކުރެވުނު","Search failed. Try again.")); }finally{ prog.textContent=""; full.disabled=false; } };
     R(body,h("div",{class:"card bar"},q,S("court",[["SC",courtName("SC")],["HC",courtName("HC")]]),S("year",years.map(y=>[y,y])),S("cat",cats.map(c=>[c,DVU(c)]))),
-      h("div",{class:"bar",style:"justify-content:space-between"},info,h("div",{class:"bar"},prog,full,RS.full?h("button",{class:"btn sm ghost",type:"button",onclick:()=>{ RS.full=null; draw(); }},t("ފުރިހަމަ ލަފުޒުން ހޯދުން ދޫކޮށްލުން","Clear full text")):null)),
+      h("div",{class:"bar",style:"justify-content:space-between"},info,h("div",{class:"bar"},prog,full,clear)),
       h("section",{class:"panel"},h("div",{class:"pb"},list,more)),
       h("p",{class:"sm mut"},t("ފުރިހަމަ ލަފުޒު ހުރީ "+ix.info.texts+" ހުކުމެއްގެ. ބާކީ ހުކުމްތަކުގެ ހުލާސާ ހުރީ.","Full texts are available for "+ix.info.texts+" judgments; the rest show their summary.")));
     draw();
@@ -56,6 +57,23 @@ function judgRow(r){
     h("div",{style:"flex:1"},h("div",{class:"bar",style:"gap:8px"},h("b",{class:"n"},r[2]||r[1]),h("span",{class:"sm mut"},courtName(r[3])+" · "+r[4]+(r[5]?" · "+DVU(r[5]):"")),r[16]>=0?h("span",{class:"chip gr"},t("ލަފުޒު","Text")):null,r[18]?h("span",{class:"pill due"},t("އިސްތިއުނާފުގައި","Pending")):null),
       h("div",null,DVU([r[6],r[7]].filter(Boolean).join(" ވ. "))),r[9]?h("div",{class:"sm"},DVU(r[9])):null,r[12]?h("div",{class:"sm mut"},DVU(r[12]).slice(0,240)):null),
     h("button",{class:"btn sm",type:"button",onclick:()=>openJudg(r)},t("ކިޔުން","Read")));
+}
+function attachJudgment(r){
+  const cases=Store.cases.filter(c=>c.status!=="closed");
+  if(!cases.length) return null;
+  const label=t("ގަޒިއްޔާ ހޮއްވާ","Choose a case");
+  const select=sel("",[["",label],...cases.map(c=>[c.id,[c.no,c.title||c.partyB].filter(Boolean).join(" · ")||c.id])],()=>{});
+  select.setAttribute("aria-label",label);
+  return h("div",{class:"bar"},select,h("button",{class:"btn dk",type:"button",onclick:async()=>{
+    const c=caseById(select.value);
+    if(!c){ select.focus(); return; }
+    c.prec=c.prec||[];
+    if(!c.prec.some(p=>p.id===r[0])){
+      c.prec.push({id:r[0],label:[r[1],r[2]].filter(Boolean).join(" · "),court:r[3],date:r[4],prop:"",fit:"",url:"https://saeedlex.com/c/"+encodeURIComponent(r[0])+"/",later:r[18]?t("އިސްތިއުނާފުގައި","Appeal pending"):""});
+      await saveCase(c);
+    }
+    closeModal(); toast(t("ގަޒިއްޔާއަށް އިތުރުކުރެވިއްޖެ","Saved to the case."));
+  }},t("ގަޒިއްޔާއަށް އިތުރުކުރުން","Save judgment to case")));
 }
 async function openJudg(r){
   openModal(h("div",{class:"empty"},h("span",{class:"spin"})));
@@ -69,8 +87,9 @@ async function openJudg(r){
     r[14]? h("div",{class:"sm mut"},t("ތިރީ ކޯޓު: ","Lower court: ")+DVU(r[14])):null,
     h("div",{class:"card"},sec(t("ސުވާލު","Issue"),r[12]),sec(t("ނަތީޖާ","Outcome"),r[10]),sec(t("ހެޑްނޯޓު","Headnote"),r[11]),sec(t("ހާދިސާ","Facts"),sum.facts),sec(t("ސަބަބު","Reasons"),sum.reasons),
       (d.l||[]).length? h("div",null,h("b",null,t("ބަލާފައިވާ ގާނޫނު","Laws cited")),h("ul",{style:"margin:4px 0;padding-inline-start:20px"},d.l.slice(0,30).map(x=>h("li",null,DVU(x))))):null),
+    attachJudgment(r),
     blocks.length? h("div",{class:"card",style:"max-height:55vh;overflow:auto"},blocks): h("div",{class:"note"},t("މި ހުކުމުގެ ފުރިހަމަ ލަފުޒު ލައިބްރަރީގައި ނެތް.","No full text for this judgment in the library.")),
-    r[17]? h("div",{class:"sm mut",dir:"ltr",style:"word-break:break-all"},t("އަސްލު: ","Source: ")+r[17]):null);
+    h("div",{class:"bar"},h("a",{class:"btn",href:"https://saeedlex.com/c/"+encodeURIComponent(r[0])+"/",target:"_blank",rel:"noopener"},"Saeed Lex ↗"),/^https?:\/\//i.test(r[17])?h("a",{class:"btn",href:r[17],target:"_blank",rel:"noopener"},t("އަސްލު ލިޔުން","Original judgment")):null));
 }
 /* ---- laws ---- */
 function resLaws(body){
@@ -92,15 +111,17 @@ function lawReader(body){
     const q=h("input",{class:"inp",value:RS.lawIn,placeholder:t("މި ގާނޫނުގައި ހޯދާ (ބަސް ނުވަތަ މާއްދާގެ ނަންބަރު)","Search in this law (word or article number)"),style:"flex:1"});
     const box=h("div");
     const S=L.s||[];
+    let visible=100;
     const arts=[]; let cur=null;
     S.forEach(x=>{ if(x[0]===0){ arts.push({ch:x}); cur=null; } else if(x[0]===1){ cur={a:x,sub:[]}; arts.push(cur); } else if(cur) cur.sub.push(x); else arts.push({loose:x}); });
-    const draw=()=>{ const w=terms(RS.lawIn); const num=/^\d+$/.test(RS.lawIn.trim())?RS.lawIn.trim():null;
-      const show=arts.filter(a=>!w.length||(a.a&&(num?String(a.a[1])===num:w.every(x=>DVN([a.a[2],a.a[3]].concat(a.sub.map(s=>s[3]||s[2])).join(" ")).includes(x)))));
-      R(box,show.slice(0,400).map(a=>a.ch? h("h3",{style:"margin:16px 0 6px;color:var(--blue)"},DVU([a.ch[1],a.ch[2]].filter(Boolean).join(" · "))):
+    const draw=()=>{ const w=terms(RS.lawIn); const num=/^\d+(?:-\d+)?$/.test(RS.lawIn.trim())?RS.lawIn.trim():null;
+      const show=arts.filter(a=>(!num&&!w.length)||(a.a&&(num?String(a.a[1])===num:w.every(x=>DVN([a.a[2],a.a[3]].concat(a.sub.map(s=>s[3]||s[2])).join(" ")).includes(x)))));
+      R(box,show.slice(0,visible).map(a=>a.ch? h("h3",{style:"margin:16px 0 6px;color:var(--blue)"},DVU([a.ch[1],a.ch[2]].filter(Boolean).join(" · "))):
         a.loose? h("p",null,DVU(a.loose[3]||a.loose[2])):
         h("div",{class:"art",style:"margin:8px 0"},h("b",null,a.a[1]+". "+DVU(a.a[2]||"")),a.a[3]?h("p",{style:"margin:4px 0"},DVU(a.a[3])):null,a.sub.map(s=>h("p",{style:"margin:2px 0;padding-inline-start:"+((s[0]-1)*18)+"px"},s[1]?h("b",null,s[1]+" "):null,DVU(s[3]||s[2]||""))))),
+        show.length>visible?h("button",{type:"button",class:"btn",onclick:()=>{ visible+=100; draw(); }},t("އިތުރަށް ދައްކާ","Show more")):null,
         !show.length? h("div",{class:"empty"},t("ނުފެނުނު.","Nothing found.")):null); };
-    q.oninput=()=>{ RS.lawIn=q.value; draw(); };
+    q.oninput=()=>{ RS.lawIn=q.value; visible=100; draw(); };
     R(body,h("div",{class:"card"},h("div",{class:"bar",style:"justify-content:space-between"},h("div",null,h("b",{class:"n"},L.key||"")," ",h("b",null,DVU(L.t)),h("div",{class:"sm mut"},[L.cons,L.imp?t("ތަންފީޒު: ","In force: ")+L.imp:""].filter(Boolean).map(DVU).join(" · "))),h("button",{class:"btn sm",type:"button",onclick:()=>{ RS.law=null; viewResearch(); }},t("ލިސްޓަށް","Back to the list"))),
       h("div",{class:"bar",style:"margin-top:8px"},q)),h("section",{class:"panel"},h("div",{class:"pb"},box)),L.url?h("div",{class:"sm mut",dir:"ltr"},t("އަސްލު: ","Source: ")+L.url):null);
     draw();
@@ -109,7 +130,7 @@ function lawReader(body){
 /* ---- uploaded laws (text extracted from the files the magistrate added in Qaziyya) ---- */
 function resUp(body){
   R(body,h("div",{class:"empty"},h("span",{class:"spin"})," ",t("ލޯޑުކުރަނީ…","Loading…")));
-  (LIBUP?Promise.resolve(LIBUP):fetch("lib-data/uploaded.json").then(r=>r.json()).then(j=>{ j.forEach(x=>x._h=DVN(x.title+" "+x.number+" "+x.text)); return LIBUP=j; })).then(U=>{
+  (LIBUP?Promise.resolve(LIBUP):uploadedLaws().then(j=>{ j.forEach(x=>x._h=DVN(x.title+" "+x.number+" "+x.text)); return LIBUP=j; })).then(U=>{
     const q=h("input",{class:"inp",value:RS.upQ,placeholder:t("ނަމާއި ލަފުޒުން ހޯދުން","Search titles and text"),style:"flex:1"});
     const list=h("div",{class:"list"});
     const draw=()=>{ const w=terms(RS.upQ); R(list,U.filter(x=>w.every(y=>x._h.includes(y))).map(x=>h("div",{class:"bar",style:"justify-content:space-between"},h("div",null,h("b",null,DVU(x.title))," ",h("span",{class:"sm mut"},[x.number,x.note,x.file].filter(Boolean).join(" · "))),h("button",{class:"btn sm",type:"button",onclick:()=>openModal(mhead(DVU(x.title),x.number),h("div",{class:"card",style:"white-space:pre-wrap;max-height:70vh;overflow:auto"},x.text||t("ލަފުޒެއް ނުނެގުނު.","No text was extracted.")))},t("ކިޔުން","Read"))))); };
@@ -186,6 +207,20 @@ function viewSettings(){
         samplesPanel(),
         panel("down",t("ބެކަޕް","Backup"),null,h("p",{class:"sm mut",style:"margin:0 0 8px"},t("ހުރިހާ މައްސަލައެއް، ލިޔުމެއް، ކަށަވަރުކުރަން ހުށަހެޅުނު ލިޔުމާއި ސެޓިންގްސް، އެއް JSON ފައިލަކަށް. އަސްލު ފައިލުތައް ނުހިމެނޭ.","All cases, documents, inbox and settings in one JSON file. Stored originals are not included.")),backup),
         panel("book",t("ލައިބްރަރީ","Library"),null,h("div",{class:"sm"},t("Saeed Lex ސްނެޕްޝޮޓް: 2026-12-05 · 236 ގާނޫނު · 2,125 ހުކުމުގެ ފުރިހަމަ ލަފުޒު","Saeed Lex snapshot 2026-12-05 · 236 laws · 2,125 full-text judgments"))))));
+  const sections=[...V.querySelectorAll(".panel>.ph h2")];
+  const label=t("ސެޓިންގްސްގެ ބަޔަކަށް ދާށެވެ","Jump to a settings section");
+  const jump=sel("",[["",label],...sections.map((heading,i)=>[String(i),heading.textContent])],value=>{
+    if(value==="") return;
+    const heading=sections[Number(value)];
+    heading.tabIndex=-1;
+    heading.style.scrollMarginBlockStart="5rem";
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:"start"});
+    jump.value="";
+  });
+  jump.classList.add("settings-jump"); jump.setAttribute("aria-label",label);
+  V.querySelector(".page-heading")?.after(jump);
+
 }
 
 /* ---------- start ---------- */

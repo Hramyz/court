@@ -171,7 +171,7 @@ const SKIPTOK=/^(ސޮއި|ސިއްކަ|ސިއްކަ ޖެހުމަށް|އިނގި�
 const FILL=/[.…_]{4,}/;
 const normL=s=>DVU(String(s||"").replace(/\([^)]*[)(]?/g," ").replace(/[:：]/g," ").replace(/\s+/g," ").trim());
 const KNOWN=/ނަން|އެޑްރެސް|އައި\.?ޑީ|ޕާސްޕޯޓ|އުފަން|އުމުރު|ޢުމުރު|ޖިންސ|ގައުމ|ޤައުމ|ފޯނ|ގުޅޭނެ|ވަކީލ|މަގާމ|މަޤާމ|އިދާރާ|ސ\.ނ|ތާރީ|ނަންބަރ|ވަޒީފާ/;
-const SECT=/މައުލޫމާތު|މަޢުލޫމާތު|ފަރާތް[:：]?$|ފަރާތުގެ[:：]?$|މީހާގެ[:：]?$|ހާޒިރުވާންޖެހޭ|ޙާޟިރުވާންޖެހޭ/;
+const SECT=/މައުލޫމާތު|މަޢުލޫމާތު|ފަރާތް(?:\/?ފަރާތްތައް)?[:：]?$|ފަރާތުގެ[:：]?$|މީހާގެ[:：]?$|ހާޒިރުވާންޖެހޭ|ޙާޟިރުވާންޖެހޭ/;
 async function parseForm(key){
   if(!window.JSZip) await loadScript("lib/jszip.min.js");
   const zip=await formZip(key);
@@ -265,7 +265,7 @@ function guessSlot(s,c,ctx){
   if(/ދައުވާ ފޯމު? ނަންބަރ|ފޯމް ނަންބަރ|ހަވާލާދޭ ފޯމ/.test(L)) return c.regNo||"";
   if(/ރެފަރެންސް|ރިފަރަންސް|ރިފެރެންސް/.test(L)) return c.refNo||"";
   if(/ހުކުމްކުރި ކޯޓ/.test(L)) return Store.settings.court||"";
-  if(/ދައުވާކުރި ފަރާތ|ދައުވާކުރާ ފަރާތ$/.test(L)&&!/މައުލޫމާތު/.test(L)) return A.name||"";
+  if(/ދައުވާކުރި ފަރާތ|ދައުވާކުރާ ފަރާތް?$/.test(L)&&!/މައުލޫމާތު/.test(L)) return A.name||"";
   if(/ސާބިތުވި ކުށ/.test(L)) return (c.charges||[]).filter(y=>/ސާބިތު|guilty/i.test(y.outcome||"")).map(y=>y.text).join("، ")||c.offence||"";
   if(/ގަޒިއްޔާގެ ބާވަތ|މައްސަލައިގެ ބާވަތ|ދައުވާގެ ބާވަތ|^ބާވަތ/.test(L)) return c.offence||typeName(c);
   if(/ހުކުމްކުރި ތާރީ|ނިމުނު ތާރީ|ނިންމި ތާރީ|ނިންމުން ނިންމި/.test(L)) return fD(x.judgedAt||x.orderAt||now);
@@ -292,7 +292,7 @@ function guessSlot(s,c,ctx){
   if(/ދާއިމީ އެޑްރެސް|^އެޑްރެސް$/.test(L)) return who.address||"";
   if(/މިހާރު ?އުޅޭ|ދިރިއުޅޭ/.test(L)) return who.address2||who.address||"";
   if(/އައި\.?ޑީ|ދ\.ރ\.އ|ޕާސްޕޯޓ/.test(L)) return who.idNo||"";
-  if(/އުފަން ތާރީ/.test(L)) return who.dob?fD(who.dob)+(/އުމުރު|ޢުމުރު/.test(L)?" / "+ageOf(who.dob)+" އަހަރު":""):"";
+  if(/އުފަން(ވީ)? ?ތާރީ/.test(L)) return who.dob?fD(who.dob)+(/އުމުރު|ޢުމުރު/.test(L)?" / "+ageOf(who.dob)+" އަހަރު":""):"";
   if(/^އުމުރު|^ޢުމުރު/.test(L)) return who.dob?ageOf(who.dob)+" އަހަރު":"";
   if(/ޖިންސ/.test(L)) return sexT(who);
   if(/ގައުމ/.test(L)) return who.nat||"";

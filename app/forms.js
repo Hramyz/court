@@ -14,6 +14,8 @@ const hasFine=c=>(c.charges||[]).some(x=>/ޖޫރިމަނާ|ޖުރިމަނާ/.tes
 const pendPTM=c=>(c.apps||[]).some(a=>a.kind==="ptm"&&a.status==="pend");
 const decided=c=>c.stage==="decided"||!!dx(c).orderAt;
 const ALLC=c=>isCrim(c)?1:0;
+/* a civil claim already served: the response forms went with it */
+const CIVSENT=c=>!!((c.dates||{}).servedOn)||c.status==="closed";
 const FORMS=[
  /* remand: CrPC s.58-60 */
  ["j01","01","ބަންދާމެދު ގޮތެއް ނިންމުމަށް އެދި ހުށަހަޅާ ފޯމު","Remand application","app",c=>c.type==="remand"?1:0],
@@ -120,6 +122,23 @@ const FORMS=[
  ["j41","41","ދުވަސްވީ ޝަރުއީ ލިޔުމަށް އެދޭ ފޯމު","Application for an old court record","app",c=>c.type==="trial"&&c.status==="closed"?1:0],
  ["cc4","4","މައްސަލައިން ތަނާޒުލުވުމަށް އެދި ހުށަހަޅާ ފޯމު","Application to withdraw the case","app",c=>c.type==="trial"&&c.status!=="closed"?1:0],
  ["cc5","5","ތަނާޒުލުވާ / ތަހުވީލުކުރާ / ނަގާ މައްސަލައިގެ މައުލޫމާތު ސާފުކުރާ ފޯމު","Details of a withdrawn or transferred case","note",c=>c.type==="trial"?1:0],
+ /* civil: the forms of the Civil Procedure Act (32/2021) the parties file; the court sends the response forms with the claim (s.101) */
+ ["civ01","01","އިޚްތިލާފު އޮންނަ ބާވަތުގެ ދަޢުވާ ހުށަހަޅާ ފޯމު","Claim form (contested claim)","app",c=>c.type==="civil"?1:0],
+ ["civ03","03","ކޯޓުގެ އިޚްތިޞާޞާމެދު އިޢުތިރާޟުކުރާ ފޯމު","Challenge to the court's jurisdiction (s.110)","app",c=>c.type==="civil"?(CIVSENT(c)?1:2):0],
+ ["civ04","04","މުޅި ދަޢުވާއަށް އެއްބަސްވާ ފޯމު","Admission of the whole claim","app",c=>c.type==="civil"?(CIVSENT(c)?1:2):0],
+ ["civ06","06","ދަޢުވާގެ ބަޔަކަށް އެއްބަސްވާ ފޯމު","Admission of part of the claim","app",c=>c.type==="civil"?(CIVSENT(c)?1:2):0],
+ ["civ07","07","ދަޢުވާގެ ދިފާޢު","Defence","app",c=>c.type==="civil"?(CIVSENT(c)?1:2):0],
+ ["civ05","05","ޝަރީޢަތުގެ އަޑުއެހުމެއް ބޭއްވުމެއްނެތި ޙުކުމްކޮށްދިނުމަށް އެދޭ ފޯމު","Request for judgment without a hearing (default or admission)","app",c=>c.type==="civil"?1:0],
+ ["civ08","08","ދިފާޢުގެ ޖަވާބު","Reply to the defence (s.146)","app",c=>c.type==="civil"?1:0],
+ ["civ09","09","ދިފާޢުގެ ޖަވާބަށް ދޭ ރައްދު","Answer to the reply (with leave, s.148)","app",c=>c.type==="civil"?1:0],
+ ["civ10","10","ރައްދު ދަޢުވާ ފޯމު","Counterclaim","app",c=>c.type==="civil"?1:0],
+ ["civ13","13","އިތުރު ދަޢުވާ ފޯމު","Additional claim","app",c=>c.type==="civil"?1:0],
+ ["civ11","11","ކޯޓުގެ ހުއްދައަށްއެދޭ ފޯމު","Application for the court's leave","app",c=>c.group==="civ"?1:0],
+ ["civ12","12","ޚަޞްމަކު އިތުރުކުރުމަށް ނުވަތަ އުނިކުރުމަށް އެދޭ ފޯމު","Application to add or remove a party","app",c=>c.group==="civ"?1:0],
+ ["civ14","14","ޖިސްމާނީ އަނިޔާއާގުޅޭ ދަޢުވާ ހުށަހަޅާ ފޯމު","Personal injury claim form","app",c=>c.type==="civil"?1:0],
+ ["civ15","15","ޖުޑިޝަލް ރިވިއުގެ ދަޢުވާ ހުށަހަޅާ ފޯމު","Judicial review claim form","app",c=>c.type==="civil"?1:0],
+ ["civ16","16","ތަރިކައިގެ ދަޢުވާ ހުށަހަޅާ ފޯމު","Inheritance (tharika) claim form","app",c=>c.type==="inherit"?1:0],
+ ["civ17","17","ގޯއްޗާއި އިމާރާތް ބައިކުރުމުގެ މައްސަލަތައް ހުށަހަޅާ ފޯމު","Claim to divide land or a building","app",c=>c.group==="civ"?1:0],
  /* after judgment */
  ["j45","45","އިސްތިއުނާފުކުރުމަށް އެދި ހުށަހަޅާ ފޯމު","Appeal form","app",c=>isCrim(c)?(c.stage==="appeal"?2:(judged(c)||decided(c)?1:0)):0],
  ["j17","17","ހުކުމް ތަންފީޒުކުރުމުގެ އަމުރު","Order to enforce the judgment","ord",c=>c.type==="enforce"?(decided(c)&&dx(c).outcome!=="refuse"?2:1):c.type==="trial"&&judged(c)?(c.stage==="appeal"?2:1):0],
@@ -173,7 +192,7 @@ const SKIPTOK=/^(ސޮއި|ސިއްކަ|ސިއްކަ ޖެހުމަށް|އިނގި�
 const FILL=/[.…_]{4,}/;
 const normL=s=>DVU(String(s||"").replace(/\([^)]*[)(]?/g," ").replace(/[:：]/g," ").replace(/\s+/g," ").trim());
 const KNOWN=/ނަން|އެޑްރެސް|އައި\.?ޑީ|ޕާސްޕޯޓ|އުފަން|އުމުރު|ޢުމުރު|ޖިންސ|ގައުމ|ޤައުމ|ފޯނ|ގުޅޭނެ|ވަކީލ|މަގާމ|މަޤާމ|އިދާރާ|ސ\.ނ|ތާރީ|ނަންބަރ|ވަޒީފާ|ބާވަތ|ނިންމި ކޯޓ|ގަޑި|ހައިސިއްޔަތ/;
-const SECT=/މައުލޫމާތު|މަޢުލޫމާތު|ފަރާތް(?:\/?ފަރާތްތައް)?[:：]?$|ފަރާތުގެ[:：]?$|މީހާގެ[:：]?$|ހާޒިރުވާންޖެހޭ|ޙާޟިރުވާންޖެހޭ/;
+const SECT=/މައުލޫމާތު|މަޢުލޫމާތު|ފަރާތް(?:\/?ފަރާތްތައް|\(ތައް\))?[:：]?$|ފަރާތުގެ[:：]?$|މީހާގެ[:：]?$|ހާޒިރުވާންޖެހޭ|ޙާޟިރުވާންޖެހޭ/;
 async function parseForm(key){
   if(!window.JSZip) await loadScript("lib/jszip.min.js");
   const zip=await formZip(key);
@@ -217,15 +236,27 @@ async function parseForm(key){
     }
   }
   /* "(date)", "(reason)" and dotted blanks inside sentences */
-  for(const p of ps){ if(used.has(p)) continue; const raw=pTxt(p); if(raw.trim().length<12) continue;
+  for(const p of ps){ if(used.has(p)) continue; const raw=pTxt(p); if(raw.trim().length<12||/^[\s_]+$/.test(raw)) continue;
     const toks=[]; let m; const re=/\(([^()]{3,90})\)|[.…_]{5,}/g;
     while((m=re.exec(raw))){ if(m[1]&&(SKIPTOK.test(m[1].trim())||!/ތާރީ|ނަން|ސަބަބ|ގަޑި|ބާވަތ|ނަންބަރ|year|މަގާމ|މަޤާމ|ކޯޓ|އެޑްރެ|ތަނ|މުއްދަތ|އަދަދ|ޢަދަދ|ފަރާތ/i.test(DVU(m[1]))||m[1].length>70)) continue;
       const before=raw.slice(0,m.index).trim().split(/\s+/).slice(-3).join(" ");
       toks.push({kind:"tok",p,label:m[1]?m[1].trim():"… "+before,start:m.index,end:m.index+m[0].length,sect:"",after:raw.slice(m.index+m[0].length,m.index+m[0].length+50)}); }
     toks.reverse().forEach(x=>{ x.inline=true; add(x); });
   }
+  /* a case-number label in a text box, with an empty text box after it for the number */
+  const tbs=[...body.getElementsByTagNameNS(WNS,"txbxContent")].filter(x=>!wAnc(x,"Fallback"));
+  tbs.forEach((x,k)=>{ const nx=tbs[k+1]; if(!nx||!/^(ގަޟިއްޔާ|ގަޒިއްޔާ|ޤަޟިއްޔާ) ?ނަންބަރު$/.test(DVN(pTxt(x.getElementsByTagNameNS(WNS,"p")[0]||x)).trim())) return;
+    const np=[...nx.getElementsByTagNameNS(WNS,"p")]; if(np.length!==1||pTxt(np[0]).trim()) return;
+    const alt=wAnc(nx,"AlternateContent"), fb=alt&&[...alt.getElementsByTagNameNS(WNS,"txbxContent")].find(y=>wAnc(y,"Fallback"));
+    add({kind:"boxp",p:np[0],p2:fb&&fb.getElementsByTagNameNS(WNS,"p")[0],label:"ގަޟިއްޔާ ނަންބަރު",sect:""}); });
   slots.sort((a,b)=>ps.indexOf(a.p)-ps.indexOf(b.p)||(a.start||0)-(b.start||0));
   slots.forEach((s,i)=>s.i=i);
+  /* a label repeated in one section is the next person of that side */
+  /* (only rows of boxes: a block starts at a name box, and the boxes after it belong to that person) */
+  const seen={}; let blk=0, bsect=null; slots.forEach(s=>{ if(s.kind!=="cell"){ s.nth=0; return; } const L=normL(s.label);
+    if(s.sect!==bsect){ bsect=s.sect; blk=0; }
+    if(/^(ފުރިހަމަ ނަން|ނަން)$/.test(L)){ const k=(s.sect||"")+"|"+L; blk=seen[k]||0; seen[k]=blk+1; }
+    s.nth=blk; });
   return {zip,doc,slots,ps};
 }
 
@@ -233,7 +264,7 @@ async function parseForm(key){
 function roleOf(s,c){
   const S=DVU(s.sect||""), L=normL(s.label);
   if(/ވަކީލ/.test(L)&&!/ނަން|އެޑްރެސް/.test(L)) return "lawyerB";
-  const A=/ދައުވާކުރާ|ހުށަހަޅާ ފަރާތ|ހުށަހެޅި ފަރާތ|އެދޭ ފަރާތ|އެދުނު ފަރާތ|ތަހުގީގ|ހުށަހަޅަނީ|އިދާރާ/.test(S), B=/ދައުވާލިބޭ|ތުހުމަތު|ބަންދު|ކުށްވެރި|ހާޒިރުވާންޖެހޭ|ހާޒިރުކުރެވޭ|ތަންފީޒު|ޖޫރިމަނާ|ހުއްދައަށް އެދޭ|ހޯދުމަށް އެދޭ/.test(S);
+  const A=/ދައުވާކުރާ|ހުށަހަޅާ ފަރާތ|ހުށަހެޅި ފަރާތ|އެދޭ ފަރާތ|އެދުނު ފަރާތ|ތަހުގީގ|ހުށަހަޅަނީ|އިދާރާ/.test(S), B=/ދައުވާލިބޭ|މައްސަލަ ރައްދުވާ|ތުހުމަތު|ބަންދު|ކުށްވެރި|ހާޒިރުވާންޖެހޭ|ހާޒިރުކުރެވޭ|ތަންފީޒު|ޖޫރިމަނާ|ހުއްދައަށް އެދޭ|ހޯދުމަށް އެދޭ/.test(S);
   if(/ދައުވާލިބޭ|ތުހުމަތުކުރެވޭ/.test(L)) return "b"; if(/ދައުވާކުރާ/.test(L)) return "a";
   if(/ބައްޕަ|މަންމަ|ޒާމިނ|ވެރިފަރާތ/.test(L)) return "x";
   if(s.fixedRole) return s.fixedRole;
@@ -244,7 +275,8 @@ function roleOf(s,c){
 }
 function guessSlot(s,c,ctx){
   const L=normL(s.label), x=dx(c), now=new Date(), P=ctx.person||{}, A=partiesOf(c,"a")[0]||{name:c.partyA||""}, hn=ctx.hearing;
-  const role=roleOf(s,c), who=role==="a"?A:role==="b"?P:role==="lawyer"?{name:P.lawyer||""}:null;
+  const role=roleOf(s,c); let who=role==="a"?A:role==="b"?P:role==="lawyer"?{name:P.lawyer||""}:null;
+  if(s.nth&&(role==="a"||role==="b")&&s.kind!=="tok") who=partiesOf(c,role)[s.nth]||{};
   const sexT=p=>p.sex==="m"?"ފިރިހެން":p.sex==="f"?"އަންހެން":"";
   if(s.kind==="num") return ctx.number||c.no||"";
   if(c.type==="enforce"){ const E=c.enf||{}, S=DVU(s.sect||"");
@@ -313,6 +345,7 @@ async function buildForm(F,vals){
   /* the values, last blank first so earlier positions stay right */
   slots.slice().sort((a,b)=>ps.indexOf(b.p)-ps.indexOf(a.p)||(b.start||0)-(a.start||0)).forEach(s=>{ const v=(vals[s.i]||"").trim(); if(!v) return;
     if(s.kind==="cell") writeCell(doc,s.tc,v);
+    else if(s.kind==="boxp"){ [s.p,s.p2].filter(Boolean).forEach(q=>q.appendChild(mkRun(doc,q,v))); }
     else if(s.kind==="app"){ const raw=pTxt(s.p); if(s.end>s.start&&/[.…_\-–]/.test(raw.slice(s.start))) replaceInPara(s.p,s.start,s.end," "); s.p.appendChild(mkRun(doc,s.p," "+v)); }
     else replaceInPara(s.p,s.start,s.end,s.kind==="num"?" "+v:v); });
   const court=Store.settings.court||"", stem=court.replace(/ު$/,""), isl=COURT_ISLAND();

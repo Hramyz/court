@@ -134,6 +134,8 @@ function formsFor(c){ return FORMS.map(f=>({f,r:(()=>{ try{ return f[5](c)||0; }
 
 /* ---------- reading the Word file ---------- */
 const COURT_ISLAND=()=>Store.settings.island||"ބ. އޭދަފުށި";
+/* the footer line of the court's own forms */
+const COURT_FOOT=()=>Store.settings.courtFoot||"މާޅޮސްމަޑުލު ދެކުނުބުރީ އޭދަފުށީ މެޖިސްޓްރޭޓް ކޯޓް، ދަންދިއްފަރުމަގު، ފޯނު ނަންބަރު: 6608313، އީމެއިލް: b.eydhafushi@judiciary.gov.mv";
 const JUDGE_TITLE=()=>Store.settings.judgeTitle||"މެޖިސްޓްރޭޓް";
 const HMONTHS=["މުހައްރަމް","ސަފަރު","ރަބީއުލްއައްވަލް","ރަބީއުލްއާޚިރު","ޖުމާދަލްއޫލާ","ޖުމާދަލްއާޚިރާ","ރަޖަބު","ޝައުބާން","ރަމަޟާން","ޝައްވާލް","ޛުލްގައިދާ","ޛުލްހިއްޖާ"];
 function hijriD(v){ const d=D(v)||new Date(); try{ const P=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric"}).formatToParts(d); const g=k=>+(P.find(p=>p.type===k)||{}).value; return g("day")+" "+HMONTHS[g("month")-1]+" "+g("year"); }catch(e){ return ""; } }
@@ -170,7 +172,7 @@ function writeCell(doc,tc,txt){ let p=[...tc.getElementsByTagNameNS(WNS,"p")].fi
 const SKIPTOK=/^(ސޮއި|ސިއްކަ|ސިއްކަ ޖެހުމަށް|އިނގިލީގެ ނިޝާން|ü ?|[ހ-ޥ]|\d+)$/;
 const FILL=/[.…_]{4,}/;
 const normL=s=>DVU(String(s||"").replace(/\([^)]*[)(]?/g," ").replace(/[:：]/g," ").replace(/\s+/g," ").trim());
-const KNOWN=/ނަން|އެޑްރެސް|އައި\.?ޑީ|ޕާސްޕޯޓ|އުފަން|އުމުރު|ޢުމުރު|ޖިންސ|ގައުމ|ޤައުމ|ފޯނ|ގުޅޭނެ|ވަކީލ|މަގާމ|މަޤާމ|އިދާރާ|ސ\.ނ|ތާރީ|ނަންބަރ|ވަޒީފާ/;
+const KNOWN=/ނަން|އެޑްރެސް|އައި\.?ޑީ|ޕާސްޕޯޓ|އުފަން|އުމުރު|ޢުމުރު|ޖިންސ|ގައުމ|ޤައުމ|ފޯނ|ގުޅޭނެ|ވަކީލ|މަގާމ|މަޤާމ|އިދާރާ|ސ\.ނ|ތާރީ|ނަންބަރ|ވަޒީފާ|ބާވަތ|ނިންމި ކޯޓ|ގަޑި|ހައިސިއްޔަތ/;
 const SECT=/މައުލޫމާތު|މަޢުލޫމާތު|ފަރާތް(?:\/?ފަރާތްތައް)?[:：]?$|ފަރާތުގެ[:：]?$|މީހާގެ[:：]?$|ހާޒިރުވާންޖެހޭ|ޙާޟިރުވާންޖެހޭ/;
 async function parseForm(key){
   if(!window.JSZip) await loadScript("lib/jszip.min.js");
@@ -183,6 +185,10 @@ async function parseForm(key){
   for(const p of ps){ idx++;
     const raw=pTxt(p), T=raw.trim(); if(!T) continue;
     const tc=wAnc(p,"tc"), tr=tc&&wAnc(tc,"tr"), cells=tr?kids(tr,"tc"):[], ci=tc?cells.indexOf(tc):-1;
+    /* the box beside a label: in a right-to-left table it is the next cell, in a left-to-right one the cell before */
+    const tbl=tr&&wAnc(tr,"tbl"), tp=tbl&&kids(tbl,"tblPr")[0], rtlT=!!(tp&&kids(tp,"bidiVisual").length);
+    const side=tc?(rtlT?[ci+1,ci-1]:[ci-1,ci+1]).map(k=>cells[k]).filter(Boolean):[];
+    const valCell=side.find(x=>{ const v=cellTxt(x); return v===""||v==="-"; })||null;
     /* the number line at the top */
     if(idx<40&&/^(ފޯމް|ފޯމު)?\s*ނަންބަރު?\s*[:：]/.test(T)&&!/ގަޒިއްޔާ|ޤަޟިއްޔާ|ދަޢުވާ|ރެފަރެ|ރިފަރަ/.test(T)){ const c0=raw.search(/[:：]/); add({kind:"num",p,label:"ނަންބަރު",start:c0+1,end:raw.length}); used.add(p); continue; }
     /* a whole-line placeholder "(...)" */
@@ -192,9 +198,9 @@ async function parseForm(key){
     /* a label ending in a colon */
     const lm=raw.match(/^(.*?[:：])([\s.…_\-–]*)$/);
     if(lm&&T.length<160){
-      const next=tc&&cells[ci+1], nt=next?cellTxt(next):null;
+      const next=valCell, nt=next?cellTxt(next):null;
       if(SECT.test(T)) sect=T;
-      if(/މައުލޫމާތު|މަޢުލޫމާތު/.test(T)&&!(tc&&cells[ci+1]&&cellTxt(cells[ci+1])==="")){ used.add(p); continue; }
+      if(/މައުލޫމާތު|މަޢުލޫމާތު/.test(T)&&!valCell){ used.add(p); continue; }
       if(next&&(nt===""||nt==="-")&&!(tc&&kids(tc,"p").length>1&&cellTxt(tc).length>T.length+2)) add({kind:"cell",p,tc:next,label:lm[1]});
       else add({kind:"app",p,label:lm[1],start:lm[1].length,end:raw.length});
       used.add(p); continue;
@@ -203,7 +209,7 @@ async function parseForm(key){
     /* a one-cell question row with an empty one-cell row under it */
     if(tc&&cells.length===1&&T.length<200){ const rows=kids(wAnc(tr,"tbl"),"tr"), nr=rows[rows.indexOf(tr)+1], nc=nr?kids(nr,"tc"):[]; if(nc.length===1&&!cellTxt(nc[0])&&!SECT.test(T)){ add({kind:"cell",p,tc:nc[0],label:T}); used.add(p); continue; } }
     /* a label without a colon, with an empty cell beside it */
-    if(tc&&T.length<45&&KNOWN.test(T)){ const next=cells[ci+1], nt=next?cellTxt(next):null; if(next&&(nt===""||nt==="-")){ add({kind:"cell",p,tc:next,label:T}); used.add(p); continue; } }
+    if(tc&&T.length<45&&KNOWN.test(DVU(T))){ const next=valCell; if(next){ add({kind:"cell",p,tc:next,label:T}); used.add(p); continue; } }
     /* a heading row with empty rows below: one value per column */
     if(tc&&ci===0&&cells.length>=3&&cells.every(x=>cellTxt(x))&&!cells.some(x=>/[:：]$/.test(cellTxt(x)))){
       const rows=kids(wAnc(tr,"tbl"),"tr"), nr=rows[rows.indexOf(tr)+1];
@@ -311,7 +317,8 @@ async function buildForm(F,vals){
     else replaceInPara(s.p,s.start,s.end,s.kind==="num"?" "+v:v); });
   const court=Store.settings.court||"", stem=court.replace(/ު$/,""), isl=COURT_ISLAND();
   const fix=d=>[...d.getElementsByTagNameNS(WNS,"p")].forEach(p=>{ const raw=pTxt(p), T=raw.trim();
-    if(/^(ކްރިމިނަލް ކޯޓު|ކްރިމިނަލް ކޯޓް|\(ކޯޓުގެ ނަން\))$/.test(T)) replaceInPara(p,raw.indexOf(T),raw.indexOf(T)+T.length,court);
+    if(/criminalcourt\.gov\.mv|3332633|^\(ކޯޓުގެ ނަން\)،\s*\(އެޑްރެސް\)/i.test(T)) replaceInPara(p,0,raw.length,COURT_FOOT());
+    else if(/^(ކްރިމިނަލް ކޯޓު|ކްރިމިނަލް ކޯޓް|\(ކޯޓުގެ ނަން\))$/.test(T)) replaceInPara(p,raw.indexOf(T),raw.indexOf(T)+T.length,court);
     else if(/^(މާލެ|\(ރަށް\))[،.]?$/.test(T)){ const m=T.match(/[،.]$/); replaceInPara(p,raw.indexOf(T),raw.indexOf(T)+T.length,isl+(m?m[0]:"")); }
     else { let r=pTxt(p), k, m; while((k=r.indexOf("ކްރިމިނަލް ކޯޓ"))>=0){ replaceInPara(p,k,k+"ކްރިމިނަލް ކޯޓ".length,stem); r=pTxt(p); }
       while((k=r.indexOf("ކްރިމިނަލްކޯޓ"))>=0){ replaceInPara(p,k,k+"ކްރިމިނަލްކޯޓ".length,stem); r=pTxt(p); }

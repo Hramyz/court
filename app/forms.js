@@ -139,6 +139,17 @@ const FORMS=[
  ["civ15","15","ޖުޑިޝަލް ރިވިއުގެ ދަޢުވާ ހުށަހަޅާ ފޯމު","Judicial review claim form","app",c=>c.type==="civil"?1:0],
  ["civ16","16","ތަރިކައިގެ ދަޢުވާ ހުށަހަޅާ ފޯމު","Inheritance (tharika) claim form","app",c=>c.type==="inherit"?1:0],
  ["civ17","17","ގޯއްޗާއި އިމާރާތް ބައިކުރުމުގެ މައްސަލަތައް ހުށަހަޅާ ފޯމު","Claim to divide land or a building","app",c=>c.group==="civ"?1:0],
+ ["civ18","18","ހިބަ އާއި ވަސިއްޔަތުން ދިނުމުގެ މައްސަލަތައް ހުށަހަޅާ ފޯމު","Gift (hiba) and bequest (wasiyyah) claims","app",c=>c.group==="civ"?1:0],
+ ["civ19","19","މިލްކުވެރިކަން ސާބިތުކުރުމުގެ މައްސަލަ ހުށަހަޅާ ފޯމު","Claim to establish ownership","app",c=>c.type==="civil"?1:0],
+ ["civ20","20","ވިއްކުމާއި ބިމުގެ/ތަނުގެ މިލްކުވެރިކަން ބަދަލުކުރަން އެދޭ ފޯމު","Sale and transfer of ownership of land or a place","app",c=>c.type==="civil"?1:0],
+ ["civ21","21","އެޑްމިނިސްޓްރޭޓަރަކު ނުވަތަ ރިސީވަރަކު ޢައްޔަން ކުރަން އެދޭ ފޯމު","Appointment of an administrator or receiver","app",c=>c.group==="civ"?1:0],
+ ["civ22","22","އިޚްތިލާފެއް ނެތް ބާވަތުގެ ޢާންމު މައްސަލަތައް ހުށަހަޅާ ފޯމު","General uncontested matters (Ch.15)","app",c=>c.type==="civil"?1:0],
+ ["civ23","23","ތަދައްޚުލުވުމަށް އެދި ހުށަހަޅާ ފޯމު","Application to intervene","app",c=>c.group==="civ"?1:0],
+ ["civ31","31","ކޯޓު އަމުރަށް އެދޭ ފޯމު","Application for a court order","app",c=>c.group==="civ"?1:0],
+ ["civ32","32","ވަގުތީ އަމުރަށް އެދޭ ފޯމު","Application for an interim order (Ch.22)","app",c=>c.group==="civ"?1:0],
+ ["civ33","33","ޣައިރު ހާޟިރުގައި ނެރޭ އަމުރު މުރާޖަޢާ ކުރަން އެދޭ ފޯމު","Review of an order made in a party's absence","app",c=>c.group==="civ"?1:0],
+ ["civ34","34","ދަޢުވާ ނުވަތަ ދަޢުވާއިން ބައެއް އަނބުރާ ގެނައުމަށްއެދި ހުށަހަޅާފޯމު","Withdrawal of the claim or part of it (Ch.23)","app",c=>c.group==="civ"&&c.status!=="closed"?1:0],
+ ["civ42","42","ޙުކުމް ތަންފީޒުކުރުމަށް އެދި ހުށަހަޅާ ފޯމު","Application to enforce a judgment or order","app",c=>c.group==="civ"?(judged(c)?2:1):0],
  /* after judgment */
  ["j45","45","އިސްތިއުނާފުކުރުމަށް އެދި ހުށަހަޅާ ފޯމު","Appeal form","app",c=>isCrim(c)?(c.stage==="appeal"?2:(judged(c)||decided(c)?1:0)):0],
  ["j17","17","ހުކުމް ތަންފީޒުކުރުމުގެ އަމުރު","Order to enforce the judgment","ord",c=>c.type==="enforce"?(decided(c)&&dx(c).outcome!=="refuse"?2:1):c.type==="trial"&&judged(c)?(c.stage==="appeal"?2:1):0],
@@ -192,7 +203,7 @@ const SKIPTOK=/^(ސޮއި|ސިއްކަ|ސިއްކަ ޖެހުމަށް|އިނގި�
 const FILL=/[.…_]{4,}/;
 const normL=s=>DVU(String(s||"").replace(/\([^)]*[)(]?/g," ").replace(/[:：]/g," ").replace(/\s+/g," ").trim());
 const KNOWN=/ނަން|އެޑްރެސް|އައި\.?ޑީ|ޕާސްޕޯޓ|އުފަން|އުމުރު|ޢުމުރު|ޖިންސ|ގައުމ|ޤައުމ|ފޯނ|ގުޅޭނެ|ވަކީލ|މަގާމ|މަޤާމ|އިދާރާ|ސ\.ނ|ތާރީ|ނަންބަރ|ވަޒީފާ|ބާވަތ|ނިންމި ކޯޓ|ގަޑި|ހައިސިއްޔަތ/;
-const SECT=/މައުލޫމާތު|މަޢުލޫމާތު|ފަރާތް(?:\/?ފަރާތްތައް|\(ތައް\))?[:：]?$|ފަރާތުގެ[:：]?$|މީހާގެ[:：]?$|ހާޒިރުވާންޖެހޭ|ޙާޟިރުވާންޖެހޭ/;
+const SECT=/މައުލޫމާތު|މަޢުލޫމާތު|ފަރާތް(?:\/?ފަރާތްތައް|\(ތައް\))?[:：]?$|ފަރާތުގެ[:：؛]?$|މީހާގެ[:：]?$|ވެރިޔާގެ[:：؛]?$|ގަރަންޓަރ|ހާޒިރުވާންޖެހޭ|ޙާޟިރުވާންޖެހޭ/;
 async function parseForm(key){
   if(!window.JSZip) await loadScript("lib/jszip.min.js");
   const zip=await formZip(key);
@@ -264,12 +275,12 @@ async function parseForm(key){
 function roleOf(s,c){
   const S=DVU(s.sect||""), L=normL(s.label);
   if(/ވަކީލ/.test(L)&&!/ނަން|އެޑްރެސް/.test(L)) return "lawyerB";
-  const A=/ދައުވާކުރާ|ހުށަހަޅާ ފަރާތ|ހުށަހެޅި ފަރާތ|އެދޭ ފަރާތ|އެދުނު ފަރާތ|ތަހުގީގ|ހުށަހަޅަނީ|އިދާރާ/.test(S), B=/ދައުވާލިބޭ|މައްސަލަ ރައްދުވާ|ތުހުމަތު|ބަންދު|ކުށްވެރި|ހާޒިރުވާންޖެހޭ|ހާޒިރުކުރެވޭ|ތަންފީޒު|ޖޫރިމަނާ|ހުއްދައަށް އެދޭ|ހޯދުމަށް އެދޭ/.test(S);
+  const A=/އަރަނިވެރިޔާ|ދައުވާކުރާ|ހުށަހަޅާ ފަރާތ|ހުށަހެޅި ފަރާތ|އެދޭ ފަރާތ|އެދުނު ފަރާތ|ތަހުގީގ|ހުށަހަޅަނީ|އިދާރާ/.test(S), B=/ދަރަނިވެރިޔާ|ދައުވާލިބޭ|މައްސަލަ ރައްދުވާ|އަމުރު ރައްދުވާ|ތުހުމަތު|ބަންދު|ކުށްވެރި|ހާޒިރުވާންޖެހޭ|ހާޒިރުކުރެވޭ|ތަންފީޒު|ޖޫރިމަނާ|ހުއްދައަށް އެދޭ|ހޯދުމަށް އެދޭ/.test(S);
   if(/ދައުވާލިބޭ|ތުހުމަތުކުރެވޭ/.test(L)) return "b"; if(/ދައުވާކުރާ/.test(L)) return "a";
   if(/ބައްޕަ|މަންމަ|ޒާމިނ|ވެރިފަރާތ/.test(L)) return "x";
   if(s.fixedRole) return s.fixedRole;
   if(/ވަކީލުގެ|ވަކީލު/.test(S)) return "lawyer";
-  if(/ހެކި|ތަރުޖަމާނ|ޓްރޭނީ|ޒާމިނ|ބަހައްޓާ|ދަރަނި ލިބެން|ބިދޭސީ/.test(S)) return "x";
+  if(/ގަރަންޓަރ|ރަހުނު|ހެކި|ތަރުޖަމާނ|ޓްރޭނީ|ޒާމިނ|ބަހައްޓާ|ދަރަނި ލިބެން|ބިދޭސީ/.test(S)) return "x";
   if(A&&B){ const tc=s.cell0||wAnc(s.p,"tc"); const tr=tc&&wAnc(tc,"tr"); return tr&&kids(tr,"tc").indexOf(tc)>0?"b":"a"; }
   if(A) return "a"; if(B||!S) return "b"; return /ފަރާތ|މީހާ|ތަނ/.test(S)?"x":"b";
 }
@@ -324,6 +335,7 @@ function guessSlot(s,c,ctx){
   if(/^ގަޑި$/.test(L)) return hn&&s.inline?fT(hn.at):fT(now);
   if(/ސެކްޝަނ|^ސ\.?ނ/.test(L)) return "";
   if(!who) return "";
+  if(/ރަޖިސްޓްރީ ނަންބަރ|މަސްއޫލުވެރި|މަސްއޫލު ފަރާތ/.test(L)) return "";
   if(/ބައްޕަ|މަންމަ|އައި ބަދަލު|ބަދަލުވި/.test(L)) return "";
   if(/ނަމާއި އެޑްރެސް|ނަމާއި އެޑްރެހ|އެޑްރެހާއި ފުރިހަމަ ނަން/.test(L)) return [who.name,who.address].filter(Boolean).join("، ");
   if(/ފުރިހަމަ ނަން|^ނަން$|ފަރާތުގެ ނަން$/.test(L)) return who.name||"";

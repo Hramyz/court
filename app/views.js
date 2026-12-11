@@ -20,6 +20,7 @@ let modalTrigger=null;
 function openModal(...kids){
   const modal=$("modal"), box=$("mbox");
   if(!modal.classList.contains("on")) modalTrigger=document.activeElement;
+  modal.classList.remove("hearing");
   R(box,...kids);
   modal.classList.add("on");
   for(const node of [$("side"),document.querySelector(".ws")]) node.inert=true;
@@ -41,7 +42,7 @@ function openModal(...kids){
 function closeModal(restoreRoute=true){
   const modal=$("modal");
   if(!modal.classList.contains("on")) return;
-  modal.classList.remove("on");
+  modal.classList.remove("on","hearing");
   for(const node of [$("side"),document.querySelector(".ws")]) node.inert=false;
   R($("mbox"));
   const target=modalTrigger?.isConnected?modalTrigger:modalTrigger?.matches?.(".workspace-search")?document.querySelector(".workspace-search"):null;
@@ -489,6 +490,7 @@ async function runHearing(caseId,hid){
   if(c.group==="fam"&&x.kind==="famrecon") Q("ސުލްހައިގެ ނަތީޖާ ލިބުނީ",()=>{ c.dates.reconAt=isoD(D(x.at)); c.timeline.push({at:x.at,text:"ސުލްހައިގެ ނަތީޖާ ލިބުނީ"}); });
   if(c.group==="civ"&&typeof civilHearingQuick==="function") civilHearingQuick(c,x,Q,f=>after=f);
   if((c.group==="fam"||c.group==="civ")&&/judg/.test(x.kind)) Q("ނިންމީ",()=>{ c.dates.judgedAt=isoD(D(x.at)); c.timeline.push({at:x.at,text:"ހުކުމް / ނިންމުން އިއްވީ"}); },"appeal");
+  const autoNote=h("span",{class:"sm mut hsave"});
   const save=async(status)=>{ x.minutes=notes.value; x.outcome=outcome.value; x.adjWhy=adjWhy.value; x.adjBy=adjBy.value; if(status) x.status=status; const i=c.hearings.findIndex(y=>y.id===x.id); c.hearings[i]=x; if(status==="held") c.timeline.push({at:x.at,text:DVU((HK[x.kind]||[x.kind])[0])+" ބޭއްވީ"+(x.outcome?": "+x.outcome:"")}); if(status==="adj") c.timeline.push({at:x.at,text:DVU((HK[x.kind]||[x.kind])[0])+" ފަސްކުރީ"+(x.adjWhy?": "+x.adjWhy:"")}); await saveCase(c); };
   openModal(mhead(DVU(k[0])+": "+(c.title||c.partyB||""),c.no+" · "+fDT(x.at)),
     h("div",{class:"row"},
@@ -496,13 +498,35 @@ async function runHearing(caseId,hid){
       h("section",{class:"card col3",style:"display:flex;flex-direction:column;gap:10px"},
         h("h3",null,t("މަހުޒަރު (ނޯޓު)","Minutes (notes)")),notes,
         h("div",{class:"bar"},aiBtn(t("ނޯޓުން މަހުޒަރު ލިޔުން","Write minutes from my notes"),async()=>{ if(!notes.value.trim()){ toast(t("ފުރަތަމަ ނޯޓު ލިޔުން ލާޒިމުވެއެވެ.","Write notes first.")); return; } const m=await aiMinutes(c,x,notes.value); aiPreview(aiOut,m,v=>{ notes.value=v; x.minutes=v; }); },"sm")),aiOut,
-        h("h3",null,t("ނަތީޖާ","Outcome")),outcome,attRow,h("div",{class:"fgrid"},adjWhy,adjBy),recBox,
-        quick.length?h("div",{class:"bar"},h("span",{class:"sm mut"},t("ރެކޯޑުކުރުން:","Record:")),...quick):null)),
-    h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ await save("held"); closeModal(); toast(t("ރައްކާކުރެވިއްޖެ.","Saved.")); if(nextStage&&stageIdx(c,nextStage)>stageIdx(c,c.stage)) await moveStage(c,nextStage); if(after&&!$("modal").classList.contains("on")) after(); }},t("އަޑުއެހުން ބޭއްވި · ރައްކާކުރުން","Held · save")),
+        h("h3",null,t("ނަތީޖާ","Outcome")),outcome,attRow,h("div",{class:"fgrid"},adjWhy,adjBy),recBox)),
+    h("div",{class:"hfoot"},quick.length?h("div",{class:"bar hquick"},h("span",{class:"sm mut"},t("ރެކޯޑުކުރުން:","Record:")),...quick):null,
+    h("div",{class:"bar"},h("button",{class:"btn dk big",type:"button",onclick:async()=>{ await save("held"); closeModal(); toast(t("ރައްކާކުރެވިއްޖެ.","Saved.")); if(nextStage&&stageIdx(c,nextStage)>stageIdx(c,c.stage)) await moveStage(c,nextStage); if(after&&!$("modal").classList.contains("on")) after(); }},t("އަޑުއެހުން ބޭއްވި · ރައްކާކުރުން","Held · save")),
       h("button",{class:"btn",type:"button",onclick:async()=>{ await save(); toast(t("ރައްކާކުރެވިއްޖެ.","Saved.")); }},t("ރައްކާކުރުން","Save")),
       h("button",{class:"btn",type:"button",onclick:async()=>{ await save("adj"); closeModal(); addHearing(c,{kind:x.kind}); }},t("ފަސްކޮށް އާ ތާރީހެއް ކަނޑައެޅުން","Adjourn to a new date")),
       h("button",{class:"btn",type:"button",onclick:async()=>{ await save(); await newDocFromText(c,"މަހުޒަރު، "+fD(x.at),"minutes",x.minutes,false); toast(t("މަހުޒަރު ލިޔެކިޔުމަށް ލެވިއްޖެ.","Minutes saved as a document.")); }},t("މަހުޒަރު ލިޔުމެއްގެ ގޮތުގައި ރައްކާކުރުން","Save minutes as a document")),
-      h("button",{class:"btn ghost red",type:"button",onclick:async()=>{ c.hearings=c.hearings.filter(y=>y.id!==x.id); closeModal(); await saveCase(c); }},t("ފުހެލުން","Delete"))));
+      h("button",{class:"btn ghost red",type:"button",onclick:async()=>{ if(!confirm(t("މި އަޑުއެހުން ފުހެލަންތޯ؟","Delete this hearing?"))) return; c.hearings=c.hearings.filter(y=>y.id!==x.id); closeModal(); await saveCase(c); }},t("ފުހެލުން","Delete")),
+      autoNote)));
+  hearingMode(c,x,notes,outcome,autoNote);
+}
+/* hearing mode fills the screen: a clock in the header, notes kept as they are typed, the actions fixed at the foot */
+function hearingMode(c,x,notes,outcome,autoNote){
+  const modal=$("modal"); modal.classList.add("hearing");
+  const opened=new Date(), clock=h("div",{class:"hclock",role:"timer","aria-live":"off"});
+  const head=$("mbox").querySelector("div:first-child"); if(head) head.appendChild(clock);
+  const tick=()=>{ if(!modal.classList.contains("hearing")){ clearInterval(iv); return; }
+    const now=new Date(), run=Math.floor((now-opened)/60000), late=Math.floor((now-D(x.at))/60000);
+    R(clock,h("span",{class:"pill"},I("clock")," ",t("ފެށީ ","Open since ")+fT(opened)+" · "+t(run+" މިނެޓު",run+" min")),
+      late>0&&late<240&&x.status!=="held"?h("span",{class:"pill "+(late>=15?"due":"ok"),title:t("15 މިނެޓު ވަންދެން ހާޒިރުނުވެއްޖެނަމަ: ކެންސަލްކުރުން ނުވަތަ ގައިރު ހާޒިރުގައި (ގަވާއިދު 47)","After 15 minutes of absence: cancel or proceed in absence (r.47)")},t("ތާވަލުކުރި ވަގުތުން "+late+" މިނެޓު",late+" min past the set time")+(late>=15?" · r.47":"")):null); };
+  const iv=setInterval(tick,30000); tick();
+  /* the notes are kept while they are typed, so nothing is lost if the window closes */
+  let tm=null;
+  const keep=()=>{ clearTimeout(tm); R(autoNote,t("ލިޔަމުން…","Typing…")); tm=setTimeout(async()=>{ x.minutes=notes.value; x.outcome=outcome.value; const i=c.hearings.findIndex(y=>y.id===x.id); if(i>=0){ c.hearings[i]=x; await saveCase(c); R(autoNote,t("ނޯޓު ރައްކާވެއްޖެ ","Notes kept ")+fT(new Date())); } },1500); };
+  notes.addEventListener("input",keep); outcome.addEventListener("input",keep);
+  /* Esc closes the window but keeps what was typed */
+  const flush=()=>{ clearTimeout(tm); x.minutes=notes.value; x.outcome=outcome.value; saveCase(c); };
+  head?.querySelector("button.ghost")?.addEventListener("pointerdown",flush);
+  const kd=modal.onkeydown; modal.onkeydown=e=>{ if(e.key==="Escape"&&modal.classList.contains("hearing")) flush(); kd&&kd(e); };
+  notes.focus({preventScroll:true});
 }
 /* AI text offered in place: nothing changes until the magistrate takes it */
 function aiPreview(box,text,use){

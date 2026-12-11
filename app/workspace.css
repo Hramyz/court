@@ -135,3 +135,17 @@ button.pal{border-radius:7px;padding:9px 12px}.pal.on{color:#084e3f;background:#
 .ctabs{padding:8px 12px}
 /* the links at the foot of the overview */
 .osec-more{padding:10px 16px;flex-wrap:wrap;gap:6px}
+
+/* hearing mode: the whole screen, two columns that scroll on their own, the actions fixed at the foot */
+.modal.hearing{padding:0;background:#0f2b2e}
+.modal.hearing .box{max-width:none;width:100%;height:100vh;height:100dvh;border-radius:0;border:0;padding:12px clamp(12px,2vw,28px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px}
+.modal.hearing .box>div:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding-bottom:8px}
+.modal.hearing .box>.row{min-height:0;height:100%;align-items:stretch;flex-wrap:nowrap;overflow:hidden}
+.modal.hearing .box>.row>section{overflow:auto;min-height:0;max-height:100%}
+.modal.hearing .box>.row>.col3 textarea[aria-label]{min-height:38vh;font-size:18px;line-height:1.9}
+.hclock{display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:auto}
+.hfoot{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.hquick{flex-wrap:wrap;gap:6px}
+.btn.big{font-size:17px;padding:10px 22px}
+.hsave{margin-inline-start:auto}
+@media(max-width:760px){ .modal.hearing .box>.row{flex-wrap:wrap;height:auto;overflow:visible} .modal.hearing .box{display:flex;flex-direction:column;overflow:auto;height:auto;min-height:100dvh} .modal.hearing .box>.row>section{overflow:visible} .hfoot{position:sticky;bottom:0;background:#fff;padding-bottom:8px} }

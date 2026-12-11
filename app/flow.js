@@ -285,6 +285,9 @@ function jurisdictionFlags(c){
   if(c.group==="crim"||c.type==="remand"||c.type==="order") SCH5.forEach(([re,n,dv,en])=>{ if(re.test(hay)||re.test(DVN(re.source))&&false) out.push({n,txt:t(dv,en)}); });
   const v=+String(c.value||"").replace(/[^\d.]/g,"");
   if(c.group==="crim"&&/ވައްކަނ|ޓެކުނ|ހިޔާނާތ|މަކަރާއި|ހީލަތ|ފޭރުނ/.test(hay)&&v>=100000) out.push({n:"2(ނ)",txt:t("ވައްކަން، ޓެކުން، ހިޔާނާތް، މަކަރާއި ހީލަތް ނުވަތަ ފޭރުމުގައި 100,000 ރުފިޔާ ނުވަތަ އެއަށްވުރެ ގިނަ","Theft, embezzlement, fraud or robbery of MVR 100,000 or more")});
+  if(c.type==="trial"){ const ref=D(c.dates&&c.dates.arrestedAt)||D(typeof filedOn==="function"?filedOn(c):c.created)||new Date();
+    (c.parties||[]).filter(p=>p.role==="b"&&D(p.dob)).forEach(p=>{ const adult=new Date(D(p.dob)); adult.setFullYear(adult.getFullYear()+18);
+      if(ref<adult) out.push({n:"18/2019 · 21",law:1,txt:t((p.name||"ތުހުމަތުކުރެވޭ ފަރާތް")+" ކުޑަކުއްޖެއް (18 އަހަރު ނުފުރޭ). ކުޑަކުދިން ކުރާ ކުށުގެ މައްސަލަ ފުރަތަމަ މަރުޙަލާގައި ބަލާނީ ޖުވެނައިލް ކޯޓުން. ކުށް ކުރި ތާރީޚުގައި ޢުމުރު ބަލާށެވެ.",(p.name||"The accused")+" is a child (under 18). Offences by children are heard at first instance by the Juvenile Court. Check the age on the date of the offence.")}); }); }
   if(v>=5000000) out.push({n:"2(އ)",txt:t("5,000,000 ރުފިޔާ ނުވަތަ އެއަށްވުރެ ގިނަ","MVR 5 million or more")});
   return out;
 }
@@ -294,7 +297,7 @@ function jurisdictionBox(c){
   if(!F.length&&!island&&!needV) return null;
   const v=inp(c.value||"",async val=>{ c.value=val; await saveCase(c); },{dir:"ltr",placeholder:"MVR",style:"max-width:180px"});
   return h("section",{class:"card"+(F.length?" warnc":"")},h("h3",{style:"margin-bottom:6px"},t("ކޯޓުގެ އިޚްތިސާސް (ކޯޓުތަކުގެ ގާނޫނު، ޖަދުވަލު 5)","Jurisdiction (Courts Act, Schedule 5)")),
-    F.map(f=>h("div",{class:"note"},t("މެޖިސްޓްރޭޓް ކޯޓަކުން ނުބެލޭނެ: ","Not for a magistrate court: ")+f.txt+" ("+t("ޖަދުވަލު 5، ","Sch. 5, ")+f.n+")")),
+    F.map(f=>h("div",{class:"note"},t("މެޖިސްޓްރޭޓް ކޯޓަކުން ނުބެލޭނެ: ","Not for a magistrate court: ")+f.txt+" ("+(f.law?t("ޤާނޫނު ","Act ")+f.n:t("ޖަދުވަލު 5، ","Sch. 5, ")+f.n)+")")),
     island? h("div",{class:"sm"},t("މި ރަށުގެ ބިމާއި ޢިމާރާތާއި، ރަށްވެއްސެއްގެ ތަރިކައިގެ މައްސަލަ ބަލާނީ މި ކޯޓުން (ޖަދުވަލު 5، 3).","Land on the island and an islander's estate are heard here (Sch. 5, item 3).")):null,
     needV? h("div",{class:"bar",style:"margin-top:6px"},h("span",{class:"sm mut"},t("މައްސަލައިގެ އަގު / ފައިސާގެ އަދަދު:","Value involved:")),v):null,
     F.length&&c.status!=="closed"? h("div",{class:"bar",style:"margin-top:8px"},nsBtn(t("ޕީޖީއަށް / އެދުނު ފަރާތަށް އަނބުރާ ފޮނުވުން","Return to the PG / applicant"),async()=>{ c.closedReason=t("އިޚްތިސާސް ނެތުމުން އަނބުރާ ފޮނުވި","Returned: no jurisdiction")+" ("+F.map(f=>f.n).join("، ")+")"; await closeCase(c,c.closedReason); if(c.type==="trial") openForm(c,"j31"); },"red")):null);

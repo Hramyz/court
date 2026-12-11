@@ -27,5 +27,5 @@ Each check prints its results and a list of browser errors at the end; `[]` mean
 | `civil-flow.cjs` | A civil case from service to judgment, the enforcement case, tharika steps, hearing buttons, Settings targets, and the Today screen |
 | `backup-checks.cjs` | Backup, wipe, restore (cases and document texts), and the checked-by-magistrate marks in the library |
 | `checked-rank.cjs` | A judgment you mark as checked ranks first in search |
-| `hearing-mode.cjs` | Hearing mode fills the screen, keeps notes as they are typed and on Esc, shows the clock, and leaves other windows normal |
+| `hearing-mode.cjs` | Hearing mode fills the screen, keeps the outcome as it is typed and on Esc, shows the clock, and leaves other windows normal |
 | `handwriting.cjs` | Pencil strokes are drawn and saved, a finger does not draw, undo and new page work, notes reopen, show in the hearings list and download as a PDF |

@@ -258,3 +258,25 @@ details.jmin summary{cursor:pointer}
 .jback{justify-content:space-between;flex-wrap:wrap}
 details.jev summary{cursor:pointer;font-weight:700}
 @media(max-width:1100px){.jgrid{grid-template-columns:1fr}.jside{position:static}.jcol>.jpick{display:block}.jall{display:none}}
+
+/* the sidebar: five places, the rest folded under More */
+.side details.nmore{margin-top:6px;border-top:1px solid #ffffff1a;padding-top:6px}
+.side details.nmore>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:8px;min-height:38px;color:#b7c9c8;font-size:15px;cursor:pointer}
+.side details.nmore>summary::-webkit-details-marker{display:none}
+.side details.nmore>summary:hover{background:#244247;color:#dae5e4}
+.side details.nmore>summary .ct{margin-inline-start:auto;font:700 11px system-ui;border-radius:20px;padding:2px 7px;background:#7a2e3c;color:#fff}
+.side details.nmore>summary:focus-visible{outline:3px solid #97dcb9;outline-offset:1px}
+@media(max-width:760px){
+  .side details.nmore{display:none}
+  .side.expanded details.nmore{display:block;grid-column:1/-1}
+}
+@media(min-width:761px) and (max-width:1180px){
+  .side details.nmore>summary{justify-content:center;padding:10px;position:relative}
+  .side details.nmore>summary>span:not(.ct){display:none}
+  .side details.nmore>summary .ct{position:absolute;top:2px;inset-inline-end:2px;padding:1px 5px;font-size:10px}
+}
+/* the case register, grouped by what's next */
+.case-register tr.grp th{text-align:start;font:700 14px system-ui,Faruma;padding:14px 12px 8px;background:#f3f7f5;color:#1f4d43;border-top:2px solid var(--line)}
+.case-register tr.grp-today th{color:#175d4e}.case-register tr.grp-judg th{color:#5b3fb0;background:#f4f1fb}
+.case-register tr.grp-over th{color:var(--red);background:#fbf1f2}.case-register tr.grp-closed th{color:var(--mut)}
+@media(max-width:760px){.case-register tr.grp{display:block}.case-register tr.grp th{display:block}}

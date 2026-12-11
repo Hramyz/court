@@ -434,7 +434,7 @@ function nextHint(c){
 function caseHearings(c,body){
   const L=(c.hearings||[]).slice().sort((a,b)=>D(b.at)-D(a.at));
   R(body,panel("cal",t("އަޑުއެހުންތައް","Hearings"),h("button",{class:"btn dk sm",type:"button",onclick:()=>addHearing(c)},I("plus"),t("ތާވަލުކުރުން","Schedule")),
-    L.length? h("div",{class:"list"},L.map(x=>h("div",{class:"hrow"},h("div",{class:"tp"},fT(x.at)),h("div",{class:"main"},h("b",null,DVU((HK[x.kind]||[x.kind])[0]))," ",h("span",{class:"pill "+(x.status==="held"?"done":x.status==="adj"?"due":"ok")},{sched:t("ތާވަލުކޮށްފައި","Scheduled"),held:t("ބޭއްވި","Held"),adj:t("ފަސްކޮށްފައި","Adjourned")}[x.status]),h("div",{class:"sm mut"},fD(x.at)),x.minutes?h("div",{class:"sm mut",style:"white-space:pre-wrap"},x.minutes.slice(0,240)+(x.minutes.length>240?"…":"")):null),h("button",{class:"btn sm dk",type:"button",onclick:()=>runHearing(c.id,x.id)},x.status==="held"?t("ބެލުން","View"):t("ފެށުން","Start")))))
+    L.length? h("div",{class:"list"},L.map(x=>h("div",{class:"hrow"},h("div",{class:"tp"},fT(x.at)),h("div",{class:"main"},h("b",null,DVU((HK[x.kind]||[x.kind])[0]))," ",h("span",{class:"pill "+(x.status==="held"?"done":x.status==="adj"?"due":"ok")},{sched:t("ތާވަލުކޮށްފައި","Scheduled"),held:t("ބޭއްވި","Held"),adj:t("ފަސްކޮށްފައި","Adjourned")}[x.status]),h("div",{class:"sm mut"},fD(x.at)),x.minutes?h("div",{class:"sm mut",style:"white-space:pre-wrap"},x.minutes.slice(0,240)+(x.minutes.length>240?"…":"")):null),h("div",{class:"bar"},typeof inkBtn==="function"?inkBtn(c,x):null,h("button",{class:"btn sm dk",type:"button",onclick:()=>runHearing(c.id,x.id)},x.status==="held"?t("ބެލުން","View"):t("ފެށުން","Start"))))))
       : h("div",{class:"empty"},t("އަޑުއެހުމެއް ނެތް.","No hearings."))));
 }
 function hkOpts(c){ return Object.entries(HK).filter(([k,v])=>c.group==="civ"? v[2]==="civ": c.group==="fam"? v[2]==="fam": v[2]!=="civ"&&v[2]!=="fam").map(([k,v])=>[k,DVU(v[0])]); }
@@ -496,14 +496,15 @@ async function runHearing(caseId,hid){
     h("div",{class:"row"},
       h("section",{class:"card col2"},briefBox(c),h("h3",{style:"margin-bottom:6px"},sc?(sc.t||"ތަރުތީބު"):"ތަރުތީބު"),sc&&sc.lead?h("p",{class:"sm mut",style:"margin:0 0 6px"},sc.lead):null,steps,qa),
       h("section",{class:"card col3",style:"display:flex;flex-direction:column;gap:10px"},
-        h("h3",null,t("މަހުޒަރު (ނޯޓު)","Minutes (notes)")),notes,
-        h("div",{class:"bar"},aiBtn(t("ނޯޓުން މަހުޒަރު ލިޔުން","Write minutes from my notes"),async()=>{ if(!notes.value.trim()){ toast(t("ފުރަތަމަ ނޯޓު ލިޔުން ލާޒިމުވެއެވެ.","Write notes first.")); return; } const m=await aiMinutes(c,x,notes.value); aiPreview(aiOut,m,v=>{ notes.value=v; x.minutes=v; }); },"sm")),aiOut,
+        h("h3",null,t("ނޯޓު","Notes")),
+        typeof inkPad==="function"? [inkPad(c,x), x.minutes?h("details",{class:"art"},h("summary",null,t("ކުރިން ޓައިޕްކުރި ނޯޓު","Earlier typed notes")),h("div",{style:"white-space:pre-wrap"},x.minutes)):null]
+          : [notes,h("div",{class:"bar"},aiBtn(t("ނޯޓުން މަހުޒަރު ލިޔުން","Write minutes from my notes"),async()=>{ if(!notes.value.trim()){ toast(t("ފުރަތަމަ ނޯޓު ލިޔުން ލާޒިމުވެއެވެ.","Write notes first.")); return; } const m=await aiMinutes(c,x,notes.value); aiPreview(aiOut,m,v=>{ notes.value=v; x.minutes=v; }); },"sm")),aiOut],
         h("h3",null,t("ނަތީޖާ","Outcome")),outcome,attRow,h("div",{class:"fgrid"},adjWhy,adjBy),recBox)),
     h("div",{class:"hfoot"},quick.length?h("div",{class:"bar hquick"},h("span",{class:"sm mut"},t("ރެކޯޑުކުރުން:","Record:")),...quick):null,
     h("div",{class:"bar"},h("button",{class:"btn dk big",type:"button",onclick:async()=>{ await save("held"); closeModal(); toast(t("ރައްކާކުރެވިއްޖެ.","Saved.")); if(nextStage&&stageIdx(c,nextStage)>stageIdx(c,c.stage)) await moveStage(c,nextStage); if(after&&!$("modal").classList.contains("on")) after(); }},t("އަޑުއެހުން ބޭއްވި · ރައްކާކުރުން","Held · save")),
       h("button",{class:"btn",type:"button",onclick:async()=>{ await save(); toast(t("ރައްކާކުރެވިއްޖެ.","Saved.")); }},t("ރައްކާކުރުން","Save")),
       h("button",{class:"btn",type:"button",onclick:async()=>{ await save("adj"); closeModal(); addHearing(c,{kind:x.kind}); }},t("ފަސްކޮށް އާ ތާރީހެއް ކަނޑައެޅުން","Adjourn to a new date")),
-      h("button",{class:"btn",type:"button",onclick:async()=>{ await save(); await newDocFromText(c,"މަހުޒަރު، "+fD(x.at),"minutes",x.minutes,false); toast(t("މަހުޒަރު ލިޔެކިޔުމަށް ލެވިއްޖެ.","Minutes saved as a document.")); }},t("މަހުޒަރު ލިޔުމެއްގެ ގޮތުގައި ރައްކާކުރުން","Save minutes as a document")),
+      typeof inkPad==="function"&&!x.minutes?null:h("button",{class:"btn",type:"button",onclick:async()=>{ await save(); await newDocFromText(c,"މަހުޒަރު، "+fD(x.at),"minutes",x.minutes,false); toast(t("މަހުޒަރު ލިޔެކިޔުމަށް ލެވިއްޖެ.","Minutes saved as a document.")); }},t("މަހުޒަރު ލިޔުމެއްގެ ގޮތުގައި ރައްކާކުރުން","Save minutes as a document")),
       h("button",{class:"btn ghost red",type:"button",onclick:async()=>{ if(!confirm(t("މި އަޑުއެހުން ފުހެލަންތޯ؟","Delete this hearing?"))) return; c.hearings=c.hearings.filter(y=>y.id!==x.id); closeModal(); await saveCase(c); }},t("ފުހެލުން","Delete")),
       autoNote)));
   hearingMode(c,x,notes,outcome,autoNote);
@@ -523,10 +524,10 @@ function hearingMode(c,x,notes,outcome,autoNote){
   const keep=()=>{ clearTimeout(tm); R(autoNote,t("ލިޔަމުން…","Typing…")); tm=setTimeout(async()=>{ x.minutes=notes.value; x.outcome=outcome.value; const i=c.hearings.findIndex(y=>y.id===x.id); if(i>=0){ c.hearings[i]=x; await saveCase(c); R(autoNote,t("ނޯޓު ރައްކާވެއްޖެ ","Notes kept ")+fT(new Date())); } },1500); };
   notes.addEventListener("input",keep); outcome.addEventListener("input",keep);
   /* Esc closes the window but keeps what was typed */
-  const flush=()=>{ clearTimeout(tm); x.minutes=notes.value; x.outcome=outcome.value; saveCase(c); };
+  const flush=()=>{ clearTimeout(tm); $("mbox").querySelector(".inkpad")?.flush?.(); x.minutes=notes.value; x.outcome=outcome.value; saveCase(c); };
   head?.querySelector("button.ghost")?.addEventListener("pointerdown",flush);
   const kd=modal.onkeydown; modal.onkeydown=e=>{ if(e.key==="Escape"&&modal.classList.contains("hearing")) flush(); kd&&kd(e); };
-  notes.focus({preventScroll:true});
+  if(notes.isConnected) notes.focus({preventScroll:true});
 }
 /* AI text offered in place: nothing changes until the magistrate takes it */
 function aiPreview(box,text,use){

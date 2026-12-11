@@ -28,3 +28,4 @@ Each check prints its results and a list of browser errors at the end; `[]` mean
 | `backup-checks.cjs` | Backup, wipe, restore (cases and document texts), and the checked-by-magistrate marks in the library |
 | `checked-rank.cjs` | A judgment you mark as checked ranks first in search |
 | `hearing-mode.cjs` | Hearing mode fills the screen, keeps notes as they are typed and on Esc, shows the clock, and leaves other windows normal |
+| `handwriting.cjs` | Pencil strokes are drawn and saved, a finger does not draw, undo and new page work, notes reopen, show in the hearings list and download as a PDF |

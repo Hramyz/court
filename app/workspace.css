@@ -218,3 +218,12 @@ button.pal{border-radius:7px;padding:9px 12px}.pal.on{color:#084e3f;background:#
   .modal.hearing .ink-scroll{height:calc(100dvh - 330px)}
   .modal.hearing .box>div:first-child h2{font-size:18px}
 }
+
+/* hearing scripts: the words the magistrate says, under each step */
+.say{margin:6px 28px 4px 0;padding:8px 12px;background:var(--bls);border-inline-start:3px solid var(--blue);border-radius:8px;font-size:17px;line-height:1.9}
+.say p{margin:0 0 4px}.say p:last-child{margin-bottom:0}
+.say-dir{font-size:13px;color:var(--mut);font-style:italic;margin:2px 0}
+.steps.say-off .say{display:none}
+.say-bar{margin:0 0 6px;gap:10px;flex-wrap:wrap}
+.say-area{width:100%;font-size:16px;line-height:1.8}
+.say-item{margin:6px 0}

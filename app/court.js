@@ -87,7 +87,7 @@ function officeTasks(c){
   const A=(key,title,due,cite)=>{ if(due&&!isNaN(due)) out.push({key,title,due:isoDT(due),cite:cite||"",done:!!done[key],office:true}); };
   if(!(c.hearings||[]).length) A("t_first",t("ފުރަތަމަ އަޑުއެހުން ތާވަލުކުރުން","Schedule the first hearing"),addWD(created,5));
   if(c.type==="trial"&&!x.papersServed) A("t_serve",t("މައްސަލައިގެ ހުރިހާ ލިޔެކިޔުމުގެ ކޮޕީ ދައުވާ ލިބޭ ފަރާތަށް ފޮނުވުން","Send copies of all the papers to the accused"),addWD(D(x.acceptedAt)||created,5),"ގަވާއިދު 108(ހ)");
-  if((c.group==="civ"||c.group==="fam")&&c.type!=="marriage"&&!x.servedOn) A("t_serve",t("ދައުވާ ދައުވާލިބޭ ފަރާތަށް ރައްދުކުރުން","Serve the claim on the respondent"),addWD(created,5));
+  if((c.group==="civ"||c.group==="fam")&&c.type!=="marriage"&&!(c.type==="inherit"&&!partiesOf(c,"b").length)&&!x.servedOn) A("t_serve",t("ދައުވާ ދައުވާލިބޭ ފަރާތަށް ރައްދުކުރުން","Serve the claim on the respondent"),addWD(created,5));
   (c.hearings||[]).filter(y=>y.status==="held"&&!y.recordDoc&&!y.noRecord).forEach(y=>A("t_min_"+y.id,t("ކާތިބުގެ ފުރިހަމަ މަހުޒަރު ހަވާލުކުރުން: ","File the clerk's full record: ")+fD(y.at),addWD(D(y.at),2)));
   (c.apps||[]).filter(a=>a.status==="pend").forEach(a=>A("t_app_"+a.id,t("ހުށަހެޅުމާމެދު ގޮތެއް ނިންމުން: ","Decide the application: ")+kName(AKIND,a.kind),addWD(D(a.filedAt)||created,5)));
   if(c.group==="crim"&&x.judgedAt&&!(c.docs||[]).some(d=>d.sec==="judg"&&d.status==="final")) A("t_copy",t("ހުކުމުގެ ކޮޕީ ފަރާތްތަކަށް ދިނުން","Give the parties a copy of the judgment"),addWD(D(x.judgedAt),2));

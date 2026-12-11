@@ -48,6 +48,8 @@ function closeModal(restoreRoute=true){
   const target=modalTrigger?.isConnected?modalTrigger:modalTrigger?.matches?.(".workspace-search")?document.querySelector(".workspace-search"):null;
   target?.focus({preventScroll:true});
   modalTrigger=null;
+  /* something was saved while the window was open: show it now */
+  if(UI.staleView){ UI.staleView=false; const y=window.scrollY; setTimeout(()=>{ if(!$("modal").classList.contains("on")){ route(); window.scrollTo(0,y); } },0); }
   if(restoreRoute&&caseRoute()?.[3]){
     if(history.state?.docOverlay) history.back();
     else history.replaceState(null,"",location.hash.split("/doc/")[0]);
@@ -123,7 +125,7 @@ window.addEventListener("hashchange",()=>{
 });
 onStore(()=>{ const r=(location.hash||"#today").slice(1)||"today";
   const busy=document.querySelector("#view .embed")||$("modal").classList.contains("on")||(()=>{ const ae=document.activeElement; return ae&&ae.closest&&ae.closest("#view")&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName); })()||UI.hold;
-  if(busy){ if(Store.ready&&!$("modal").classList.contains("on")) drawShell(r.startsWith("c-")?"cases":r.startsWith("p-")?"people":r); return; } route(); });
+  if(busy){ if($("modal").classList.contains("on")&&!document.querySelector("#view .embed")) UI.staleView=true; if(Store.ready&&!$("modal").classList.contains("on")) drawShell(r.startsWith("c-")?"cases":r.startsWith("p-")?"people":r); return; } UI.staleView=false; route(); });
 
 /* ---------- home ---------- */
 function hearingRow(c,x){
@@ -491,7 +493,7 @@ async function runHearing(caseId,hid){
   if(c.group==="civ"&&typeof civilHearingQuick==="function") civilHearingQuick(c,x,Q,f=>after=f);
   if((c.group==="fam"||c.group==="civ")&&/judg/.test(x.kind)) Q("ނިންމީ",()=>{ c.dates.judgedAt=isoD(D(x.at)); c.timeline.push({at:x.at,text:"ހުކުމް / ނިންމުން އިއްވީ"}); },"appeal");
   const autoNote=h("span",{class:"sm mut hsave"});
-  const save=async(status)=>{ x.minutes=notes.value; x.outcome=outcome.value; x.adjWhy=adjWhy.value; x.adjBy=adjBy.value; if(status) x.status=status; const i=c.hearings.findIndex(y=>y.id===x.id); c.hearings[i]=x; if(status==="held") c.timeline.push({at:x.at,text:DVU((HK[x.kind]||[x.kind])[0])+" ބޭއްވީ"+(x.outcome?": "+x.outcome:"")}); if(status==="adj") c.timeline.push({at:x.at,text:DVU((HK[x.kind]||[x.kind])[0])+" ފަސްކުރީ"+(x.adjWhy?": "+x.adjWhy:"")}); await saveCase(c); };
+  const save=async(status)=>{ x.minutes=notes.value; x.outcome=outcome.value; x.adjWhy=adjWhy.value; x.adjBy=adjBy.value; if(status) x.status=status; const i=c.hearings.findIndex(y=>y.id===x.id); c.hearings[i]=x; if(status==="held") c.timeline.push({at:x.at,text:DVU((HK[x.kind]||[x.kind])[0])+" ބޭއްވީ"+(x.outcome?": "+x.outcome:"")}); if(status==="held"&&typeof onHearingHeld==="function") onHearingHeld(c,x); if(status==="adj") c.timeline.push({at:x.at,text:DVU((HK[x.kind]||[x.kind])[0])+" ފަސްކުރީ"+(x.adjWhy?": "+x.adjWhy:"")}); await saveCase(c); };
   openModal(mhead(DVU(k[0])+": "+(c.title||c.partyB||""),c.no+" · "+fDT(x.at)),
     h("div",{class:"row"},
       h("section",{class:"card col2"},briefBox(c),h("h3",{style:"margin-bottom:6px"},sc?(sc.t||"ތަރުތީބު"):"ތަރުތީބު"),sc&&sc.lead?h("p",{class:"sm mut",style:"margin:0 0 6px"},sc.lead):null,steps,qa),

@@ -306,13 +306,14 @@ function deadlines(c){
     if(x.orderAt) A("appeal","ނިންމުމާމެދު އިސްތިއުނާފު (10 ދުވަސް)",addD(D(x.orderAt),10),"ގާނޫނު 198-3");
   } else if(type==="civil"||type==="inherit"){
     const M="މަދަނީ އިޖުރާއަތު ";
+    const unc=+x.uncontested||type==="inherit"; /* tharika is filed as an uncontested matter (Ch.15) */
     /* pleadings */
-    if(+x.uncontested){ if(x.servedOn&&!x.ackAt) A("ack170","ދައުވާ ފޯމާ ހަވާލުވިކަން އަންގާ ލިޔުން ހުށަހަޅަންވީ (14 ދުވަސް)",cpaDue(x.servedOn,14),M+"170"); }
-    else if(x.servedOn&&!x.defenceAt){ const n=(x.ackAt?28:14)+(+x.servedAbroad?14:0);
+    if(unc){ if(x.servedOn&&!x.ackAt) A("ack170","ދައުވާ ފޯމާ ހަވާލުވިކަން އަންގާ ލިޔުން ހުށަހަޅަންވީ (14 ދުވަސް)",cpaDue(x.servedOn,14),M+"170"); }
+    else if(x.servedOn&&!x.defenceAt&&!x.defaultReqAt&&!x.admitAt&&!x.judgedAt){ const n=(x.ackAt?28:14)+(+x.servedAbroad?14:0);
       A("defence","ދައުވާއަށް ރައްދު / ދިފާއު ހުށަހަޅަންވީ ("+n+" ދުވަސް)",cpaDue(x.servedOn,n),M+(x.ackAt?"142(ހ)(2)":"103، 142(ހ)(1)")+(+x.servedAbroad?"، 142(ށ)":""));
       const lapse=cpaDue(x.servedOn,n); lapse.setMonth(lapse.getMonth()+6);
       A("nodef","ދިފާއު ހުށަނާޅައި 6 މަސް: ދައުވާ ކުރިއަށް ނުގެންދެވޭނެ",lapse,M+"150(ހ)(1)"); }
-    if(x.ackAt&&!x.defenceAt&&!+x.uncontested) A("juris","ކޯޓުގެ އިޚްތިސާސާމެދު ސުވާލު އުފައްދަންވީ (14 ދުވަސް)",cpaDue(x.ackAt,14),M+"106(ނ)، 110(ރ)");
+    if(x.ackAt&&!x.defenceAt&&!unc) A("juris","ކޯޓުގެ އިޚްތިސާސާމެދު ސުވާލު އުފައްދަންވީ (14 ދުވަސް)",cpaDue(x.ackAt,14),M+"106(ނ)، 110(ރ)");
     if(x.defenceCopyAt&&!x.defReplyAt&&!x.trackAt&&!x.closedAt&&!x.judgedAt) A("defreply","ދިފާއުގެ ރައްދުގައި ޖަވާބު ހުށަހަޅާނަމަ (14 ދުވަސް)",cpaDue(x.defenceCopyAt,14),M+"146");
     if(x.counterAt&&!x.counterServedAt) A("counter","ރައްދު ދައުވާ / އިތުރު ދައުވާ ކޯޓުން ފޮނުވަންވީ (14 ދުވަސް)",cpaDue(x.counterAt,14),M+"158(ނ)");
     /* settling the dispute */

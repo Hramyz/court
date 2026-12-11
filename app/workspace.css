@@ -183,6 +183,8 @@ button.pal{border-radius:7px;padding:9px 12px}.pal.on{color:#084e3f;background:#
   .mtabs button,.stabs button{min-height:44px}
   .ink-dot{width:32px;height:32px}
   input[type=checkbox]{width:22px;height:22px}
+  .mday .dn,.btn.dn{min-height:36px!important;min-width:36px;padding:8px 10px}
+  .ci{min-height:36px;padding:8px 8px;margin:4px 0}
 }
 /* on its side: the side menu becomes a rail of icons, the name shows on hold */
 @media(min-width:761px) and (max-width:1180px){

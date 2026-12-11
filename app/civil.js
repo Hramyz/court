@@ -147,7 +147,7 @@ const NOTICE_T0={
   track:"މި މައްސަލަ ބަލާނީ {track} ގެ ދަށުން ކަމަށް ކަނޑައެޅިކަން މަދަނީ އިޖުރާއަތުގެ ގާނޫނުގެ 183 ވަނަ މާއްދާގެ ދަށުން އަންގަމެވެ.",
   trackForm:"ޓްރެކް ކަނޑައެޅިފައިވަނީ ވަގުތީ ގޮތުންނެވެ. މިއާއެކު ފޮނުވާ ފޯމު ފުރިހަމަކޮށް، ……… ގެ ކުރިން ކޯޓަށް ހުށަހަޅަންވާނެއެވެ. ފޯމު ހުށަނާޅައިފިނަމަ، ކޯޓަށް ފެންނަ ގޮތެއްގެ މަތިން އިރުޝާދު ދެވިދާނެއެވެ (189).",
   "dir-civ-small":"1. ޝަރީއަތުގެ އަޑުއެހުމުގެ މަދުވެގެން 14 ދުވަސް ކުރިން، ބޭނުންކުރާ ހުރިހާ ލިޔެކިޔުމެއް ދެފަރާތުން ކޯޓަށާއި އަނެއް ފަރާތަށް ހުށަހެޅުން (208(ށ)).\n2. ހެކިން ހާޒިރުކުރާނަމަ، ހެކިންގެ ނަމާއި ހެކިބަސް ދޭނެ ކަންތައް ……… ގެ ކުރިން އެންގުން.\n3. ޝަރީއަތުގެ ފަހު އަޑުއެހުމުގެ ނޯޓިސް 21 ދުވަސް ކުރިން (208(އ)).\n4. ހާޒިރުނުވެވޭ ފަރާތަކުން، އަޑުއެހުމުގެ 7 ދުވަސް ކުރިން ނޯޓިސް ދީގެން ގައިރު ހާޒިރުގައި ނިންމަން އެދެވިދާނެ (211).",
-  "dir-civ-fast":"1. ޓްރެކްގެ ނޯޓިސް ދިނުމާއެކު ދެވޭ މި އިރުޝާދުތަކާ އެއްގޮތަށް، ޝަރީއަތުގެ އަޑުއެހުން 8 ހަފްތާގެ ތެރޭގައި (216(ނ)).\n2. ލިޔެކިޔުން ހާމަކުރުން: ……… ގެ ކުރިން.\n3. ހެކިންގެ ބަޔާން ބަދަލުކުރުން: ……… ގެ ކުރިން.\n4. ހުނަރުވެރި ހެކި (ހުރިނަމަ): ކޮންމެ ދާއިރާއަކުން އެއް ހެކިވެރިއެއް، ރިޕޯޓު ……… ގެ ކުރިން.\n5. ޝަރީއަތުގެ ކުރީގެ ޗެކްލިސްޓު ……… ގެ ކުރިން (221).\n6. ޝަރީއަތަށް ބޭނުންވާ ލިޔެކިޔުން 14 ދުވަސް ކުރިން ބަދަލުކުރުން (208(ށ)).",
+  "dir-civ-fast":"1. ޓްރެކްގެ ނޯޓިސް ދިނުމާއެކު ދެވޭ މި އިރުޝާދުތަކާ އެއްގޮތަށް، ޝަރީއަތުގެ އަޑުއެހުން 8 ހަފްތާގެ ތެރޭގައި (216(ނ)).\n2. ހެކި ހާމަކުރުން: ……… ގެ ކުރިން (217، 218).\n3. ހެކިންގެ ބަޔާން ބަދަލުކުރުން: ……… ގެ ކުރިން (217، 218).\n4. ހުނަރުވެރި ހެކި (ހުރިނަމަ): ކޮންމެ ދާއިރާއަކުން އެއް ހެކިވެރިއެއް، ރިޕޯޓު ……… ގެ ކުރިން (217، 218).\n5. ޝަރީއަތުގެ ކުރީގެ ޗެކްލިސްޓު ……… ގެ ކުރިން (221).\n6. ޝަރީއަތުގެ އަޑުއެހުމުގެ ނޯޓިސް، އަޑުއެހުމުގެ 3 ހަފްތާ ކުރިން (222(ށ)).",
   "dir-civ-multi":"1. މައްސަލަ ތަރުތީބުކުރުމުގެ ބައްދަލުވުން: ……… (226).\n2. ޚަސްމުން ފުރިހަމަކުރަންޖެހޭ ކަންކަމާއި ތާވަލު (227، 228).\n3. ލިޔެކިޔުން ހާމަކުރުމާއި ހެކިންގެ ބަޔާން: ……… ގެ ކުރިން.\n4. ހުނަރުވެރި ހެކި: ……… .\n5. ޝަރީއަތުގެ ކުރީގެ ޗެކްލިސްޓު (230) އަދި މުރާޖައާ (231): ……… .\n6. ޝަރީއަތުގެ އަޑުއެހުންތަކުގެ ތާވަލު (232)."
 };
 function noticeT(k,vars){
@@ -159,7 +159,9 @@ function noticeT(k,vars){
 function summonsText(c,p,y){
   const A=partiesOf(c,"a").map(z=>z.name).join("، ")||c.partyA||"";
   const L=[courtLine(),"",DV("ކޯޓަށް ހާޒިރުވުމުގެ އަމުރު"),DV("ގަޒިއްޔާ ނަންބަރު: ")+(c.no||""),"",partyLine(p),""];
-  L.push(y?noticeT("summonsY",{claimant:DV(A),when:fDT(y.at)}):noticeT("summons",{claimant:DV(A)}));
+  /* with a hearing date: the date; and when the claim is still being served, the time to respond too */
+  if(y) L.push(noticeT("summonsY",{claimant:DV(A),when:fDT(y.at)}));
+  if(!y||!(c.dates||{}).servedOn) L.push(...(y?[""]:[]),noticeT("summons",{claimant:DV(A)}));
   L.push("",noticeT("summonsEnd"));
   return L.concat(signOff()).join("\n");
 }
@@ -297,7 +299,7 @@ function civilStep(c,K){
   const dl=deadlines(c).filter(d=>!d.done), find=k=>dl.find(d=>d.key===k);
   const when=d=>d?d.title+": "+fD(d.due)+(d.cite?" ("+d.cite+")":""):"";
   const set=(k,text,to,extra)=>async()=>{ x[k]=isoD(new Date()); if(extra) extra(); logEv(c,DV(text)); await saveCase(c); if(to&&stageIdx(c,to)>stageIdx(c,c.stage)) await moveStage(c,to); };
-  const appBtn=(kind,label)=>nsBtn(label,()=>editApp(c,{id:uid(),kind,by:kind==="withdraw"?"a":"b",filedAt:isoD(now),text:"",response:"",status:"pend",decidedAt:"",reasons:""}).then?null:null);
+  const appBtn=(kind,label)=>nsBtn(label,()=>editApp(c,{id:uid(),kind,by:kind==="withdraw"?"a":"b",filedAt:isoD(now),text:"",response:"",status:"pend",decidedAt:"",reasons:""}));
   if(c.type==="civenf") return enfStep(c,K);
   if(c.type==="inherit"){ const r=tharikaStep(c,K); if(r) return r; }
   /* after the judgment: report, costs, appeal period, enforcement */
@@ -370,6 +372,12 @@ function civilStep(c,K){
      nsBtn(t("އިރުޝާދުގެ ޑްރާފްޓު","Draft directions"),async()=>{ await newDocFromText(c,DV("އިރުޝާދު"),"order",directionsText(tk),false); toast(t("އިރުޝާދުގެ ޑްރާފްޓު ލިޔެކިޔުމަށް ލެވިއްޖެ.","Directions draft saved to the documents.")); }),
      !x.aguFrom?nsBtn(t("އަގު ކަނޑައަޅާ ކޮމިޓީއަށް","Refer to the Agu Committee"),()=>referAgu(c)):null,
      nsBtn(t("ޝަރީއަތުގެ އަޑުއެހުން ނިމުނީ","Hearings closed"),set("closedAt","ޝަރީއަތުގެ އަޑުއެހުން ނިމުނީ (203)","judg"))]);
+}
+
+/* a hearing held moves the civil steps on: the preliminary hearing (s.185) counts once held */
+function onHearingHeld(c,x){
+  if(c.group!=="civ"||!c.dates) return;
+  if(x.kind==="civfirst"&&c.dates.defenceAt&&!c.dates.prelimAt&&!c.dates.trackAt&&!+c.dates.uncontested){ c.dates.prelimAt=isoD(D(x.at)); logEv(c,DV("އިބްތިދާއީ އަޑުއެހުން ބޭއްވީ (185)")); }
 }
 function serveStep(c,K){
   const {R0,nsBtn}=K, B=partiesOf(c,"b"), p=B.find(z=>!serviceAdvice(c,z).done)||B[0];

@@ -285,9 +285,9 @@ function jurisdictionFlags(c){
   if(c.group==="crim"||c.type==="remand"||c.type==="order") SCH5.forEach(([re,n,dv,en])=>{ if(re.test(hay)||re.test(DVN(re.source))&&false) out.push({n,txt:t(dv,en)}); });
   const v=+String(c.value||"").replace(/[^\d.]/g,"");
   if(c.group==="crim"&&/ވައްކަނ|ޓެކުނ|ހިޔާނާތ|މަކަރާއި|ހީލަތ|ފޭރުނ/.test(hay)&&v>=100000) out.push({n:"2(ނ)",txt:t("ވައްކަން، ޓެކުން، ހިޔާނާތް، މަކަރާއި ހީލަތް ނުވަތަ ފޭރުމުގައި 100,000 ރުފިޔާ ނުވަތަ އެއަށްވުރެ ގިނަ","Theft, embezzlement, fraud or robbery of MVR 100,000 or more")});
-  if(c.type==="trial"){ const ref=D(c.dates&&c.dates.arrestedAt)||D(typeof filedOn==="function"?filedOn(c):c.created)||new Date();
+  if(c.type==="trial"){ const atOff=!!D(c.dates&&c.dates.offenceAt), ref=D(c.dates&&c.dates.offenceAt)||D(c.dates&&c.dates.arrestedAt)||D(typeof filedOn==="function"?filedOn(c):c.created)||new Date();
     (c.parties||[]).filter(p=>p.role==="b"&&D(p.dob)).forEach(p=>{ const adult=new Date(D(p.dob)); adult.setFullYear(adult.getFullYear()+18);
-      if(ref<adult) out.push({n:"18/2019 · 21",law:1,txt:t((p.name||"ތުހުމަތުކުރެވޭ ފަރާތް")+" ކުޑަކުއްޖެއް (18 އަހަރު ނުފުރޭ). ކުޑަކުދިން ކުރާ ކުށުގެ މައްސަލަ ފުރަތަމަ މަރުޙަލާގައި ބަލާނީ ޖުވެނައިލް ކޯޓުން. ކުށް ކުރި ތާރީޚުގައި ޢުމުރު ބަލާށެވެ.",(p.name||"The accused")+" is a child (under 18). Offences by children are heard at first instance by the Juvenile Court. Check the age on the date of the offence.")}); }); }
+      if(ref<adult) out.push({n:"18/2019 · 21",law:1,txt:t((p.name||"ތުހުމަތުކުރެވޭ ފަރާތް")+" ކުޑަކުއްޖެއް (18 އަހަރު ނުފުރޭ"+(atOff?" ކުށް ކުރި ތާރީޚުގައި":"")+"). ކުޑަކުދިން ކުރާ ކުށުގެ މައްސަލަ ފުރަތަމަ މަރުޙަލާގައި ބަލާނީ ޖުވެނައިލް ކޯޓުން."+(atOff?"":" ކުށް ކުރި ތާރީޚު ލިޔުއްވާ."),(p.name||"The accused")+" is a child (under 18"+(atOff?" on the date of the offence":"")+"). Offences by children are heard at first instance by the Juvenile Court."+(atOff?"":" Enter the date of the offence to be sure."))}); }); }
   if(v>=5000000) out.push({n:"2(އ)",txt:t("5,000,000 ރުފިޔާ ނުވަތަ އެއަށްވުރެ ގިނަ","MVR 5 million or more")});
   return out;
 }

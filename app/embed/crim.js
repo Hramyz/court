@@ -2000,6 +2000,9 @@ samplePromise.then(s=>{ if(!s){ status("Open this page in the Claude app or on c
       const blankArr=(k,a)=>!Array.isArray(a)||!a.length||a.every(x=>!x||!W.some(f=>has(x[f])));
       Object.keys(o||{}).forEach(k=>{ const v=o[k];
         if(Array.isArray(v)){ if(v.length&&blankArr(k,F[k])){ F[k]=clone(v); n0.push(k); } }
+        else if(v&&typeof v==="object"){ F[k]=F[k]&&typeof F[k]==="object"?F[k]:{};
+          const P0=k==="p"&&typeof PROC!=="undefined"&&PROC[F.type]? new Set((PROC[F.type].boxes||[]).flatMap(b=>(b.fields||[]).map(f=>f.k))):null;
+          Object.keys(v).forEach(s0=>{ if((!P0||P0.has(s0))&&has(v[s0])&&!has(F[k][s0])){ F[k][s0]=v[s0]; n0.push(k+"."+s0); } }); }
         else if(has(v)&&!has(F[k])){ F[k]=v; n0.push(k); } });
       if(n0.length){ loadCase(F,S.out,S.id,false); applySecMode(); save(); }
       return n0.length; },

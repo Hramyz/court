@@ -280,3 +280,4 @@ details.jev summary{cursor:pointer;font-weight:700}
 .case-register tr.grp-today th{color:#175d4e}.case-register tr.grp-judg th{color:#5b3fb0;background:#f4f1fb}
 .case-register tr.grp-over th{color:var(--red);background:#fbf1f2}.case-register tr.grp-closed th{color:var(--mut)}
 @media(max-width:760px){.case-register tr.grp{display:block}.case-register tr.grp th{display:block}}
+.jcust{margin-top:8px}.jcust table{width:100%}

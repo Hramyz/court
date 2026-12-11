@@ -279,7 +279,7 @@ function viewCase(id){
   if(typeof migrateCourt==="function"&&!Array.isArray(c.parties)) migrateCourt(c);
   const st=STAGES[c.group], si=Math.max(0,stageIdx(c,c.stage));
   const stages=h("ol",{class:"stages","aria-label":t("މަރުހަލާ","Stages")},st.map((s,i)=>{ const p=stageProgress(c,s[0]);
-    const b=h("button",{type:"button",title:t("މި މަރުހަލާއަށް ބަދަލުކުރުން","Move to this stage")},h("div",{class:"b"}),h("span",null,stageLabel(c.group,s[0])),p.n?h("span",{class:"pg",dir:"ltr"},p.done+"/"+p.n):null);
+    const b=h("button",{type:"button",title:stageLabel(c.group,s[0])+(p.n?" · "+t("ޗެކްލިސްޓު ","checklist ")+p.done+"/"+p.n:"")+" · "+t("މި މަރުހަލާއަށް ބަދަލުކުރުން","move to this stage")},h("div",{class:"b"}),h("span",{class:"sl"},stageLabel(c.group,s[0])));
     b.onclick=()=>moveStage(c,s[0]); return h("li",{class:i<si?"done":(i===si?"cur":"")},b); }));
   const inb=Store.inbox.filter(x=>x.caseId===c.id).length;
   const tk=tasksOf(c).filter(d=>!d.done), tkOver=tk.filter(d=>urg(d.due)==="over").length;
@@ -303,7 +303,9 @@ function viewCase(id){
   picker.onchange=()=>switchSection(picker.value);
   const sum=m=>m[4].reduce((n,x)=>n+(counts[x[0]]||0),0);
   const sub=h("div",{class:"card ctabs"},picker,h("nav",{class:"mtabs","aria-label":t("މައްސަލައިގެ ބައިތައް","Case sections")},M.map(m=>{ const n=m[0]==="over"?(counts.tasks||0):sum(m); const b=h("button",{type:"button",class:main===m?"on":"","aria-current":main===m?"true":null},I(m[1]),h("span",null,t(m[2],m[3])),n?h("span",{class:"ct"+(m[0]==="over"&&tkOver?" red":"")},n):null); b.onclick=()=>{ switchSection(m[4][0][0]); }; return b; })),
-    main[4].length>1? h("div",{class:"stabs"},main[4].map(([k,dv,en])=>{ const b=h("button",{type:"button",class:UI.caseTab===k?"on":"","aria-current":UI.caseTab===k?"page":null},t(dv,en),counts[k]?h("span",{class:"ct"+(k==="tasks"&&tkOver?" red":"")},counts[k]):null); b.onclick=()=>{ switchSection(k); }; return b; })):null);
+    null);
+  const subBar=main[0]==="over"? (UI.caseTab==="over"?null:h("div",{class:"bar"},h("button",{class:"btn sm ghost",type:"button",onclick:()=>switchSection("over")},"‹ ",t("ހުލާސާ","Overview")))):
+    main[4].length>1? h("div",{class:"stabs seg"},main[4].map(([k,dv,en])=>{ const b=h("button",{type:"button",class:UI.caseTab===k?"on":"","aria-current":UI.caseTab===k?"page":null},t(dv,en),counts[k]?h("span",{class:"ct"+(k==="tasks"&&tkOver?" red":"")},counts[k]):null); b.onclick=()=>{ switchSection(k); }; return b; })):null;
   const body=h("div",{style:"display:flex;flex-direction:column;gap:16px"});
   R(V,noteBar(),
     h("header",{class:"card chead"},
@@ -318,8 +320,15 @@ function viewCase(id){
           h("button",{class:"btn",type:"button",onclick:()=>{ if(c.group==="crim"||c.group==="ord"){ UI.caseTab="forms"; viewCase(c.id); } else orderForm(c,null); }},I("pen"),c.group==="crim"||c.group==="ord"?t("ފޯމު / އަމުރު","Forms and orders"):t("ކޯޓު އަމުރެއް ނެރުން","Court order")),
           h("button",{class:"btn ai",type:"button",onclick:()=>{ UI.caseTab="dv"; viewCase(c.id); }},I("scale"),c.group==="ord"?t("އަމުރު","Order"):t("ހުކުމް","Judgment")))),
       stages),
-    sub,body);
+    sub,subBar,body);
   ({over:caseOverview,life:caseProc,events:caseEvents,recus:caseRecusals,parties:caseParties,charges:caseCharges,hear:caseHearings,prog:caseProgress,apps:caseApps,tasks:caseTasks,orders:caseOrders,forms:caseForms,recs:caseRecords,evid:caseEvidence,ask:caseAsk,file:caseFile,heirs:caseHeirs,cl:caseDecision,ol:caseDecision,dv:caseDecision,pt:caseDecision,sent:caseSentences}[UI.caseTab]||caseOverview)(c,body);
+  if(UI.caseTab==="over") caseOverviewMore(c,body,M[0][4],counts);
+}
+/* the overview's other sections, as one row of links at the foot: no second row of tabs */
+function caseOverviewMore(c,body,subs,counts){
+  const go=k=>{ UI.caseTab=k; viewCase(c.id); };
+  const rest=subs.filter(([k])=>k!=="over");
+  if(rest.length) body.appendChild(h("div",{class:"card bar osec-more"},h("span",{class:"sm mut"},t("މި މައްސަލައިގެ އިތުރު ބައިތައް:","More of this case:")),rest.map(([k,dv,en])=>h("button",{class:"btn sm",type:"button",onclick:()=>go(k)},t(dv,en),counts[k]?h("span",{class:"ct"}," "+counts[k]):null))));
 }
 /* stage changes go through the checklist */
 async function moveStage(c,target){

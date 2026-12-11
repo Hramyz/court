@@ -7,9 +7,14 @@ function h(tag,attrs,...kids){
     if(k==="class") e.className=v; else if(k==="style") e.style.cssText=v;
     else if(k.startsWith("on")&&typeof v==="function") e.addEventListener(k.slice(2),v);
     else if(k==="value") e.value=v; else if(k==="checked") e.checked=!!v; else if(k==="html") {} else e.setAttribute(k,v===true?"":v); }
-  for(const c of kids.flat(9)){ if(c==null||c===false) continue; e.appendChild(c instanceof Node?c:document.createTextNode(String(c))); }
+  const iso=tag!=="textarea"&&tag!=="option";
+  for(const c of kids.flat(9)){ if(c==null||c===false) continue; e.appendChild(c instanceof Node?c:document.createTextNode(iso?bidiFix(String(c)):String(c))); }
   return e;
 }
+/* law numbers, case numbers and times inside Dhivehi text (2026/R-60, 32/2021, 2026-F10C-CIV-1, 10:00) are set apart
+   so the line reads in the right order; text with no Thaana is left as it is */
+const BIDI_TOK=/[0-9A-Za-z]+(?:[\/\-.:][0-9A-Za-z]+)+/g;
+function bidiFix(s){ return /[\u0780-\u07BF]/.test(s)&&/[0-9A-Za-z][\/\-.:][0-9A-Za-z]/.test(s)? s.replace(BIDI_TOK,m=>"\u2068"+m+"\u2069"): s; }
 const N=(t)=>h("span",{class:"n"},t);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function toast(m,ms){ const t=$("toast"); t.textContent=m; t.style.display="block"; clearTimeout(toast._t); toast._t=setTimeout(()=>t.style.display="none",ms||3200); }

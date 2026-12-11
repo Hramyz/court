@@ -32,14 +32,15 @@ function viewToday(){
     : h("div",{class:"empty"},t("މި ހަފްތާއަށް ކުރަން ބާކީ މަސައްކަތެއް ނެތް.","Nothing due this week."));
   R(V,noteBar(),
     h("div",{class:"today-head"},
-      h("div",null,h("div",{class:"mut sm"},Store.settings.lang==="en"?now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):DV_D[now.getDay()]+"، "+fD(now)+(off?" · "+off:"")),h("h1",null,t("މިއަދު","Today"))),
-      h("div",{class:"bar"},h("button",{class:"btn red",type:"button",onclick:urgentRequest},I("alert"),t("ކުއްލި އެދުމެއް (ބަންދު / އަމުރު)","Urgent request")),h("a",{class:"btn ai",href:"#intake"},I("upload"),t("ޕީޖީގެ ޕީޑީއެފް / ލިޔުމަކުން","From the PG's PDF")),h("a",{class:"btn dk",href:"#new"},I("plus"),t("މައްސަލަ","New case")))),
-    h("div",{class:"today-counts"},[
-      ["#cal",todays.length,t("މިއަދުގެ އަޑުއެހުން","Hearings today")],
-      ["#deadlines",tasks.filter(({d})=>urg(d.due)==="over").length,t("ފަހަނައަޅާފައި","Overdue tasks")],
-      ["#inbox",Store.inbox.length,t("އޭއައި އިންބޮކްސް","AI inbox")]
-    ].map(([href,count,label])=>h("a",{href},h("b",null,String(count)),h("span",null,label)))),
-    h("div",{class:"bar"},h("button",{class:"btn sm",type:"button",onclick:()=>causeList()},I("list"),t("ކޯޓުގެ ތާވަލު ޗާޕުކުރުން","Print the cause list")),h("button",{class:"btn sm",type:"button",onclick:moveDay},I("cal"),t("ދުވަހެއްގެ އަޑުއެހުންތައް ބަދަލުކުރުން","Move a day")),h("button",{class:"btn sm",type:"button",onclick:endOfDay},I("check"),t("މިއަދުގެ ހުލާސާ","End of day")),h("span",{class:"sm mut"},t("ހޯދަން: Ctrl+K","Search: Ctrl+K"))),
+      h("div",{class:"th-title"},h("h1",null,t("މިއަދު","Today")),h("span",{class:"mut sm"},Store.settings.lang==="en"?now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):DV_D[now.getDay()]+"، "+fD(now)+(off?" · "+off:""))),
+      h("div",{class:"today-counts"},[
+        ["#cal",todays.length,t("މިއަދުގެ އަޑުއެހުން","hearings today"),""],
+        ["#deadlines",tasks.filter(({d})=>urg(d.due)==="over").length,t("ފަހަނައަޅާފައި","overdue"),"red"],
+        ["#inbox",Store.inbox.length,t("އޭއައި އިންބޮކްސް","in the AI inbox"),"ai"]
+      ].map(([href,count,label,tone])=>h("a",{href,class:count&&tone?tone:""},h("b",null,String(count)),h("span",null,label)))),
+      h("div",{class:"bar th-acts"},h("button",{class:"btn sm red",type:"button",onclick:urgentRequest},I("alert"),t("ކުއްލި އެދުމެއް","Urgent request")),h("a",{class:"btn sm ai",href:"#intake"},I("upload"),t("ޕީޖީގެ ޕީޑީއެފް / ލިޔުމަކުން","From the PG's PDF")),h("a",{class:"btn sm dk",href:"#new"},I("plus"),t("މައްސަލަ","New case")),
+        h("details",{class:"th-more"},h("summary",{class:"btn sm"},t("އިތުރު","More")),h("div",{class:"th-menu"},
+          h("button",{class:"btn sm",type:"button",onclick:()=>causeList()},I("list"),t("ކޯޓުގެ ތާވަލު ޗާޕުކުރުން","Print the cause list")),h("button",{class:"btn sm",type:"button",onclick:moveDay},I("cal"),t("ދުވަހެއްގެ އަޑުއެހުންތައް ބަދަލުކުރުން","Move a day")),h("button",{class:"btn sm",type:"button",onclick:endOfDay},I("check"),t("މިއަދުގެ ހުލާސާ","End of day")),h("span",{class:"sm mut"},t("ހޯދަން: Ctrl+K","Search: Ctrl+K")))))),
     h("div",{class:"row"},
       h("div",{class:"col3",style:"display:flex;flex-direction:column;gap:16px"},
         panel("cal",t("1. މިއަދުގެ އަޑުއެހުންތައް","1. Hearings today")+(todays.length?" · "+todays.length:""),h("a",{href:"#cal",class:"sm"},t("ތާވަލު ›","Calendar ›")),L1),
@@ -190,7 +191,7 @@ function nextCard(c){
   if(adj>=3) warns.push(t("މި މައްސަލަ "+adj+" ފަހަރު ފަސްކޮށްފައި","Adjourned "+adj+" times")+" ("+ADJ_BY.map(a=>{ const k=(c.hearings||[]).filter(y=>y.status==="adj"&&y.adjBy===a[0]).length; return k?t(a[1],a[2])+": "+k:null; }).filter(Boolean).join("، ")+")");
   conflictsOf(c).forEach(m=>warns.push(t("އުޒުރުވެރިވުމާ ބެހޭ ލިސްޓުގައިވާ ނަމެއް: ","On your recusal list: ")+m));
   return h("section",{class:"card ns"},h("div",{class:"ns-l"},t("ދެން ކުރަންވީ","NEXT STEP")),priority?h("div",{class:"priority-task"},h("h2",null,priority.title),
-    h("div",null,I("clock")," ",N(priority.due)," · ",urg(priority.due)==="over"?t("ފަހަނައަޅާފައި","Overdue"):t("މުއްދަތު","Due"),priority.cite?" · "+priority.cite:""),
+    h("div",null,I("clock")," ",N(fDT(priority.due))," · ",urg(priority.due)==="over"?t("ފަހަނައަޅާފައި","Overdue"):t("މުއްދަތު","Due"),priority.cite?" · "+priority.cite:""),
     handover===priority?h("p",null,t("ރިޕޯޓު ހަވާލުކުރި ތާރީހު ބަލާ","The ordinary appeal period depends on when the appellant received the report.")):null,
     h("button",{class:"btn dk",type:"button",onclick:()=>review===priority?(scheduled?runHearing(c.id,scheduled.id):addHearing(c,{kind:"review",reviewParty:review.partyId,reviewDue:review.due,mustBy:D(review.due),why:review.title})):handover===priority?recordHandover(c):doTask(c,priority)},review===priority?(scheduled?t("އަޑުއެހުން ހުޅުވާ","Open scheduled review"):t("މުރާޖަޢާ ތާވަލުކުރުން","Schedule review")):handover===priority?t("ރިޕޯޓު ހަވާލުކުރި ތާރީހު","Confirm handover date"):t("މަސައްކަތް ހުޅުވާ","Open task"))):null,
     h(priority?"h3":"h2",null,ns.title),ns.why?h("div",{class:"sm"},ns.why):null,

@@ -227,3 +227,34 @@ button.pal{border-radius:7px;padding:9px 12px}.pal.on{color:#084e3f;background:#
 .say-bar{margin:0 0 6px;gap:10px;flex-wrap:wrap}
 .say-area{width:100%;font-size:16px;line-height:1.8}
 .say-item{margin:6px 0}
+
+/* the case page by stage (journey.js) */
+.jgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.jcol,.jmain{display:flex;flex-direction:column;gap:16px;min-width:0}
+.jside{display:flex;flex-direction:column;gap:12px;position:sticky;top:76px}
+.jside .panel .pb{padding-block:8px 12px}
+.jcol>.jpick{display:none}
+.jsl+.jsl{margin-top:8px}
+.jcl{margin:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:6px}
+.jallg+.jallg{margin-top:8px}
+.jall .btn.sm{font-size:12px;padding:4px 8px}
+.chead .jrail{padding-block-start:10px}
+.chead .jrail .b{height:6px}
+.chead .jrail .pg{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chead .jrail li.sel button{background:#e2f1e7;border-radius:8px;outline:2px solid #175d4e33;outline-offset:3px}
+.chead .jrail li.sel .sl{color:#175d4e;font-weight:700}
+.jst-head h2{font-size:20px}
+.jh{display:flex;flex-direction:column;gap:4px;padding:10px 0;border-block-end:1px solid var(--line)}
+.jh:last-child{border-block-end:0}
+.jmin{white-space:pre-wrap;font-size:14px;color:#3a4256;background:#f6f8f7;border-radius:8px;padding:8px 10px}
+details.jmin summary{cursor:pointer}
+.jck{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-block-end:1px solid var(--line)}
+.jck:last-child{border-block-end:0}
+.jtick{flex:0 0 22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:700 13px system-ui;color:#fff}
+.jck.done .jtick{background:#2f8a6c;border-color:#2f8a6c}.jck.exc .jtick{background:#b88a2a;border-color:#b88a2a}
+.jready-card{border-inline-start:5px solid #7a5cc7}
+.jrc{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-block-end:1px solid var(--line)}
+.jrc:last-child{border-block-end:0}
+.jback{justify-content:space-between;flex-wrap:wrap}
+details.jev summary{cursor:pointer;font-weight:700}
+@media(max-width:1100px){.jgrid{grid-template-columns:1fr}.jside{position:static}.jcol>.jpick{display:block}.jall{display:none}}

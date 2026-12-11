@@ -13,7 +13,7 @@ await p.evaluate(async()=>{await loadSamples();});
 const mail=await p.evaluate(async()=>{
   const c=Store.cases.find(c=>c.type==="civil"); const res={};
   for(const k of ['civ03','civ01','j30']){ const F=FORMS.find(f=>f[0]===k); if(!F){res[k]='noform';continue;}
-    const P=await loadForm(k); const vals=P.slots.map(s=>guessSlot(s,c,{})); const blob=await buildForm(P,vals);
+    const P=await parseForm(k); const vals=P.slots.map(s=>guessSlot(s,c,{})); const blob=await buildForm(P,vals);
     const z=await JSZip.loadAsync(blob); let all=''; for(const n of Object.keys(z.files).filter(n=>/word\/(document|footer|header)/.test(n))) all+=await z.file(n).async('string');
     res[k]=[all.includes('info@b-eydhafushi.court.gov.mv'),all.includes('judiciary.gov.mv')]; }
   return res;}).catch(e=>'ERR '+e.message);

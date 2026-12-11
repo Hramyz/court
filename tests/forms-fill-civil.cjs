@@ -15,6 +15,6 @@ const res=await p.evaluate(async()=>{ if(!window.mammoth) await loadScript("lib/
       out.push({k:f[0],n:F.slots.length,filled:Object.values(vals).filter(Boolean).length,labels:F.slots.slice(0,80).map(s=>s.kind[0]+":"+normL(s.label).slice(0,26)+"="+String(vals[s.i]).slice(0,22)).join(" | ")});
     }catch(e){ out.push({k:f[0],err:String(e&&e.message||e)}); } }
   return out; });
-for(const k of ['civ01','civ04','civ07','civ16']) fs.writeFileSync('fx/'+k+'.docx',Buffer.from(await p.evaluate(k=>window['_'+k],k),'base64'));
+for(const k of ['civ01','civ04','civ07','civ16']) fs.writeFileSync(require('path').join(require('os').tmpdir(),k+'.docx'),Buffer.from(await p.evaluate(k=>window['_'+k],k),'base64'));
 console.log(res.map(r=>r.err?r.k+' ERR '+r.err:r.k+(r.n!=null?' slots '+r.n+' filled '+r.filled:'')+'\n   '+r.labels).join('\n'));
 console.log(JSON.stringify(errs));await b.close();})();

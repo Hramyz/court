@@ -15,6 +15,6 @@ const res=await p.evaluate(async()=>{ if(!window.mammoth) await loadScript("lib/
       out.push({k:f[0],n:F.slots.length,filled:Object.values(vals).filter(Boolean).length,crim:/ކްރިމިނަލް/.test(txt),court:txt.includes("އޭދަފުށީ"),labels:F.slots.slice(0,40).map(s=>s.kind[0]+":"+normL(s.label).slice(0,28)+"="+String(vals[s.i]).slice(0,22)).join(" | ")});
     }catch(e){ out.push({k:f[0],err:String(e&&e.message||e)}); } }
   return out; });
-require('fs').writeFileSync('forms-test.json',JSON.stringify(res,null,1));
+require('fs').writeFileSync(require('path').join(require('os').tmpdir(),'forms-test.json'),JSON.stringify(res,null,1));
 console.log(res.map(r=>r.err?r.k+' ERR '+r.err:r.k+' slots '+r.n+' filled '+r.filled+(r.crim?' CRIM':'')+(r.court?'':' NOCOURT')).join('\n'));
 console.log(JSON.stringify(errs));await b.close();})();

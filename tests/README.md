@@ -16,12 +16,12 @@ Then, from another terminal, run any check:
 node tests/pages.cjs
 ```
 
-Each check prints its results and a list of browser errors at the end; `[]` means none. A 404 for `caselaw.json` is expected locally: the checked precedent list lives only in the published artifact.
+Each check prints its results and a list of browser errors at the end; `[]` means none. `app/caselaw.json` is the magistrate's checked criminal precedent list, the same file as in the published artifact. When more precedents are checked in the app, download the lists (Settings, Backup) and commit them here.
 
 | Check | What it covers |
 |---|---|
 | `pages.cjs` | Every page and every case tab opens with the samples loaded; the authority panel loads statute sections |
-| `numbers.cjs` | Case numbers (2026-F10C-CRI-1 style) and the merge of the checked and generated precedent lists. Needs a stand-in `app/caselaw.json`; delete it afterwards and never publish it |
+| `numbers.cjs` | Case numbers (2026-F10C-CRI-1 style) and the merge of the checked and generated precedent lists. |
 | `form-email.cjs` | All 129 forms carry the court's email and none the old one |
 | `forms-fill.cjs`, `forms-fill-civil.cjs` | Every form fills from case data without errors |
 | `civil-flow.cjs` | A civil case from service to judgment, the enforcement case, tharika steps, hearing buttons, Settings targets, and the Today screen |

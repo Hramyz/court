@@ -20,7 +20,7 @@ let modalTrigger=null;
 function openModal(...kids){
   const modal=$("modal"), box=$("mbox");
   if(!modal.classList.contains("on")) modalTrigger=document.activeElement;
-  modal.classList.remove("hearing");
+  modal.classList.remove("hearing","show-steps");
   R(box,...kids);
   modal.classList.add("on");
   for(const node of [$("side"),document.querySelector(".ws")]) node.inert=true;
@@ -42,7 +42,7 @@ function openModal(...kids){
 function closeModal(restoreRoute=true){
   const modal=$("modal");
   if(!modal.classList.contains("on")) return;
-  modal.classList.remove("on","hearing");
+  modal.classList.remove("on","hearing","show-steps");
   for(const node of [$("side"),document.querySelector(".ws")]) node.inert=false;
   R($("mbox"));
   const target=modalTrigger?.isConnected?modalTrigger:modalTrigger?.matches?.(".workspace-search")?document.querySelector(".workspace-search"):null;
@@ -84,7 +84,7 @@ function drawShell(r){
   menu.onclick=()=>toggleMenu(menu.getAttribute("aria-expanded")!=="true");
   $("side").onkeydown=e=>{ if(e.key==="Escape"){ toggleMenu(false); menu.focus(); } };
   R($("side"),menu,h("div",{class:"brand"},h("div",{class:"mk"},I("scale")),h("div",null,h("b",null,t("ގަޒިއްޔާ","Qaziyya")),h("small",null,DVU(Store.settings.court||"")))),
-    NAV.map(([lab,items])=>[lab?h("div",{class:"nl"},t(lab[0],lab[1])):null,h("nav",null,items.map(([k,ic,dv,en])=>h("a",{href:"#"+k,class:r===k?"on":"","aria-current":r===k?"page":null},I(ic),h("span",null,t(dv,en)),cnt[k]?h("span",{class:"ct "+cnt[k][1]},cnt[k][0]):null)))]),
+    NAV.map(([lab,items])=>[lab?h("div",{class:"nl"},t(lab[0],lab[1])):null,h("nav",null,items.map(([k,ic,dv,en])=>h("a",{href:"#"+k,class:r===k?"on":"","aria-current":r===k?"page":null,title:t(dv,en)},I(ic),h("span",null,t(dv,en)),cnt[k]?h("span",{class:"ct "+cnt[k][1]},cnt[k][0]):null)))]),
     h("div",{class:"me"},h("div",{class:"av"},I("users")),h("div",null,Store.settings.judge||t("ފަނޑިޔާރު","Magistrate"),h("small",null,t("މެޖިސްޓްރޭޓް","Magistrate")))));
   const search=h("button",{type:"button",class:"workspace-search",onclick:()=>palette(),title:t("ހޯދުން","Search workspace")},I("search"),h("span",null,t("ހޯދުން","Search workspace")),h("kbd",null,/Mac/.test(navigator.platform)?"⌘ K":"Ctrl K"));
   const lang=h("button",{class:"btn sm",type:"button",title:t("English ސްކްރީން","ދިވެހި ސްކްރީން")},Store.settings.lang==="en"?"ދިވެހި":"English");
@@ -513,7 +513,11 @@ async function runHearing(caseId,hid){
 function hearingMode(c,x,notes,outcome,autoNote){
   const modal=$("modal"); modal.classList.add("hearing");
   const opened=new Date(), clock=h("div",{class:"hclock",role:"timer","aria-live":"off"});
-  const head=$("mbox").querySelector("div:first-child"); if(head) head.appendChild(clock);
+  const head=$("mbox").querySelector("div:first-child");
+  const steps=h("button",{class:"btn sm hsteps-btn",type:"button","aria-expanded":"false"},I("list"),t("ތަރުތީބު","Order of proceedings"));
+  steps.onclick=()=>{ const on=modal.classList.toggle("show-steps"); steps.setAttribute("aria-expanded",String(on)); };
+  modal.addEventListener("click",e=>{ if(modal.classList.contains("show-steps")&&!e.target.closest(".col2")&&!e.target.closest(".hsteps-btn")){ modal.classList.remove("show-steps"); steps.setAttribute("aria-expanded","false"); } });
+  if(head) head.append(steps,clock);
   const tick=()=>{ if(!modal.classList.contains("hearing")){ clearInterval(iv); return; }
     const now=new Date(), run=Math.floor((now-opened)/60000), late=Math.floor((now-D(x.at))/60000);
     R(clock,h("span",{class:"pill"},I("clock")," ",t("ފެށީ ","Open since ")+fT(opened)+" · "+t(run+" މިނެޓު",run+" min")),
@@ -575,7 +579,7 @@ async function openDoc(caseId,docId){
     h("div",{class:"bar",style:"justify-content:space-between"},h("div",{style:"flex:1 1 300px"},h("div",{class:"mut sm"},N(c.no||"")," · ",DVU((DOCK[d.kind]||{dv:"ލިޔުން"}).dv)," ",docChip(d)),title),h("button",{class:"btn ghost",type:"button",onclick:closeModal,"aria-label":t("ނިންމާލުން","Close")},"✕")),
     d.ai? h("div",{class:"note ai"},t("މި ލިޔުމުގެ އަސްލު ލިޔުނީ އޭއައި އިންނެވެ"+(d.aiApproved?" ("+fD(d.aiApproved)+" ގައި ކަށަވަރުކުރި)":"")+". [ ] ތެރޭގައިވާ ތަންތަނާއި ޔަގީންކުރަން ބުނާ ތަންތަން ބައްލަވާ.","The AI wrote the first version of this document"+(d.aiApproved?" (approved "+d.aiApproved.slice(0,10)+")":"")+". Check every [ ] and every point marked to verify.")):null,
     draftSourceDesk(c,ta), aiOut,
-    h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:()=>save(false)},d.status==="final"?t("އާ ޑްރާފްޓެއް","Save as new draft"):t("ޑްރާފްޓު ރައްކާކުރުން","Save draft")),d.status!=="final"?h("button",{class:"btn",type:"button",onclick:()=>save(true)},I("check"),t("ނިހާއީކުރުން","Finalise")):null,
+    h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:()=>save(false)},d.status==="final"?t("އާ ޑްރާފްޓެއް","Save as new draft"):t("ޑްރާފްޓު ރައްކާކުރުން","Save draft")),d.status!=="final"?h("button",{class:"btn",type:"button",onclick:async()=>{ if(typeof isJudgDoc==="function"&&isJudgDoc(d)&&!(await judgmentCheck(c,ta.value))) return; save(true); }},I("check"),t("ނިހާއީކުރުން","Finalise")):null,
       h("button",{class:"btn",type:"button",onclick:()=>exportDocx(d.title,ta.value,c)},I("down"),t("ވޯޑް (docx)","Word (.docx)")),
       h("button",{class:"btn",type:"button",onclick:async()=>{ try{ await navigator.clipboard.writeText(ta.value); toast(t("ކޮޕީކުރެވިއްޖެ.","Copied.")); }catch(e){ toast(t("ކޮޕީ ނުކުރެވުނު.","Could not copy.")); } }},t("ކޮޕީކުރުން","Copy")),
       aiBtn(t("ބަސް ރަނގަޅުކުރުން","Correct the Dhivehi"),async()=>{ const r=await ask("Correct the Dhivehi of this court document to formal court register and the Dhivehi Academy 2024 rules (court words undotted, ވަނަ with a space after numbers, joining suffixes attached). Change nothing of substance: no fact, number, name, finding or order. Return the whole corrected text only.\n\n"+ta.value,{modelTier:"complex"}); if(r.text&&r.text.trim()) aiPreview(aiOut,r.text.trim(),v=>{ ta.value=v; d.ai=true; }); },"sm"),

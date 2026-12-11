@@ -29,3 +29,5 @@ Each check prints its results and a list of browser errors at the end; `[]` mean
 | `checked-rank.cjs` | A judgment you mark as checked ranks first in search |
 | `hearing-mode.cjs` | Hearing mode fills the screen, keeps the outcome as it is typed and on Esc, shows the clock, and leaves other windows normal |
 | `handwriting.cjs` | Pencil strokes are drawn and saved, a finger does not draw, undo and new page work, notes reopen, show in the hearings list and download as a PDF |
+| `ipad-mini.cjs` | Today, a case and hearing mode at iPad mini size, upright and on its side; screenshots go to the temp folder |
+| `judgment-check.cjs` | The judgment checklist (outcomes, orders, costs, appeal period), the order-of-proceedings drawer, and the page preview in the hearings list |

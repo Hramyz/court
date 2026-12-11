@@ -116,4 +116,12 @@ async function inkView(c,x){
     h("div",{class:"bar"},h("button",{class:"btn sm",type:"button",onclick:()=>inkPdf(c,x,pages)},t("ޕީޑީއެފް ޑައުންލޯޑުކުރުން","Download as PDF")),h("button",{class:"btn sm",type:"button",onclick:()=>runHearing(c.id,x.id)},t("އިތުރަށް ލިޔުން","Write more"))),box);
   pages.forEach((p,i)=>{ const cv=h("canvas",{class:"ink-page"}); const w=Math.min(900,box.clientWidth||800), r=window.devicePixelRatio||1; cv.style.width=w+"px"; cv.style.height=(w*INK_H/INK_W)+"px"; cv.width=w*r; cv.height=w*r*INK_H/INK_W; inkRender(cv,p,cv.width/INK_W); box.appendChild(h("div",{class:"ink-wrap"},cv,h("span",{class:"ink-no"},String(i+1)))); });
 }
-const inkBtn=(c,x)=>+x.inkPages? h("button",{class:"btn sm",type:"button",onclick:()=>inkView(c,x)},I("pen"),t("ނޯޓު","Notes")+" · "+x.inkPages):null;
+/* in the hearings list: a small picture of the first page; a tap opens the notes */
+function inkBtn(c,x){
+  if(!(+x.inkPages)) return null;
+  const cv=h("canvas",{class:"ink-thumb","aria-hidden":"true"}), r=window.devicePixelRatio||1, w=84;
+  cv.style.width=w+"px"; cv.style.height=Math.round(w*INK_H/INK_W)+"px"; cv.width=w*r; cv.height=Math.round(w*r*INK_H/INK_W);
+  inkPaper(cv.getContext("2d"),cv.width/INK_W);
+  getDocText("ink_"+x.id+"_0").then(rec=>{ if(rec) inkRender(cv,inkDecode(rec.text),cv.width/INK_W); });
+  return h("button",{class:"ink-tbtn",type:"button",onclick:()=>inkView(c,x),title:t("ނޯޓު ހުޅުވުން","Open the notes")},cv,h("span",{class:"sm"},t("ނޯޓު","Notes")+" · "+x.inkPages));
+}

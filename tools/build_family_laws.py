@@ -5,6 +5,7 @@ from the library snapshot in app/lib-data (consolidated texts on mvlaw.gov.mv):
   fa    Family Act (Law No. 4/2000)
   crpa  Child Rights Protection Act (Law No. 19/2019)
   jja   Juvenile Justice Act (Law No. 18/2019)
+  csa   Special Measures Against Child Sex Offenders Act (Law No. 12/2009)
 
 Usage: python3 -I tools/build_family_laws.py
 
@@ -18,7 +19,14 @@ LAWS = [
     ('4-2000', 'fa', 'Family Act (Law No. 4/2000)', True),
     ('19-2019', 'crpa', 'Child Rights Protection Act (Law No. 19/2019)', False),
     ('18-2019', 'jja', 'Juvenile Justice Act (Law No. 18/2019)', False),
+    ('12-2009', 'csa', 'Special Measures Against Child Sex Offenders Act (Law No. 12/2009)', False),
 ]
+# how later laws bear on a law, added to its note
+NOTES = {
+    'csa': ' Not repealed. Where it conflicts with the Sexual Offences Act (17/2014), that Act '
+           'prevails (s.3(ރ) of that Act). It prevails over the Penal Code (9/2014), but the Penal '
+           "Code's chapters 40, 50 and 60 on defences still apply (Penal Code s.18(ރ)).",
+}
 ORD = ['އެއްވަނަ', 'ދެވަނަ', 'ތިންވަނަ', 'ހަތަރުވަނަ', 'ފަސްވަނަ', 'ހަވަނަ', 'ހަތްވަނަ',
        'އަށްވަނަ', 'ނުވަވަނަ', 'ދިހަވަނަ', 'އެގާރަވަނަ', 'ބާރަވަނަ']
 VERSION = {0: 'original text', 1: 'first amendment', 2: 'second amendment', 3: 'third amendment'}
@@ -65,7 +73,7 @@ def build(lkey, key, en, numbered):
                  'of %s. In force since %s. Check for later amendments before relying on a section.' % (
                      len(sections), 'original text, not amended since' if latest[1] == 0 else
                      'consolidated text with the ' + VERSION.get(latest[1], 'latest amendment'),
-                     latest[3], law['at'], law['imp']),
+                     latest[3], law['at'], law['imp']) + NOTES.get(key, ''),
         'url': law['url'],
         'chapters': chapters,
         'sections': sections,

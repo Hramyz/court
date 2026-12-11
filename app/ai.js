@@ -69,7 +69,7 @@ function lawSpecFor(c,kind){
   if(kind==="judg"){ spec.crpc=[154,155,156,158,159,160,161,186]; spec.reg=[136,137,138,139,140,142]; }
   const nums=((c.laws||"")+" "+(c.offence||"")).match(/\d{2,4}/g)||[];
   const txt=(c.laws||"")+" "+(c.offence||"");
-  const tgt=/17\/2011|މަސްތުވާ/.test(txt)?"da":/17\/2014|ޖިންސީ/.test(txt)?"soa":/17\/2010|ހަތިޔާރ/.test(txt)?"wa":c.type==="civil"?null:"pc";
+  const tgt=/17\/2011|މަސްތުވާ/.test(txt)?"da":/12\/2009/.test(txt)?"csa":/17\/2014|ޖިންސީ/.test(txt)?"soa":/17\/2010|ހަތިޔާރ/.test(txt)?"wa":c.type==="civil"?null:"pc";
   if(tgt&&c.group!=="fam"&&c.group!=="civ"){ spec[tgt]=(spec[tgt]||[]).concat(nums.filter(n=>!/^(20\d\d|9|17|12|11)$/.test(n)).slice(0,6)); }
   /* the articles the case's procedure rests on */
   if(c.group==="civ"||c.group==="fam"||kind==="civord"){ const T=trackOf(c); (T?T.checks:[]).forEach(x=>(x.refs||[]).forEach(([l,n])=>{ spec[l]=spec[l]||[]; if(spec[l].length<24) spec[l].push(n); })); }

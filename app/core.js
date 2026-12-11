@@ -448,17 +448,24 @@ async function inboxDoc(c,title,kind,text){
   return it;
 }
 
-/* ---------- case numbers: one running number for every kind, four digits, from 0001 each year ---------- */
-function nextNo(){
-  const y=new Date().getFullYear(), re=new RegExp("^(\\d{4})/"+y+"$");
-  const used=Store.cases.map(c=>{ const m=String(c.no||"").match(re); return m?+m[1]:0; });
+/* ---------- case numbers: one running number for every kind, restarting each year, in the court's ICMS style (2026-F10C-CIV-65) ---------- */
+const NO_CODES={crim:"CRI",ord:"ORD",civ:"CIV",fam:"FAM"};
+const noCode=g=>((Store.settings.noCodes||{})[g]||NO_CODES[g]||"CIV").toUpperCase();
+const courtCode=()=>(Store.settings.courtCode||"F10C").toUpperCase();
+function noParts(no){ const s=String(no||"").trim();
+  let m=s.match(/^(\d{4})-[A-Z0-9]+-[A-Z]+-(\d+)$/i); if(m) return {y:+m[1],n:+m[2]};
+  m=s.match(/^(\d{4})\/(\d{4})$/); if(m) return {y:+m[2],n:+m[1]};
+  return null; }
+function nextNo(g){
+  const y=new Date().getFullYear();
+  const used=Store.cases.map(c=>{ const p=noParts(c.no); return p&&p.y===y?p.n:0; });
   const n=Math.max(Store.settings.counters&&Store.settings.counters["Q"+y]||0,...used,0)+1;
-  return String(n).padStart(4,"0")+"/"+y;
+  return y+"-"+courtCode()+"-"+noCode(g||"crim")+"-"+n;
 }
-async function claimNo(c){ const m=String(c.no||"").match(/^(\d{4})\/(\d{4})$/); if(m){ Store.settings.counters=Store.settings.counters||{}; const k="Q"+m[2]; if((Store.settings.counters[k]||0)<+m[1]){ Store.settings.counters[k]=+m[1]; await saveSettings(); } } }
+async function claimNo(c){ const p=noParts(c.no); if(p){ Store.settings.counters=Store.settings.counters||{}; const k="Q"+p.y; if((Store.settings.counters[k]||0)<p.n){ Store.settings.counters[k]=p.n; await saveSettings(); } } }
 function newCase(type){
   const g=TYPES[type].g, st=STAGES[g][0][0];
-  return {id:uid(),type,group:g,no:nextNo(),title:"",partyA:"",partyB:"",offence:"",laws:"",summary:"",inCustody:false,stage:st,status:"open",
+  return {id:uid(),type,group:g,no:nextNo(g),noTemp:true,title:"",partyA:"",partyB:"",offence:"",laws:"",summary:"",inCustody:false,stage:st,status:"open",
     dates:{},fields:{},findings:{},hearings:[],docs:[],files:[],timeline:[{at:isoDT(new Date()),text:"މައްސަލަ ރަޖިސްޓަރީކުރީ"}],manualDl:[],doneDl:{},prec:[],chat:[],parties:[],charges:[],evidence:[],apps:[],orders:[],recusals:[],
     proc:{track:null,from:st,recs:{}},format:"",created:isoDT(new Date())};
 }
@@ -473,7 +480,11 @@ const hayOf=c=>DVN([c.cite,c.no,c.parties,(c.t||[]).join(" "),c.outcome,c.questi
 const normHn=c=>{ c.hn=(c.hn||[]).map(x=>Array.isArray(x)?x:[(x&&x.p)||"",(x&&x.t)||""]); return c; };
 /* two libraries: criminal (caselaw.json) and civil (civ/caselaw.json). g: "civ" or anything else for criminal */
 const loadCaselaw=g=>{ const k=g==="civ"?"civ":"crim"; if(LIBS[k]) return Promise.resolve(LIBS[k]);
-  return fetch(k==="civ"?"civ/caselaw.json":"caselaw.json").then(r=>r.json()).then(j=>{ j.forEach(c=>{ normHn(c); c._hay=hayOf(c); c._lib=k; }); LIBS[k]=j; if(k==="crim") CASELAW=j; return j; }); };
+  const more=k==="crim"?fetch("caselaw-more.json").then(r=>r.ok?r.json():[]).catch(()=>[]):Promise.resolve([]);
+  const key=x=>String(x.no||x.cite||"").replace(/\s+/g,"").toUpperCase();
+  return Promise.all([fetch(k==="civ"?"civ/caselaw.json":"caselaw.json").then(r=>r.json()),more]).then(([j,extra])=>{
+    /* the checked list first; generated judgments only where the checked list lacks them */
+    const have=new Set(j.map(key).filter(Boolean)); extra.forEach(x=>{ const q=key(x); if(q&&!have.has(q)){ have.add(q); j.push(x); } }); j.forEach(c=>{ normHn(c); c._hay=hayOf(c); c._lib=k; }); LIBS[k]=j; if(k==="crim") CASELAW=j; return j; }); };
 const libFor=c=>c&&(c.group==="civ"||c.group==="fam"||c.type==="civorder")?"civ":"crim";
 const loadActs=()=>ACTS? Promise.resolve(ACTS): Promise.all([fetch("act.json").then(r=>r.json()),fetch("civ/act.json").then(r=>r.json()).catch(()=>({laws:[]}))]).then(([a,b])=>{ const L=a.laws.slice(); (b.laws||[]).forEach(l=>{ const i=L.findIndex(x=>x.key===l.key); if(i<0) L.push(l); else if((l.sections||[]).length>(L[i].sections||[]).length) L[i]=l; }); return ACTS=L; });
 function libSearch(terms,limit,lib){

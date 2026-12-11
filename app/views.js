@@ -256,7 +256,7 @@ function viewNew(){
     }
     empty.hidden=count>0;
   };
-  R(V,page(t("މައްސަލަ ރަޖިސްޓަރީކުރުން","New case"),t("މައްސަލައިގެ ބާވަތް ހޮވުން. ICMS ގެ ގަޒިއްޔާ ނަންބަރު ލިބެންދެން ދެވޭނީ "+nextNo()+".","Pick the kind. It will be numbered "+nextNo()+"."),h("a",{class:"btn ai",href:"#intake"},I("upload"),t("ލިޔުމެއް އަޕްލޯޑުކުރުން","Upload a file"))),
+  R(V,page(t("މައްސަލަ ރަޖިސްޓަރީކުރުން","New case"),t("މައްސަލައިގެ ބާވަތް ހޮވުން. ICMS ގެ ގަޒިއްޔާ ނަންބަރު ލިބެންދެން ދެވޭނީ "+nextNo("civ")+" ފަދަ ނަންބަރެކެވެ.","Pick the kind. It will be numbered like "+nextNo("civ")+"."),h("a",{class:"btn ai",href:"#intake"},I("upload"),t("ލިޔުމެއް އަޕްލޯޑުކުރުން","Upload a file"))),
     search,empty,["crim","ord","civ","fam"].map(g=>h("section",{class:"panel filing-group"},h("div",{class:"ph"},h("h2",null,h("span",{class:"chip "+g},groupName(g)))),
       h("div",{class:"pb stats"},Object.entries(TYPES).filter(([k,x])=>x.g===g&&!x.old).map(([k])=>{ const b=h("button",{type:"button",class:"filing-choice","data-type":k},h("h3",null,t(DVU(TYPES[k].dv),TYPES_EN[k])),I("plus")); b.onclick=async()=>{ const c=newCase(k); await saveCase(c); await claimNo(c); UI.caseTab="parties"; location.hash="#c-"+c.id; }; return b; })))));
 }
@@ -676,7 +676,7 @@ function caseAsk(c,body){
 }
 /* edit record */
 function caseEdit(c,body){
-  const S=(k)=>async v=>{ c[k]=v; await saveCase(c); if(k==="no") await claimNo(c); };
+  const S=(k)=>async v=>{ c[k]=v; if(k==="no") delete c.noTemp; await saveCase(c); if(k==="no") await claimNo(c); };
   const fields=h("div",{class:"fgrid"},Object.keys(c.fields||{}).map(k=>fld(k,inp(c.fields[k],async v=>{ c.fields[k]=v; await saveCase(c); }))));
   const nk=h("input",{class:"inp",placeholder:t("ނަން","Label")}), nv=h("input",{class:"inp",placeholder:t("އަގު","Value")});
   const fam=c.group==="fam";
@@ -832,7 +832,7 @@ function showIntake(r,fd,ex,res,file){
     (r.conflicts||[]).length? h("div",{class:"note"},h("b",null,"ތަފާތުތައް: "),r.conflicts.join(" · ")):null,
     h("div",{class:"row"},
       h("section",{class:"card ai col3"},h("div",{class:"bar",style:"justify-content:space-between;margin-bottom:8px"},h("h2",null,t("އޭއައި އިން ފުރި ބައިތައް","Filled in by the AI")),tsel),
-        h("div",{class:"fgrid",style:"margin-bottom:10px"},fld(t("ގަޒިއްޔާ ނަންބަރު","Case no."),h("div",{class:"n",style:"padding:8px 0"},ex?ex.no:nextNo())),fld(t("ފޯމު / ރަޖިސްޓަރީ ނަންބަރު","Form / register no."),inp(st.regNo,v=>st.regNo=v)),fld(t("މައްސަލަ","Title"),inp(st.title,v=>st.title=v),true),fld(t("ދައުވާކުރާ / އެދޭ ފަރާތް","Claimant / applicant"),area(st.partyA,v=>st.partyA=v,2),true),fld(t("ދައުވާ ލިބޭ / ތުހުމަތުކުރެވޭ ފަރާތް","Defendant / accused"),area(st.partyB,v=>st.partyB=v,2),true),fld(t("ކުށް / ދައުވާ","Offence / claim"),inp(st.offence,v=>st.offence=v)),fld(t("ގާނޫނާއި މާއްދާ","Law and articles"),inp(st.laws,v=>st.laws=v)),fld(t("ހުލާސާ","Summary"),area(st.summary,v=>st.summary=v,4),true)),
+        h("div",{class:"fgrid",style:"margin-bottom:10px"},fld(t("ގަޒިއްޔާ ނަންބަރު","Case no."),h("div",{class:"n",style:"padding:8px 0"},ex?ex.no:nextNo(TYPES[st.type]&&TYPES[st.type].g))),fld(t("ފޯމު / ރަޖިސްޓަރީ ނަންބަރު","Form / register no."),inp(st.regNo,v=>st.regNo=v)),fld(t("މައްސަލަ","Title"),inp(st.title,v=>st.title=v),true),fld(t("ދައުވާކުރާ / އެދޭ ފަރާތް","Claimant / applicant"),area(st.partyA,v=>st.partyA=v,2),true),fld(t("ދައުވާ ލިބޭ / ތުހުމަތުކުރެވޭ ފަރާތް","Defendant / accused"),area(st.partyB,v=>st.partyB=v,2),true),fld(t("ކުށް / ދައުވާ","Offence / claim"),inp(st.offence,v=>st.offence=v)),fld(t("ގާނޫނާއި މާއްދާ","Law and articles"),inp(st.laws,v=>st.laws=v)),fld(t("ހުލާސާ","Summary"),area(st.summary,v=>st.summary=v,4),true)),
         tbl),
       h("div",{class:"col2",style:"display:flex;flex-direction:column;gap:16px"},
         h("section",{class:"card"},h("h3",{style:"margin-bottom:6px"},t("ތާރީހުތައް (މުއްދަތުތައް ހިސާބުކުރަނީ މީގެ ބޭނުމުން)","Dates (deadlines are worked out from these)")),dates),

@@ -8,7 +8,7 @@ const ADJ_BY=[["state","ދައުލަތުގެ / އެދުނު ފަރާތުގެ ސ�
 /* the agencies that apply for remand and orders (Settings can add to it) */
 const AGENCIES0=["މޯލްޑިވްސް ޕޮލިސް ސަރވިސް","އެންޓި-ކޮރަޕްޝަން ކޮމިޝަން","މޯލްޑިވްސް އިންލަންޑް ރެވެނިއު އޮތޯރިޓީ","މޯލްޑިވްސް ކަސްޓަމްސް ސަރވިސް","މޯލްޑިވްސް އިމިގްރޭޝަން","ޕްރޮސިކިއުޓަރ ޖެނެރަލްގެ އޮފީސް"];
 const agencies=()=>(Store.settings.agencies&&Store.settings.agencies.length)? Store.settings.agencies: AGENCIES0;
-const isIcmsLess=c=>/^\d{4}\/\d{4}$/.test(String(c.no||""));      /* only Qaziyya's own running number so far */
+const isIcmsLess=c=>/^\d{4}\/\d{4}$/.test(String(c.no||""))||!!c.noTemp;      /* only Qaziyya's own running number so far */
 const hoursLeft=v=>{ const d=D(v); return d? (d-new Date())/36e5:null; };
 function countdown(v){ const hl=hoursLeft(v); if(hl==null) return null; const neg=hl<0, a=Math.abs(hl), hh=Math.floor(a), mm=Math.round((a-hh)*60);
   return h("span",{class:"cdn "+(neg?"over":hl<6?"due":"ok")},neg?t(hh+" ގަޑިއިރާއި "+mm+" މިނެޓް ފަހަނައަޅާފައި",hh+"h "+mm+"m overdue"):t(hh+" ގަޑިއިރާއި "+mm+" މިނެޓް ބާކީ",hh+"h "+mm+"m left")); }
@@ -87,7 +87,7 @@ function registerCase(c){
   openModal(mhead(t("މައްސަލަ ރަޖިސްޓަރީކުރުން","Register the filing"),c.title||""),
     h("div",{class:"fgrid"},fld(t("ICMS ނަންބަރު (ނެތްނަމަ "+c.no+")","ICMS number (else "+c.no+")"),no),fld(t("ބަލައިގަތް ދުވަސް","Accepted on"),acc)),
     jurisdictionBox(c),
-    h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ if(no.value.trim()) c.no=no.value.trim(); const k=c.group==="crim"?"acceptedAt":c.group==="ord"?"appliedAt":"filedOn"; if(!c.dates[k]) c.dates[k]=acc.value; logEv(c,"ރަޖިސްޓަރީކުރީ: "+c.no); closeModal(); await saveCase(c); if(!(c.hearings||[]).some(x=>x.status==="sched")) addHearing(c,{why:t("ފުރަތަމަ އަޑުއެހުން (5 މަސައްކަތު ދުވަސް)","First hearing (5 working days)"),mustBy:addWD(D(acc.value)||new Date(),5)}); }},t("ރަޖިސްޓަރީކޮށް ފުރަތަމަ އަޑުއެހުން ތާވަލުކުރުން","Register and set the first hearing")),
+    h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ if(no.value.trim()&&no.value.trim()!==c.no){ c.no=no.value.trim(); delete c.noTemp; } const k=c.group==="crim"?"acceptedAt":c.group==="ord"?"appliedAt":"filedOn"; if(!c.dates[k]) c.dates[k]=acc.value; logEv(c,"ރަޖިސްޓަރީކުރީ: "+c.no); closeModal(); await saveCase(c); if(!(c.hearings||[]).some(x=>x.status==="sched")) addHearing(c,{why:t("ފުރަތަމަ އަޑުއެހުން (5 މަސައްކަތު ދުވަސް)","First hearing (5 working days)"),mustBy:addWD(D(acc.value)||new Date(),5)}); }},t("ރަޖިސްޓަރީކޮށް ފުރަތަމަ އަޑުއެހުން ތާވަލުކުރުން","Register and set the first hearing")),
       h("button",{class:"btn",type:"button",onclick:closeModal},t("ބާތިލުކުރުން","Cancel"))));
 }
 

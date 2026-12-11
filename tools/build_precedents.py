@@ -1,4 +1,4 @@
-"""Build the criminal judgment desk's offline Saeed Lex catalogue from lib-data."""
+"""Build caselaw-more.json: criminal SC/HC judgments from lib-data, loaded behind the checked list in caselaw.json."""
 import json
 import re
 from pathlib import Path
@@ -33,7 +33,7 @@ def build(app):
                           later="Appeal pending" if row[18] else "Verify subsequent treatment"))
     if not cases:
         raise ValueError("No classified criminal judgments in the source index")
-    (app / "caselaw.json").write_text(json.dumps(cases, ensure_ascii=False, separators=(",", ":")))
+    (app / "caselaw-more.json").write_text(json.dumps(cases, ensure_ascii=False, separators=(",", ":")))
 
 
 if __name__ == "__main__":

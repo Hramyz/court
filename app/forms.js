@@ -165,7 +165,8 @@ function formsFor(c){ return FORMS.map(f=>({f,r:(()=>{ try{ return f[5](c)||0; }
 /* ---------- reading the Word file ---------- */
 const COURT_ISLAND=()=>Store.settings.island||"ބ. އޭދަފުށި";
 /* the footer line of the court's own forms */
-const COURT_FOOT=()=>Store.settings.courtFoot||"މާޅޮސްމަޑުލު ދެކުނުބުރީ އޭދަފުށީ މެޖިސްޓްރޭޓް ކޯޓް، ދަންދިއްފަރުމަގު، ފޯނު ނަންބަރު: 6608313، އީމެއިލް: b.eydhafushi@judiciary.gov.mv";
+const OLD_MAIL="b.eydhafushi@judiciary.gov.mv", COURT_MAIL=()=>Store.settings.courtMail||"info@b-eydhafushi.court.gov.mv";
+const COURT_FOOT=()=>Store.settings.courtFoot||"މާޅޮސްމަޑުލު ދެކުނުބުރީ އޭދަފުށީ މެޖިސްޓްރޭޓް ކޯޓް، ދަންދިއްފަރުމަގު، ފޯނު ނަންބަރު: 6608313، އީމެއިލް: info@b-eydhafushi.court.gov.mv";
 const JUDGE_TITLE=()=>Store.settings.judgeTitle||"މެޖިސްޓްރޭޓް";
 const HMONTHS=["މުހައްރަމް","ސަފަރު","ރަބީއުލްއައްވަލް","ރަބީއުލްއާޚިރު","ޖުމާދަލްއޫލާ","ޖުމާދަލްއާޚިރާ","ރަޖަބު","ޝައުބާން","ރަމަޟާން","ޝައްވާލް","ޛުލްގައިދާ","ޛުލްހިއްޖާ"];
 function hijriD(v){ const d=D(v)||new Date(); try{ const P=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric"}).formatToParts(d); const g=k=>+(P.find(p=>p.type===k)||{}).value; return g("day")+" "+HMONTHS[g("month")-1]+" "+g("year"); }catch(e){ return ""; } }
@@ -365,7 +366,9 @@ async function buildForm(F,vals){
     if(/criminalcourt\.gov\.mv|3332633|^\(ކޯޓުގެ ނަން\)،\s*\(އެޑްރެސް\)/i.test(T)) replaceInPara(p,0,raw.length,COURT_FOOT());
     else if(/^(ކްރިމިނަލް ކޯޓު|ކްރިމިނަލް ކޯޓް|\(ކޯޓުގެ ނަން\))$/.test(T)) replaceInPara(p,raw.indexOf(T),raw.indexOf(T)+T.length,court);
     else if(/^(މާލެ|\(ރަށް\))[،.]?$/.test(T)){ const m=T.match(/[،.]$/); replaceInPara(p,raw.indexOf(T),raw.indexOf(T)+T.length,isl+(m?m[0]:"")); }
-    else { let r=pTxt(p), k, m; while((k=r.indexOf("ކްރިމިނަލް ކޯޓ"))>=0){ replaceInPara(p,k,k+"ކްރިމިނަލް ކޯޓ".length,stem); r=pTxt(p); }
+    else { let r=pTxt(p), k, m;
+      while((k=r.indexOf(OLD_MAIL))>=0){ replaceInPara(p,k,k+OLD_MAIL.length,COURT_MAIL()); r=pTxt(p); }
+      while((k=r.indexOf("ކްރިމިނަލް ކޯޓ"))>=0){ replaceInPara(p,k,k+"ކްރިމިނަލް ކޯޓ".length,stem); r=pTxt(p); }
       while((k=r.indexOf("ކްރިމިނަލްކޯޓ"))>=0){ replaceInPara(p,k,k+"ކްރިމިނަލްކޯޓ".length,stem); r=pTxt(p); }
       if(court&&(m=r.match(/ކޯޓ[ުް]?\s*[\/،]\s*(މާލެ)(?=\s*[\/،]|\s*$)/))){ const k2=m.index+m[0].length-m[1].length; replaceInPara(p,k2,k2+m[1].length,isl); } }
     if(!Store.settings.formsDotted) ownTs(p).forEach(t=>{ const u=DVU(t.textContent); if(u!==t.textContent) t.textContent=u; }); });

@@ -51,7 +51,7 @@ async function benchMigrate(kind){
     if(!c){
       const type=kind==="crim"? (TYPES[f.type]&&TYPES[f.type].g!=="civ"&&TYPES[f.type].g!=="fam"?f.type:"trial") : "civil";
       c=newCase(type);
-      if(/^\d{4}\/\d{4}$/.test(String(f.caseNo||"").trim())) c.no=String(f.caseNo).trim(); else if(f.caseNo) c.regNo=String(f.caseNo).trim();
+      if(/^\d{4}\/\d{4}$|^\d{4}-[A-Z0-9]+-[A-Z]+-\d+$/i.test(String(f.caseNo||"").trim())) c.no=String(f.caseNo).trim(); else if(f.caseNo) c.regNo=String(f.caseNo).trim();
       if(f.regNo&&!c.regNo) c.regNo=f.regNo;
       const p=f.p||{};
       c.partyA=kind==="crim"?(f.prosecutor||p.applicant||""):(f.claimant||"");
@@ -149,7 +149,7 @@ async function embedSync(kind,f){
     ch=set("partyA",f.claimant)||ch; ch=set("partyB",f.respondent)||ch; ch=set("offence",f.claimType)||ch;
   }
   ch=set("regNo",f.regNo)||ch;
-  const no=String(f.caseNo||"").trim(); let claim=false; if(no&&no!==c.no){ c.no=no; ch=true; claim=true; }
+  const no=String(f.caseNo||"").trim(); let claim=false; if(no&&no!==c.no){ c.no=no; delete c.noTemp; ch=true; claim=true; }
   if(!c.title&&(c.partyB||c.partyA)){ c.title=c.partyB||c.partyA; ch=true; }
   const E=EMB[kind]; if(E&&E.api&&E.caseId===c.id){ try{ const st=E.api.stage(); if(!c.bench||c.bench.stage!==st){ c.bench={kind,stage:st}; ch=true; } }catch(e){} }
   if(ch){ await saveCase(c); if(claim) await claimNo(c); }

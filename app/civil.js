@@ -137,23 +137,40 @@ function recordService(c,preset){
 function courtLine(){ return DV(Store.settings.court||""); }
 function signOff(){ return ["",fD(new Date()),"",DV(Store.settings.judge||"")+"",DV("މެޖިސްޓްރޭޓް")]; }
 function partyLine(p){ return [p.name,p.idNo?DV("އައިޑީ ކާޑު ނަންބަރު: ")+p.idNo:"",p.address?DV("އެޑްރެސް: ")+p.address:""].filter(Boolean).join("، "); }
+/* the notice wording: the magistrate can edit it in Settings; {claimant} and {when} are filled in */
+const NOTICE_T0={
+  summons:"{claimant} ހުށަހަޅާފައިވާ ދައުވާ ފޯމާއި، ދައުވާއާ ގުޅޭ ލިޔެކިޔުމުގެ ކޮޕީ މިއާއެކު ފޮނުވީމެވެ. ދައުވާ ފޯމު ލިބޭތާ 14 ދުވަހުގެ ތެރޭގައި ދައުވާއަށް ރައްދު ދޭންވާނެއެވެ (މަދަނީ އިޖުރާއަތުގެ ގާނޫނު 103). ދައުވާ ފޯމާ ހަވާލުވިކަން އަންގައިދޭ ލިޔުން ހުށަހަޅައިފިނަމަ، ދިފާއު ހުށަހަޅަންވާނީ 28 ދުވަހުގެ ތެރޭގައެވެ (142).",
+  summonsY:"{claimant} ހުށަހަޅާފައިވާ މަދަނީ ދައުވާއާ ގުޅިގެން، {when} ގައި މި ކޯޓަށް ހާޒިރުވުމަށް އަންގަމެވެ.",
+  summonsEnd:"މި އަމުރަށް އަމަލުނުކޮށްފިނަމަ، ގާނޫނު ހުއްދަކުރާ ހާލަތުގައި މައްސަލަ ގައިރު ހާޒިރުގައި ކުރިއަށް ގެންދެވިދާނެއެވެ (މެޖިސްޓްރޭޓް ކޯޓުތަކުގެ ގަވާއިދު 40). ބަލިވެގެން ހާޒިރުނުވެވޭނަމަ، އަޑުއެހުމުގެ 1 ގަޑިއިރު ކުރިން ކޯޓަށް އަންގައި، 48 ގަޑިއިރުގެ ތެރޭގައި މެޑިކަލް ފޯމު ހުށަހަޅަންވާނެއެވެ.",
+  red:"މަތީގައިވާ ފަރާތާ ދެކޮޅަށް މި ކޯޓަށް ހުށަހަޅާފައިވާ މަދަނީ ދައުވާއާ ގުޅިގެން، ކޯޓަށް ހާޒިރުވުމުގެ އަމުރު ރައްދުކުރަން ކުރި މަސައްކަތްތައް ކާމިޔާބުނުވީތީ، މި ނޯޓިސް ދާއިމީ އެޑްރެހުގައި ތަތްކުރީމެވެ (މެޖިސްޓްރޭޓް ކޯޓުތަކުގެ ގަވާއިދު 31(ށ)).\nމި ނޯޓިސް ތަތްކުރާތާ ……… ދުވަހުގެ ތެރޭގައި ކޯޓަށް ހާޒިރުވާން ނުވަތަ ކޯޓާ ގުޅުއްވާން އަންގަމެވެ. އެހެން ނޫންނަމަ، ކޯޓަށް ހާޒިރުވުމަށް އަންގައި އިއުލާނުކުރެވި، މައްސަލަ ގައިރު ހާޒިރުގައި ކުރިއަށް ގެންދެވިދާނެއެވެ (ގަވާއިދު 32).",
+  publicEnd:"ހާޒިރުނުވެއްޖެނަމަ، މައްސަލަ ގައިރު ހާޒިރުގައި ކުރިއަށް ގެންގޮސް ގޮތެއް ނިންމުމުގެ އިހްތިޔާރު ކޯޓަށް ލިބިގެންވެއެވެ (މެޖިސްޓްރޭޓް ކޯޓުތަކުގެ ގަވާއިދު 32(ށ)).",
+  track:"މި މައްސަލަ ބަލާނީ {track} ގެ ދަށުން ކަމަށް ކަނޑައެޅިކަން މަދަނީ އިޖުރާއަތުގެ ގާނޫނުގެ 183 ވަނަ މާއްދާގެ ދަށުން އަންގަމެވެ.",
+  trackForm:"ޓްރެކް ކަނޑައެޅިފައިވަނީ ވަގުތީ ގޮތުންނެވެ. މިއާއެކު ފޮނުވާ ފޯމު ފުރިހަމަކޮށް، ……… ގެ ކުރިން ކޯޓަށް ހުށަހަޅަންވާނެއެވެ. ފޯމު ހުށަނާޅައިފިނަމަ، ކޯޓަށް ފެންނަ ގޮތެއްގެ މަތިން އިރުޝާދު ދެވިދާނެއެވެ (189).",
+  "dir-civ-small":"1. ޝަރީއަތުގެ އަޑުއެހުމުގެ މަދުވެގެން 14 ދުވަސް ކުރިން، ބޭނުންކުރާ ހުރިހާ ލިޔެކިޔުމެއް ދެފަރާތުން ކޯޓަށާއި އަނެއް ފަރާތަށް ހުށަހެޅުން (208(ށ)).\n2. ހެކިން ހާޒިރުކުރާނަމަ، ހެކިންގެ ނަމާއި ހެކިބަސް ދޭނެ ކަންތައް ……… ގެ ކުރިން އެންގުން.\n3. ޝަރީއަތުގެ ފަހު އަޑުއެހުމުގެ ނޯޓިސް 21 ދުވަސް ކުރިން (208(އ)).\n4. ހާޒިރުނުވެވޭ ފަރާތަކުން، އަޑުއެހުމުގެ 7 ދުވަސް ކުރިން ނޯޓިސް ދީގެން ގައިރު ހާޒިރުގައި ނިންމަން އެދެވިދާނެ (211).",
+  "dir-civ-fast":"1. ޓްރެކްގެ ނޯޓިސް ދިނުމާއެކު ދެވޭ މި އިރުޝާދުތަކާ އެއްގޮތަށް، ޝަރީއަތުގެ އަޑުއެހުން 8 ހަފްތާގެ ތެރޭގައި (216(ނ)).\n2. ލިޔެކިޔުން ހާމަކުރުން: ……… ގެ ކުރިން.\n3. ހެކިންގެ ބަޔާން ބަދަލުކުރުން: ……… ގެ ކުރިން.\n4. ހުނަރުވެރި ހެކި (ހުރިނަމަ): ކޮންމެ ދާއިރާއަކުން އެއް ހެކިވެރިއެއް، ރިޕޯޓު ……… ގެ ކުރިން.\n5. ޝަރީއަތުގެ ކުރީގެ ޗެކްލިސްޓު ……… ގެ ކުރިން (221).\n6. ޝަރީއަތަށް ބޭނުންވާ ލިޔެކިޔުން 14 ދުވަސް ކުރިން ބަދަލުކުރުން (208(ށ)).",
+  "dir-civ-multi":"1. މައްސަލަ ތަރުތީބުކުރުމުގެ ބައްދަލުވުން: ……… (226).\n2. ޚަސްމުން ފުރިހަމަކުރަންޖެހޭ ކަންކަމާއި ތާވަލު (227، 228).\n3. ލިޔެކިޔުން ހާމަކުރުމާއި ހެކިންގެ ބަޔާން: ……… ގެ ކުރިން.\n4. ހުނަރުވެރި ހެކި: ……… .\n5. ޝަރީއަތުގެ ކުރީގެ ޗެކްލިސްޓު (230) އަދި މުރާޖައާ (231): ……… .\n6. ޝަރީއަތުގެ އަޑުއެހުންތަކުގެ ތާވަލު (232)."
+};
+function noticeT(k,vars){
+  const own=((Store.settings||{}).civNotices||{})[k];
+  let s=DV(own!=null&&String(own).trim()?own:NOTICE_T0[k]||"");
+  Object.entries(vars||{}).forEach(([a,b])=>{ s=s.split("{"+a+"}").join(b==null?"":String(b)); });
+  return s;
+}
 function summonsText(c,p,y){
   const A=partiesOf(c,"a").map(z=>z.name).join("، ")||c.partyA||"";
   const L=[courtLine(),"",DV("ކޯޓަށް ހާޒިރުވުމުގެ އަމުރު"),DV("ގަޒިއްޔާ ނަންބަރު: ")+(c.no||""),"",partyLine(p),""];
-  if(y) L.push(DV(A+" ހުށަހަޅާފައިވާ މަދަނީ ދައުވާއާ ގުޅިގެން، "+fDT(y.at)+" ގައި މި ކޯޓަށް ހާޒިރުވުމަށް އަންގަމެވެ."));
-  else L.push(DV(A+" ހުށަހަޅާފައިވާ ދައުވާ ފޯމާއި، ދައުވާއާ ގުޅޭ ލިޔެކިޔުމުގެ ކޮޕީ މިއާއެކު ފޮނުވީމެވެ. ދައުވާ ފޯމު ލިބޭތާ 14 ދުވަހުގެ ތެރޭގައި ދައުވާއަށް ރައްދު ދޭންވާނެއެވެ (މަދަނީ އިޖުރާއަތުގެ ގާނޫނު 103). ދައުވާ ފޯމާ ހަވާލުވިކަން އަންގައިދޭ ލިޔުން ހުށަހަޅައިފިނަމަ، ދިފާއު ހުށަހަޅަންވާނީ 28 ދުވަހުގެ ތެރޭގައެވެ (142)."));
-  L.push("",DV("މި އަމުރަށް އަމަލުނުކޮށްފިނަމަ، ގާނޫނު ހުއްދަކުރާ ހާލަތުގައި މައްސަލަ ގައިރު ހާޒިރުގައި ކުރިއަށް ގެންދެވިދާނެއެވެ (މެޖިސްޓްރޭޓް ކޯޓުތަކުގެ ގަވާއިދު 40). ބަލިވެގެން ހާޒިރުނުވެވޭނަމަ، އަޑުއެހުމުގެ 1 ގަޑިއިރު ކުރިން ކޯޓަށް އަންގައި، 48 ގަޑިއިރުގެ ތެރޭގައި މެޑިކަލް ފޯމު ހުށަހަޅަންވާނެއެވެ."));
+  L.push(y?noticeT("summonsY",{claimant:DV(A),when:fDT(y.at)}):noticeT("summons",{claimant:DV(A)}));
+  L.push("",noticeT("summonsEnd"));
   return L.concat(signOff()).join("\n");
 }
 function redNoticeText(c,p){
   return [courtLine(),"",DV("ރަތް ނޯޓިސް"),DV("ގަޒިއްޔާ ނަންބަރު: ")+(c.no||""),"",partyLine(p),"",
-    DV("މަތީގައިވާ ފަރާތާ ދެކޮޅަށް މި ކޯޓަށް ހުށަހަޅާފައިވާ މަދަނީ ދައުވާއާ ގުޅިގެން، ކޯޓަށް ހާޒިރުވުމުގެ އަމުރު ރައްދުކުރަން ކުރި މަސައްކަތްތައް ކާމިޔާބުނުވީތީ، މި ނޯޓިސް ދާއިމީ އެޑްރެހުގައި ތަތްކުރީމެވެ (މެޖިސްޓްރޭޓް ކޯޓުތަކުގެ ގަވާއިދު 31(ށ))."),
-    DV("މި ނޯޓިސް ތަތްކުރާތާ ……… ދުވަހުގެ ތެރޭގައި ކޯޓަށް ހާޒިރުވާން ނުވަތަ ކޯޓާ ގުޅުއްވާން އަންގަމެވެ. އެހެން ނޫންނަމަ، ކޯޓަށް ހާޒިރުވުމަށް އަންގައި އިއުލާނުކުރެވި، މައްސަލަ ގައިރު ހާޒިރުގައި ކުރިއަށް ގެންދެވިދާނެއެވެ (ގަވާއިދު 32).")].concat(signOff()).join("\n");
+    ...noticeT("red").split("\n")].concat(signOff()).join("\n");
 }
 function publicNoticeText(c,p,y){
   return [courtLine(),"",DV("އިއުލާން"),DV("ކޯޓަށް ހާޒިރުވުމަށް އެންގުން"),DV("ގަޒިއްޔާ ނަންބަރު: ")+(c.no||""),"",
     DV("މި ކޯޓަށް ހުށަހަޅާފައިވާ މަދަނީ ދައުވާއެއްގައި ދައުވާ ލިބޭ ފަރާތް ކަމުގައިވާ، ")+partyLine(p)+DV("، ")+(y?DV(fDT(y.at)+" ގައި"):DV("……… ގައި"))+DV(" މި ކޯޓަށް ހާޒިރުވުމަށް އަންގަމެވެ."),
-    DV("ހާޒިރުނުވެއްޖެނަމަ، މައްސަލަ ގައިރު ހާޒިރުގައި ކުރިއަށް ގެންގޮސް ގޮތެއް ނިންމުމުގެ އިހްތިޔާރު ކޯޓަށް ލިބިގެންވެއެވެ (މެޖިސްޓްރޭޓް ކޯޓުތަކުގެ ގަވާއިދު 32(ށ)).")].concat(signOff()).join("\n");
+    ...noticeT("publicEnd").split("\n")].concat(signOff()).join("\n");
 }
 function servicePanel(c){
   const B=partiesOf(c,"b");
@@ -213,18 +230,14 @@ function chooseTrack(c){
 function trackNoticeText(c,S){
   const tn=TRACKS_CIV.find(x=>x[0]===S.track)[1];
   const L=[courtLine(),"",DV("ޓްރެކް ކަނޑައެޅުމުގެ ނޯޓިސް"),DV("ގަޒިއްޔާ ނަންބަރު: ")+(c.no||""),"",
-    DV("މި މައްސަލަ ބަލާނީ ")+tn+DV(" ގެ ދަށުން ކަމަށް ކަނޑައެޅިކަން މަދަނީ އިޖުރާއަތުގެ ގާނޫނުގެ 183 ވަނަ މާއްދާގެ ދަށުން އަންގަމެވެ.")];
-  if(S.form) L.push("",DV("ޓްރެކް ކަނޑައެޅިފައިވަނީ ވަގުތީ ގޮތުންނެވެ. މިއާއެކު ފޮނުވާ ފޯމު ފުރިހަމަކޮށް، ……… ގެ ކުރިން ކޯޓަށް ހުށަހަޅަންވާނެއެވެ. ފޯމު ހުށަނާޅައިފިނަމަ، ކޯޓަށް ފެންނަ ގޮތެއްގެ މަތިން އިރުޝާދު ދެވިދާނެއެވެ (189)."));
+    noticeT("track",{track:tn})];
+  if(S.form) L.push("",noticeT("trackForm"));
   L.push("",DV("ކުރިއަށް އޮތް އިރުޝާދުތައް:"),...directionsText(S.track).split("\n"));
   return L.concat(signOff()).join("\n");
 }
 /* standard directions for each track (ss.208, 215–218, 225–228); to be edited before issue */
 function directionsText(track){
-  const D0={
-    "civ-small":["1. ޝަރީއަތުގެ އަޑުއެހުމުގެ މަދުވެގެން 14 ދުވަސް ކުރިން، ބޭނުންކުރާ ހުރިހާ ލިޔެކިޔުމެއް ދެފަރާތުން ކޯޓަށާއި އަނެއް ފަރާތަށް ހުށަހެޅުން (208(ށ)).","2. ހެކިން ހާޒިރުކުރާނަމަ، ހެކިންގެ ނަމާއި ހެކިބަސް ދޭނެ ކަންތައް ……… ގެ ކުރިން އެންގުން.","3. ޝަރީއަތުގެ ފަހު އަޑުއެހުމުގެ ނޯޓިސް 21 ދުވަސް ކުރިން (208(އ)).","4. ހާޒިރުނުވެވޭ ފަރާތަކުން، އަޑުއެހުމުގެ 7 ދުވަސް ކުރިން ނޯޓިސް ދީގެން ގައިރު ހާޒިރުގައި ނިންމަން އެދެވިދާނެ (211)."],
-    "civ-fast":["1. ޓްރެކްގެ ނޯޓިސް ދިނުމާއެކު ދެވޭ މި އިރުޝާދުތަކާ އެއްގޮތަށް، ޝަރީއަތުގެ އަޑުއެހުން 8 ހަފްތާގެ ތެރޭގައި (216(ނ)).","2. ލިޔެކިޔުން ހާމަކުރުން: ……… ގެ ކުރިން.","3. ހެކިންގެ ބަޔާން ބަދަލުކުރުން: ……… ގެ ކުރިން.","4. ހުނަރުވެރި ހެކި (ހުރިނަމަ): ކޮންމެ ދާއިރާއަކުން އެއް ހެކިވެރިއެއް، ރިޕޯޓު ……… ގެ ކުރިން.","5. ޝަރީއަތުގެ ކުރީގެ ޗެކްލިސްޓު ……… ގެ ކުރިން (221).","6. ޝަރީއަތަށް ބޭނުންވާ ލިޔެކިޔުން 14 ދުވަސް ކުރިން ބަދަލުކުރުން (208(ށ))."],
-    "civ-multi":["1. މައްސަލަ ތަރުތީބުކުރުމުގެ ބައްދަލުވުން: ……… (226).","2. ޚަސްމުން ފުރިހަމަކުރަންޖެހޭ ކަންކަމާއި ތާވަލު (227، 228).","3. ލިޔެކިޔުން ހާމަކުރުމާއި ހެކިންގެ ބަޔާން: ……… ގެ ކުރިން.","4. ހުނަރުވެރި ހެކި: ……… .","5. ޝަރީއަތުގެ ކުރީގެ ޗެކްލިސްޓު (230) އަދި މުރާޖައާ (231): ……… .","6. ޝަރީއަތުގެ އަޑުއެހުންތަކުގެ ތާވަލު (232)."]};
-  return (D0[track]||D0["civ-small"]).map(DV).join("\n");
+  return noticeT(NOTICE_T0["dir-"+track]?"dir-"+track:"dir-civ-small");
 }
 
 /* ---------- the Agu Committee: valuation and site visits on the magistrate's direction ---------- */
@@ -489,8 +502,31 @@ function civTargetsPanel(){
     row("tharika","ތަރިކަ (މަސް)","Tharika (months)"),
     row("enf","ތަންފީޒުކުރުމުގެ މައްސަލަ (މަސް)","Enforcement case (months)")));
 }
+
+/* Settings: the wording of the court's civil notices */
+const NOTICE_LIST=[["summons","ހާޒިރުވުމުގެ އަމުރު: ދައުވާ ފޮނުވާއިރު","Summons: sending the claim"],["summonsY","ހާޒިރުވުމުގެ އަމުރު: އަޑުއެހުމަށް","Summons: to a hearing"],["summonsEnd","ހާޒިރުވުމުގެ އަމުރު: ފަހު ބައި","Summons: closing paragraph"],["red","ރަތް ނޯޓިސް","Red notice"],["publicEnd","އިއުލާން: ފަހު ބައި","Public notice: closing paragraph"],["track","ޓްރެކްގެ ނޯޓިސް","Track notice"],["trackForm","ޓްރެކްގެ ނޯޓިސް: 189 ވަނަ މާއްދާގެ ފޯމު","Track notice: s.189 form"],["dir-civ-small","އިރުޝާދު: ކުދި ޓްރެކް","Directions: small claims"],["dir-civ-fast","އިރުޝާދު: އަވަސްނިޔާ","Directions: fast track"],["dir-civ-multi","އިރުޝާދު: ބޮޑު ޓްރެކް","Directions: multi-track"]];
+function noticePanel(){
+  const S=Store.settings;
+  const own=k=>(S.civNotices||{})[k]!=null&&String(S.civNotices[k]).trim()!=="";
+  const TAGM={claimant:t("ދައުވާކުރާ ފަރާތުގެ ނަން","claimant's name"),when:t("އަޑުއެހުމުގެ ތާރީހާއި ގަޑި","hearing date and time"),track:t("ޓްރެކްގެ ނަން","the track")};
+  const tags=k=>(DV(NOTICE_T0[k]).match(/\{\w+\}/g)||[]).map(x=>h("span",{style:"margin-inline-end:10px"},h("code",{dir:"ltr"},x)," = "+(TAGM[x.slice(1,-1)]||"")));
+  const item=([k,dv,en])=>{
+    const ta=area(own(k)?S.civNotices[k]:DV(NOTICE_T0[k]),()=>{},6,{dir:"rtl",class:"inp nt-area"});
+    const st=h("span",{class:"pill "+(own(k)?"done":"")},own(k)?t("ބަދަލުކޮށްފައި","Your wording"):t("އަސްލު","Standard"));
+    const mark=()=>{ R(st,own(k)?t("ބަދަލުކޮށްފައި","Your wording"):t("އަސްލު","Standard")); st.className="pill "+(own(k)?"done":""); };
+    return h("details",{class:"art nt-item","data-k":k},h("summary",null,t(dv,en)," ",st),
+      tags(k).length?h("div",{class:"sm mut"},t("މި ބަސްތައް އަމިއްލައަށް ފުރޭނެ: ","Filled in for you: "),...tags(k)):null,
+      ta,
+      h("div",{class:"bar",style:"margin-top:6px;gap:6px"},
+        h("button",{class:"btn sm dk",type:"button",onclick:async()=>{ S.civNotices=S.civNotices||{}; const v=ta.value.trim(); if(v===DV(NOTICE_T0[k]).trim()) delete S.civNotices[k]; else S.civNotices[k]=v; await saveSettings(); mark(); toast(t("ރައްކާކުރެވިއްޖެ","Saved")); }},t("ރައްކާކުރުން","Save")),
+        h("button",{class:"btn sm ghost",type:"button",onclick:async()=>{ if(S.civNotices) delete S.civNotices[k]; ta.value=DV(NOTICE_T0[k]); await saveSettings(); mark(); toast(t("އަސްލު ބަސް އަނބުރާ ގެނެވިއްޖެ","Standard wording restored")); }},t("އަސްލަށް","Restore standard"))));
+  };
+  return panel("doc",t("ނޯޓިސްތަކުގެ ބަސް","Notice wording"),null,
+    h("div",{class:"sm mut",style:"margin-bottom:6px"},t("ކޯޓުގެ ނަމާއި، ގަޒިއްޔާ ނަންބަރާއި، ފަރާތުގެ މައުލޫމާތާއި، ސޮއި އަމިއްލައަށް ލިޔެވޭނެ. މިތަނުގައި ބަދަލުކުރެވޭނީ ނޯޓިސްގެ ބަސް. ……… އޮތް ތަންތަން ޗާޕުކުރުމަށްފަހު ފުރިހަމަކުރައްވާ.","The court's name, the case number, the party's details and the signature are added for you. Here you change only the wording. Fill in the ……… blanks in Word after printing.")),
+    NOTICE_LIST.map(item));
+}
 const _viewSettingsC=viewSettings;
-viewSettings=function(){ _viewSettingsC(); V.appendChild(civTargetsPanel()); };
+viewSettings=function(){ _viewSettingsC(); V.appendChild(civTargetsPanel()); V.appendChild(noticePanel()); };
 /* the enforcement case shows its enforcement dates from the start */
 const _datesForC=datesFor;
 datesFor=function(c){ return c.type==="civenf"? DATES.civenf: _datesForC(c); };

@@ -14,6 +14,8 @@ async function makeBackup(withOriginals){
   if(!window.JSZip) await loadScript("lib/jszip.min.js");
   const zip=new JSZip(), docs={}, missing=[];
   for(const c of Store.cases) for(const d of (c.docs||[])){ const rec=await getDocText(d.id); if(rec) docs[d.id]=rec; }
+  /* handwritten hearing notes: one record per page */
+  for(const c of Store.cases) for(const x of (c.hearings||[])) for(let i=0;i<(+x.inkPages||0);i++){ const k="ink_"+x.id+"_"+i, rec=await getDocText(k); if(rec) docs[k]=rec; }
   let files=0;
   if(withOriginals){
     for(const c of Store.cases) for(const f of (c.files||[])) for(const v of (f.versions||[])){
@@ -51,6 +53,7 @@ async function restoreBackup(file){
     }
     const c=migrate(b); await saveCase(c); cur?out.replaced++:out.added++;
     for(const d of (c.docs||[])){ const rec=(data.docs||{})[d.id]; if(rec&&!(await getDocText(d.id))){ await putDocText(d.id,c.id,rec.text,rec.versions); out.docs++; } }
+    for(const x of (c.hearings||[])) for(let i=0;i<(+x.inkPages||0);i++){ const k="ink_"+x.id+"_"+i, rec=(data.docs||{})[k]; if(rec&&!(await getDocText(k))){ await putDocText(k,c.id,rec.text,[]); out.docs++; } }
   }
   for(const it of (data.inbox||[])) if(!Store.inbox.some(x=>x.id===it.id)) await inboxPut(it);
   /* settings: only what this copy lacks */

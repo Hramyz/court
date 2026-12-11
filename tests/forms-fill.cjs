@@ -1,0 +1,20 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1366,height:900}});
+const errs=[];p.on('pageerror',e=>errs.push('PE '+e.message+' @'+(e.stack||'').split('\n')[1]));
+await p.goto('http://127.0.0.1:8765/');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForFunction(()=>Store.ready);
+await p.evaluate(async()=>{await loadSamples(); Store.settings.judge="ފަނޑިޔާރު ނަމޫނާ";});await p.waitForTimeout(500);
+const res=await p.evaluate(async()=>{ if(!window.mammoth) await loadScript("lib/mammoth.browser.min.js");
+  const out=[]; const trial=Store.cases.find(c=>c.type==="trial"), rem=Store.cases.find(c=>c.type==="remand");
+  const P=partiesOf(trial,"b")[0]; Object.assign(P,{idNo:"A000001",dob:"1990-02-03",sex:"m",address:"ނަމޫނާ ގެ، ބ. އޭދަފުށި",phone:"7000000",lawyer:"ވަކީލު ނަމޫނާ"});
+  for(const f of FORMS){ const c=f[0].startsWith("j36")||f[0]==="j01"?rem:trial;
+    try{ const F=await parseForm(f[0]); const ctx={person:partiesOf(c,"b")[0]||{},hearing:nextH(c),date:new Date()};
+      const vals={}; F.slots.forEach(s=>vals[s.i]=guessSlot(s,c,ctx));
+      const blob=await buildForm(await parseForm(f[0]),vals);
+      const r=await mammoth.convertToHtml({arrayBuffer:await blob.arrayBuffer()});
+      const txt=r.value.replace(/<[^>]+>/g," ").replace(/\s+/g," ");
+      out.push({k:f[0],n:F.slots.length,filled:Object.values(vals).filter(Boolean).length,crim:/ކްރިމިނަލް/.test(txt),court:txt.includes("އޭދަފުށީ"),labels:F.slots.slice(0,40).map(s=>s.kind[0]+":"+normL(s.label).slice(0,28)+"="+String(vals[s.i]).slice(0,22)).join(" | ")});
+    }catch(e){ out.push({k:f[0],err:String(e&&e.message||e)}); } }
+  return out; });
+require('fs').writeFileSync('forms-test.json',JSON.stringify(res,null,1));
+console.log(res.map(r=>r.err?r.k+' ERR '+r.err:r.k+' slots '+r.n+' filled '+r.filled+(r.crim?' CRIM':'')+(r.court?'':' NOCOURT')).join('\n'));
+console.log(JSON.stringify(errs));await b.close();})();

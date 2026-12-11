@@ -1,0 +1,20 @@
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1366,height:900}});
+const errs=[];p.on('pageerror',e=>errs.push('PE '+e.message));
+await p.goto('http://127.0.0.1:8765/');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForFunction(()=>Store.ready);
+await p.evaluate(async()=>{await loadSamples();Store.settings.judge="ފަނޑިޔާރު ނަމޫނާ";});await p.waitForTimeout(500);
+const res=await p.evaluate(async()=>{ if(!window.mammoth) await loadScript("lib/mammoth.browser.min.js");
+  const out=[]; const civ=Store.cases.find(c=>c.type==="civil"), inh=Store.cases.find(c=>c.type==="inherit");
+  out.push({k:'LIST civil',labels:formsFor(civ).map(x=>x.f[0]+':'+x.r).join(' ')}); out.push({k:'LIST inherit',labels:formsFor(inh).map(x=>x.f[0]+':'+x.r).join(' ')});
+  out.push({k:'parties',labels:JSON.stringify([partiesOf(civ,"a"),partiesOf(civ,"b")]).slice(0,400)});
+  for(const f of FORMS.filter(f=>/^civ\d/.test(f[0]))){ const c=f[0]==="civ16"?inh:civ;
+    try{ const F=await parseForm(f[0]); const ctx={person:partiesOf(c,"b")[0]||{},hearing:nextH(c),date:new Date()};
+      const vals={}; F.slots.forEach(s=>vals[s.i]=guessSlot(s,c,ctx));
+      const blob=await buildForm(await parseForm(f[0]),vals);
+      const fr=new FileReader();await new Promise(ok=>{fr.onload=ok;fr.readAsDataURL(blob)});window["_"+f[0]]=fr.result.split(",")[1];
+      out.push({k:f[0],n:F.slots.length,filled:Object.values(vals).filter(Boolean).length,labels:F.slots.slice(0,80).map(s=>s.kind[0]+":"+normL(s.label).slice(0,26)+"="+String(vals[s.i]).slice(0,22)).join(" | ")});
+    }catch(e){ out.push({k:f[0],err:String(e&&e.message||e)}); } }
+  return out; });
+for(const k of ['civ01','civ04','civ07','civ16']) fs.writeFileSync('fx/'+k+'.docx',Buffer.from(await p.evaluate(k=>window['_'+k],k),'base64'));
+console.log(res.map(r=>r.err?r.k+' ERR '+r.err:r.k+(r.n!=null?' slots '+r.n+' filled '+r.filled:'')+'\n   '+r.labels).join('\n'));
+console.log(JSON.stringify(errs));await b.close();})();

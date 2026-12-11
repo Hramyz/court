@@ -25,14 +25,11 @@ function viewToday(){
   const now=new Date(), t0=today0();
   const todays=allHearings().filter(a=>dayDiff(a.x.at,t0)===0);
   const tasks=allTasks().filter(a=>urg(a.d.due)==="over"||dayDiff(a.d.due,t0)<=7);
-  const regs=Store.cases.filter(needsRegistering).sort((a,b)=>D(b.created)-D(a.created));
   const det=detainees().filter(x=>x.until); const stuck=stuckCases(); const plan=weekPlan();
   const off=isOff(now)? (offName(now)||DV_D[now.getDay()]):"";
   const L1=todays.length? h("div",{class:"docket"},todays.map(a=>docketRow(a.c,a.x))): h("div",{class:"empty"},t("މިއަދަށް ތާވަލުކުރެވިފައިވާ އަޑުއެހުމެއް ނެތް.","Nothing scheduled today."));
   const L2=tasks.length? h("div",{class:"list"},tasks.slice(0,14).map(({c,d})=>h("div",{class:"trow"},h("div",null,h("div",null,d.title),h("div",{class:"sm mut"},caseLink(c)," · ",(c.title||"").slice(0,60),d.cite?" · "+d.cite:"")),h("div",{class:"bar",style:"flex-wrap:nowrap"},h("span",{class:"od "+urg(d.due)},urg(d.due)==="over"?t(Math.max(1,dayDiff(new Date(),d.due))+" ދުވަސް ފަހަނައަޅާފައި",Math.max(1,dayDiff(new Date(),d.due))+" d overdue"):whenTxt(d.due)),h("button",{class:"btn sm dk",type:"button",onclick:()=>doTask(c,d)},t("ކުރުން","Do it"))))).concat(tasks.length>14?[h("a",{href:"#deadlines",class:"sm"},t("ހުރިހާ ("+tasks.length+") ›","All ("+tasks.length+") ›"))]:[]))
     : h("div",{class:"empty"},t("މި ހަފްތާއަށް ކުރަން ބާކީ މަސައްކަތެއް ނެތް.","Nothing due this week."));
-  const L3=regs.length? h("div",{class:"list"},regs.slice(0,10).map(c=>h("div",{class:"trow"},h("div",null,h("div",null,caseLink(c)," ",chip(c)),h("div",{class:"sm mut"},(c.title||c.partyB||"").slice(0,70)+" · "+fDT(c.created))),h("button",{class:"btn sm dk",type:"button",onclick:()=>registerCase(c)},t("ރަޖިސްޓަރީކުރުން","Register")))))
-    : h("div",{class:"empty"},t("ރަޖިސްޓަރީކުރަން ބާކީ މައްސަލައެއް ނެތް.","No new filings waiting."));
   R(V,noteBar(),
     h("div",{class:"today-head"},
       h("div",null,h("div",{class:"mut sm"},Store.settings.lang==="en"?now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):DV_D[now.getDay()]+"، "+fD(now)+(off?" · "+off:"")),h("h1",null,t("މިއަދު","Today"))),
@@ -46,8 +43,7 @@ function viewToday(){
     h("div",{class:"row"},
       h("div",{class:"col3",style:"display:flex;flex-direction:column;gap:16px"},
         panel("cal",t("1. މިއަދުގެ އަޑުއެހުންތައް","1. Hearings today")+(todays.length?" · "+todays.length:""),h("a",{href:"#cal",class:"sm"},t("ތާވަލު ›","Calendar ›")),L1),
-        panel("clock",t("2. ފަހަނައަޅާފައި / މި ހަފްތާގައި ހަމަވާ","2. Overdue and due this week")+(tasks.length?" · "+tasks.length:""),null,L2),
-        panel("inbox",t("3. ރަޖިސްޓަރީކުރަން ބާކީ","3. New filings to register")+(regs.length?" · "+regs.length:""),null,L3)),
+        panel("clock",t("2. ފަހަނައަޅާފައި / މި ހަފްތާގައި ހަމަވާ","2. Overdue and due this week")+(tasks.length?" · "+tasks.length:""),null,L2)),
       h("div",{class:"col2",style:"display:flex;flex-direction:column;gap:16px"},
         panel("users",t("ބަންދުގައި ތިބޭ މީހުން","Custody board")+(det.length?" · "+det.length:""),h("a",{href:"#remand",class:"sm"},t("ހުރިހާ ›","All ›")),
           det.length? h("div",{class:"list"},det.slice(0,8).map(x=>h("div",{class:"trow"+(hoursLeft(x.until)<48?" hot":"")},h("div",null,h("b",null,x.p.name||"")," ",caseLink(x.c),h("div",{class:"sm mut"},fDT(x.until))),countdown(x.until)))): h("div",{class:"mut sm"},t("ބަންދުގައި މީހަކު ނެތް.","No one in custody."))),
@@ -139,7 +135,7 @@ function nextStep(c){
   }
   if(c.type==="trial"){
     if(S==="filed"){
-      if(isIcmsLess(c)) return R0(t("ރަޖިސްޓަރީކުރުން: ICMS ނަންބަރާއި ފުރަތަމަ އަޑުއެހުން","Register: ICMS number and first hearing"),t("ފުރަތަމަ އަޑުއެހުން 5 މަސައްކަތު ދުވަހުގެ ތެރޭގައި","First hearing within 5 working days"),[nsBtn(t("ރަޖިސްޓަރީކުރުން","Register"),()=>registerCase(c),"dk")]);
+      /* cases reach the magistrate already registered: no registration step */
       if(!x.papersServed) return R0(t("ހުރިހާ ލިޔެކިޔުމުގެ ކޮޕީ ދައުވާ ލިބޭ ފަރާތަށް ފޮނުވުން","Send copies of all the papers to the accused"),t("ބަލައިގަތް ދުވަހުން ފެށިގެން 5 މަސައްކަތު ދުވަހުގެ ތެރޭގައި · ގަވާއިދު 108(ހ)","Within 5 working days of acceptance · Reg 108(ހ)"),
         [nsBtn(t("މިއަދު ފޮނުވީ","Sent today"),async()=>{ c.dates.papersServed=isoD(now); logEv(c,"ލިޔެކިޔުމުގެ ކޮޕީ ދައުވާ ލިބޭ ފަރާތަށް ފޮނުވީ"); await saveCase(c); },"dk"),n?openH(n):hearBtn("prelim",t("އިބްތިދާއީ އަޑުއެހުން ތާވަލުކުރުން","Schedule the preliminary hearing"))]);
       return R0(t("އިބްތިދާއީ އަޑުއެހުން: ދައުވާ ކިޔައިދީ ޖަވާބު ނެގުން","Preliminary hearing: read the charge and take the plea"),t("އިއުތިރާފުވެއްޖެނަމަ އަވަސްނިޔާ (ގާނޫނު 162)؛ އިންކާރުކޮށްފިނަމަ ހެކި ހާމަކުރުން","Admitted → expedited trial; denied → disclosure"),[nextOr("prelim",t("އިބްތިދާއީ އަޑުއެހުން ތާވަލުކުރުން","Schedule the preliminary hearing"))]);

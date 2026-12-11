@@ -6,7 +6,7 @@ const errs=[];p.on('pageerror',e=>errs.push('PE '+e.message));
 await p.goto('http://127.0.0.1:8765/');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForFunction(()=>Store.ready);
 await p.evaluate(async()=>{ await loadSamples(); Store.note=null; Store.settings.court="ބ. އޭދަފުށި މެޖިސްޓްރޭޓް ކޯޓު"; await saveSettings(); });
 const fail=[];
-const kinds=await p.evaluate(()=>Object.keys(HK).filter(k=>HK[k][1]!=="status"));
+const kinds=await p.evaluate(()=>Object.keys(HK));
 for(const kind of kinds){
   const r=await p.evaluate(async kind=>{
     const grp=HK[kind][2]; const want=/^fam/.test(kind)?"fam":grp==="civ"?"civ":grp==="ord"?"ord":"crim";

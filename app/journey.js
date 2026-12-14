@@ -94,11 +94,8 @@ viewCase=function(id){
         vsLine(c),
         h("div",{class:"mut sm"},[c.offence,c.laws].filter(Boolean).join(" · ").slice(0,200)),
         h("div",{class:"sm"},h("span",{class:"lb"},t("ފަނޑިޔާރު","PRIMARY JUDGE")+" "),c.judge||Store.settings.judge||"—")),
-      h("div",{class:"bar"},inb?h("a",{class:"btn ai",href:"#inbox"},I("spark"),inb+" "+t("ކަށަވަރުކުރަން ބާކީ","in inbox")):null,
-        h("button",{class:"btn",type:"button",onclick:()=>{ UI.intakeCase=c.id; location.hash="#intake"; }},I("upload"),t("ލިޔުމެއް އިތުރުކުރުން","Add a paper")),
-        h("button",{class:"btn",type:"button",onclick:()=>addHearing(c)},I("cal"),t("އަޑުއެހުމެއް ތާވަލުކުރުން","Hearing")),
-        h("button",{class:"btn",type:"button",onclick:()=>{ if(c.group==="crim"||ord) go("forms"); else orderForm(c,null); }},I("pen"),c.group==="crim"||ord?t("ފޯމު / އަމުރު","Forms and orders"):t("ކޯޓު އަމުރެއް ނެރުން","Court order")),
-        h("button",{class:"btn ai",type:"button",onclick:()=>go(c.type==="enforce"?"dv":"ready")},I("scale"),ord?t("އަމުރު","Order"):t("ހުކުމް","Judgment")))),
+      inb?h("a",{class:"btn sm ai",href:"#inbox"},I("spark"),inb+" "+t("ކަށަވަރުކުރަން ބާކީ","in inbox")):null),
+    jTools(c,go,ord),
     stages);
   const body=h("div",{class:"jmain"});
   const crumbs=UI.caseTab==="over"?null:h("div",{class:"card bar jback"},
@@ -109,6 +106,19 @@ viewCase=function(id){
 };
 
 /* the side: who, what is charged or claimed, the evidence, what is due, and every section of the case */
+/* one toolbar under the case details: everyday actions together, the judgment apart at the far end; the step that fits now is the filled button */
+function jTools(c,go,ord){
+  const atJudg=c.stage==="judg"||(!!(c.dates||{}).closedAt&&!(c.dates||{}).judgedAt);
+  const todayH=(c.hearings||[]).find(x=>x.status==="sched"&&D(x.at)&&isoD(D(x.at))===isoD(new Date()));
+  const b=(cls,icon,label,fn)=>h("button",{class:("btn "+cls).trim(),type:"button",onclick:fn},I(icon),label);
+  return h("div",{class:"jtools"},
+    h("div",{class:"bar"},
+      todayH?b("dk","clock",t("މިއަދުގެ އަޑުއެހުން ފެށުން","Start today's hearing"),()=>runHearing(c.id,todayH.id))
+        :b(atJudg?"":"dk","cal",t("އަޑުއެހުމެއް ތާވަލުކުރުން","Schedule a hearing"),()=>addHearing(c)),
+      b("","pen",c.group==="crim"||ord?t("ފޯމު / އަމުރު","Forms and orders"):t("ކޯޓު އަމުރެއް ނެރުން","Court order"),()=>{ if(c.group==="crim"||ord) go("forms"); else orderForm(c,null); }),
+      b("","upload",t("ލިޔުމެއް އިތުރުކުރުން","Add a paper"),()=>{ UI.intakeCase=c.id; location.hash="#intake"; })),
+    b(atJudg&&!todayH?"dk":"ai","scale",ord?t("އަމުރު ލިޔުން","Write the order"):t("ހުކުމް ލިޔުން","Write the judgment"),()=>go(c.type==="enforce"?"dv":"ready")));
+}
 function jSide(c,M,counts,tkOver,go){
   const crim=c.group==="crim"||c.group==="ord";
   const PLEA={admit:t("އިއުތިރާފުވި","Admitted"),deny:t("އިންކާރުކުރި","Denied"),silent:t("ޖަވާބުނުދިން","No answer")};
@@ -167,7 +177,7 @@ function jJourney(c,body){
     h("section",{class:"card jst-head"},h("div",{class:"bar",style:"justify-content:space-between"},
       h("div",null,h("div",{class:"bar",style:"gap:8px"},h("h2",{style:"margin:0"},stageLabel(c.group,stage)),state),
         h("div",{class:"sm mut"},[p.n?t("ޗެކްލިސްޓު ","Checklist ")+p.done+"/"+p.n:"",it.hearings.length?it.hearings.length+" "+t("އަޑުއެހުން","hearing"+(it.hearings.length>1?"s":"")):""].filter(Boolean).join(" · "))),
-      h("div",{class:"bar"},cur?h("button",{class:"btn",type:"button",onclick:()=>addHearing(c)},I("plus"),t("އަޑުއެހުމެއް ތާވަލުކުރުން","Schedule a hearing")):null,move))),
+      h("div",{class:"bar"},move))),
     ...top.filter(Boolean),
     ready,
     panel("cal",t("މި މަރުހަލާގެ އަޑުއެހުންތައް","Hearings in this stage"),null,

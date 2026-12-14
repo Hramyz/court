@@ -250,7 +250,7 @@ function viewCases(){
   const clear=h("button",{class:"btn ghost sm",type:"button",onclick:()=>{Object.assign(UI,{caseP:"open",caseQ:"",caseG:"all",caseOver:false,caseCust:false,caseToday:false});viewCases();}},t("ފިލްޓަރު ފޮހެލާ","Clear filters"));
   const flat=h("button",{class:"btn sm",type:"button","aria-pressed":String(!UI.caseFlat),title:t("ދެން ކުރަންވީ ކަމަށް ބަލައި ބައިބައިކުރުން","Group by what each case needs next"),onclick:()=>{UI.caseFlat=!UI.caseFlat;viewCases();}},I("list"),UI.caseFlat?t("ލިސްޓު","List"):t("ބައިބައިކޮށް","Grouped"));
   const open=Store.cases.filter(c=>c.status!=="closed");
-  R(V,page(t("މައްސަލަތައް","Cases"),open.length+" "+t("ބަލަމުންދާ","open")+" · "+PHASES.map(p=>cntP(p[0])+" "+t(p[1],p[2])).join(" · "),h("a",{class:"btn ai",href:"#intake"},I("upload"),t("ލިޔުމަކުން","From a file")),h("a",{class:"btn dk",href:"#new"},I("plus"),t("މައްސަލަ ރަޖިސްޓަރީކުރުން","New case"))),
+  R(V,page(t("މައްސަލަތައް","Cases"),open.length+" "+t("ބަލަމުންދާ","open")+" · "+PHASES.map(p=>cntP(p[0])+" "+t(p[1],p[2])).join(" · "),h("a",{class:"btn ai",href:"#intake"},I("upload"),t("ލިޔުމަކުން","From a file"))),
     noteBar(), h("div",{class:"card",style:"display:flex;flex-direction:column;gap:10px"},seg,h("div",{class:"bar"},q,gs,cu,ov,today,flat,clear,tally)),
     h("section",{class:"panel"},h("div",{class:"scroll"},h("table",{class:"grid case-register",style:"min-width:1100px"},h("thead",null,h("tr",null,columns.map(x=>h("th",{scope:"col"},x)))),tbody))));
   draw();
@@ -523,6 +523,7 @@ async function runHearing(caseId,hid){
     h("div",{class:"bar"},h("button",{class:"btn dk big",type:"button",onclick:async()=>{ await save("held"); closeModal(); toast(t("ރައްކާކުރެވިއްޖެ.","Saved.")); if(nextStage&&stageIdx(c,nextStage)>stageIdx(c,c.stage)) await moveStage(c,nextStage); if(after&&!$("modal").classList.contains("on")) after(); }},t("އަޑުއެހުން ބޭއްވި · ރައްކާކުރުން","Held · save")),
       h("button",{class:"btn",type:"button",onclick:async()=>{ await save(); toast(t("ރައްކާކުރެވިއްޖެ.","Saved.")); }},t("ރައްކާކުރުން","Save")),
       h("button",{class:"btn",type:"button",onclick:async()=>{ await save("adj"); closeModal(); addHearing(c,{kind:x.kind}); }},t("ފަސްކޮށް އާ ތާރީހެއް ކަނޑައެޅުން","Adjourn to a new date")),
+      h("span",{class:"hsplit"}),
       typeof inkPad==="function"&&!x.minutes?null:h("button",{class:"btn",type:"button",onclick:async()=>{ await save(); await newDocFromText(c,"މަހުޒަރު، "+fD(x.at),"minutes",x.minutes,false); toast(t("މަހުޒަރު ލިޔެކިޔުމަށް ލެވިއްޖެ.","Minutes saved as a document.")); }},t("މަހުޒަރު ލިޔުމެއްގެ ގޮތުގައި ރައްކާކުރުން","Save minutes as a document")),
       h("button",{class:"btn ghost red",type:"button",onclick:async()=>{ if(!confirm(t("މި އަޑުއެހުން ފުހެލަންތޯ؟","Delete this hearing?"))) return; c.hearings=c.hearings.filter(y=>y.id!==x.id); closeModal(); await saveCase(c); }},t("ފުހެލުން","Delete")),
       autoNote)));

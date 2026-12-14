@@ -38,7 +38,7 @@ function viewToday(){
         ["#deadlines",tasks.filter(({d})=>urg(d.due)==="over").length,t("ފަހަނައަޅާފައި","overdue"),"red"],
         ["#inbox",Store.inbox.length,t("އޭއައި އިންބޮކްސް","in the AI inbox"),"ai"]
       ].map(([href,count,label,tone])=>h("a",{href,class:count&&tone?tone:""},h("b",null,String(count)),h("span",null,label)))),
-      h("div",{class:"bar th-acts"},h("button",{class:"btn sm red",type:"button",onclick:urgentRequest},I("alert"),t("ކުއްލި އެދުމެއް","Urgent request")),h("a",{class:"btn sm ai",href:"#intake"},I("upload"),t("ޕީޖީގެ ޕީޑީއެފް / ލިޔުމަކުން","From the PG's PDF")),h("a",{class:"btn sm dk",href:"#new"},I("plus"),t("މައްސަލަ","New case")),
+      h("div",{class:"bar th-acts"},h("button",{class:"btn sm red",type:"button",onclick:urgentRequest},I("alert"),t("ކުއްލި އެދުމެއް","Urgent request")),h("a",{class:"btn sm ai",href:"#intake"},I("upload"),t("ޕީޖީގެ ޕީޑީއެފް / ލިޔުމަކުން","From the PG's PDF")),
         h("details",{class:"th-more"},h("summary",{class:"btn sm"},t("އިތުރު","More")),h("div",{class:"th-menu"},
           h("button",{class:"btn sm",type:"button",onclick:()=>causeList()},I("list"),t("ކޯޓުގެ ތާވަލު ޗާޕުކުރުން","Print the cause list")),h("button",{class:"btn sm",type:"button",onclick:moveDay},I("cal"),t("ދުވަހެއްގެ އަޑުއެހުންތައް ބަދަލުކުރުން","Move a day")),h("button",{class:"btn sm",type:"button",onclick:endOfDay},I("check"),t("މިއަދުގެ ހުލާސާ","End of day")),h("span",{class:"sm mut"},t("ހޯދަން: Ctrl+K","Search: Ctrl+K")))))),
     h("div",{class:"row"},

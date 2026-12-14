@@ -281,3 +281,12 @@ details.jev summary{cursor:pointer;font-weight:700}
 .case-register tr.grp-over th{color:var(--red);background:#fbf1f2}.case-register tr.grp-closed th{color:var(--mut)}
 @media(max-width:760px){.case-register tr.grp{display:block}.case-register tr.grp th{display:block}}
 .jcust{margin-top:8px}.jcust table{width:100%}
+/* button arrangement: one filled button per area; row buttons quiet; messages at the top, clear of the action bars */
+.toast{top:74px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);text-align:center}
+.chead .jtools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line2)}
+.chead .jtools>.bar{gap:8px}
+.list .btn.dk.sm,.hrow .btn.dk,.docket .btn.dk,.jtoday .btn.dk,.trow .btn.dk.sm{background:#fff;color:var(--blue);border-color:#b9d3c9;box-shadow:none}
+.list .btn.dk.sm:hover,.hrow .btn.dk:hover,.docket .btn.dk:hover,.jtoday .btn.dk:hover,.trow .btn.dk.sm:hover{background:var(--bls);color:var(--blue2)}
+.hfoot .hsplit{flex:1 1 0}
+.hfoot>.bar:last-child{gap:8px}
+@media(max-width:700px){.chead .jtools{flex-direction:column;align-items:stretch}.chead .jtools .btn{flex:1 1 auto}}

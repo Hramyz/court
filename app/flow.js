@@ -280,27 +280,53 @@ async function extendRemand(c){
 
 /* ======================= jurisdiction: Courts Act, Schedule 5 ======================= */
 const SCH5=[[/ޤަޞްދުގައި މީހ|ގަސްދުގައި މީހ|މީހުން މެރުމ|މީހަކު މެރުމ|މަރާލުމ/,"2(ހ)","ގަސްދުގައި މީހުން މެރުމުގެ ކުށް","Intentional murder"],[/މަސްތުވާ|17\/2011/,"2(ށ)","މަސްތުވާތަކެއްޗާ ބެހޭ ގާނޫނުގެ މައްސަލަ","Drugs Act case"],[/ވަގު ނޫޓ|ވަގު ކޮއިން/,"2(ރ)","ވަގު ނޫޓާއި ކޮއިން","Counterfeit currency"],[/ޓެރަރިޒަމ|ޓެރަރިސްޓ/,"2(ބ)","ޓެރަރިޒަމް","Terrorism"],[/ގަދަކަމުން ޒިނޭ|ރޭޕ/,"2(ކ)","ގަދަކަމުން ޒިނޭކުރުން","Rape"],[/ފިތުނަ|ދައުލަތާ އިދިކޮޅ/,"2(ޅ)","ދައުލަތާ އިދިކޮޅު ހަރަކާތާއި ފިތުނަ","Crimes against the State"]];
-function jurisdictionFlags(c){
+/* Bill 44/2026 to amend the Courts Act, as passed by the Majlis Judiciary Committee on 13 Dec 2026 (report M20/R/JD/2026/4,
+   schedule 1, item 85): a new Schedule 5. Until the court sets the date it came into force, the current Schedule 5 is applied
+   and the box only says what the bill would change. */
+const SCH5_26=[[/ޤަޞްދުގައި މީހ|ގަސްދުގައި މީހ|މީހުން މެރުމ|މީހަކު މެރުމ|މަރާލުމ/,"2(ހ)","ގަސްދުގައި މީހުން މެރުމުގެ ކުށް","Intentional murder"],[/ޓްރެފިކ|ޓްރެފިކިންގ|traffick/i,"2(ށ)","މަސްތުވާތަކެތި ޓްރެފިކްކުރުން","Drug trafficking"],[/ވަގު ނޫޓ|ވަގު ކޮއިން/,"2(ރ)","ވަގު ނޫޓާއި ކޮއިން","Counterfeit currency"],[/ޓެރަރިޒަމ|ޓެރަރިސްޓ/,"2(ބ)","ޓެރަރިޒަމް","Terrorism"],[/ގަދަކަމުން ޒިނޭ|ރޭޕ/,"2(ޅ)","ގަދަކަމުން ޒިނޭކުރުން","Rape"]];
+const ja26From=()=>(Store.settings||{}).ja26||"";
+const ja26On=c=>{ const f=ja26From(); if(!f) return false; const d=D(c&&(typeof filedOn==="function"?filedOn(c):c.created))||new Date(); return isoD(d)>=f; };
+function jurisdictionFlags(c,rules){
+  const neu=rules===undefined? ja26On(c): rules==="2026";
   const hay=DVN([c.offence,c.laws,c.title].concat((c.charges||[]).map(x=>x.text+" "+x.law)).join(" ")), out=[];
-  if(c.group==="crim"||c.type==="remand"||c.type==="order") SCH5.forEach(([re,n,dv,en])=>{ if(re.test(hay)||re.test(DVN(re.source))&&false) out.push({n,txt:t(dv,en)}); });
+  if(c.group==="crim"||c.type==="remand"||c.type==="order") (neu?SCH5_26:SCH5).forEach(([re,n,dv,en])=>{ if(re.test(hay)||re.test(DVN(re.source))&&false) out.push({n,txt:t(dv,en)}); });
   const v=+String(c.value||"").replace(/[^\d.]/g,"");
-  if(c.group==="crim"&&/ވައްކަނ|ޓެކުނ|ހިޔާނާތ|މަކަރާއި|ހީލަތ|ފޭރުނ/.test(hay)&&v>=100000) out.push({n:"2(ނ)",txt:t("ވައްކަން، ޓެކުން، ހިޔާނާތް، މަކަރާއި ހީލަތް ނުވަތަ ފޭރުމުގައި 100,000 ރުފިޔާ ނުވަތަ އެއަށްވުރެ ގިނަ","Theft, embezzlement, fraud or robbery of MVR 100,000 or more")});
+  if(c.group==="crim"&&/ވައްކަނ|ޓެކުނ|ހިޔާނާތ|މަކަރާއި|ހީލަތ|ފޭރުނ/.test(hay)&&v>=(neu?1000000:100000)) out.push({n:"2(ނ)",txt:neu?t("ވައްކަން، ޓެކުން، ހިޔާނާތް، މަކަރާއި ހީލަތް ނުވަތަ ފޭރުމުގައި 1,000,000 ރުފިޔާ ނުވަތަ އެއަށްވުރެ ގިނަ","Theft, embezzlement, fraud or robbery of MVR 1 million or more"):t("ވައްކަން، ޓެކުން، ހިޔާނާތް، މަކަރާއި ހީލަތް ނުވަތަ ފޭރުމުގައި 100,000 ރުފިޔާ ނުވަތަ އެއަށްވުރެ ގިނަ","Theft, embezzlement, fraud or robbery of MVR 100,000 or more")});
   if(c.type==="trial"){ const atOff=!!D(c.dates&&c.dates.offenceAt), ref=D(c.dates&&c.dates.offenceAt)||D(c.dates&&c.dates.arrestedAt)||D(typeof filedOn==="function"?filedOn(c):c.created)||new Date();
     (c.parties||[]).filter(p=>p.role==="b"&&D(p.dob)).forEach(p=>{ const adult=new Date(D(p.dob)); adult.setFullYear(adult.getFullYear()+18);
       if(ref<adult) out.push({n:"18/2019 · 21",law:1,txt:t((p.name||"ތުހުމަތުކުރެވޭ ފަރާތް")+" ކުޑަކުއްޖެއް (18 އަހަރު ނުފުރޭ"+(atOff?" ކުށް ކުރި ތާރީޚުގައި":"")+"). ކުޑަކުދިން ކުރާ ކުށުގެ މައްސަލަ ފުރަތަމަ މަރުޙަލާގައި ބަލާނީ ޖުވެނައިލް ކޯޓުން."+(atOff?"":" ކުށް ކުރި ތާރީޚު ލިޔުއްވާ."),(p.name||"The accused")+" is a child (under 18"+(atOff?" on the date of the offence":"")+"). Offences by children are heard at first instance by the Juvenile Court."+(atOff?"":" Enter the date of the offence to be sure."))}); }); }
-  if(v>=5000000) out.push({n:"2(އ)",txt:t("5,000,000 ރުފިޔާ ނުވަތަ އެއަށްވުރެ ގިނަ","MVR 5 million or more")});
+  if(neu? v>=10000000: v>=5000000) out.push(neu?{n:"2(ކ)",txt:t("10,000,000 ރުފިޔާ ނުވަތަ އެއަށްވުރެ ގިނަ","MVR 10 million or more")}:{n:"2(އ)",txt:t("5,000,000 ރުފިޔާ ނުވަތަ އެއަށްވުރެ ގިނަ","MVR 5 million or more")});
   return out;
 }
+function ja26Diff(c){
+  if(ja26On(c)) return null;
+  const a=jurisdictionFlags(c,"2010").filter(f=>!f.law), b=jurisdictionFlags(c,"2026").filter(f=>!f.law);
+  const k=f=>/ވައްކަނ|Theft/.test(f.txt)?"theft":/މަސްތުވާ|Drug/.test(f.txt)?"drug":/ރުފިޔާ ނުވަތަ|MVR/.test(f.txt)?"value":f.txt;
+  const gone=a.filter(f=>!b.some(g=>k(g)===k(f))), added=b.filter(g=>!a.some(f=>k(f)===k(g)));
+  const drugs=gone.some(f=>k(f)==="drug");
+  return gone.length||added.length? {gone,added,drugs}: null;
+}
+function ja26Note(c){
+  const d=ja26Diff(c); if(!d) return null;
+  const when=h("input",{class:"inp",type:"date",style:"max-width:170px",value:ja26From(),onchange:async e=>{ Store.settings.ja26=e.target.value||""; await saveSettings(); }});
+  return h("div",{class:"sm",style:"margin-top:8px;padding-top:8px;border-top:1px dashed var(--line2)"},
+    h("div",null,h("b",null,t("ބިލު 44/2026 (ކޯޓުތަކުގެ ޤާނޫނަށް އިޞްލާޙު): ","Bill 44/2026 (Courts Act amendment): ")),
+      t("ޖުޑީޝިއަރީ ކޮމިޓީން 13 ޑިސެމްބަރު 2026 ގައި ފާސްކުރި ގޮތަށް، ޖަދުވަލު 5 ބަދަލުވާނީ މިގޮތަށް. މިހާރު ޢަމަލުކުރެވެނީ ކުރީގެ ޖަދުވަލަށް.","As passed by the Judiciary Committee on 13 Dec 2026, the new Schedule 5 would change this. The current schedule still applies.")),
+    d.gone.map(f=>h("div",null,"✓ ",t("މި ކޯޓުން ބެލޭނެ: ","Would be heard here: ")+f.txt+(d.drugs&&f.n==="2(ށ)"?t(" (ބިލުގައި ވަކިކުރަނީ ޓްރެފިކްކުރުމުގެ މައްސަލަ އެކަނި)"," (the bill excludes only drug trafficking)"):""))),
+    d.added.map(f=>h("div",null,"✕ ",t("މި ކޯޓުން ނުބެލޭނެ: ","Would not be heard here: ")+f.txt+" ("+t("ބިލުގެ ޖަދުވަލު 5، ","bill's Sch. 5, ")+f.n+")")),
+    h("div",{class:"bar",style:"margin-top:6px"},h("span",{class:"mut"},t("ބިލު ޤާނޫނަކަށްވެ ޢަމަލުކުރަން ފެށި ތާރީޚު:","Date the amendment came into force:")),when));
+}
 function jurisdictionBox(c){
-  const F=jurisdictionFlags(c), island=(c.group==="civ"||c.group==="fam")&&(c.type==="inherit"||/ބިނ|ގޯތި|ޢިމާރާތ|އިމާރާތ|ތަރިކަ/.test(DVN(c.title+" "+c.offence)));
+  const neu=ja26On(c), F=jurisdictionFlags(c), diff=ja26Note(c), island=(c.group==="civ"||c.group==="fam")&&(c.type==="inherit"||/ބިނ|ގޯތި|ޢިމާރާތ|އިމާރާތ|ތަރިކަ/.test(DVN(c.title+" "+c.offence)));
   const needV=(c.group==="crim"&&/ވައްކަނ|ޓެކުނ|ހިޔާނާތ|މަކަރާއި|ހީލަތ|ފޭރުނ/.test(DVN(c.offence+" "+(c.charges||[]).map(x=>x.text).join(" "))))||c.group==="civ";
-  if(!F.length&&!island&&!needV) return null;
+  if(!F.length&&!island&&!needV&&!diff) return null;
   const v=inp(c.value||"",async val=>{ c.value=val; await saveCase(c); },{dir:"ltr",placeholder:"MVR",style:"max-width:180px"});
-  return h("section",{class:"card"+(F.length?" warnc":"")},h("h3",{style:"margin-bottom:6px"},t("ކޯޓުގެ އިޚްތިސާސް (ކޯޓުތަކުގެ ގާނޫނު، ޖަދުވަލު 5)","Jurisdiction (Courts Act, Schedule 5)")),
+  return h("section",{class:"card"+(F.length?" warnc":"")},h("h3",{style:"margin-bottom:6px"},neu?t("ކޯޓުގެ އިޚްތިސާސް (ކޯޓުތަކުގެ ގާނޫނު، 2026 ގައި އިސްލާހުކުރި ޖަދުވަލު 5)","Jurisdiction (Courts Act, Schedule 5 as amended in 2026)"):t("ކޯޓުގެ އިޚްތިސާސް (ކޯޓުތަކުގެ ގާނޫނު، ޖަދުވަލު 5)","Jurisdiction (Courts Act, Schedule 5)")),
     F.map(f=>h("div",{class:"note"},t("މެޖިސްޓްރޭޓް ކޯޓަކުން ނުބެލޭނެ: ","Not for a magistrate court: ")+f.txt+" ("+(f.law?t("ޤާނޫނު ","Act ")+f.n:t("ޖަދުވަލު 5، ","Sch. 5, ")+f.n)+")")),
-    island? h("div",{class:"sm"},t("މި ރަށުގެ ބިމާއި ޢިމާރާތާއި، ރަށްވެއްސެއްގެ ތަރިކައިގެ މައްސަލަ ބަލާނީ މި ކޯޓުން (ޖަދުވަލު 5، 3).","Land on the island and an islander's estate are heard here (Sch. 5, item 3).")):null,
+    island? h("div",{class:"sm"},neu?t("މި ޖުޑީޝަލް ދާއިރާގެ ރަށެއްގެ ބިމާއި ޢިމާރާތާއި ނުއުފުލޭ މުދަލުގެ މައްސަލަ ބަލާނީ މި ކޯޓުން، މަދަނީ އިޖުރާއަތުގެ ޤާނޫނުގައި އެހެން ގޮތަކަށް ނެތްނަމަ (ޖަދުވަލު 5، 3).","Land, buildings and other immovable property on an island of this judicial area are heard here, unless the Civil Procedure Act says otherwise (Sch. 5, item 3)."):t("މި ރަށުގެ ބިމާއި ޢިމާރާތާއި، ރަށްވެއްސެއްގެ ތަރިކައިގެ މައްސަލަ ބަލާނީ މި ކޯޓުން (ޖަދުވަލު 5، 3).","Land on the island and an islander's estate are heard here (Sch. 5, item 3).")):null,
     needV? h("div",{class:"bar",style:"margin-top:6px"},h("span",{class:"sm mut"},t("މައްސަލައިގެ އަގު / ފައިސާގެ އަދަދު:","Value involved:")),v):null,
-    F.length&&c.status!=="closed"? h("div",{class:"bar",style:"margin-top:8px"},nsBtn(t("ޕީޖީއަށް / އެދުނު ފަރާތަށް އަނބުރާ ފޮނުވުން","Return to the PG / applicant"),async()=>{ c.closedReason=t("އިޚްތިސާސް ނެތުމުން އަނބުރާ ފޮނުވި","Returned: no jurisdiction")+" ("+F.map(f=>f.n).join("، ")+")"; await closeCase(c,c.closedReason); if(c.type==="trial") openForm(c,"j31"); },"red")):null);
+    F.length&&c.status!=="closed"? h("div",{class:"bar",style:"margin-top:8px"},nsBtn(t("ޕީޖީއަށް / އެދުނު ފަރާތަށް އަނބުރާ ފޮނުވުން","Return to the PG / applicant"),async()=>{ c.closedReason=t("އިޚްތިސާސް ނެތުމުން އަނބުރާ ފޮނުވި","Returned: no jurisdiction")+" ("+F.map(f=>f.n).join("، ")+")"; await closeCase(c,c.closedReason); if(c.type==="trial") openForm(c,"j31"); },"red")):null,
+    diff);
 }
 
 /* ======================= people: one file for each person ======================= */
@@ -473,7 +499,7 @@ function viewReg(){
       h("td",null,(e.files||[]).map(f=>h("button",{class:"btn sm",type:"button",onclick:()=>downloadOriginal(f,f.versions[f.versions.length-1])},I("down"),f.name))),h("td",null,h("button",{class:"btn sm",type:"button",onclick:()=>regEdit(e)},I("pen"))))),700))
       : h("div",{class:"empty"},t("ރަޖިސްޓަރީ ކުރެވިފައިވާ ލިޔުމެއް ނެތް.","Nothing registered yet."))); };
   q.oninput=()=>{ UI.regQ=q.value; draw(); };
-  R(V,page(t("ރަޖިސްޓަރީކުރާ ލިޔުންތައް","Registrations"),t("އެއްބަސްވުމާއި، ޕަވަރ އޮފް އެޓަރނީއާއި، ރަހުނާއި، ވަސިއްޔަތު (ކޯޓުތަކުގެ ގާނޫނު، ޖަދުވަލު 5، 1(ވ))","Agreements, powers of attorney, mortgages and wills (Courts Act Sch. 5, 1(ވ))"),h("button",{class:"btn dk",type:"button",onclick:()=>regEdit(null)},I("plus"),t("ރަޖިސްޓަރީކުރުން","Register"))),h("div",{class:"card bar"},q),box); draw();
+  R(V,page(t("ރަޖިސްޓަރީކުރާ ލިޔުންތައް","Registrations"),(r=>t("އެއްބަސްވުމާއި، ޕަވަރ އޮފް އެޓަރނީއާއި، ރަހުނާއި، ވަސިއްޔަތު (ކޯޓުތަކުގެ ގާނޫނު، ޖަދުވަލު 5، "+r+")","Agreements, powers of attorney, mortgages and wills (Courts Act Sch. 5, "+r+")"))(ja26On(null)?"1(އ)":"1(ވ)"),h("button",{class:"btn dk",type:"button",onclick:()=>regEdit(null)},I("plus"),t("ރަޖިސްޓަރީކުރުން","Register"))),h("div",{class:"card bar"},q),box); draw();
 }
 function regEdit(e0){
   const e=e0? clone(e0): {id:uid(),no:regNextNo(),kind:"agr",parties:"",at:isoD(new Date()),note:"",files:[]};

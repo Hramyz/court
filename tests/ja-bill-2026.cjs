@@ -16,6 +16,11 @@ const r=await p.evaluate(async()=>{
   c.value="1200000"; out.theftBig26=jurisdictionFlags(c,"2026").map(x=>x.n).join();
   c.offence="ހަމަލާދިނުން"; c.value="7000000"; out.valNow=ns(); out.val26=jurisdictionFlags(c,"2026").map(x=>x.n).join();
   c.offence="ފިތުނަ ދައުލަތާ އިދިކޮޅު"; c.value=""; out.fitnaNow=ns(); out.fitna26=jurisdictionFlags(c,"2026").length;
+  Store.settings.ja26floor=true;
+  c.offence="މަސްތުވާތަކެތި ޓްރެފިކްކުރުމުގެ ކުށް 17/2011"; out.trafFloor=jurisdictionFlags(c,"2026").length;
+  c.offence="މަސްތުވާތަކެތި ރާއްޖެއަށް އެތެރެކުރުން، 17/2011 ގެ 112 ވަނަ މާއްދާ"; out.deathFloor=jurisdictionFlags(c,"2026").map(x=>x.n).join();
+  c.offence="ފަތްގަނޑު 112 ވަނަ މާއްދާ"; out.no112=jurisdictionFlags(c,"2026").length;
+  Store.settings.ja26floor=false;
   c.offence="މަސްތުވާތަކެތި ބޭނުންކުރުމުގެ ކުށް 17/2011"; await saveCase(c);
   location.hash="#c-"+c.id; route(); await new Promise(r=>setTimeout(r,500));
   const tx=document.body.innerText; out.noteShown=/Bill 44\/2026/.test(tx)&&/Would be heard here/.test(tx);
@@ -26,5 +31,5 @@ const r=await p.evaluate(async()=>{
   return out;
 });
 console.log(JSON.stringify(r));
-const ok=r.drugNow==="2(ށ)"&&r.drug26===0&&r.traffick26==="2(ށ)"&&r.theftNow==="2(ނ)"&&r.theft26===""&&r.theftBig26==="2(ނ)"&&r.valNow==="2(އ)"&&r.val26===""&&r.fitnaNow==="2(ޅ)"&&r.fitna26===0&&r.noteShown&&r.inForce==="nobox"&&r.regRef;
+const ok=r.drugNow==="2(ށ)"&&r.drug26===0&&r.traffick26==="2(ށ)"&&r.theftNow==="2(ނ)"&&r.theft26===""&&r.theftBig26==="2(ނ)"&&r.valNow==="2(އ)"&&r.val26===""&&r.fitnaNow==="2(ޅ)"&&r.fitna26===0&&r.noteShown&&r.inForce==="nobox"&&r.regRef&&r.trafFloor===0&&r.deathFloor==="2(ށ)"&&r.no112===0;
 console.log("errors:",JSON.stringify(errs)); await b.close(); process.exit(!ok||errs.length?1:0);})();

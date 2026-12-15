@@ -284,12 +284,16 @@ const SCH5=[[/ޤަޞްދުގައި މީހ|ގަސްދުގައި މީހ|މީހުނ
    schedule 1, item 85): a new Schedule 5. Until the court sets the date it came into force, the current Schedule 5 is applied
    and the box only says what the bill would change. */
 const SCH5_26=[[/ޤަޞްދުގައި މީހ|ގަސްދުގައި މީހ|މީހުން މެރުމ|މީހަކު މެރުމ|މަރާލުމ/,"2(ހ)","ގަސްދުގައި މީހުން މެރުމުގެ ކުށް","Intentional murder"],[/ޓްރެފިކ|ޓްރެފިކިންގ|traffick/i,"2(ށ)","މަސްތުވާތަކެތި ޓްރެފިކްކުރުން","Drug trafficking"],[/ވަގު ނޫޓ|ވަގު ކޮއިން/,"2(ރ)","ވަގު ނޫޓާއި ކޮއިން","Counterfeit currency"],[/ޓެރަރިޒަމ|ޓެރަރިސްޓ/,"2(ބ)","ޓެރަރިޒަމް","Terrorism"],[/ގަދަކަމުން ޒިނޭ|ރޭޕ/,"2(ޅ)","ގަދަކަމުން ޒިނޭކުރުން","Rape"]];
+/* Members' amendment tabled for the 30th sitting, 15 Dec 2026: 2(ށ) excludes only drug-trafficking cases that carry the death
+   penalty. Death is set in the Drugs Act only by s.112(ބ) (bringing in Schedule 1 drugs above the s.112(ޅ) weights). */
+const SCH5_26F=[/(މަސްތުވާ|17\/2011)[\s\S]*(މަރުގެ އަދަބ|\b112\b)|(މަރުގެ އަދަބ|\b112\b)[\s\S]*(މަސްތުވާ|17\/2011)/,"2(ށ)","މަރުގެ އަދަބު ކަނޑައަޅާ މަސްތުވާތަކެތީގެ ކުށް (17/2011، 112(ބ))","Drug offence carrying the death penalty (Act 17/2011 s.112(ބ))"];
+const ja26Rules=()=>(Store.settings||{}).ja26floor? SCH5_26.map(r=>r[1]==="2(ށ)"?SCH5_26F:r): SCH5_26;
 const ja26From=()=>(Store.settings||{}).ja26||"";
 const ja26On=c=>{ const f=ja26From(); if(!f) return false; const d=D(c&&(typeof filedOn==="function"?filedOn(c):c.created))||new Date(); return isoD(d)>=f; };
 function jurisdictionFlags(c,rules){
   const neu=rules===undefined? ja26On(c): rules==="2026";
   const hay=DVN([c.offence,c.laws,c.title].concat((c.charges||[]).map(x=>x.text+" "+x.law)).join(" ")), out=[];
-  if(c.group==="crim"||c.type==="remand"||c.type==="order") (neu?SCH5_26:SCH5).forEach(([re,n,dv,en])=>{ if(re.test(hay)||re.test(DVN(re.source))&&false) out.push({n,txt:t(dv,en)}); });
+  if(c.group==="crim"||c.type==="remand"||c.type==="order") (neu?ja26Rules():SCH5).forEach(([re,n,dv,en])=>{ if(re.test(hay)||re.test(DVN(re.source))&&false) out.push({n,txt:t(dv,en)}); });
   const v=+String(c.value||"").replace(/[^\d.]/g,"");
   if(c.group==="crim"&&/ވައްކަނ|ޓެކުނ|ހިޔާނާތ|މަކަރާއި|ހީލަތ|ފޭރުނ/.test(hay)&&v>=(neu?1000000:100000)) out.push({n:"2(ނ)",txt:neu?t("ވައްކަން، ޓެކުން، ހިޔާނާތް، މަކަރާއި ހީލަތް ނުވަތަ ފޭރުމުގައި 1,000,000 ރުފިޔާ ނުވަތަ އެއަށްވުރެ ގިނަ","Theft, embezzlement, fraud or robbery of MVR 1 million or more"):t("ވައްކަން، ޓެކުން، ހިޔާނާތް، މަކަރާއި ހީލަތް ނުވަތަ ފޭރުމުގައި 100,000 ރުފިޔާ ނުވަތަ އެއަށްވުރެ ގިނަ","Theft, embezzlement, fraud or robbery of MVR 100,000 or more")});
   if(c.type==="trial"){ const atOff=!!D(c.dates&&c.dates.offenceAt), ref=D(c.dates&&c.dates.offenceAt)||D(c.dates&&c.dates.arrestedAt)||D(typeof filedOn==="function"?filedOn(c):c.created)||new Date();
@@ -306,6 +310,10 @@ function ja26Diff(c){
   const drugs=gone.some(f=>k(f)==="drug");
   return gone.length||added.length? {gone,added,drugs}: null;
 }
+function ja26FloorBox(){
+  const cb=h("input",{type:"checkbox",onchange:async e=>{ Store.settings.ja26floor=e.target.checked; await saveSettings(); }}); cb.checked=!!(Store.settings||{}).ja26floor;
+  return h("label",{class:"bar sm",style:"margin-top:4px;gap:6px;cursor:pointer"},cb,t("15 ޑިސެމްބަރު 2026 ގެ ހުށަހެޅުމުން 2(ށ) އިސްލާހުކުރެވިއްޖެ (މަރުގެ އަދަބު ކަނޑައަޅާ ޓްރެފިކްކުރުމުގެ މައްސަލަ އެކަނި)","The 15 Dec 2026 amendment to 2(ށ) was passed (only drug trafficking carrying the death penalty)"));
+}
 function ja26Note(c){
   const d=ja26Diff(c); if(!d) return null;
   const when=h("input",{class:"inp",type:"date",style:"max-width:170px",value:ja26From(),onchange:async e=>{ Store.settings.ja26=e.target.value||""; await saveSettings(); }});
@@ -314,7 +322,7 @@ function ja26Note(c){
       t("ޖުޑީޝިއަރީ ކޮމިޓީން 13 ޑިސެމްބަރު 2026 ގައި ފާސްކުރި ގޮތަށް، ޖަދުވަލު 5 ބަދަލުވާނީ މިގޮތަށް. މިހާރު ޢަމަލުކުރެވެނީ ކުރީގެ ޖަދުވަލަށް.","As passed by the Judiciary Committee on 13 Dec 2026, the new Schedule 5 would change this. The current schedule still applies.")),
     d.gone.map(f=>h("div",null,"✓ ",t("މި ކޯޓުން ބެލޭނެ: ","Would be heard here: ")+f.txt+(d.drugs&&f.n==="2(ށ)"?t(" (ބިލުގައި ވަކިކުރަނީ ޓްރެފިކްކުރުމުގެ މައްސަލަ އެކަނި)"," (the bill excludes only drug trafficking)"):""))),
     d.added.map(f=>h("div",null,"✕ ",t("މި ކޯޓުން ނުބެލޭނެ: ","Would not be heard here: ")+f.txt+" ("+t("ބިލުގެ ޖަދުވަލު 5، ","bill's Sch. 5, ")+f.n+")")),
-    h("div",{class:"bar",style:"margin-top:6px"},h("span",{class:"mut"},t("ބިލު ޤާނޫނަކަށްވެ ޢަމަލުކުރަން ފެށި ތާރީޚު:","Date the amendment came into force:")),when));
+    h("div",{class:"bar",style:"margin-top:6px"},h("span",{class:"mut"},t("ބިލު ޤާނޫނަކަށްވެ ޢަމަލުކުރަން ފެށި ތާރީޚު:","Date the amendment came into force:")),when),ja26FloorBox());
 }
 function jurisdictionBox(c){
   const neu=ja26On(c), F=jurisdictionFlags(c), diff=ja26Note(c), island=(c.group==="civ"||c.group==="fam")&&(c.type==="inherit"||/ބިނ|ގޯތި|ޢިމާރާތ|އިމާރާތ|ތަރިކަ/.test(DVN(c.title+" "+c.offence)));
@@ -326,7 +334,7 @@ function jurisdictionBox(c){
     island? h("div",{class:"sm"},neu?t("މި ޖުޑީޝަލް ދާއިރާގެ ރަށެއްގެ ބިމާއި ޢިމާރާތާއި ނުއުފުލޭ މުދަލުގެ މައްސަލަ ބަލާނީ މި ކޯޓުން، މަދަނީ އިޖުރާއަތުގެ ޤާނޫނުގައި އެހެން ގޮތަކަށް ނެތްނަމަ (ޖަދުވަލު 5، 3).","Land, buildings and other immovable property on an island of this judicial area are heard here, unless the Civil Procedure Act says otherwise (Sch. 5, item 3)."):t("މި ރަށުގެ ބިމާއި ޢިމާރާތާއި، ރަށްވެއްސެއްގެ ތަރިކައިގެ މައްސަލަ ބަލާނީ މި ކޯޓުން (ޖަދުވަލު 5، 3).","Land on the island and an islander's estate are heard here (Sch. 5, item 3).")):null,
     needV? h("div",{class:"bar",style:"margin-top:6px"},h("span",{class:"sm mut"},t("މައްސަލައިގެ އަގު / ފައިސާގެ އަދަދު:","Value involved:")),v):null,
     F.length&&c.status!=="closed"? h("div",{class:"bar",style:"margin-top:8px"},nsBtn(t("ޕީޖީއަށް / އެދުނު ފަރާތަށް އަނބުރާ ފޮނުވުން","Return to the PG / applicant"),async()=>{ c.closedReason=t("އިޚްތިސާސް ނެތުމުން އަނބުރާ ފޮނުވި","Returned: no jurisdiction")+" ("+F.map(f=>f.n).join("، ")+")"; await closeCase(c,c.closedReason); if(c.type==="trial") openForm(c,"j31"); },"red")):null,
-    diff);
+    diff, neu&&(c.group==="crim"||c.type==="remand")? ja26FloorBox(): null);
 }
 
 /* ======================= people: one file for each person ======================= */

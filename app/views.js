@@ -67,7 +67,7 @@ function panel(icon,title,right,...body){ return h("section",{class:"panel"},h("
 
 /* ---------- shell: the menu on the right and the bar on top ---------- */
 const NAV=[
-  [null,[["today","home","މިއަދު","Today"],["cases","folder","މައްސަލަތައް","Cases"],["cal","cal","އަޑުއެހުންތަކުގެ ތާވަލު","Hearings and calendar"],["research","book","ލައިބްރަރީ","Library"],["settings","gear","ސެޓިންގްސް","Settings"]]],
+  [null,[["today","home","މިއަދު","Today"],["cases","folder","މައްސަލަތައް","Cases"],["cal","cal","އަޑުއެހުންތަކުގެ ތާވަލު","Hearings and calendar"],["research","book","ލައިބްރަރީ","Library"],["procs","list","އިޖުރާއަތުތައް","Procedures"],["settings","gear","ސެޓިންގްސް","Settings"]]],
   [["އިތުރު","More"],[["remand","users","ބަންދުގައި ތިބޭ މީހުން","Custody board"],["deadlines","clock","މުއްދަތުތަކާއި މަސައްކަތްތައް","Time limits"],["inbox","spark","ކަށަވަރުކުރަން ހުށަހެޅުނު ލިޔުން","AI inbox"],["orders","pen","ކޯޓު އަމުރުތަކާއި ހުށަހެޅުންތައް","Orders and applications"],["people","users","މީހުން (ކޮންމެ މީހެއްގެ ފައިލު)","People"],["reg","doc","ރަޖިސްޓަރީކުރާ ލިޔުންތައް","Registrations"],["stats","list","ތަފްސީލީ ހިސާބު","Statistics"],["dash","home","ކޯޓުގެ ހާލަތު","Court overview"],["docs","doc","ލިޔެކިޔުން","Documents"],["tharika","calc","ތަރިކަ ބެހުން","Inheritance"],["intake","upload","ލިޔުމެއް އަޕްލޯޑުކުރުން","Upload a file"]]]
 ];
 function drawShell(r){
@@ -119,7 +119,7 @@ function route(){
     }
     if(r==="tharika") return viewTharika();
     if(r.startsWith("p-")) return viewPerson(decodeURIComponent(r.slice(2)));
-    ({today:viewToday,people:viewPeople,reg:viewReg,stats:viewStats,dash:viewDash,cases:viewCases,cal:viewCal,deadlines:viewLimits,remand:viewRemand,orders:viewOrders,inbox:viewInbox,docs:viewDocs,research:viewResearch,intake:viewIntake,settings:viewSettings,new:viewNew}[r]||viewToday)();
+    ({today:viewToday,people:viewPeople,reg:viewReg,stats:viewStats,dash:viewDash,cases:viewCases,cal:viewCal,deadlines:viewLimits,remand:viewRemand,orders:viewOrders,inbox:viewInbox,docs:viewDocs,research:viewResearch,procs:viewProcs,intake:viewIntake,settings:viewSettings,new:viewNew}[r]||viewToday)();
   }catch(e){ console.error(e); R(V,h("div",{class:"card"},t("ސަފްހާ ދައްކާއިރު މައްސަލައެއް ދިމާވެއްޖެ.","Something went wrong showing this page."))); }
   window.scrollTo(0,r==="cases"?registerScroll:0);
 }

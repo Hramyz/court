@@ -227,3 +227,50 @@ function viewSettings(){
 
 /* ---------- start ---------- */
 Promise.all([loadRules().catch(()=>null),loadProc().catch(()=>null)]).finally(()=>{ initStore(); route(); });
+
+/* ======================= Procedures: every case type's steps, stage by stage, by case type or by procedure law ======================= */
+const PROC_LAWS=[["crpc","ޖިނާއީ އިޖުރާއަތުގެ ޤާނޫނު (12/2016)","Criminal Procedure Act (12/2016)"],["reg","ޝަރީޢަތްކުރުމާބެހޭ ޖިނާއީ އިޖުރާއަތުގެ ގަވާއިދު (2021-SC-REG-01)","Criminal Trial Procedure Regulation (2021-SC-REG-01)"],["cpa","މަދަނީ އިޖުރާއަތުގެ ޤާނޫނު (32/2021)","Civil Procedure Act (32/2021)"],["4-2000","ދިވެހިރާއްޖޭގެ އާއިލާ ޤާނޫނު (4/2000)","Family Act (4/2000)"],["19-2019","ކުޑަކުދިންގެ ޙައްޤުތައް ހިމާޔަތްކުރުމުގެ ޤާނޫނު (19/2019)","Child Rights Protection Act (19/2019)"],["ja","ކޯޓުތަކުގެ ޤާނޫނު (22/2010)","Judicature Act (22/2010)"]];
+const PROC_GROUPS=[["crim","ޖިނާއީ ދައުވާ","Criminal trials"],["ord","އަމުރާއި ހުށަހެޅުން","Orders and applications"],["civ","މަދަނީ ދައުވާ","Civil claims"],["fam","އާއިލީ މައްސަލަ","Family cases"]];
+const procUI={mode:"type",group:"",law:"",q:"",open:{}};
+function viewProcs(){
+  if(!PROC){ R(V,h("div",{class:"empty"},h("span",{class:"spin"}))); loadProc().then(()=>{ if(location.hash==="#procs") viewProcs(); }); return; }
+  const T=PROC.tracks, keys=Object.keys(T);
+  const typesOf=k=>Object.entries(PROC.types).filter(([,L])=>L.includes(k)).map(([ty])=>ty);
+  const cites=(x,law)=>(x.refs||[]).some(r=>r[0]===law);
+  const match=x=>{ const q=DVN(procUI.q.trim()); if(!q) return true; return DVN([x.dv,x.en,x.cite,x.cite_en].join(" ")).includes(q); };
+  const list=h("div",{class:"list"}), count=h("span",{class:"sm mut"});
+  const segBtn=(v,dv,en)=>h("button",{class:"btn sm"+(procUI.mode===v?" dk":""),type:"button",onclick:()=>{ procUI.mode=v; viewProcs(); }},t(dv,en));
+  const q=h("input",{class:"inp",type:"search",value:procUI.q,placeholder:t("ހޯދާ: މިސާލު ކަފާލަތު، 107، ހެކި","Search: e.g. bail, 107, witness"),style:"max-width:320px",oninput:e=>{ procUI.q=e.target.value; draw(); }});
+  const pick=procUI.mode==="law"
+    ? sel(procUI.law,[["",t("ގާނޫނެއް ނަންގަވާ","Choose a law")]].concat(PROC_LAWS.map(([k,dv,en])=>[k,t(dv,en)])),v=>{ procUI.law=v; draw(); })
+    : sel(procUI.group,[["",t("ހުރިހާ ބާވަތެއް","All kinds")]].concat(PROC_GROUPS.map(([k,dv,en])=>[k,t(dv,en)])),v=>{ procUI.group=v; draw(); });
+  pick.style.maxWidth="380px";
+  function trackCard(k,onlyLaw){
+    const tr=T[k], st=STAGES[tr.g]||[];
+    const checks=tr.checks.filter(x=>(!onlyLaw||cites(x,onlyLaw))&&match(x)); if(!checks.length) return null;
+    let n=0;
+    const body=st.map(([s])=>{ const L=checks.filter(x=>x.stage===s); if(!L.length) return null;
+      return h("div",{class:"pstage"},h("h4",null,stageLabel(tr.g,s)),h("ol",{class:"psteps",start:n+1},L.map(x=>{ n++; return h("li",null,h("div",null,checkText(x)),articleBox(x)); }))); });
+    const d=h("details",{class:"card pcard"},h("summary",null,h("b",null,t(DVU(tr.dv),tr.en)),h("span",{class:"sm mut"}," · "+checks.length+" "+t("އިޖުރާއަތު","steps")),tr.unrev?h("span",{class:"pill due",style:"margin-inline-start:6px"},t("ފަނޑިޔާރު ބަލަން","Not yet reviewed")):null,
+      typesOf(k).length?h("span",{class:"sm mut"}," · "+typesOf(k).map(ty=>t(DVU(TYPES[ty].dv),(typeof TYPES_EN!=="undefined"&&TYPES_EN[ty])||ty)).join("، ")):null),body);
+    d.open=!!procUI.open[k]||!!procUI.q.trim(); d.ontoggle=()=>{ procUI.open[k]=d.open; };
+    return d;
+  }
+  function draw(){
+    let cards=[];
+    if(procUI.mode==="law"){
+      const laws=procUI.law?PROC_LAWS.filter(l=>l[0]===procUI.law):PROC_LAWS;
+      laws.forEach(([lk,dv,en])=>{ const C=keys.map(k=>trackCard(k,lk)).filter(Boolean); if(!C.length) return;
+        cards.push(h("h3",{class:"psec"},t(dv,en),h("span",{class:"sm mut"}," · "+C.length+" "+t("ބާވަތް","case kinds"))),...C); });
+    } else {
+      PROC_GROUPS.filter(g=>!procUI.group||g[0]===procUI.group).forEach(([g,dv,en])=>{ const C=keys.filter(k=>T[k].g===g).map(k=>trackCard(k)).filter(Boolean); if(C.length) cards.push(h("h3",{class:"psec"},t(dv,en)),...C); });
+    }
+    const missing=Object.keys(TYPES).filter(ty=>!PROC.types[ty]);
+    R(count,cards.filter(c=>c.tagName==="DETAILS").length+" "+t("ލިސްޓު","lists"));
+    R(list,cards.length?cards:h("div",{class:"empty"},t("ނުފެނުނު.","Nothing found.")),
+      missing.length&&!procUI.q.trim()?h("div",{class:"sm mut",style:"margin-top:10px"},t("މި ބާވަތްތަކަށް އިޖުރާއަތުގެ ލިސްޓެއް ނެތް: ","No step list yet for: ")+missing.map(ty=>t(DVU(TYPES[ty].dv),(typeof TYPES_EN!=="undefined"&&TYPES_EN[ty])||ty)).join("، ")):null);
+  }
+  R(V,page(t("އިޖުރާއަތުތައް","Procedures"),t("ކޮންމެ ބާވަތެއްގެ މައްސަލައެއް ކުރިއަށް ގެންދާނެ ގޮތް، މަރުޙަލާއަކުން މަރުޙަލާއަކަށް، ގާނޫނުގެ މާއްދާއާއެކު. މާއްދާ ފިތާލުމުން ލަފުޒު ފެނޭނެ.","How each kind of case goes, stage by stage, with the article each step rests on. Open an article to read its text.")),
+    h("div",{class:"card bar",style:"flex-wrap:wrap;gap:8px"},h("div",{class:"bar",style:"gap:4px"},segBtn("type","ބާވަތުން","By case type"),segBtn("law","ގާނޫނުން","By procedure law")),pick,q,count),list);
+  draw();
+}

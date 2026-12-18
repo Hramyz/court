@@ -290,3 +290,12 @@ details.jev summary{cursor:pointer;font-weight:700}
 .hfoot .hsplit{flex:1 1 0}
 .hfoot>.bar:last-child{gap:8px}
 @media(max-width:700px){.chead .jtools{flex-direction:column;align-items:stretch}.chead .jtools .btn{flex:1 1 auto}}
+
+.pcard>summary{cursor:pointer;list-style:revert;padding:2px 0}
+.pcard[open]>summary{margin-bottom:8px}
+.psec{margin:18px 0 6px}
+.pstage{margin:6px 0 10px}
+.pstage h4{margin:0 0 4px;color:var(--blue);font-size:.95em}
+.psteps{margin:0;padding-inline-start:26px}
+.psteps>li{margin:0 0 8px}
+.psteps .art{margin-top:2px}

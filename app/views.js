@@ -381,7 +381,7 @@ function articleBox(x){
   const d=h("details",{class:"art"},h("summary",null,I("book")," ",checkCite(x)));
   let done=false;
   d.ontoggle=async()=>{ if(!d.open||done) return; done=true; const box=h("div",null,h("span",{class:"spin"})); d.appendChild(box);
-    const parts=[]; for(const [l,n] of x.refs.slice(0,6)){ let a=null; try{ a=await lawArticle(l,n); }catch(e){} if(a) parts.push(h("div",{style:"margin-top:6px"},h("b",null,a.law+"، "+n+" ވަނަ މާއްދާ: "+a.head),a.paras.map(p=>h("p",{style:p[2]>1?"padding-inline-start:"+((p[2]-1)*18)+"px":""},p[0]?h("b",null,p[0]+" "):null,p[1])))); }
+    const parts=[]; for(const [l,n] of x.refs.slice(0,6)){ let a=null; try{ a=await lawArticle(l,n); }catch(e){} if(a) parts.push(h("div",{style:"margin-top:6px"},h("b",null,a.law+"، "+n+" ވަނަ މާއްދާ: "+a.head),a.paras.map(p=>h("p",{style:p[2]>1?"padding-inline-start:"+((p[2]-1)*18)+"px":""},p[0]?h("b",null,p[0]+" "):null,p[1])),a.gaz?gazNote(a.gaz):null)); }
     R(box,parts.length?parts:h("div",{class:"mut"},t("މާއްދާގެ ލަފުޒު ނުފެނެއެވެ.","Text not found."))); };
   return d;
 }

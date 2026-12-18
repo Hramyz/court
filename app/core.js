@@ -566,14 +566,18 @@ async function libLaw(file){
   Object.keys(sh).forEach(k=>LIBLAW[k]=sh[k]);
   return LIBLAW[file]||null;
 }
+/* library keys: Acts "4-2000"; gazette texts "2026-R-60", "2022-G-26", "2026-N-198-1" */
+const isLibKey=k=>/^(\d+-\d{4}|\d{4}-[A-Z]+-[\w-]+)$/.test(k||"");
+const isGazKey=k=>/^\d{4}-[A-Z]+-/.test(k||"");
+const gazNote=url=>h("div",{class:"sm mut gaznote"},t("މި ލަފުޒު ނަގާފައިވަނީ ދިވެހި ސަރުކާރުގެ ގެޒެޓުގެ PDF އިން މެޝިނުން ކިޔައިގެން. ބަހުގެ ފިލި ނުވަތަ ބަސް ގޯސްވެދާނެ. ޙަވާލާ ދިނުމުގެ ކުރިން ގެޒެޓާ އަޅާކިޔާ.","Text machine-read from the Government Gazette PDF: a fili or word may be wrong. Check against the gazette before quoting."),url?[" ",h("a",{href:url,target:"_blank",rel:"noopener",dir:"ltr"},t("ގެޒެޓު","Gazette"))]:null);
 /* {law, n, head, paras:[[label,text,level]]} */
 async function lawArticle(law,n){
-  if(/^\d+-\d{4}$/.test(law)){
+  if(isLibKey(law)){
     const L=await libLaw(law); if(!L) return null;
     const S=L.s||[]; const i=S.findIndex(x=>x[0]===1&&String(x[1])===String(n)); if(i<0) return null;
     const paras=[]; if(S[i][3]) paras.push(["",S[i][3],0]);
     for(let j=i+1;j<S.length&&S[j][0]>1;j++) paras.push([S[j][1],S[j][3]||S[j][2]||"",S[j][0]-1]);
-    return {law:DVU(L.t),n,head:DVU(S[i][2]||""),paras:paras.map(p=>[p[0],DVU(p[1]),p[2]])};
+    return {law:DVU(L.t),n,head:DVU(S[i][2]||""),paras:paras.map(p=>[p[0],DVU(p[1]),p[2]]),gaz:L.src==="gazette"?L.url:null};
   }
   const A=await loadActs(); const act=A.find(x=>x.key===law); if(!act) return null;
   const s=act.sections.find(x=>String(x.n)===String(n)); if(!s) return null;

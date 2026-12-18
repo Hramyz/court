@@ -98,7 +98,7 @@ function resLaws(body){
   loadLibLaws().then(L=>{
     const q=h("input",{class:"inp",value:RS.lawQ,placeholder:t("ގާނޫނުގެ ނަމާއި ނަންބަރު","Law title or number"),style:"flex:1"});
     const list=h("div",{class:"list"});
-    const draw=()=>{ const w=terms(RS.lawQ); R(list,L.filter(r=>w.every(x=>DVN(r[0]+" "+r[1]).includes(x))).map(r=>h("div",{class:"bar",style:"justify-content:space-between"},h("div",null,h("b",{class:"n"},r[0])," ",DVU(r[1])),h("button",{class:"btn sm",type:"button",disabled:r[4]<0?"":null,onclick:()=>{ RS.law=r[2]; RS.lawIn=""; viewResearch(); }},t("ކިޔުން","Read"))))); };
+    const draw=()=>{ const w=terms(RS.lawQ); R(list,L.filter(r=>w.every(x=>DVN(r[0]+" "+r[1]).includes(x))).map(r=>h("div",{class:"bar",style:"justify-content:space-between"},h("div",null,h("b",{class:"n"},r[0])," ",DVU(r[1]),isGazKey(r[2])?h("span",{class:"chip",style:"margin-inline-start:6px"},t("ގެޒެޓު","Gazette")):null),h("button",{class:"btn sm",type:"button",disabled:r[4]<0?"":null,onclick:()=>{ RS.law=r[2]; RS.lawIn=""; viewResearch(); }},t("ކިޔުން","Read"))))); };
     q.oninput=()=>{ RS.lawQ=q.value; draw(); };
     R(body,h("div",{class:"card bar"},q,h("span",{class:"sm mut"},L.length+" "+t("ގާނޫނު","laws"))),h("section",{class:"panel"},h("div",{class:"pb"},list)));
     draw();
@@ -123,6 +123,7 @@ function lawReader(body){
         !show.length? h("div",{class:"empty"},t("ނުފެނުނު.","Nothing found.")):null); };
     q.oninput=()=>{ RS.lawIn=q.value; visible=100; draw(); };
     R(body,h("div",{class:"card"},h("div",{class:"bar",style:"justify-content:space-between"},h("div",null,h("b",{class:"n"},L.key||"")," ",h("b",null,DVU(L.t)),h("div",{class:"sm mut"},[L.cons,L.imp?t("ތަންފީޒު: ","In force: ")+L.imp:""].filter(Boolean).map(DVU).join(" · "))),h("button",{class:"btn sm",type:"button",onclick:()=>{ RS.law=null; viewResearch(); }},t("ލިސްޓަށް","Back to the list"))),
+      L.src==="gazette"?gazNote(L.url):null,
       h("div",{class:"bar",style:"margin-top:8px"},q)),h("section",{class:"panel"},h("div",{class:"pb"},box)),L.url?h("div",{class:"sm mut",dir:"ltr"},t("އަސްލު: ","Source: ")+L.url):null);
     draw();
   });
@@ -229,10 +230,33 @@ function viewSettings(){
 Promise.all([loadRules().catch(()=>null),loadProc().catch(()=>null)]).finally(()=>{ initStore(); route(); });
 
 /* ======================= Procedures: every case type's steps, stage by stage, by case type or by procedure law ======================= */
-const PROC_LAWS=[["crpc","ޖިނާއީ އިޖުރާއަތުގެ ޤާނޫނު (12/2016)","Criminal Procedure Act (12/2016)"],["reg","ޝަރީޢަތްކުރުމާބެހޭ ޖިނާއީ އިޖުރާއަތުގެ ގަވާއިދު (2021-SC-REG-01)","Criminal Trial Procedure Regulation (2021-SC-REG-01)"],["cpa","މަދަނީ އިޖުރާއަތުގެ ޤާނޫނު (32/2021)","Civil Procedure Act (32/2021)"],["4-2000","ދިވެހިރާއްޖޭގެ އާއިލާ ޤާނޫނު (4/2000)","Family Act (4/2000)"],["19-2019","ކުޑަކުދިންގެ ޙައްޤުތައް ހިމާޔަތްކުރުމުގެ ޤާނޫނު (19/2019)","Child Rights Protection Act (19/2019)"],["ja","ކޯޓުތަކުގެ ޤާނޫނު (22/2010)","Judicature Act (22/2010)"]];
+const PROC_LAWS=[["crpc","ޖިނާއީ އިޖުރާއަތުގެ ޤާނޫނު (12/2016)","Criminal Procedure Act (12/2016)"],["reg","ޝަރީޢަތްކުރުމާބެހޭ ޖިނާއީ އިޖުރާއަތުގެ ގަވާއިދު (2021-SC-REG-01)","Criminal Trial Procedure Regulation (2021-SC-REG-01)"],["cpa","މަދަނީ އިޖުރާއަތުގެ ޤާނޫނު (32/2021)","Civil Procedure Act (32/2021)"],["4-2000","ދިވެހިރާއްޖޭގެ އާއިލާ ޤާނޫނު (4/2000)","Family Act (4/2000)"],["19-2019","ކުޑަކުދިންގެ ޙައްޤުތައް ހިމާޔަތްކުރުމުގެ ޤާނޫނު (19/2019)","Child Rights Protection Act (19/2019)"],["ja","ކޯޓުތަކުގެ ޤާނޫނު (22/2010)","Judicature Act (22/2010)"],
+  ["2026-R-60","މެޖިސްޓްރޭޓް ކޯޓުތަކުގެ ގަވާއިދު (2026/R-60)","Magistrate Courts Regulation (2026/R-60)"],["2022-G-26","މެޖިސްޓްރޭޓް ކޯޓުތަކުގެ ޢާއިލީ އިޖުރާއަތުގެ އުސޫލު (2022/G-26)","Magistrate Courts Family Procedure Rules (2022/G-26)"],["2022-R-99","ޢާއިލާއާބެހޭ ގަވާއިދު (2022/R-99)","Family Regulation (2022/R-99)"],
+  ["2022-R-187","*","*"],["2025-R-116","*","*"],["2026-N-198-1","*","Disaster notice: CrPC ch. 29-1 (Dec 2026)"],["2026-N-PG-29-1","*","PG notice: CrPC ch. 29-1 (Dec 2026)"],["2020-N-198-2","*","Notice: CrPC ch. 29-1 (2020)"],
+  ["2020-R-72","*","*"],["2026-R-9","*","*"],["2021-R-117","*","*"],["2021-R-82","*","*"],["2021-R-81","*","*"],["2021-R-94","*","*"],
+  ["2022-R-102","*","*"],["2022-R-105","*","*"],["2023-R-170","*","*"],["2023-R-180","*","*"],["2019-R-1052","*","*"],["2025-R-113","*","*"],["2022-R-13","*","*"],["2022-R-183","*","*"],["2023-R-152","*","*"],["2022-R-235","*","*"]];
+/* "*" = take the title from the library's laws.json */
+const procLawsReady=()=>loadLibLaws().then(L=>{ PROC_LAWS.forEach(l=>{ if(l[1]!=="*"&&l[2]!=="*") return; const r=L.find(x=>x[2]===l[0]); const num=r?r[0]:l[0];
+  if(l[1]==="*") l[1]=(r?DVU(r[1]):l[0])+" ("+num+")"; if(l[2]==="*") l[2]=(r?DVU(r[1]):l[0])+" ("+num+")"; }); }).catch(()=>{});
+/* a library law's text by chapter, for the Procedures tab */
+function lawOutline(lk){
+  const box=h("div",null,h("span",{class:"spin"}));
+  libLaw(lk).then(L=>{ if(!L){ R(box,h("div",{class:"mut"},t("ލަފުޒު ނުފެނުނު.","Text not found."))); return; }
+    const S=L.s||[], groups=[]; let g=null, a=null;
+    S.forEach(x=>{ if(x[0]===0){ g={ch:x,arts:[]}; groups.push(g); a=null; } else { if(!g){ g={ch:null,arts:[]}; groups.push(g); } if(x[0]===1){ a={a:x,sub:[]}; g.arts.push(a); } else if(a) a.sub.push(x); else g.arts.push({a:["","",x[2],x[3]],sub:[]}); } });
+    const art=x=>h("div",{class:"art",style:"margin:6px 0"},h("b",null,(x.a[1]?x.a[1]+". ":"")+DVU(x.a[2]||"")),x.a[3]?h("p",{style:"margin:3px 0"},DVU(x.a[3])):null,x.sub.map(s=>h("p",{style:"margin:2px 0;padding-inline-start:"+((s[0]-1)*18)+"px"},s[1]?h("b",null,s[1]+" "):null,DVU(s[3]||s[2]||""))));
+    const q=DVN(procUI.q.trim()), hit=x=>!q||DVN([x.a[1],x.a[2],x.a[3]].concat(x.sub.map(s=>s[3]||s[2])).join(" ")).includes(q);
+    R(box,L.src==="gazette"?gazNote(L.url):null,groups.map(G=>{ const A=G.arts.filter(hit); if(!A.length) return null;
+      if(!G.ch) return A.map(art);
+      const d=h("details",{class:"pstage"},h("summary",null,h("b",null,DVU([G.ch[1],G.ch[2]].filter(Boolean).join(" · "))),h("span",{class:"sm mut"}," · "+A.length+" "+t("މާއްދާ","articles"))),A.map(art));
+      d.open=!!q; return d; }));
+  });
+  return box;
+}
 const PROC_GROUPS=[["crim","ޖިނާއީ ދައުވާ","Criminal trials"],["ord","އަމުރާއި ހުށަހެޅުން","Orders and applications"],["civ","މަދަނީ ދައުވާ","Civil claims"],["fam","އާއިލީ މައްސަލަ","Family cases"]];
 const procUI={mode:"type",group:"",law:"",q:"",open:{}};
 function viewProcs(){
+  if(PROC_LAWS.some(l=>l[1]==="*"||l[2]==="*")){ R(V,h("div",{class:"empty"},h("span",{class:"spin"}))); procLawsReady().then(()=>{ PROC_LAWS.forEach(l=>{ if(l[1]==="*") l[1]=l[0]; if(l[2]==="*") l[2]=l[0]; }); if(location.hash==="#procs") viewProcs(); }); return; }
   if(!PROC){ R(V,h("div",{class:"empty"},h("span",{class:"spin"}))); loadProc().then(()=>{ if(location.hash==="#procs") viewProcs(); }); return; }
   const T=PROC.tracks, keys=Object.keys(T);
   const typesOf=k=>Object.entries(PROC.types).filter(([,L])=>L.includes(k)).map(([ty])=>ty);
@@ -260,8 +284,13 @@ function viewProcs(){
     let cards=[];
     if(procUI.mode==="law"){
       const laws=procUI.law?PROC_LAWS.filter(l=>l[0]===procUI.law):PROC_LAWS;
-      laws.forEach(([lk,dv,en])=>{ const C=keys.map(k=>trackCard(k,lk)).filter(Boolean); if(!C.length) return;
-        cards.push(h("h3",{class:"psec"},t(dv,en),h("span",{class:"sm mut"}," · "+C.length+" "+t("ބާވަތް","case kinds"))),...C); });
+      laws.forEach(([lk,dv,en])=>{ const C=keys.map(k=>trackCard(k,lk)).filter(Boolean);
+        const lib=isLibKey(lk)&&!/^\d+-\d{4}$/.test(lk);
+        if(!C.length&&!(lib&&procUI.law)) return;
+        cards.push(h("h3",{class:"psec"},t(dv,en),C.length?h("span",{class:"sm mut"}," · "+C.length+" "+t("ބާވަތް","case kinds")):null),...C);
+        if(lib&&procUI.law){ const k="out:"+lk; const d=h("details",{class:"card pcard"},h("summary",null,h("b",null,t("މުޅި ލަފުޒު، ބާބުން ބާބަށް","The full text, chapter by chapter"))));
+          d.open=!C.length||!!procUI.open[k]||!!procUI.q.trim(); let done=false; const fill=()=>{ if(d.open&&!done){ done=true; d.appendChild(lawOutline(lk)); } };
+          d.ontoggle=()=>{ procUI.open[k]=d.open; fill(); }; fill(); cards.push(d); } });
     } else {
       PROC_GROUPS.filter(g=>!procUI.group||g[0]===procUI.group).forEach(([g,dv,en])=>{ const C=keys.filter(k=>T[k].g===g).map(k=>trackCard(k)).filter(Boolean); if(C.length) cards.push(h("h3",{class:"psec"},t(dv,en)),...C); });
     }

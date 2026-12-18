@@ -20,9 +20,9 @@ rules = json.load(open(os.path.join(app, 'rules.json'), encoding='utf-8'))
 DV = json.load(open(os.path.join(app, 'dv.json'), encoding='utf-8'))['dict']
 
 # ---------- citations ----------
-LAWDV = {'crpc': 'ގާނޫނު', 'reg': 'ގަވާއިދު', 'ja': 'ޝަރުއީ ނިޒާމުގެ ގާނޫނު', 'con': 'ގާނޫނުއަސާސީ',
+LAWDV = {'2026-R-60': 'މެޖިސްޓްރޭޓް ކޯޓުތަކުގެ ގަވާއިދު', '2022-G-26': 'ޢާއިލީ އިޖުރާއަތުގެ އުސޫލު', '2022-R-99': 'ޢާއިލާއާބެހޭ ގަވާއިދު', 'crpc': 'ގާނޫނު', 'reg': 'ގަވާއިދު', 'ja': 'ޝަރުއީ ނިޒާމުގެ ގާނޫނު', 'con': 'ގާނޫނުއަސާސީ',
          'cpa': 'މަދަނީ އިޖުރާއަތު', '4-2000': 'އާއިލާ', '19-2019': 'ކުޑަކުދިންގެ ހައްގު'}
-LAWEN = {'crpc': 'CrPC', 'reg': 'Reg.', 'ja': 'Judicature Act', 'con': 'Constitution',
+LAWEN = {'2026-R-60': 'Magistrate Courts Reg.', '2022-G-26': 'Family Procedure Rules', '2022-R-99': 'Family Reg.', 'crpc': 'CrPC', 'reg': 'Reg.', 'ja': 'Judicature Act', 'con': 'Constitution',
          'cpa': 'CPA', '4-2000': 'Family Act', '19-2019': 'Child Rights Act'}
 
 
@@ -30,10 +30,10 @@ def refs_of(spec):
     """'crpc 58(ހ),(ނ); reg 9' -> [['crpc','58'],['reg','9']]"""
     out = []
     for part in re.split(r';\s*', spec or ''):
-        m = re.match(r'(crpc|reg|ja|con|cpa|fam|crp)\s+(.*)$', part.strip())
+        m = re.match(r'(crpc|reg|ja|con|cpa|fam|crp|mcr|mfr|freg)\s+(.*)$', part.strip())
         if not m:
             continue
-        law = {'fam': '4-2000', 'crp': '19-2019'}.get(m.group(1), m.group(1))
+        law = {'fam': '4-2000', 'crp': '19-2019', 'mcr': '2026-R-60', 'mfr': '2022-G-26', 'freg': '2022-R-99'}.get(m.group(1), m.group(1))
         for n in re.findall(r'(\d+)(?:-(\d+))?', m.group(2)):
             a, b = int(n[0]), int(n[1]) if n[1] else None
             if b and b > a and b - a <= 12:
@@ -50,9 +50,9 @@ def refs_of(spec):
 def cite_dv(spec):
     parts = []
     for part in re.split(r';\s*', spec or ''):
-        m = re.match(r'(crpc|reg|ja|con|cpa|fam|crp)\s+(.*)$', part.strip())
+        m = re.match(r'(crpc|reg|ja|con|cpa|fam|crp|mcr|mfr|freg)\s+(.*)$', part.strip())
         if m:
-            law = {'fam': '4-2000', 'crp': '19-2019'}.get(m.group(1), m.group(1))
+            law = {'fam': '4-2000', 'crp': '19-2019', 'mcr': '2026-R-60', 'mfr': '2022-G-26', 'freg': '2022-R-99'}.get(m.group(1), m.group(1))
             parts.append(LAWDV[law] + ' ' + m.group(2).replace(',', '،'))
         elif part.strip() == 'see the order\'s section':
             parts.append('އަމުރުގެ ބާވަތަށް ގުޅޭ މާއްދާ')
@@ -64,9 +64,9 @@ def cite_dv(spec):
 def cite_en(spec):
     parts = []
     for part in re.split(r';\s*', spec or ''):
-        m = re.match(r'(crpc|reg|ja|con|cpa|fam|crp)\s+(.*)$', part.strip())
+        m = re.match(r'(crpc|reg|ja|con|cpa|fam|crp|mcr|mfr|freg)\s+(.*)$', part.strip())
         if m:
-            law = {'fam': '4-2000', 'crp': '19-2019'}.get(m.group(1), m.group(1))
+            law = {'fam': '4-2000', 'crp': '19-2019', 'mcr': '2026-R-60', 'mfr': '2022-G-26', 'freg': '2022-R-99'}.get(m.group(1), m.group(1))
             parts.append(LAWEN[law] + ' ' + m.group(2))
         elif part.strip():
             parts.append(part.strip())
@@ -343,6 +343,45 @@ FAMDV = {'fam-talaq': ('ވަރިކުރުން · ފިރިމީހާ ހުށަހަޅ�
          'fam-paternity': ('ނަސަބު', 'Paternity')}
 for k, checks in FAM.items():
     TR[k] = {'g': 'fam', 'dv': FAMDV[k][0], 'en': FAMDV[k][1], 'unrev': True, 'checks': checks}
+
+# ---------- the gazette's procedure rules for magistrate courts, cited beside the Acts ----------
+# (added to the citations only: the checks themselves do not change)
+FAM_FILED = 'mfr 18, 19, 20, 22'
+FAM_SERVED = 'mfr 25, 27, 37, 38'
+FAM_RECON = 'mfr 47, 49, 50, 51, 54'
+FAM_JUDG = 'mfr 76, 77, 78'
+EXTRA = {
+    'fam-*': {'t1': FAM_FILED, 'w1': FAM_FILED, 'k1': FAM_FILED, 'z1': FAM_FILED, 'u1': FAM_FILED, 'n1': FAM_FILED, 'g1': FAM_FILED, 'q1': FAM_FILED,
+              't2': FAM_SERVED, 'w2': FAM_SERVED, 'z3': FAM_SERVED, 'u2': FAM_SERVED, 'n2': FAM_SERVED, 'q2': FAM_SERVED,
+              't3': FAM_RECON, 't4': FAM_RECON, 't5': FAM_RECON, 'w3': FAM_RECON,
+              'x2': 'mfr 71, 72', 'n3': 'mfr 71, 72', 'x3': 'mfr 52, 53', 'u3': 'mfr 52, 53', 'u7': 'mfr 52, 53',
+              'w4': 'mfr 60, 62', 'z4': 'mfr 60, 62', 'g3': 'mfr 60, 62',
+              't6': FAM_JUDG, 'w5': FAM_JUDG, 'k3': FAM_JUDG, 'z5': FAM_JUDG, 'u8': FAM_JUDG, 'n5': FAM_JUDG, 'g4': FAM_JUDG, 'q5': FAM_JUDG,
+              'p1': 'mfr 80, 81'},
+    'fam-marriage': {'g1': 'mcr 71, 72; freg 19', 'g4': 'mcr 72; freg 19'},
+    'fam-talaq': {'t1': 'freg 36', 't3': 'freg 40, 41, 42', 't4': 'freg 40, 41, 42', 't5': 'freg 73'},
+    'fam-wife': {'w1': 'freg 36', 'w3': 'freg 40, 41, 42, 73'},
+    'fam-khul': {'k1': 'freg 45', 'k3': 'freg 46'},
+    'fam-fasakh': {'z1': 'freg 47, 48, 49', 'z4': 'freg 52'},
+    'fam-maint': {'n1': 'freg 50, 53', 'n3': 'freg 56', 'n4': 'freg 51, 52, 57', 'n5': 'freg 54, 55'},
+    'fam-custody': {'u3': 'freg 59, 60', 'u4': 'freg 61', 'u7': 'freg 68', 'u8': 'freg 61, 62, 63, 65'},
+    'fam-paternity': {'q3': 'freg 71, 72'},
+    'civ-*': {'f5': 'mcr 9, 11, 12', 's1': 'mcr 27, 28, 30, 31, 32, 37', 'r6': 'mcr 40, 46, 47',
+              'h1': 'mcr 48, 49, 50', 'j3': 'mcr 51, 52', 'j5': 'mcr 54'},
+    'ord-remand': {'o1': 'mcr 20, 21'},
+    'ord-order': {'o4': 'mcr 17, 18', 'o6': 'mcr 19'},
+    'ord-civorder': {'c5': 'mcr 17, 18, 19'},
+}
+for k, t in TR.items():
+    for pat, add in EXTRA.items():
+        if pat == k or (pat.endswith('*') and k.startswith(pat[:-1])):
+            for c in t['checks']:
+                spec = add.get(c['id'])
+                if not spec: continue
+                for r in refs_of(spec):
+                    if r not in c['refs']: c['refs'].append(r)
+                c['cite'] = (c['cite'] + '؛ ' if c['cite'] else '') + cite_dv(spec)
+                c['cite_en'] = (c.get('cite_en', '') + '; ' if c.get('cite_en') else '') + cite_en(spec)
 
 for k, t in TR.items():
     stamp(k, t['checks'])

@@ -1,8 +1,9 @@
 # Sources for the gazette texts in Qaziyya
 
-Every text in the first three tables was read by machine from its Government Gazette PDF. The PDFs' text layer
-scrambles the Thaana vowel marks, so roughly 1 word in 10 may be wrong. A corrected copy of any of them replaces
-the machine-read text.
+Texts marked "your typed copy" come from the magistrate's Word files in `sources/typed/` (18 Dec 2026).
+The rest were read by machine from the Government Gazette PDF: its text layer scrambles the Thaana vowel marks, so
+roughly 1 word in 10 may be wrong, and Qaziyya shows a "check against the gazette" note on them. A typed copy of any
+of them replaces the machine-read text.
 
 **Format to send back:** a Word file (.docx) or a plain text file in Unicode Thaana (typed text, not a scan or
 image), one file per regulation, named by its number (e.g. `2026-R-60.docx`). Keep the article numbers, headings
@@ -10,42 +11,45 @@ and chapter titles as in the gazette, each chapter title on its own line.
 
 ## Procedure texts (cited in the Procedures tab)
 
-| Number | Title | Date | Gazette | File | In Qaziyya now (machine-read) |
+| Number | Title | Date | Gazette | File | In Qaziyya now |
 |---|---|---|---|---|---|
-| 2026/R-60 | މެޖިސްޓްރޭޓް ކޯޓުތަކުގެ ގަވާއިދު | 2026-07-01 | [page](https://www.gazette.gov.mv/gazette/7526) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/7774.pdf) | 152 articles |
-| 2022/G-26 | މެޖިސްޓްރޭޓް ކޯޓުތަކުގެ ޢާއިލީ އިޖުރާއަތުގެ އުސޫލު | 2022-08-22 | [page](https://www.gazette.gov.mv/gazette/6483) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6736.pdf) | 102 articles |
-| 2022/R-99 | ޢާއިލާއާބެހޭ ގަވާއިދު | 2022-06-15 | [page](https://www.gazette.gov.mv/gazette/6437) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6690.pdf) | 78 articles |
-| 2022/R-187 | ޖިންސީ ކުށުގެ މައްސަލަތަކާގުޅޭ ޝަރީޢަތްކުރުމާބެހޭ ގަވާއިދު | 2022-11-06 | [page](https://www.gazette.gov.mv/gazette/6562) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6815.pdf) | 24 articles |
-| 2025/R-116 | ގޭންގުތަކުން ހިންގާ ކުށްތަކާއި އެނޫންވެސް ނުރައްކާތެރި ކުށްތަކުގެ ޝަރީޢަތްކުރުމުގެ ގަވާއިދު | 2025-11-25 | [page](https://www.gazette.gov.mv/gazette/7385) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/7634.pdf) | 19 articles |
-| 198/2020/2 | ޖިނާއީ އިޖުރާއަތުގެ ޤާނޫނުގެ 29-1 ވަނަ ބާބަށް ޢަމަލުކުރަން އެންގުން (ކޮވިޑް-19) | 2020-07-22 | [page](https://www.gazette.gov.mv/gazette/5799) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6064.pdf) | one block of text |
+| 2026/R-60 | މެޖިސްޓްރޭޓް ކޯޓުތަކުގެ ގަވާއިދު | 2026-10-01 | [page](https://www.gazette.gov.mv/gazette/7526) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/7774.pdf) | **your typed copy**, 153 articles |
+| 2022/G-26 | މެޖިސްޓްރޭޓް ކޯޓުތަކުގެ ޢާއިލީ އިޖުރާއަތުގެ އުސޫލު | 2022-08-22 | [page](https://www.gazette.gov.mv/gazette/6483) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6736.pdf) | **your typed copy**, 103 articles |
+| 2022/R-99 | ޢާއިލާއާބެހޭ ގަވާއިދު | 2022-06-15 | [page](https://www.gazette.gov.mv/gazette/6437) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6690.pdf) | **your typed copy**, 78 articles |
+| 2010/R-3 | ޢާއިލީ މައްސަލަތައް ހައްލުކުރުމުގައި ޢަމަލުކުރާނޭ ގޮތުގެ ގަވާއިދު | 2010-08-01 | (gazette 8 Jul 2010, vol. 39 no. 71) | your PDF and Word file | **your typed copy**, 30 articles |
+| 2022/R-187 | ޖިންސީ ކުށުގެ މައްސަލަތަކާގުޅޭ ޝަރީޢަތްކުރުމާބެހޭ ގަވާއިދު |  | [page](https://www.gazette.gov.mv/gazette/6562) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6815.pdf) | **your typed copy**, 25 articles |
+| 2025/R-116 | ގޭންގުތަކުން ހިންގާ ކުށްތަކާއި އެނޫންވެސް ނުރައްކާތެރި ކުށްތަކުގެ ޝަރީޢަތްކުރުމުގެ ގަވާއިދު |  | [page](https://www.gazette.gov.mv/gazette/7385) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/7634.pdf) | **your typed copy**, 20 articles |
+| 198/2020/2 | ޖިނާއީ އިޖުރާއަތުގެ ޤާނޫނުގެ 29-1 ވަނަ ބާބަށް ޢަމަލުކުރަން އެންގުން (ކޮވިޑް-19) | 2020-07-22 | [page](https://www.gazette.gov.mv/gazette/5799) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6064.pdf) | one block of text, machine-read |
 
 The two December 2026 notices invoking CrPC chapter 29-1 (gazette items 7609 and 7610) were taken out on 18 Dec 2026.
 
 ## Juvenile justice regulations
 
-| Number | Title | Date | Gazette | File | In Qaziyya now (machine-read) |
+| Number | Title | Date | Gazette | File | In Qaziyya now |
 |---|---|---|---|---|---|
-| 2020/R-72 | ކުޑަކުދިންނާ ގުޅޭ މައްސަލަ ބެލުމުގެ އުސޫލުތައް ކަނޑައެޅުމުގެ ގަވާއިދު |  | [page](https://www.gazette.gov.mv/gazette/5824) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6089.pdf) | 25 articles |
-| 2026/R-9 | ގަވާއިދު ނަންބަރު 72-އާރ/2020 އަށް 1 ވަނަ އިޞްލާޙު ގެނައުމުގެ ގަވާއިދު |  | [page](https://www.gazette.gov.mv/gazette/7444) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/7692.pdf) | one block of text |
-| 2021/R-117 | ކުޑަކުދިންގެ ޢަދުލުގެ އާންމު ގަވާއިދު | 2021-09-01 | [page](https://www.gazette.gov.mv/gazette/6204) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6458.pdf) | 56 articles |
-| 2021/R-82 | ކުޑަކުދިންގެ ޖިނާއީ މައްސަލަތައް ބެލުމުގައި ޖުވެނައިލް ކޯޓުން ޢަމަލުކުރާނެ ގޮތުގެ ގަވާއިދު | 2021-06-10 | [page](https://www.gazette.gov.mv/gazette/6140) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6394.pdf) | 202 articles |
-| 2021/R-81 | ޤާނޫނާ ޚިލާފު ޢަމަލުތަކަށް ހުށަހެޅޭ ކުޑަކުދިންނާމެދު އަވަސް ފިޔަވަޅު އެޅުމުގެ ނިޒާމާ ގުޅޭ ގަވާއިދު | 2021-06-10 | [page](https://www.gazette.gov.mv/gazette/6139) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6393.pdf) | 23 articles |
-| 2021/R-94 | ކުޑަކުދިންގެ އިޖުތިމާޢީ ހާލަތު ވަޒަންކުރާ ރިޕޯޓު ހެދުމާބެހޭ ގަވާއިދު |  | [page](https://www.gazette.gov.mv/gazette/6170) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6424.pdf) | 15 articles |
+| 2020/R-72 | ކުޑަކުދިންނާ ގުޅޭ މައްސަލަ ބެލުމުގެ އުސޫލުތައް ކަނޑައެޅުމުގެ ގަވާއިދު |  | [page](https://www.gazette.gov.mv/gazette/5824) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6089.pdf) | **your typed copy**, 26 articles |
+| 2026/R-9 | ގަވާއިދު ނަންބަރު 72-އާރ/2020 އަށް 1 ވަނަ އިޞްލާޙު ގެނައުމުގެ ގަވާއިދު |  | [page](https://www.gazette.gov.mv/gazette/7444) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/7692.pdf) | **your typed copy**, 7 articles |
+| 2021/R-117 | ކުޑަކުދިންގެ ޢަދުލުގެ އާންމު ގަވާއިދު |  | [page](https://www.gazette.gov.mv/gazette/6204) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6458.pdf) | **your typed copy**, 57 articles |
+| 2021/R-82 | ކުޑަކުދިންގެ ޖިނާއީ މައްސަލަތައް ބެލުމުގައި ޖުވެނައިލް ކޯޓުން ޢަމަލުކުރާނެ ގޮތުގެ ގަވާއިދު | 2021-06-10 | [page](https://www.gazette.gov.mv/gazette/6140) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6394.pdf) | 202 articles, machine-read |
+| 2021/R-81 | ޤާނޫނާ ޚިލާފު ޢަމަލުތަކަށް ހުށަހެޅޭ ކުޑަކުދިންނާމެދު އަވަސް ފިޔަވަޅު އެޅުމުގެ ނިޒާމާ ގުޅޭ ގަވާއިދު | 2021-06-10 | [page](https://www.gazette.gov.mv/gazette/6139) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6393.pdf) | 23 articles, machine-read |
+| 2021/R-94 | ކުޑަކުދިންގެ އިޖުތިމާޢީ ހާލަތު ވަޒަންކުރާ ރިޕޯޓު ހެދުމާބެހޭ ގަވާއިދު |  | [page](https://www.gazette.gov.mv/gazette/6170) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6424.pdf) | 15 articles, machine-read |
 
 ## Other regulations and amendments (reference)
 
-| Number | Title | Date | Gazette | File | In Qaziyya now (machine-read) |
+| Number | Title | Date | Gazette | File | In Qaziyya now |
 |---|---|---|---|---|---|
-| 2022/R-102 | ފެމިލީ ކޯޓުގެ ޢާއިލީ އިޖުރާއަތުގެ ގަވާއިދު | 2022-06-17 | [page](https://www.gazette.gov.mv/gazette/6440) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6693.pdf) | 104 articles |
-| 2022/R-105 | ސިވިލް ކޯޓުގެ މަދަނީ އިޖުރާއަތުގެ ގަވާއިދު | 2022-06-24 | [page](https://www.gazette.gov.mv/gazette/6443) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6696.pdf) | 181 articles |
-| 2023/R-170 | ގަވާއިދު ނަންބަރު 2023/R-106 އަށް 1 ވަނަ އިޞްލާޙު | 2023-11-08 | [page](https://www.gazette.gov.mv/gazette/6895) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/7145.pdf) | one block of text |
-| 2023/R-180 | ގަވާއިދު ނަންބަރު 2023/R-106 އަށް 2 ވަނަ އިޞްލާޙު |  | [page](https://www.gazette.gov.mv/gazette/6909) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/7159.pdf) | **could not be read**: link only |
-| 2019/R-1052 | ޖިނާއީ މައްސަލަތައް ތަޙުޤީޤުކުރުމުގައި ފުލުހުން ޢަމަލުކުރާނެ އިޖުރާއަތުގެ ގަވާއިދު | 2019-09-02 | [page](https://www.gazette.gov.mv/gazette/5578) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/5841.pdf) | 166 articles |
-| 2025/R-113 | ގަވާއިދު ނަންބަރު 2019/R-1052 އަށް އިޞްލާޙު ގެނައުމުގެ ގަވާއިދު | 2025-11-10 | [page](https://www.gazette.gov.mv/gazette/7376) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/7625.pdf) | one block of text |
-| 2022/R-13 | ޖަލު ބަންދު ފިޔަވައި ކަނޑައެޅޭ އިތުރު އަދަބުތައް ތަންފީޛު ކުރުމުގައި މޯލްޑިވްސް ކަރެކްޝަނަލް ސަރވިސްއިން ޢަމަލުކުރާނެ ގޮތުގެ ގަވާއިދު | 2022-01-16 | [page](https://www.gazette.gov.mv/gazette/6307) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6561.pdf) | 30 articles |
-| 2022/R-183 | ޤައިދީންގެ ނުވަތަ ބަންދުމީހުންގެ އަތުގައި ހުންނަ މުދަލާމެދު ޢަމަލުކުރާނެގޮތުގެ ގަވާއިދު | 2022-11-02 | [page](https://www.gazette.gov.mv/gazette/6556) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6809.pdf) | 10 articles |
-| 2023/R-152 | ގަވާއިދު ނަންބަރު 2022/R-100 (ސުޕްރީމް ކޯޓުގެ މަދަނީ އިޖުރާއަތުގެ ގަވާއިދު) އަށް އިޞްލާޙު |  | [page](https://www.gazette.gov.mv/gazette/6861) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/7111.pdf) | **could not be read**: link only |
-| 2022/R-235 | ގަވާއިދު ނަންބަރު 2022/R-101 (ހައިކޯޓުގެ މަދަނީ އިޖުރާއަތުގެ ގަވާއިދު) އަށް އިޞްލާޙު | 2022-12-06 | [page](https://www.gazette.gov.mv/gazette/6615) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6868.pdf) | one block of text |
+| 2022/R-102 | ފެމިލީ ކޯޓުގެ ޢާއިލީ އިޖުރާއަތުގެ ގަވާއިދު | 2022-06-17 | [page](https://www.gazette.gov.mv/gazette/6440) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6693.pdf) | 104 articles, machine-read |
+| 2022/R-105 | ސިވިލް ކޯޓުގެ މަދަނީ އިޖުރާއަތުގެ ގަވާއިދު | 2022-06-24 | [page](https://www.gazette.gov.mv/gazette/6443) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6696.pdf) | 181 articles, machine-read |
+| 2023/R-170 | ގަވާއިދު ނަންބަރު 2023/R-106 އަށް 1 ވަނަ އިޞްލާޙު | 2023-11-08 | [page](https://www.gazette.gov.mv/gazette/6895) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/7145.pdf) | one block of text, machine-read |
+| 2023/R-180 | ގަވާއިދު ނަންބަރު 2023/R-106 އަށް 2 ވަނަ އިޞްލާޙު |  | [page](https://www.gazette.gov.mv/gazette/6909) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/7159.pdf) | **could not be read**: link only, machine-read |
+| 2019/R-1052 | ޖިނާއީ މައްސަލަތައް ތަޙުޤީޤުކުރުމުގައި ފުލުހުން ޢަމަލުކުރާނެ އިޖުރާއަތުގެ ގަވާއިދު | 2019-09-02 | [page](https://www.gazette.gov.mv/gazette/5578) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/5841.pdf) | **your typed copy**, 187 articles |
+| 2022/R-13 | ޖަލު ބަންދު ފިޔަވައި ކަނޑައެޅޭ އިތުރު އަދަބުތައް ތަންފީޛު ކުރުމުގައި މޯލްޑިވްސް ކަރެކްޝަނަލް ސަރވިސްއިން ޢަމަލުކުރާނެ ގޮތުގެ ގަވާއިދު | 2022-01-16 | [page](https://www.gazette.gov.mv/gazette/6307) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6561.pdf) | 30 articles, machine-read |
+| 2022/R-183 | ޤައިދީންގެ ނުވަތަ ބަންދުމީހުންގެ އަތުގައި ހުންނަ މުދަލާމެދު ޢަމަލުކުރާނެގޮތުގެ ގަވާއިދު | 2022-11-02 | [page](https://www.gazette.gov.mv/gazette/6556) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6809.pdf) | 10 articles, machine-read |
+| 2023/R-152 | ގަވާއިދު ނަންބަރު 2022/R-100 (ސުޕްރީމް ކޯޓުގެ މަދަނީ އިޖުރާއަތުގެ ގަވާއިދު) އަށް އިޞްލާޙު |  | [page](https://www.gazette.gov.mv/gazette/6861) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/7111.pdf) | **could not be read**: link only, machine-read |
+| 2022/R-235 | ގަވާއިދު ނަންބަރު 2022/R-101 (ހައިކޯޓުގެ މަދަނީ އިޖުރާއަތުގެ ގަވާއިދު) އަށް އިޞްލާޙު | 2022-12-06 | [page](https://www.gazette.gov.mv/gazette/6615) | [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/6868.pdf) | one block of text, machine-read |
+
+2025/R-113 (amends 2019/R-1052; [page](https://www.gazette.gov.mv/gazette/7376), [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/7625.pdf))
+is part of the consolidated typed copy of 2019/R-1052, so it is no longer listed on its own.
 
 106-R/2023 itself ([page](https://www.gazette.gov.mv/gazette/6794), [PDF](https://storage.googleapis.com/gazette.gov.mv/docs/gazette/7045.pdf))
 was already in the library from the earlier source; only its two amendments above came from the gazette.

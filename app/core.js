@@ -577,7 +577,7 @@ async function lawArticle(law,n){
     const S=L.s||[]; const i=S.findIndex(x=>x[0]===1&&String(x[1])===String(n)); if(i<0) return null;
     const paras=[]; if(S[i][3]) paras.push(["",S[i][3],0]);
     for(let j=i+1;j<S.length&&S[j][0]>1;j++) paras.push([S[j][1],S[j][3]||S[j][2]||"",S[j][0]-1]);
-    return {law:DVU(L.t),n,head:DVU(S[i][2]||""),paras:paras.map(p=>[p[0],DVU(p[1]),p[2]]),gaz:L.src==="gazette"?L.url:null};
+    return {law:DVU(L.t),n,head:DVU(S[i][2]||""),paras:paras.map(p=>[p[0],DVU(p[1]),p[2]]),gaz:L.src==="gazette"&&!L.typed?L.url:null};
   }
   const A=await loadActs(); const act=A.find(x=>x.key===law); if(!act) return null;
   const s=act.sections.find(x=>String(x.n)===String(n)); if(!s) return null;

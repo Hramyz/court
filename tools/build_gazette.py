@@ -7,6 +7,9 @@ The gazette PDFs are Word exports whose Thaana text layer is scrambled; it is
 rebuilt by tools/gazette_text.py (about 9 words in 10 come out exactly right),
 so every text says it was machine-read and links the gazette item.
 
+Where the magistrate has supplied a typed copy (sources/typed/<key>.docx), that text is used
+instead (tools/docx_law.py) and the machine-read note is dropped.
+
 Usage:
   python3 -I tools/build_gazette.py PDF_DIR
 PDF_DIR holds <gazette item id>.pdf for each item in ITEMS (download from
@@ -21,6 +24,17 @@ LIB = os.path.join(APP, 'lib-data')
 SHARD = 20
 sys.path.insert(0, HERE)
 import gazette_text as GT  # noqa: E402
+import docx_law  # noqa: E402
+
+TYPED = os.path.join(HERE, '..', 'sources', 'typed')
+# lines missing from a typed copy: {key: {start of the paragraph to put the article line before: (num, heading)}}
+TYPED_NOTE = {
+    '2010-R-3': 'ނޯޓު: ގަވާއިދު ނަންބަރު 2022/R-99 (ޢާއިލާއާބެހޭ ގަވާއިދު) ގެ 77 ވަނަ މާއްދާގެ ދަށުން، އެ ގަވާއިދާ ތަޢާރުޟުވާ ކުރީގެ އުސޫލުތައް ބާޠިލުވެއެވެ. '
+                '2022/G-26 (މެޖިސްޓްރޭޓް ކޯޓުތަކުގެ ޢާއިލީ އިޖުރާއަތުގެ އުސޫލު) ގެ 47 އިން 54 އަށް މާއްދާތަކުގައި މި ގަވާއިދުގެ ބައެއް ކަންކަން އަލުން ބަޔާންކޮށްފައިވެއެވެ.',
+}
+TYPED_FIX = {
+    '2025-R-116': {'(ހ) ގާނޫނުގެ 4 ވަނަ މާއްދާއާއި، 18': ('4', 'ބަންދާމެދު ގޮތެއް ނިންމުމުގައި ފަނޑިޔާރު ރިއާޔަތްކުރަންޖެހޭ ކަންތައްތައް')},
+}
 
 # id, key, number shown, title, date published, kind, ok (text readable)
 ITEMS = [
@@ -36,12 +50,12 @@ ITEMS = [
     (6139, '2021-R-81', '2021/R-81', 'ޤާނޫނާ ޚިލާފު ޢަމަލުތަކަށް ހުށަހެޅޭ ކުޑަކުދިންނާމެދު އަވަސް ފިޔަވަޅު އެޅުމުގެ ނިޒާމާ ގުޅޭ ގަވާއިދު', '', 'reg', True),
     (6170, '2021-R-94', '2021/R-94', 'ކުޑަކުދިންގެ އިޖުތިމާޢީ ހާލަތު ވަޒަންކުރާ ރިޕޯޓު ހެދުމާބެހޭ ގަވާއިދު', '', 'reg', True),
     (5799, '2020-N-198-2', '198/2020/2', 'ޖިނާއީ އިޖުރާއަތުގެ ޤާނޫނުގެ 29-1 ވަނަ ބާބަށް ޢަމަލުކުރަން އެންގުން (ކޮވިޑް-19)', '2020-07-22', 'notice', True),
+    (0, '2010-R-3', '2010/R-3', 'ޢާއިލީ މައްސަލަތައް ހައްލުކުރުމުގައި ޢަމަލުކުރާނޭ ގޮތުގެ ގަވާއިދު', '2010-08-01', 'reg', True),
     (6440, '2022-R-102', '2022/R-102', 'ފެމިލީ ކޯޓުގެ ޢާއިލީ އިޖުރާއަތުގެ ގަވާއިދު', '', 'reg', True),
     (6443, '2022-R-105', '2022/R-105', 'ސިވިލް ކޯޓުގެ މަދަނީ އިޖުރާއަތުގެ ގަވާއިދު', '', 'reg', True),
     (6895, '2023-R-170', '2023/R-170', 'ގަވާއިދު ނަންބަރު 2023/R-106 އަށް 1 ވަނަ އިޞްލާޙު', '2023-11-08', 'amend', True),
     (6909, '2023-R-180', '2023/R-180', 'ގަވާއިދު ނަންބަރު 2023/R-106 އަށް 2 ވަނަ އިޞްލާޙު', '', 'amend', False),
     (5578, '2019-R-1052', '2019/R-1052', 'ޖިނާއީ މައްސަލަތައް ތަޙުޤީޤުކުރުމުގައި ފުލުހުން ޢަމަލުކުރާނެ އިޖުރާއަތުގެ ގަވާއިދު', '2019-09-02', 'reg', True),
-    (7376, '2025-R-113', '2025/R-113', 'ގަވާއިދު ނަންބަރު 2019/R-1052 އަށް އިޞްލާޙު ގެނައުމުގެ ގަވާއިދު', '', 'amend', True),
     (6307, '2022-R-13', '2022/R-13', 'ޖަލު ބަންދު ފިޔަވައި ކަނޑައެޅޭ އިތުރު އަދަބުތައް ތަންފީޛު ކުރުމުގައި މޯލްޑިވްސް ކަރެކްޝަނަލް ސަރވިސްއިން ޢަމަލުކުރާނެ ގޮތުގެ ގަވާއިދު', '', 'reg', True),
     (6556, '2022-R-183', '2022/R-183', 'ޤައިދީންގެ ނުވަތަ ބަންދުމީހުންގެ އަތުގައި ހުންނަ މުދަލާމެދު ޢަމަލުކުރާނެގޮތުގެ ގަވާއިދު', '', 'reg', True),
     (6861, '2023-R-152', '2023/R-152', 'ގަވާއިދު ނަންބަރު 2022/R-100 (ސުޕްރީމް ކޯޓުގެ މަދަނީ އިޖުރާއަތުގެ ގަވާއިދު) އަށް އިޞްލާޙު', '', 'amend', False),
@@ -228,7 +242,25 @@ def main(pdf_dir):
     shard, rows = {}, []
     for gid, key, num, title, date, kind, ok in ITEMS:
         pdf = os.path.join(pdf_dir, '%d.pdf' % gid)
-        url = 'https://www.gazette.gov.mv/gazette/%d' % gid
+        url = 'https://www.gazette.gov.mv/gazette/%d' % gid if gid else None
+        typed = os.path.join(TYPED, key + '.docx')
+        if os.path.exists(typed):
+            S, info = docx_law.parse(typed, TYPED_FIX.get(key), V)
+            if key in TYPED_NOTE:
+                S.insert(0, [2, '', '', TYPED_NOTE[key], '', ''])
+            for note in info['notes']:
+                print('  ', key, note)
+            imp = info['in_force'] or date
+            cons = 'ކޮންސޮލިޑޭޓެޑް' if 'ކޮންސޮލިޑޭޓެޑް' in info['number'] else 'ދިވެހި ސަރުކާރުގެ ގެޒެޓު'
+            shard[key] = {
+                'key': num, 't': title, 'imp': imp, 'cons': cons, 'url': url, 'ab': None,
+                'versions': [[gid, 0, 'ގެޒެޓު', date or imp]], 'at': '2026-12-18',
+                'src': 'gazette', 'typed': True, 'machine': False, 'kind': kind, 's': S,
+            }
+            n = sum(1 for x in S if x[0] == 1)
+            rows.append([num, title, key, n, SHARD])
+            print(key, 'typed copy', n, 'articles')
+            continue
         if not os.path.exists(pdf):
             raise SystemExit('missing ' + pdf)
         P = pages_of(pdf, V)

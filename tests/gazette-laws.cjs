@@ -1,5 +1,5 @@
 /* Gazette texts (Magistrate Courts Regulation 2026/R-60, family rules 2022/G-26, Family Regulation 2022/R-99, the
-   CrPC ch. 29-1 notices and the other procedure regulations): in the library with the machine-read note, cited on
+   2020 CrPC ch. 29-1 notice and the other procedure regulations): in the library with the machine-read note, cited on
    steps, and readable chapter by chapter in Procedures > By procedure law. */
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1366,height:900}});
@@ -15,7 +15,7 @@ const r=await p.evaluate(async()=>{
   out.mfrCards=document.querySelectorAll('details.pcard').length;
   const oc=[...document.querySelectorAll('details.pcard')].pop(); oc.open=true; await w(1500);
   out.outline=document.querySelectorAll('details.pstage').length>3;
-  procUI.law="2026-N-198-1"; viewProcs(); await w(1200);
+  procUI.law="2020-N-198-2"; viewProcs(); await w(1200);
   out.notice=/29-1|ބާބު|ކާރިޘާ|ނޯޓިސް/.test(document.querySelector('#view, main, body').innerText)&&!!document.querySelector('.gaznote');
   procUI.law="2026-R-60"; viewProcs(); await w(1500);
   out.mcrSteps=document.querySelectorAll('.psteps li').length;

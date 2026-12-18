@@ -566,7 +566,7 @@ async function libLaw(file){
   Object.keys(sh).forEach(k=>LIBLAW[k]=sh[k]);
   return LIBLAW[file]||null;
 }
-/* library keys: Acts "4-2000"; gazette texts "2026-R-60", "2022-G-26", "2026-N-198-1" */
+/* library keys: Acts "4-2000"; gazette texts "2026-R-60", "2022-G-26", "2020-N-198-2" */
 const isLibKey=k=>/^(\d+-\d{4}|\d{4}-[A-Z]+-[\w-]+)$/.test(k||"");
 const isGazKey=k=>/^\d{4}-[A-Z]+-/.test(k||"");
 const gazNote=url=>h("div",{class:"sm mut gaznote"},t("މި ލަފުޒު ނަގާފައިވަނީ ދިވެހި ސަރުކާރުގެ ގެޒެޓުގެ PDF އިން މެޝިނުން ކިޔައިގެން. ބަހުގެ ފިލި ނުވަތަ ބަސް ގޯސްވެދާނެ. ޙަވާލާ ދިނުމުގެ ކުރިން ގެޒެޓާ އަޅާކިޔާ.","Text machine-read from the Government Gazette PDF: a fili or word may be wrong. Check against the gazette before quoting."),url?[" ",h("a",{href:url,target:"_blank",rel:"noopener",dir:"ltr"},t("ގެޒެޓު","Gazette"))]:null);

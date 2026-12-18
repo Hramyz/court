@@ -88,20 +88,18 @@ viewCase=function(id){
   const picker=h("select",{class:"inp section-picker jpick","aria-label":t("މައްސަލައިގެ ބައިތައް","Case sections")},M.map(m=>h("optgroup",{label:t(m[2],m[3])},m[4].map(([key,dv,en])=>h("option",{value:key},t(dv,en))))));
   picker.value=UI.caseTab; picker.onchange=()=>go(picker.value);
   const ord=c.group==="ord";
-  const head=h("header",{class:"card chead"},
-    h("div",{class:"bar",style:"justify-content:space-between;align-items:flex-start"},
-      h("div",null,h("div",{class:"bar",style:"gap:8px"},h("b",{class:"cno"},c.no||"—"),chip(c),phasePill(c),c.inCustody?h("span",{class:"pill due"},t("ބަންދުގައި","In custody")):null,tkOver?h("span",{class:"pill over"},tkOver+" "+t("ފަހަނައަޅާފައި","overdue")):null),
-        vsLine(c),
-        h("div",{class:"mut sm"},[c.offence,c.laws].filter(Boolean).join(" · ").slice(0,200)),
-        h("div",{class:"sm"},h("span",{class:"lb"},t("ފަނޑިޔާރު","PRIMARY JUDGE")+" "),c.judge||Store.settings.judge||"—")),
+  const head=h("header",{class:"qcase chead"},
+    h("div",{class:"top1"},h("b",{class:"cno"},c.no||"—"),chip(c),phasePill(c),c.inCustody?h("span",{class:"pill due"},t("ބަންދުގައި","In custody")):null,tkOver?h("span",{class:"pill over"},tkOver+" "+t("ފަހަނައަޅާފައި","overdue")):null,
       inb?h("a",{class:"btn sm ai",href:"#inbox"},I("spark"),inb+" "+t("ކަށަވަރުކުރަން ބާކީ","in inbox")):null),
+    h("h1",null,vsLine(c)),
+    h("div",{class:"mut"},[[c.offence,c.laws].filter(Boolean).join(" · ").slice(0,200),t("ފަނޑިޔާރު: ","Judge: ")+(c.judge||Store.settings.judge||"—")].filter(Boolean).join(" · ")),
     jTools(c,go,ord),
     stages);
   const body=h("div",{class:"jmain"});
-  const crumbs=UI.caseTab==="over"?null:h("div",{class:"card bar jback"},
-    h("button",{class:"btn sm ghost",type:"button",onclick:()=>go("over")},"‹ ",t("މަރުހަލާއަށް: ","Back to the stage: ")+stageLabel(c.group,UI.jStage||c.stage)),
-    main[4].length>1? h("div",{class:"stabs seg"},main[4].map(([k,dv,en])=>{ const b=h("button",{type:"button",class:UI.caseTab===k?"on":"","aria-current":UI.caseTab===k?"page":null},t(dv,en),counts[k]?h("span",{class:"ct"+(k==="tasks"&&tkOver?" red":"")},counts[k]):null); b.onclick=()=>go(k); return b; })):null);
-  R(V,noteBar(),head,h("div",{class:"jgrid"},h("div",{class:"jcol"},picker,crumbs,body),jSide(c,M,counts,tkOver,go)));
+  /* one list of every part of the case, in groups: no tabs inside tabs */
+  const secs=h("nav",{class:"qsecs","aria-label":t("މައްސަލައިގެ ބައިތައް","Case sections")},picker,
+    M.map(m=>[h("div",{class:"gl"},t(m[2],m[3])),m[4].map(([k,dv,en])=>{ const b=h("button",{type:"button",class:UI.caseTab===k?"on":"","aria-current":UI.caseTab===k?"page":null},t(dv,en),counts[k]?h("span",{class:"ct"+(k==="tasks"&&tkOver?" red":"")},counts[k]):null); b.onclick=()=>go(k); return b; })]));
+  R(V,noteBar(),head,h("div",{class:"qcbody"},secs,h("div",{class:"qcmain"},body,UI.caseTab==="over"?jSide(c,M,counts,tkOver,go):null)));
   (TABS[UI.caseTab]||jJourney)(c,body);
 };
 
@@ -111,13 +109,15 @@ function jTools(c,go,ord){
   const atJudg=c.stage==="judg"||(!!(c.dates||{}).closedAt&&!(c.dates||{}).judgedAt);
   const todayH=(c.hearings||[]).find(x=>x.status==="sched"&&D(x.at)&&isoD(D(x.at))===isoD(new Date()));
   const b=(cls,icon,label,fn)=>h("button",{class:("btn "+cls).trim(),type:"button",onclick:fn},I(icon),label);
-  return h("div",{class:"jtools"},
-    h("div",{class:"bar"},
-      todayH?b("dk","clock",t("މިއަދުގެ އަޑުއެހުން ފެށުން","Start today's hearing"),()=>runHearing(c.id,todayH.id))
-        :b(atJudg?"":"dk","cal",t("އަޑުއެހުމެއް ތާވަލުކުރުން","Schedule a hearing"),()=>addHearing(c)),
-      b("","pen",c.group==="crim"||ord?t("ފޯމު / އަމުރު","Forms and orders"):t("ކޯޓު އަމުރެއް ނެރުން","Court order"),()=>{ if(c.group==="crim"||ord) go("forms"); else orderForm(c,null); }),
-      b("","upload",t("ލިޔުމެއް އިތުރުކުރުން","Add a paper"),()=>{ UI.intakeCase=c.id; location.hash="#intake"; })),
-    b(atJudg&&!todayH?"dk":"ai","scale",ord?t("އަމުރު ލިޔުން","Write the order"):t("ހުކުމް ލިޔުން","Write the judgment"),()=>go(c.type==="enforce"?"dv":"ready")));
+  const judg=[ "scale",ord?t("އަމުރު ލިޔުން","Write the order"):t("ހުކުމް ލިޔުން","Write the judgment"),()=>go(c.type==="enforce"?"dv":"ready")];
+  const sched=["cal",t("އަޑުއެހުމެއް ތާވަލުކުރުން","Schedule a hearing"),()=>addHearing(c)];
+  /* the one step that fits now is the filled button; everything else sits in one menu */
+  const primary=todayH?["play",t("މިއަދުގެ އަޑުއެހުން ފެށުން","Start today's hearing"),()=>runHearing(c.id,todayH.id)]:atJudg?judg:sched;
+  const rest=[todayH?sched:null,primary===judg?sched:judg,
+    ["pen",c.group==="crim"||ord?t("ފޯމު / އަމުރު","Forms and orders"):t("ކޯޓު އަމުރެއް ނެރުން","Court order"),()=>{ if(c.group==="crim"||ord) go("forms"); else orderForm(c,null); }],
+    ["upload",t("ލިޔުމެއް އިތުރުކުރުން","Add a paper"),()=>{ UI.intakeCase=c.id; location.hash="#intake"; }]].filter(x=>x&&x!==primary);
+  return h("div",{class:"jtools bar"},b("dk big",...primary),
+    h("details",{class:"th-more"},h("summary",{class:"btn"},I("more"),t("އެހެން ކަންތައް","Other actions")),h("div",{class:"th-menu"},rest.map(x=>b("sm",...x)))));
 }
 function jSide(c,M,counts,tkOver,go){
   const crim=c.group==="crim"||c.group==="ord";
@@ -125,7 +125,7 @@ function jSide(c,M,counts,tkOver,go){
   const more=k=>h("button",{class:"btn sm ghost",type:"button",onclick:()=>go(k)},t("ހުޅުވުން ›","Open ›"));
   const tk=tasksOf(c).filter(d=>!d.done).sort((a,b)=>D(a.due)-D(b.due));
   const ch=c.charges||[], ev=c.evidence||[];
-  return h("aside",{class:"jside"},
+  return h("aside",{class:"jside qfacts"},
     panel("users",t("ފަރާތްތައް","Parties"),more("parties"),
       ["a","b"].map(r=>h("div",{class:"jsl"},h("div",{class:"lb"},roleName(c,r)),partiesOf(c,r).length? partiesOf(c,r).map(p=>h("div",null,h("b",null,p.name),p.lawyer?h("span",{class:"sm mut"}," · "+t("ވަކީލު ","counsel ")+p.lawyer):null,p.custody?h("span",{class:"pill due",style:"margin-inline-start:6px"},t("ބަންދުގައި","custody")):null)):h("div",{class:"mut"},"—")))),
     panel("scale",crim?t("ދައުވާތައް","Charges"):t("ދައުވާއާއި އެދޭ ގޮތް","Claims"),more("charges"),
@@ -134,9 +134,7 @@ function jSide(c,M,counts,tkOver,go){
     panel("search",t("ހެކި","Evidence"),more("evid"),
       ev.length? h("div",{class:"bar"},ESTAT.map(s=>{ const n=ev.filter(e=>e.status===s[0]).length; return n?h("span",{class:"pill ev-"+s[0]},t(s[1],s[2])+" "+n):null; })): h("div",{class:"mut sm"},t("ހެކީގެ ލިސްޓުގައި އަދި ހެއްކެއް ނެތެވެ.","No evidence listed."))),
     panel("clock",t("މުއްދަތުތައް","Deadlines"),more("tasks"),
-      tk.length? h("div",{class:"list"},tk.slice(0,4).map(d=>h("div",{class:"bar",style:"justify-content:space-between"},h("span",{class:"sm"},d.title),h("span",{class:"pill "+urg(d.due)},whenTxt(d.due))))): h("div",{class:"mut sm"},t("ނެތް.","None."))),
-    h("section",{class:"panel jall"},h("div",{class:"ph"},h("h2",null,I("list"),t("މި މައްސަލައިގެ ހުރިހާ ބައެއް","Everything in this case"))),
-      h("div",{class:"pb"},M.map(m=>h("div",{class:"jallg"},h("div",{class:"lb"},t(m[2],m[3])),h("div",{class:"bar",style:"gap:4px"},m[4].map(([k,dv,en])=>h("button",{class:"btn sm"+(UI.caseTab===k?" dk":""),type:"button",onclick:()=>go(k)},t(dv,en),counts[k]?h("span",{class:"ct"+(k==="tasks"&&tkOver?" red":"")}," "+counts[k]):null))))))));
+      tk.length? h("div",{class:"list"},tk.slice(0,4).map(d=>h("div",{class:"bar",style:"justify-content:space-between"},h("span",{class:"sm"},d.title),h("span",{class:"pill "+urg(d.due)},whenTxt(d.due))))): h("div",{class:"mut sm"},t("ނެތް.","None."))));
 }
 
 /* one stage: what is to be done now, its hearings, its steps, its papers */
@@ -468,13 +466,12 @@ const _viewTodayJ=viewToday;
 viewToday=function(){
   _viewTodayJ();
   const L=jDueList(); if(!L.length) return;
-  const col=V.querySelector(".row .col3"); if(!col) return;
-  const P=panel("scale",t("2. ހުކުމް / އަމުރު ލިޔަން","2. Judgments and orders to write")+" · "+L.length,null,
-    h("div",{class:"list"},L.slice(0,8).map(({c,due,cite})=>h("div",{class:"trow"},
-      h("div",null,caseLink(c)," ",h("span",{class:"sm"},(c.partyB||c.title||"").slice(0,50)),h("div",{class:"sm mut"},typeName(c)+(due?" · "+t("ހުކުމްކުރަންވީ ","due ")+fD(due)+" ("+cite+")":""))),
-      h("div",{class:"bar",style:"flex-wrap:nowrap"},due?h("span",{class:"od "+urg(isoD(due))},whenTxt(isoD(due))):null,
-        h("a",{class:"btn sm dk",href:"#c-"+c.id+"/ready"},c.group==="ord"?t("އަމުރު","Order"):t("ހުކުމް","Judgment")))))));
-  P.classList.add("jtoday");
-  const second=col.children[1]; col.insertBefore(P,second||null);
-  const h2=second&&second.querySelector("h2"); if(h2) h2.childNodes.forEach(n=>{ if(n.nodeType===3) n.textContent=n.textContent.replace(/^2\./,"3."); });
+  const col=V.querySelector(".qday > .qsec"); if(!col) return;
+  const P=h("div",{class:"qlist jtoday"},L.slice(0,8).map(({c,due,cite})=>h("div",{class:"qrow"},h("span",{class:"dot "+(due?urg(isoD(due)):"due")}),
+      h("div",{class:"bd"},h("b",null,(c.partyB||c.title||c.no).slice(0,60)),h("span",{class:"mut"},h("a",{href:"#c-"+c.id,class:"n"},c.no)," · ",typeName(c)+(due?" · "+t("ހުކުމްކުރަންވީ ","due ")+fD(due)+" ("+cite+")":""))),
+      h("div",{class:"ac"},due?h("span",{class:"od "+urg(isoD(due))},whenTxt(isoD(due))):null,
+        h("a",{class:"btn sm dk",href:"#c-"+c.id+"/ready"},I("scale"),c.group==="ord"?t("އަމުރު ލިޔުން","Write the order"):t("ހުކުމް ލިޔުން","Write the judgment"))))));
+  const third=col.children[2];
+  col.insertBefore(h("h2",{style:"margin-top:10px"},t("ހުކުމް / އަމުރު ލިޔަން","Judgments and orders to write"),h("span",{class:"n"},String(L.length))),third||null);
+  col.insertBefore(P,third||null);
 };

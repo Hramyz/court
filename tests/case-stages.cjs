@@ -11,7 +11,7 @@ for(const ty of ["trial","civil","divorce","remand"]){
   const r=await p.evaluate(async ty=>{ const c=Store.cases.find(c=>c.type===ty); UI.caseTab="over"; location.hash="#c-"+c.id; route(); await new Promise(r=>setTimeout(r,400));
     const rail=[...document.querySelectorAll(".jrail button")]; const cur=document.querySelector(".jst-head")?.innerText||"";
     rail[0].click(); await new Promise(r=>setTimeout(r,200)); const first=document.querySelector(".jst-head")?.innerText||"";
-    const all=[...document.querySelectorAll(".jall button")].length;
+    const all=[...document.querySelectorAll(".qsecs button")].length;
     return {ty,rail:rail.length,cur:/Current stage/.test(cur),first:first.split("\n")[0],all,ready:!!caseMenu(c).find(m=>m[0]==="dec")?.[4].some(x=>x[0]==="ready")}; },ty);
   console.log(JSON.stringify(r)); if(!r.rail||!r.cur||r.all<8) fail.push(r);
 }

@@ -22,37 +22,53 @@ function weekPlan(){ /* a case whose next statutory limit falls in the next 14 d
   return L.sort((a,b)=>D(a.d.due)-D(b.d.due));
 }
 function viewToday(){
-  const now=new Date(), t0=today0();
-  const todays=allHearings().filter(a=>dayDiff(a.x.at,t0)===0);
+  const now=new Date(), t0=today0(), en=Store.settings.lang==="en";
+  const todays=allHearings().filter(a=>dayDiff(a.x.at,t0)===0).sort((a,b)=>D(a.x.at)-D(b.x.at));
   const tasks=allTasks().filter(a=>urg(a.d.due)==="over"||dayDiff(a.d.due,t0)<=7);
-  const det=detainees().filter(x=>x.until); const stuck=stuckCases(); const plan=weekPlan();
+  const det=detainees().filter(x=>x.until).sort((a,b)=>D(a.until)-D(b.until)); const stuck=stuckCases(); const plan=weekPlan();
+  const over=tasks.filter(({d})=>urg(d.due)==="over").length;
   const off=isOff(now)? (offName(now)||DV_D[now.getDay()]):"";
-  const L1=todays.length? h("div",{class:"docket"},todays.map(a=>docketRow(a.c,a.x))): h("div",{class:"empty"},t("މިއަދަށް ތާވަލުކުރެވިފައިވާ އަޑުއެހުމެއް ނެތް.","Nothing scheduled today."));
-  const L2=tasks.length? h("div",{class:"list"},tasks.slice(0,14).map(({c,d})=>h("div",{class:"trow"},h("div",null,h("div",null,d.title),h("div",{class:"sm mut"},caseLink(c)," · ",(c.title||"").slice(0,60),d.cite?" · "+d.cite:"")),h("div",{class:"bar",style:"flex-wrap:nowrap"},h("span",{class:"od "+urg(d.due)},urg(d.due)==="over"?t(Math.max(1,dayDiff(new Date(),d.due))+" ދުވަސް ފަހަނައަޅާފައި",Math.max(1,dayDiff(new Date(),d.due))+" d overdue"):whenTxt(d.due)),h("button",{class:"btn sm dk",type:"button",onclick:()=>doTask(c,d)},t("ކުރުން","Do it"))))).concat(tasks.length>14?[h("a",{href:"#deadlines",class:"sm"},t("ހުރިހާ ("+tasks.length+") ›","All ("+tasks.length+") ›"))]:[]))
-    : h("div",{class:"empty"},t("މި ހަފްތާއަށް ކުރަން ބާކީ މަސައްކަތެއް ނެތް.","Nothing due this week."));
+  const dateTxt=en?now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):DV_D[now.getDay()]+"، "+fD(now);
+  /* 1. the hearings, in time order, each with one button */
+  const hearRow=({c,x})=>{ const k=HK[x.kind]||[x.kind]; const held=x.status==="held";
+    return h("div",{class:"qrow"+(held?"":" next")},h("div",{class:"tm"},fT(x.at),x.room?h("small",null,x.room):null),
+      h("div",{class:"bd"},h("b",null,c.title||c.partyB||c.no),h("span",{class:"mut"},DVU(k[0])," · ",h("a",{href:"#c-"+c.id,class:"n"},c.no||"—"))),
+      h("div",{class:"ac"},h("button",{class:"btn "+(held?"sm":"dk"),type:"button",onclick:()=>runHearing(c.id,x.id)},held?t("ބެލުން","View"):[I("play"),t("ފެށުން","Start")]))); };
+  const upcoming=todays.length?[]:allHearings().filter(a=>D(a.x.at)>now&&a.x.status!=="held").sort((a,b)=>D(a.x.at)-D(b.x.at)).slice(0,3);
+  const L1=todays.length? h("div",{class:"qlist"},todays.map(hearRow))
+    : h("div",{class:"qlist"},h("div",{class:"qempty"},off?t("މިއަދަކީ ބަންދު ދުވަހެއް: ","A day off: ")+off:t("މިއަދަށް އަޑުއެހުމެއް ނެތް.","No hearings today.")),
+        upcoming.map(({c,x})=>h("a",{class:"qrow",href:"#c-"+c.id},h("div",{class:"tm"},fT(x.at),h("small",null,fD(x.at))),h("div",{class:"bd"},h("b",null,c.title||c.partyB||c.no),h("span",{class:"mut"},t("ދެން އޮތް އަޑުއެހުން","Next hearing")," · ",h("span",{class:"n"},c.no))),h("span",null))));
+  /* 2. one list of everything waiting on the judge, most urgent first */
+  const W=[];
+  tasks.forEach(({c,d})=>W.push({r:urg(d.due)==="over"?0:2,at:D(d.due),el:h("div",{class:"qrow"},h("span",{class:"dot "+urg(d.due)}),
+    h("div",{class:"bd"},h("b",null,d.title),h("span",{class:"mut"},h("a",{href:"#c-"+c.id,class:"n"},c.no)," · ",(c.title||"").slice(0,60))),
+    h("div",{class:"ac"},h("span",{class:"od "+urg(d.due)},urg(d.due)==="over"?t(Math.max(1,dayDiff(now,d.due))+" ދުވަސް ފަހަނައަޅާފައި",Math.max(1,dayDiff(now,d.due))+" d overdue"):whenTxt(d.due)),
+      h("button",{class:"btn sm",type:"button",onclick:()=>doTask(c,d)},t("ކުރުން","Do it"))))}));
+  plan.forEach(({c,d})=>W.push({r:1,at:D(d.due),el:h("div",{class:"qrow"},h("span",{class:"dot due"}),
+    h("div",{class:"bd"},h("b",null,t("ތާވަލުކުރަންވީ: ","List it: ")+d.title),h("span",{class:"mut"},h("a",{href:"#c-"+c.id,class:"n"},c.no)," · ",t("ހަމަވާނީ ","limit ")+fD(d.due))),
+    h("div",{class:"ac"},h("button",{class:"btn sm",type:"button",onclick:()=>addHearing(c,{mustBy:D(d.due),why:d.title})},t("ތާވަލު","List"))))}));
+  stuck.forEach(({c,days})=>W.push({r:3,at:-days,el:h("a",{class:"qrow",href:"#c-"+c.id},h("span",{class:"dot"}),
+    h("div",{class:"bd"},h("b",null,t("ހުއްޓިފައި: ","Stalled: ")+(c.title||c.no).slice(0,60)),h("span",{class:"mut"},h("span",{class:"n"},c.no)," · ",t(days+" ދުވަހު އަޑުއެހުމެއް ނެތް","no hearing for "+days+" days"))),h("span",null))}));
+  W.sort((a,b)=>a.r-b.r||a.at-b.at);
+  const SHOW=8, wl=h("div",{class:"qlist"}), drawW=all=>R(wl,W.length?(all?W:W.slice(0,SHOW)).map(x=>x.el):h("div",{class:"qempty"},t("މި ހަފްތާއަށް ކުރަން ބާކީ މަސައްކަތެއް ނެތް.","Nothing waiting on you this week.")),
+    !all&&W.length>SHOW?h("a",{class:"qmore",href:"javascript:void 0",onclick:()=>drawW(true)},t("ހުރިހާ "+W.length+" ދައްކާ","Show all "+W.length)):null);
+  drawW(false);
+  /* 3. custody, soonest first */
+  const cust=h("div",{class:"qlist"},det.length? det.slice(0,6).map(x=>h("a",{class:"qrow"+(hoursLeft(x.until)<48?" hot":""),href:"#c-"+x.c.id},h("span",{class:"dot "+(hoursLeft(x.until)<0?"over":hoursLeft(x.until)<48?"due":"ok")}),
+      h("div",{class:"bd"},h("b",null,x.p.name||""),h("span",{class:"mut"},h("span",{class:"n"},x.c.no)," · ",fDT(x.until))),countdown(x.until)))
+    : h("div",{class:"qempty"},t("ބަންދުގައި މީހަކު ނެތް.","No one in custody.")),det.length>6?h("a",{class:"qmore",href:"#remand"},t("ހުރިހާ "+det.length+" ›","All "+det.length+" ›")):null);
+  const more=h("details",{class:"th-more"},h("summary",{class:"btn"},I("more"),t("އިތުރު","More")),h("div",{class:"th-menu"},
+    h("button",{class:"btn sm",type:"button",onclick:()=>causeList()},I("list"),t("ކޯޓުގެ ތާވަލު ޗާޕުކުރުން","Print the cause list")),h("button",{class:"btn sm",type:"button",onclick:moveDay},I("cal"),t("ދުވަހެއްގެ އަޑުއެހުންތައް ބަދަލުކުރުން","Move a day")),h("button",{class:"btn sm",type:"button",onclick:endOfDay},I("check"),t("މިއަދުގެ ހުލާސާ","End of day"))));
   R(V,noteBar(),
-    h("div",{class:"today-head"},
-      h("div",{class:"th-title"},h("h1",null,t("މިއަދު","Today")),h("span",{class:"mut sm"},Store.settings.lang==="en"?now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):DV_D[now.getDay()]+"، "+fD(now)+(off?" · "+off:""))),
-      h("div",{class:"today-counts"},[
-        ["#cal",todays.length,t("މިއަދުގެ އަޑުއެހުން","hearings today"),""],
-        ["#deadlines",tasks.filter(({d})=>urg(d.due)==="over").length,t("ފަހަނައަޅާފައި","overdue"),"red"],
-        ["#inbox",Store.inbox.length,t("އޭއައި އިންބޮކްސް","in the AI inbox"),"ai"]
-      ].map(([href,count,label,tone])=>h("a",{href,class:count&&tone?tone:""},h("b",null,String(count)),h("span",null,label)))),
-      h("div",{class:"bar th-acts"},h("button",{class:"btn sm red",type:"button",onclick:urgentRequest},I("alert"),t("ކުއްލި އެދުމެއް","Urgent request")),h("a",{class:"btn sm ai",href:"#intake"},I("upload"),t("ޕީޖީގެ ޕީޑީއެފް / ލިޔުމަކުން","From the PG's PDF")),
-        h("details",{class:"th-more"},h("summary",{class:"btn sm"},t("އިތުރު","More")),h("div",{class:"th-menu"},
-          h("button",{class:"btn sm",type:"button",onclick:()=>causeList()},I("list"),t("ކޯޓުގެ ތާވަލު ޗާޕުކުރުން","Print the cause list")),h("button",{class:"btn sm",type:"button",onclick:moveDay},I("cal"),t("ދުވަހެއްގެ އަޑުއެހުންތައް ބަދަލުކުރުން","Move a day")),h("button",{class:"btn sm",type:"button",onclick:endOfDay},I("check"),t("މިއަދުގެ ހުލާސާ","End of day")),h("span",{class:"sm mut"},t("ހޯދަން: Ctrl+K","Search: Ctrl+K")))))),
-    h("div",{class:"row"},
-      h("div",{class:"col3",style:"display:flex;flex-direction:column;gap:16px"},
-        panel("cal",t("1. މިއަދުގެ އަޑުއެހުންތައް","1. Hearings today")+(todays.length?" · "+todays.length:""),h("a",{href:"#cal",class:"sm"},t("ތާވަލު ›","Calendar ›")),L1),
-        panel("clock",t("2. ފަހަނައަޅާފައި / މި ހަފްތާގައި ހަމަވާ","2. Overdue and due this week")+(tasks.length?" · "+tasks.length:""),null,L2)),
-      h("div",{class:"col2",style:"display:flex;flex-direction:column;gap:16px"},
-        panel("users",t("ބަންދުގައި ތިބޭ މީހުން","Custody board")+(det.length?" · "+det.length:""),h("a",{href:"#remand",class:"sm"},t("ހުރިހާ ›","All ›")),
-          det.length? h("div",{class:"list"},det.slice(0,8).map(x=>h("div",{class:"trow"+(hoursLeft(x.until)<48?" hot":"")},h("div",null,h("b",null,x.p.name||"")," ",caseLink(x.c),h("div",{class:"sm mut"},fDT(x.until))),countdown(x.until)))): h("div",{class:"mut sm"},t("ބަންދުގައި މީހަކު ނެތް.","No one in custody."))),
-        plan.length? panel("flag",t("މި ހަފްތާގައި ތާވަލުކުރަންވީ","List this week"),null,h("p",{class:"sm mut",style:"margin:0 0 6px"},t("ގާނޫނީ މުއްދަތު ހަމަވުމުގެ ކުރިން އަޑުއެހުމެއް ތާވަލުކުރެވިފައި ނުވާ މައްސަލަތައް.","A statutory limit is near and no hearing is set before it.")),
-          h("div",{class:"list"},plan.slice(0,8).map(({c,d})=>h("div",{class:"trow"},h("div",null,caseLink(c)," ",h("span",{class:"sm"},d.title),h("div",{class:"sm mut"},fD(d.due)+" · "+(d.cite||""))),h("button",{class:"btn sm",type:"button",onclick:()=>addHearing(c,{mustBy:D(d.due),why:d.title})},t("ތާވަލު","List")))))):null,
-        stuck.length? panel("alert",t("ހުއްޓިފައިވާ މައްސަލަތައް","Stuck cases"),null,h("p",{class:"sm mut",style:"margin:0 0 6px"},t("30 ދުވަހަށްވުރެ ގިނަ ދުވަހު އަޑުއެހުމެއް ނުބޭއްވި، ތާވަލުކުރެވިފައިވެސް ނުވާ.","No hearing for 30 days or more, and none set.")),
-          h("div",{class:"list"},stuck.slice(0,8).map(({c,days})=>h("div",{class:"trow"},h("div",null,caseLink(c)," ",h("span",{class:"sm mut"},(c.title||"").slice(0,50))),h("span",{class:"od over"},t(days+" ދުވަސް",days+" d")))))):null,
-        Store.inbox.length? panel("spark",t("ކަށަވަރުކުރަން ހުށަހެޅުނު ލިޔުން","AI inbox")+" · "+Store.inbox.length,h("a",{href:"#inbox",class:"sm"},t("ހުޅުވުން","Open")),h("div",{class:"list"},Store.inbox.slice(-4).reverse().map(inboxRow))):null)),
+    h("header",{class:"page-heading qhero"},h("div",null,h("div",{class:"dt"},dateTxt),h("h1",null,t("މިއަދު","Today"))),
+      h("div",{class:"bar"},h("button",{class:"btn go",type:"button",onclick:urgentRequest},I("alert"),t("ކުއްލި އެދުމެއް","Urgent request")),h("a",{class:"btn",href:"#intake"},I("upload"),t("ޕީޖީގެ ޕީޑީއެފް / ލިޔުމަކުން","From the PG's PDF")),more)),
+    h("div",{class:"qstats"},[["#cal",todays.length,t("މިއަދުގެ އަޑުއެހުން","hearings today"),""],["#deadlines",over,t("ފަހަނައަޅާފައި","overdue"),over?"red":""],["#remand",det.length,t("ބަންދުގައި","in custody"),det.some(x=>hoursLeft(x.until)<48)?"red":""]]
+      .map(([href,n,l,tone])=>h("a",{class:"qstat "+tone,href},h("b",null,String(n)),h("span",null,l)))),
+    h("div",{class:"qday"},
+      h("div",{class:"qsec"},h("h2",null,t("މިއަދުގެ އަޑުއެހުންތައް","Hearings today"),todays.length?h("span",{class:"n"},String(todays.length)):null),L1,
+        h("h2",{style:"margin-top:10px"},t("ތިބާއަށް ބަލަންޖެހޭ","Waiting on you"),W.length?h("span",{class:"n"},String(W.length)):null),wl),
+      h("div",{class:"qsec"},h("h2",null,t("ބަންދުގައި ތިބޭ މީހުން","In custody")),cust,
+        Store.inbox.length? [h("h2",{style:"margin-top:10px"},t("ކަށަވަރުކުރަން ހުށަހެޅުނު ލިޔުން","To check from the AI"),h("span",{class:"n"},String(Store.inbox.length))),h("div",{class:"qlist"},h("div",{class:"pb list"},Store.inbox.slice(-4).reverse().map(inboxRow)),h("a",{class:"qmore",href:"#inbox"},t("އިންބޮކްސް ހުޅުވާ ›","Open the inbox ›")))]:null)),
     !Store.cases.length? h("div",{class:"card"},h("h2",null,t("ފެށުމަށް","Getting started")),h("p",null,t("ޕީޖީއިން އީމެއިލް ކުރާ ޕީޑީއެފް ނުވަތަ ކޯޓަށް ހުށަހަޅާ ކޮންމެ ލިޔުމެއް އަޕްލޯޑުކުރެވޭނެއެވެ. ސެޓިންގްސްގައި ނަމޫނާ މައްސަލަތައް ވެސް ލޯޑުކުރެވޭނެއެވެ.","Upload the PG's PDF or any paper filed with the court. Sample cases can be loaded in Settings."))):null);
 }
 

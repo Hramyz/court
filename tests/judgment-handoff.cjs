@@ -39,7 +39,7 @@ const r5=await p.evaluate(async()=>{ const c=Store.cases.find(c=>c.type==="divor
 chk("family",r5.page&&r5.facts==="KHUL GROUNDS"&&/CHILD A/.test(r5.cap)&&r5.proc,r5);
 // 6. today
 const r6=await p.evaluate(async()=>{ const c=Store.cases.find(c=>c.type==="civil"); c.stage="judg"; await saveCase(c); location.hash="#today"; route(); await new Promise(r=>setTimeout(r,400));
-  const P=document.querySelector(".jtoday"); const heads=[...document.querySelectorAll(".row .col3 > section.panel h2")].map(x=>x.innerText.trim().slice(0,2));
+  const P=document.querySelector(".jtoday"); const heads=[...document.querySelectorAll(".qday > .qsec:first-child > h2")].map(x=>x.innerText.trim().split("\n")[0].slice(0,8));
   return {shown:!!P,links:P?P.querySelectorAll('a[href$="/ready"]').length:0,heads}; });
-chk("today",r6.shown&&r6.links>=2&&r6.heads.join()==="1.,2.,3.",r6);
+chk("today",r6.shown&&r6.links>=2&&r6.heads.join()==="Hearings,Judgment,Waiting ",r6);
 console.log("fail:",JSON.stringify(fail)); console.log("errors:",JSON.stringify(errs)); await b.close(); process.exit(fail.length||errs.length?1:0);})();

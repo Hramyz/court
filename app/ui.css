@@ -318,3 +318,16 @@ details.art>summary{padding-block:6px}
 /* the case number in a row opens the case: a finger-sized target */
 .qrow a.n{display:inline-block;padding:8px 4px;margin:-8px -4px;border-radius:6px}
 .qrow a.n:hover{background:var(--bls)}
+
+/* back button above every page but Today */
+.qback{max-width:1240px;width:100%;box-sizing:border-box;margin:0 auto;padding:16px clamp(16px,3vw,40px) 0}
+.qback:empty{display:none}
+.qback:not(:empty)+main{padding-top:12px}
+.qbackbtn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 10px;border-radius:10px;background:#fff;border:1px solid var(--line);color:var(--ox);font-size:15px;font-weight:700;max-width:100%}
+html[dir=rtl] .qbackbtn{padding:0 10px 0 14px}
+.qbackbtn:hover{background:var(--bls)}
+.qbackbtn svg{width:18px;height:18px;flex:none}
+html[dir=ltr] .qbackbtn svg{transform:scaleX(-1)}
+.qbackbtn .to{font-weight:400;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.qbackbtn .to::before{content:"·";margin-inline-end:8px;color:var(--line)}
+@media(max-width:760px){.qback{padding:12px 14px 0}.qback:not(:empty)+main{padding-top:8px}}

@@ -133,6 +133,41 @@ function route(){
   }catch(e){ console.error(e); R(V,h("div",{class:"card"},t("ސަފްހާ ދައްކާއިރު މައްސަލައެއް ދިމާވެއްޖެ.","Something went wrong showing this page."))); }
   window.scrollTo(0,r==="cases"?registerScroll:0);
 }
+/* the back button follows every page drawn, and every section opened inside a case */
+const _route=route; route=function(){ const v=_route.apply(this,arguments); try{ drawBack(); }catch(e){} return v; };
+/* ---------- back: to where you came from, else one level up ---------- */
+/* places visited inside Qaziyya; every section of one case counts as one place */
+const placeKey=hsh=>{ const m=/^#c-([a-z0-9]+)/.exec(hsh||""); return m?"#c-"+m[1]:(hsh||"#today"); };
+const HIST=[location.hash||"#today"]; let backing=false;
+window.addEventListener("hashchange",()=>{ const hsh=location.hash||"#today", k=placeKey(hsh);
+  if(backing){ backing=false; HIST[HIST.length-1]=hsh; return; }
+  if(placeKey(HIST[HIST.length-1])===k){ HIST[HIST.length-1]=hsh; return; }
+  if(HIST.length>1&&placeKey(HIST[HIST.length-2])===k){ HIST.pop(); HIST[HIST.length-1]=hsh; return; }
+  HIST.push(hsh); if(HIST.length>60) HIST.shift(); });
+function routeName(hsh){ const r=(hsh||"#today").slice(1).split("/")[0]||"today";
+  if(r.startsWith("c-")){ const c=caseById(r.slice(2)); return c?(c.no||c.title||t("މައްސަލަ","Case")):t("މައްސަލަ","Case"); }
+  if(r.startsWith("p-")) return decodeURIComponent(r.slice(2));
+  const extra={today:["މިއަދު","Today"],more:["އިތުރު","More"],new:["އައު މައްސަލަ","New case"],intake:["އައު ލިޔުން","New papers"],tharika:["ތަރިކަ ބެހުން","Inheritance"]};
+  if(extra[r]) return t(...extra[r]);
+  for(const [,items] of NAV) for(const [k,,dv,en] of items) if(k===r) return t(dv,en);
+  return t("ކުރީގެ ސަފްހާ","Previous page"); }
+function routeParent(r){
+  if(r.startsWith("c-")) return "#cases";
+  if(r.startsWith("p-")) return "#people";
+  if(NAV_MORE.some(g=>g[1].some(x=>x[0]===r))) return "#more";
+  return "#today"; }
+function drawBack(){
+  const el=$("back"); if(!el) return;
+  const hsh=location.hash||"#today", r=hsh.slice(1).split("/")[0]||"today", m=caseRoute();
+  let label, go;
+  if(m&&UI.caseTab&&UI.caseTab!=="over"){ label=t("މައްސަލައިގެ ހުލާސާ","Case overview"); go=()=>{ UI.caseTab="over"; if(location.hash!=="#c-"+m[1]) location.hash="#c-"+m[1]; else { viewCase(m[1]); window.scrollTo(0,0); } }; }
+  else if(r==="research"&&typeof RS!=="undefined"&&RS.law){ label=t("ގާނޫނުތަކުގެ ލިސްޓު","List of laws"); go=()=>{ RS.law=null; viewResearch(); window.scrollTo(0,0); }; }
+  else if(r==="today"){ R(el); return; }
+  else if(HIST.length>1){ const to=HIST[HIST.length-2]; label=routeName(to); go=()=>{ HIST.pop(); backing=true; location.hash=to; }; }
+  else { const to=routeParent(r); label=routeName(to); go=()=>{ location.hash=to; }; }
+  const b=h("button",{type:"button",class:"qbackbtn"},I("chev"),h("span",null,t("ފަހަތަށް","Back")),h("span",{class:"to"},label));
+  b.onclick=go; R(el,b);
+}
 window.addEventListener("hashchange",()=>{
   if($("modal").classList.contains("on")) closeModal(false);
   route();

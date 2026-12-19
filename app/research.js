@@ -296,3 +296,5 @@ function viewProcs(){
     h("div",{class:"card bar",style:"flex-wrap:wrap;gap:8px"},h("div",{class:"bar",style:"gap:4px"},segBtn("type","ބާވަތުން","By case type"),segBtn("law","ގާނޫނުން","By procedure law")),pick,q,count),list);
   draw();
 }
+/* the back button follows the library too: with a law open, it goes back to the list */
+{ const _viewResearch=viewResearch; viewResearch=function(){ const v=_viewResearch.apply(this,arguments); if(typeof drawBack==="function") drawBack(); return v; }; }

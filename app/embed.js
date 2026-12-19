@@ -5,31 +5,56 @@
 const EMB={};
 const embLang=()=>Store.settings.lang==="en"?"en":"dv";
 const EMB_SKIN=`
-:host{display:block;--bg:transparent;--surface:#fff;--ink:#20253a;--muted:#687187;--line:#d7e1dc;--accent:#175d4e;--accent-ink:#fff;--accent-soft:#e2f1e7;
-  --f-display:Faruma,"MV Boli",sans-serif;--f-body:Faruma,"MV Boli",sans-serif;--f-thaana:Faruma,"MV Boli",sans-serif;--panel:#fff;--soft:#f5f7fc}
+:host{display:block;--bg:transparent;--surface:#fff;--ink:#101a33;--muted:#5a6479;--line:#dfe3ea;--accent:#0b1f4b;--accent-ink:#fff;--accent-soft:#e9edf7;--good:#2e9471;
+  --glass:#fff;--glass-bg:#fff;--glass-in:#fff;--glass-brd:#dfe3ea;--glass-shadow:none;--glass-sh:none;--blob1:transparent;--blob2:transparent;--blob3:transparent;
+  --f-display:Inter,system-ui,Faruma,sans-serif;--f-body:Faruma,"MV Boli",sans-serif;--f-thaana:Faruma,"MV Boli",sans-serif;--panel:#fff;--soft:#f5f6f8}
 .page{background:transparent!important;padding:0!important;margin:0!important;font-family:Faruma,"MV Boli",system-ui,sans-serif;color:var(--ink)}
+.page::before{display:none!important}
 .app{display:block!important;min-height:0!important}
 .side,header.top,#view-home,#view-lib,#view-act,#exBanner,#homeEx{display:none!important}
 .main,.wrap{max-width:none!important;margin:0!important;padding:0!important}
-.card{background:#ffffffef!important;border:1px solid #d7e1dc!important;border-radius:16px!important;box-shadow:0 3px 13px #283c7009!important}
-.btn.primary,.btn.pri{background:#175d4e!important;border-color:#175d4e!important;color:#fff!important}
-.bar{position:sticky!important;bottom:0!important;left:auto!important;right:auto!important;margin-top:16px;border-radius:14px;border:1px solid #d7e1dc;box-shadow:0 -4px 18px #283c7012;background:#fff!important}
-.bar .in{max-width:none!important}
+*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* plain white sections, the section title in the app's own face */
+.card,.paper,.empty,.lw-sec,.part{background:#fff!important;border:1px solid #dfe3ea!important;border-radius:12px!important;box-shadow:none!important}
+.card h2,h1,h2,h3{font-family:var(--f-display)!important;letter-spacing:0!important}
+.card h2{font-size:20px!important;font-weight:700!important;color:#101a33}
+/* the case file's sections: one row of steps that stays under the top bar while the form scrolls */
+.steps{position:sticky!important;top:72px!important;z-index:6!important;background:#fff!important;border:1px solid #dfe3ea!important;border-radius:12px!important;box-shadow:0 6px 16px #0b1f4b10!important;padding:6px!important;margin:0 0 16px!important}
+.steps .in{gap:4px!important}
+.step{border-radius:8px!important;padding:7px 12px!important;font-size:14px!important;min-height:36px;color:#3b4560!important;background:none!important;border:0!important}
+.step:hover{background:#f3f5f9!important}
+.step b{color:#5a6479!important}
+.step.cur{background:#0b1f4b!important;color:#fff!important}
+.step.cur b{color:#c9d3ec!important}
+.step.done .dot{background:#2e9471!important}
+/* buttons: one filled colour for the main action */
+.btn{border-radius:10px!important;box-shadow:none!important}
+.btn.primary,.btn.pri{background:#0b1f4b!important;border-color:#0b1f4b!important;color:#fff!important;box-shadow:none!important}
+.btn.primary:hover,.btn.pri:hover{background:#16306b!important}
+/* the action bar at the foot: plain, full width */
+.bar{position:sticky!important;bottom:0!important;left:auto!important;right:auto!important;margin-top:16px;padding:0!important;background:none!important;border:0!important;pointer-events:auto!important}
+.bar .in{max-width:none!important;background:#fff!important;border:1px solid #dfe3ea!important;border-radius:12px!important;box-shadow:0 -6px 18px #0b1f4b14!important;padding:10px 14px!important}
+.warn,.warnline{border-radius:10px!important}
 .n,.num{font-family:system-ui,sans-serif}
 :host([data-view=set]) .bar{display:none!important}
 `;
 const EMB_SKIN_THARIKA=`
-:host{display:block}
+:host{display:block;--accent:#0b1f4b;--accent-soft:#e9edf7;--line:#dfe3ea;--ink:#101a33;--muted:#5a6479;--soft:#f5f6f8;--panel:#fff;--r:12px;
+  --f-display:Inter,system-ui,Faruma,sans-serif}
 .page{background:transparent!important}
 .wrap{max-width:none!important;padding-block:0 24px!important}
+h1{font-family:var(--f-display)!important;font-weight:700!important}
+/* the inputs stay in view beside the result, so a change to who survived shows at once */
+.grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important}
+@media(min-width:901px){.grid>.col:first-child{position:sticky;top:80px;max-height:calc(100vh - 96px);overflow:auto;scrollbar-width:thin}}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)!important}}
 `;
 const EMB_WORKSPACE=`
 .page[lang=en]{font-family:system-ui,Faruma,sans-serif}
-.card{border-radius:14px!important;border-color:#d7e1dc!important;background:#fff}
-.btn.pri,.btn.primary{background:#175d4e!important;border-color:#175d4e!important;color:white!important}
 input:not([type=checkbox]):not([type=radio]),select,textarea{max-width:100%;border-radius:8px}
-:focus-visible{outline:3px solid #197662;outline-offset:2px}
-@media(max-width:760px){.card{padding:12px!important}.bar .in{flex-wrap:wrap}.page{overflow-wrap:anywhere}}
+input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus{border-color:#1d3c8f!important;box-shadow:0 0 0 3px #1d3c8f22!important;outline:0}
+:focus-visible{outline:3px solid #3d63d6;outline-offset:2px}
+@media(max-width:760px){.card{padding:12px!important}.bar .in{flex-wrap:wrap}.page{overflow-wrap:anywhere}.steps{top:62px!important}.bar{bottom:66px!important}}
 `;
 /* bench records saved before Qaziyya: link each to its case by number, or open a case for it */
 async function benchMigrate(kind){

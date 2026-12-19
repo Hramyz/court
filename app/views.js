@@ -2,7 +2,7 @@
 "use strict";
 const V=$("view");
 function R(el,...k){ el.replaceChildren(...k.flat(9).filter(x=>x!=null&&x!==false)); }
-let UI={caseTab:"over",caseP:"open",calView:"week",calAt:null,caseQ:"",caseG:"all",caseOver:false,precQ:"",lawKey:"crpc",lawQ:"",openStage:null};
+let UI={caseTab:"over",caseP:"open",calView:"list",calAt:null,caseQ:"",caseG:"all",caseOver:false,precQ:"",lawKey:"crpc",lawQ:"",openStage:null};
 const IP={grid:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",more:"M5 12h.01M12 12h.01M19 12h.01",play:"M7 4l13 8-13 8z",chev:"M9 6l6 6-6 6",home:"M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",folder:"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",cal:"M4 5h16v16H4zM4 10h16M9 3v4M15 3v4",clock:"M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",spark:"M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z",upload:"M12 16V4M7 9l5-5 5 5M4 20h16",scale:"M12 3v18M5 21h14M4 7h16M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z",book:"M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM8 7h8",doc:"M6 3h9l5 5v13H6zM14 3v6h6",gear:"M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12h2M3 12h2M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4",pen:"M4 20h4L19 9l-4-4L4 16z",list:"M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1",check:"M5 12l5 5L20 7",search:"M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5",users:"M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3a4 4 0 0 1 0 8M22 21v-1a6 6 0 0 0-4-5.6",alert:"M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z",plus:"M12 5v14M5 12h14",inbox:"M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z",calc:"M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01",clip:"M21 12l-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 8",chat:"M4 5h16v11H8l-4 4z",down:"M12 4v12M7 11l5 5 5-5M4 20h16",info:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01",flag:"M5 21V4h11l-2 4 2 4H5"};
 function I(n){ const s=document.createElementNS("http://www.w3.org/2000/svg","svg"); s.setAttribute("viewBox","0 0 24 24"); s.setAttribute("class","i"); s.setAttribute("aria-hidden","true"); const p=document.createElementNS("http://www.w3.org/2000/svg","path"); p.setAttribute("d",IP[n]||IP.info); s.appendChild(p); return s; }
 const scriptsByKey=k=>(RULES&&RULES.SCRIPTS&&RULES.SCRIPTS[k])||CIV_SCRIPTS[k]||null;
@@ -63,6 +63,10 @@ function fld(label,input,full){
 function inp(val,on,attrs){ const e=h("input",Object.assign({class:"inp",value:val||""},attrs||{})); if(on) e.onchange=()=>on(e.value); return e; }
 function area(val,on,rows,attrs){ const e=h("textarea",Object.assign({class:"inp",rows:rows||4},attrs||{})); e.value=val||""; e.onchange=()=>on(e.value); return e; }
 function sel(val,opts,on){ const e=h("select",{class:"inp"},opts.map(([v,tx])=>h("option",{value:v},tx))); e.value=val||""; e.onchange=()=>on(e.value); return e; }
+/* one row of a plain list: a dot, the main line, a second line, and what goes at the end */
+function qitem(o){ return h(o.href?"a":"div",{class:"qrow"+(o.hot?" hot":""),href:o.href||null},o.lead!=null?o.lead:h("span",{class:"dot "+(o.dot||"")}),
+  h("div",{class:"bd"},h("b",null,o.title),o.sub?h("span",{class:"mut"},o.sub):null),h("div",{class:"ac"},o.right||null)); }
+function qlist(rows,empty){ return h("div",{class:"qlist"},rows.length?rows:h("div",{class:"qempty"},empty)); }
 function panel(icon,title,right,...body){ return h("section",{class:"panel"},h("div",{class:"ph"},h("h2",null,icon?I(icon):null,title),right||null),h("div",{class:"pb"},...body)); }
 
 /* ---------- shell: the menu on the right and the bar on top ---------- */
@@ -805,7 +809,21 @@ function viewCal(){
   const dayCell=(d,cls)=>{ const off=isOff(d)&&d.getDay()<5? offName(d):""; return h("div",{class:"mday "+(cls||"")+(dayDiff(d,new Date())===0?" today":"")+(d.getDay()>=5?" wk":"")+(off?" off":"")},
     h("div",{class:"bar",style:"justify-content:space-between;gap:4px"},h("button",{class:"btn ghost sm dn",style:"padding:0 6px;min-height:24px",type:"button",onclick:()=>{ UI.calView="day"; UI.calAt=d; viewCal(); }},d.getDate()),off?h("span",{class:"hol"},off):null),calItems(d)); };
   let grid, title;
-  if(v==="month"){
+  if(v==="list"){
+    /* the next four weeks as one list, a heading per sitting day */
+    const s0=new Date(at.getFullYear(),at.getMonth(),at.getDate()), e0=addD(s0,28);
+    title=t(fD(s0)+" – "+fD(addD(e0,-1)),s0.toLocaleDateString("en-GB",{day:"numeric",month:"short"})+" – "+addD(e0,-1).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}));
+    const H=allHearings().filter(a=>D(a.x.at)>=s0&&D(a.x.at)<e0).sort((a,b)=>D(a.x.at)-D(b.x.at)), byDay=new Map();
+    H.forEach(a=>{ const k=isoD(D(a.x.at)); if(!byDay.has(k)) byDay.set(k,[]); byDay.get(k).push(a); });
+    const HST={sched:"",held:t("ބޭއްވި","Held"),adj:t("ފަސްކުރި","Adjourned")};
+    grid=h("div",{class:"qsec qagenda"},byDay.size?[...byDay].map(([k,L])=>{ const d=D(k), n=dayDiff(d,today0());
+      return [h("h2",{class:n===0?"today":""},Store.settings.lang==="en"?d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}):DV_D[d.getDay()]+"، "+fD(d),
+          n===0?h("span",{class:"pill over"},t("މިއަދު","Today")):n===1?h("span",{class:"pill ok"},t("މާދަމާ","Tomorrow")):null,offName(d)?h("span",{class:"pill due"},offName(d)):null),
+        h("div",{class:"qlist"},L.map(({c,x})=>h("div",{class:"qrow"},h("div",{class:"tm"},fT(x.at),x.room?h("small",null,x.room):null),
+          h("div",{class:"bd"},h("b",null,c.title||c.partyB||c.no),h("span",{class:"mut"},DVU((HK[x.kind]||[x.kind])[0])," · ",h("a",{href:"#c-"+c.id,class:"n"},c.no),HST[x.status]?" · "+HST[x.status]:"")),
+          h("div",{class:"ac"},h("button",{class:"btn sm"+(x.status==="sched"&&n===0?" dk":""),type:"button",onclick:()=>runHearing(c.id,x.id)},x.status==="sched"?(n===0?[I("play"),t("ފެށުން","Start")]:t("ހުޅުވުން","Open")):t("ބެލުން","View"))))))]; })
+      : h("div",{class:"qlist"},h("div",{class:"qempty"},t("މި 4 ހަފްތާގައި ތާވަލުކުރެވިފައިވާ އަޑުއެހުމެއް ނެތް.","No hearings in these four weeks."))));
+  } else if(v==="month"){
     const first=new Date(at.getFullYear(),at.getMonth(),1), start=addD(first,-first.getDay());
     const days=[...Array(42)].map((_,i)=>addD(start,i)); title=t(DV_M[at.getMonth()]+" "+at.getFullYear(),at.toLocaleDateString("en-GB",{month:"long",year:"numeric"}));
     grid=h("div",{class:"cal7"},DV_D.map((n,i)=>h("div",{class:"cwd"},t(n,["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][i]))),days.map(d=>dayCell(d,d.getMonth()!==at.getMonth()?"out":"")));
@@ -813,11 +831,11 @@ function viewCal(){
     const s=addD(at,-at.getDay()); const days=[0,1,2,3,4].map(i=>addD(s,i)); title=t(fD(days[0])+" – "+fD(days[4]),days[0].toLocaleDateString("en-GB")+" – "+days[4].toLocaleDateString("en-GB"));
     grid=h("div",{class:"scroll"},h("div",{class:"cal5 week"},days.map(d=>h("div",{class:"cwd"},t(DV_D[d.getDay()],d.toLocaleDateString("en-GB",{weekday:"short"})))),days.map(d=>dayCell(d))));
   } else { title=t(DV_D[at.getDay()]+"، "+fD(at),at.toLocaleDateString("en-GB",{dateStyle:"full"})); const it=calItems(at); grid=h("div",{class:"pb"},offName(at)?h("div",{class:"note"},offName(at)):null,it.length?it.map(x=>{ x.style.whiteSpace="normal"; x.style.padding="8px 10px"; return x; }):h("div",{class:"empty"},t("މި ދުވަހު އެއްވެސް ކަމެއް ނެތެވެ.","Nothing on this day."))); }
-  const step=n=>{ const d=new Date(at); if(v==="month"){ d.setDate(1); d.setMonth(d.getMonth()+n); } else d.setDate(d.getDate()+(v==="week"?7:1)*n); UI.calAt=d; viewCal(); };
-  const seg=h("div",{class:"tabs"},[["month",t("މަސް","Month")],["week",t("ހަފްތާ","Week")],["day",t("ދުވަސް","Day")]].map(([k,tx])=>{ const b=h("button",{type:"button",class:v===k?"on":""},tx); b.onclick=()=>{ UI.calView=k; viewCal(); }; return b; }));
+  const step=n=>{ const d=new Date(at); if(v==="month"){ d.setDate(1); d.setMonth(d.getMonth()+n); } else d.setDate(d.getDate()+(v==="list"?28:v==="week"?7:1)*n); UI.calAt=d; viewCal(); };
+  const seg=h("div",{class:"tabs"},[["list",t("ލިސްޓު","List")],["month",t("މަސް","Month")],["week",t("ހަފްތާ","Week")],["day",t("ދުވަސް","Day")]].map(([k,tx])=>{ const b=h("button",{type:"button",class:v===k?"on":""},tx); b.onclick=()=>{ UI.calView=k; viewCal(); }; return b; }));
   const upcoming=allHearings().filter(a=>D(a.x.at)>=today0()&&a.x.status==="sched").slice(0,8);
   R(V,page(t("ކެލެންޑަރު","Calendar"),title,seg,h("button",{class:"btn",type:"button","aria-label":t("ކުރީގެ","Previous"),onclick:()=>step(-1)},t("›","‹")),h("button",{class:"btn",type:"button",onclick:()=>{ UI.calAt=today0(); viewCal(); }},t("މިއަދު","Today")),h("button",{class:"btn",type:"button","aria-label":t("ދެން","Next"),onclick:()=>step(1)},t("‹","›"))),
-    h("div",{class:"row"},h("section",{class:"panel col3"},grid),
+    v==="list"? grid : h("div",{class:"row"},h("section",{class:"panel col3"},grid),
       h("div",{class:"col1"},panel("cal",t("ކުރިއަށް ބާއްވާ","Coming up"),null,upcoming.length? h("div",{class:"list"},upcoming.map(a=>h("div",null,h("div",{class:"sm mut"},fDT(a.x.at)),h("button",{class:"btn ghost sm",style:"padding:0",type:"button",onclick:()=>runHearing(a.c.id,a.x.id)},DVU((HK[a.x.kind]||[a.x.kind])[0])+" · "),N(a.c.no||""),h("div",{class:"sm"},a.c.title||"")))):h("div",{class:"mut"},t("ތާވަލުކުރެވިފައިވާ އަޑުއެހުމެއް ނެތް.","Nothing scheduled.")),
         h("p",{class:"sm mut"},t("އަޑުއެހުމެއް ތާވަލުކުރެވޭނީ މައްސަލައިގެ ސަފުހާއިންނެވެ. ބަންދު ދުވަސްތައް ކަނޑައަޅަނީ ސެޓިންގްސްއިންނެވެ.","Hearings are scheduled from a case. Days off are in Settings."))))));
 }

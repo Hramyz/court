@@ -377,9 +377,9 @@ function viewPeople(){
   const q=h("input",{class:"inp",value:UI.pplQ||"",placeholder:t("ނަމާއި އައިޑީ ކާޑުން ހޯދުން…","Search by name or ID…"),style:"flex:1 1 260px"});
   const box=h("div");
   const draw=()=>{ const w=DVN(UI.pplQ||"").split(/\s+/).filter(Boolean); const L=peopleIndex().filter(e=>!w.length||w.every(x=>DVN(e.name+" "+e.idNo).includes(x))).sort((a,b)=>b.cases.length-a.cases.length||a.name.localeCompare(b.name));
-    R(box,L.length? h("section",{class:"panel"},tbl([t("ނަން","Name"),t("އައިޑީ","ID"),t("މައްސަލަ","Matters"),t("ބަންދުގައި","Custody"),t("ފަހުގެ މައްސަލަ","Latest"),""],L.slice(0,300).map(e=>{ const last=e.cases.slice().sort((a,b)=>D(b.c.created)-D(a.c.created))[0];
-      return h("tr",null,h("td",null,h("a",{href:"#p-"+encodeURIComponent(e.key)},h("b",null,e.name))),h("td",{class:"n"},e.idNo),h("td",{class:"n"},e.cases.length),h("td",null,e.cases.some(x=>x.p.custody&&x.c.status!=="closed")?h("span",{class:"pill due"},t("ބަންދުގައި","Custody")):""),h("td",null,caseLink(last.c)," ",h("span",{class:"sm mut"},typeName(last.c))),h("td",null,h("a",{class:"btn sm",href:"#p-"+encodeURIComponent(e.key)},t("ފައިލު","File")))); }),700))
-      : h("div",{class:"empty"},t("މީހަކު ނުފެނުނު.","No one found."))); };
+    R(box,qlist(L.slice(0,300).map(e=>{ const last=e.cases.slice().sort((a,b)=>D(b.c.created)-D(a.c.created))[0], cust=e.cases.some(x=>x.p.custody&&x.c.status!=="closed");
+      return qitem({href:"#p-"+encodeURIComponent(e.key),lead:h("span",{class:"qav"},I("users")),title:[e.name,cust?[" ",h("span",{class:"pill due"},t("ބަންދުގައި","Custody"))]:null],
+        sub:[e.idNo?h("span",{class:"n"},e.idNo):null,e.idNo?" · ":"",t(e.cases.length+" މައްސަލަ",e.cases.length+(e.cases.length>1?" matters":" matter"))," · ",t("ފަހުގެ: ","latest: "),h("span",{class:"n"},last.c.no)," ",typeName(last.c)]}); }),t("މީހަކު ނުފެނުނު.","No one found."))); };
   q.oninput=()=>{ UI.pplQ=q.value; draw(); };
   R(V,page(t("މީހުން","People"),t("ކޮންމެ މީހެއްގެ ހުރިހާ މައްސަލައެއް، ބަންދުގެ ތާރީހާއި ކަފާލަތު، އެއް ފައިލެއްގައި","Every matter of each person, with custody and bail, in one file")),h("div",{class:"card bar"},q),box); draw();
 }

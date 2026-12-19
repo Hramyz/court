@@ -23,7 +23,7 @@ function resJudg(body){
     if(RS.tab!=="judg") return;
     const years=[...new Set(ix.cases.map(r=>String(r[4]).slice(0,4)).filter(Boolean))].sort().reverse();
     const cats=[...new Set(ix.cases.map(r=>r[5]).filter(Boolean))].sort();
-    const q=h("input",{class:"inp",value:RS.q,placeholder:t("ގަޒިއްޔާ ނަންބަރު، ފަރާތް، މައުޒޫއު، ސުވާލު…","Number, party, subject, issue…"),style:"flex:1 1 280px"});
+    const q=h("input",{class:"inp",value:RS.q,placeholder:t("ގަޒިއްޔާ ނަންބަރު، ފަރާތް، މައުޒޫއު، ސުވާލު…","Number, party, subject, issue…")});
     const list=h("div",{class:"list"}), info=h("div",{class:"sm mut"}), more=h("div");
     const draw=()=>{
       const w=terms(RS.q);
@@ -35,7 +35,7 @@ function resJudg(body){
       R(more,L.length>(RS.page+1)*50? h("button",{class:"btn",type:"button",onclick:()=>{ RS.page++; draw(); }},t("އިތުރަށް","More")):null);
     };
     q.oninput=()=>{ RS.q=q.value; RS.page=0; draw(); };
-    const S=(k,opts)=>sel(RS[k],[["",t("ހުރިހާ","All")]].concat(opts),v=>{ RS[k]=v; RS.page=0; draw(); });
+    const S=(k,opts,lab)=>{ const x=sel(RS[k],[["",lab]].concat(opts),v=>{ RS[k]=v; RS.page=0; draw(); }); x.setAttribute("aria-label",lab); x.classList.add("qfilter"); return x; };
     const prog=h("span",{class:"sm mut"});
     const full=h("button",{class:"btn sm",type:"button"},I("search"),t("ހުކުމްތަކުގެ ފުރިހަމަ ލަފުޒުން ހޯދުން","Search the full texts"));
     const clear=h("button",{class:"btn sm ghost",type:"button",onclick:()=>{ RS.full=null; draw(); }},t("ފުރިހަމަ ލަފުޒުން ހޯދުން ދޫކޮށްލުން","Clear full text"));
@@ -45,7 +45,7 @@ function resJudg(body){
       // rows whose index fields match count too
       ix.cases.forEach(r=>{ if(w.every(x=>r._h.includes(x))) hit.add(r[0]); });
       if(query===RS.q){ RS.full=hit; RS.fullQ=query; RS.page=0; draw(); } }catch(error){ toast(t("ހޯދުން ނުކުރެވުނު","Search failed. Try again.")); }finally{ prog.textContent=""; full.disabled=false; } };
-    R(body,h("div",{class:"card bar"},q,S("court",[["SC",courtName("SC")],["HC",courtName("HC")]]),S("year",years.map(y=>[y,y])),S("cat",cats.map(c=>[c,DVU(c)]))),
+    R(body,h("div",{class:"card",style:"display:flex;flex-direction:column;gap:10px"},q,h("div",{class:"bar qfilters"},S("court",[["SC",courtName("SC")],["HC",courtName("HC")]],t("ހުރިހާ ކޯޓެއް","Every court")),S("year",years.map(y=>[y,y]),t("ހުރިހާ އަހަރެއް","Every year")),S("cat",cats.map(c=>[c,DVU(c)]),t("ހުރިހާ މައުޒޫއެއް","Every subject")))),
       h("div",{class:"bar",style:"justify-content:space-between"},info,h("div",{class:"bar"},prog,full,clear)),
       h("section",{class:"panel"},h("div",{class:"pb"},list,more)),
       h("p",{class:"sm mut"},t("ފުރިހަމަ ލަފުޒު ހުރީ "+ix.info.texts+" ހުކުމެއްގެ. ބާކީ ހުކުމްތަކުގެ ހުލާސާ ހުރީ.","Full texts are available for "+ix.info.texts+" judgments; the rest show their summary.")));
@@ -211,17 +211,10 @@ function viewSettings(){
         panel("down",t("ބެކަޕް","Backup"),null,h("p",{class:"sm mut",style:"margin:0 0 8px"},t("ހުރިހާ މައްސަލައެއް، ލިޔުމެއް، ކަށަވަރުކުރަން ހުށަހެޅުނު ލިޔުމާއި ސެޓިންގްސް، އެއް JSON ފައިލަކަށް. އަސްލު ފައިލުތައް ނުހިމެނޭ.","All cases, documents, inbox and settings in one JSON file. Stored originals are not included.")),backup),
         panel("book",t("ލައިބްރަރީ","Library"),null,h("div",{class:"sm"},t("Saeed Lex ސްނެޕްޝޮޓް: 2026-12-05 · 236 ގާނޫނު · 2,125 ހުކުމުގެ ފުރިހަމަ ލަފުޒު","Saeed Lex snapshot 2026-12-05 · 236 laws · 2,125 full-text judgments"))))));
   const sections=[...V.querySelectorAll(".panel>.ph h2")];
-  const label=t("ސެޓިންގްސްގެ ބަޔަކަށް ދާށެވެ","Jump to a settings section");
-  const jump=sel("",[["",label],...sections.map((heading,i)=>[String(i),heading.textContent])],value=>{
-    if(value==="") return;
-    const heading=sections[Number(value)];
-    heading.tabIndex=-1;
-    heading.style.scrollMarginBlockStart="5rem";
-    heading.focus({preventScroll:true});
-    heading.scrollIntoView({block:"start"});
-    jump.value="";
-  });
-  jump.classList.add("settings-jump"); jump.setAttribute("aria-label",label);
+  const label=t("ސެޓިންގްސްގެ ބައިތައް","Settings sections");
+  /* every section as one row of links under the title */
+  const jump=h("nav",{class:"qjump settings-jump","aria-label":label},sections.map(heading=>h("button",{type:"button",onclick:()=>{
+    heading.tabIndex=-1; heading.style.scrollMarginBlockStart="5rem"; heading.focus({preventScroll:true}); heading.scrollIntoView({block:"start"}); }},heading.textContent)));
   V.querySelector(".page-heading")?.after(jump);
 
 }

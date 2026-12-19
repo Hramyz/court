@@ -477,11 +477,10 @@ function printProgress(c){
 function viewRemand(){
   const L=detainees();
   R(V,page(t("ބަންދުގައި ތިބޭ މީހުން","People in detention"),t("ބަންދުގެ މުއްދަތު ހަމަވާ ތަރުތީބުން","By when their detention ends")),
-    h("section",{class:"panel"},L.length? tbl(["#",t("ނަން","Name"),t("އައިޑީ","ID"),t("މައްސަލަ","Case"),t("ކުށް","Offence"),t("ބަންދުކޮށްފައިވާ ތަން","Held at"),t("މުއްދަތު ހަމަވާނީ","Detention ends"),t("ބާކީ","Left")],
-      L.map((x,i)=>{ const u=x.until?urg(x.until):"ok"; const dd=x.until?dayDiff(x.until,new Date()):null;
-        return h("tr",{class:"rl "+(dd!=null&&dd<0?"over":dd!=null&&dd<=3?"due":"")},h("td",{class:"n"},i+1),h("td",null,h("b",null,x.p.name||"—")),h("td",{class:"n"},x.p.idNo||""),h("td",null,caseLink(x.c)),h("td",null,x.c.offence||""),h("td",null,x.p.custodyWhere||""),
-          h("td",{class:"n"},x.until?fDT(x.until):h("span",{class:"mut"},t("ލިޔެފައި ނުވޭ","not entered"))),h("td",null,x.until?h("span",{class:"pill "+u},whenTxt(x.until)):"")); }),860)
-      : h("div",{class:"empty"},t("ބަންދުގައި ތިބޭ މީހަކު ރެކޯޑުކޮށްފައެއް ނުވެއެވެ. ފަރާތްތަކުގެ މައުލޫމާތުގައި «ބަންދުގައި» ފާހަގަކުރުން.","No one is recorded in detention. Mark it on the party."))));
+    qlist(L.map(x=>{ const hl=x.until?hoursLeft(x.until):null;
+      return qitem({href:"#c-"+x.c.id,dot:hl==null?"":hl<0?"over":hl<48?"due":"ok",hot:hl!=null&&hl<48,title:x.p.name||"—",
+        sub:[h("span",{class:"n"},x.c.no),x.p.idNo?" · "+x.p.idNo:"",x.c.offence?" · "+x.c.offence.slice(0,70):"",x.p.custodyWhere?" · "+x.p.custodyWhere:""," · ",x.until?t("ހަމަވާނީ ","ends ")+fDT(x.until):t("ހަމަވާ ތާރީހު ލިޔެފައި ނުވޭ","end not entered")],
+        right:x.until?countdown(x.until):null}); }),t("ބަންދުގައި ތިބޭ މީހަކު ރެކޯޑުކޮށްފައެއް ނުވެއެވެ. ފަރާތްތަކުގެ މައުލޫމާތުގައި «ބަންދުގައި» ފާހަގަކުރުން.","No one is recorded in detention. Mark it on the party.")));
 }
 /* every running time limit and task, across cases */
 function viewLimits(){
@@ -490,12 +489,12 @@ function viewLimits(){
   const L=fs==="over"?over:fs==="week"?week:all;
   const seg=h("div",{class:"tabs"},[["over",t("މުއްދަތު ފަހަނައަޅާފައި","Overdue")+" "+over.length],["week",t("7 ދުވަހުގެ ތެރޭ","Next 7 days")+" "+week.length],["all",t("ހުރިހާ","All")+" "+all.length]].map(([k,tx])=>{ const b=h("button",{type:"button",class:fs===k?"on":""},tx); b.onclick=()=>{ UI.limF=k; viewLimits(); }; return b; }));
   R(V,page(t("މުއްދަތުތަކާއި މަސައްކަތްތައް","Time limits and tasks"),t("ހުރިހާ މައްސަލައެއްގެ، މުއްދަތު ހަމަވާ ތަރުތީބުން","Across all cases, soonest first")),
-    h("div",{class:"card bar"},seg),
-    h("section",{class:"panel"},L.length? tbl([t("މުއްދަތު","Due"),t("ބާކީ","When"),t("މައްސަލަ","Case"),t("މަސައްކަތް","Task"),t("ބާވަތް","Type"),""],
-      L.map(({c,d})=>{ const cb=h("input",{type:"checkbox","aria-label":t("ފުރިހަމަވި","Done")}); cb.onchange=()=>setTaskDone(c,d,true);
-        return h("tr",{class:urg(d.due)==="over"?"rl over":""},h("td",{class:"n"},fDT(d.due)),h("td",null,h("span",{class:"pill "+urg(d.due)},whenTxt(d.due))),h("td",null,caseLink(c),h("div",{class:"sm mut"},c.title||"")),h("td",null,d.title,d.cite?h("div",{class:"cite"},d.cite):null),
-          h("td",{class:"sm mut"},d.manual?t("ފަނޑިޔާރު ކަނޑައެޅި","own"):d.office?t("ކޯޓުގެ މަސައްކަތް","court task"):t("ގާނޫނީ","statutory")),h("td",null,cb)); }),820)
-      : h("div",{class:"empty"},t("ނެތް.","Nothing here."))));
+    seg,
+    qlist(L.map(({c,d})=>{ const u=urg(d.due);
+      return qitem({dot:u,hot:u==="over",title:d.title,
+        sub:[h("a",{href:"#c-"+c.id,class:"n"},c.no)," · ",(c.title||"").slice(0,60)," · ",fDT(d.due),d.cite?" · "+d.cite:""," · ",d.manual?t("ފަނޑިޔާރު ކަނޑައެޅި","own"):d.office?t("ކޯޓުގެ މަސައްކަތް","court task"):t("ގާނޫނީ","statutory")],
+        right:[h("span",{class:"od "+u},whenTxt(d.due)),h("button",{class:"btn sm",type:"button",onclick:()=>doTask(c,d)},t("ކުރުން","Do it")),
+          h("button",{class:"btn sm ghost",type:"button",title:t("ފުރިހަމަވި","Mark done"),"aria-label":t("ފުރިހަމަވި","Mark done"),onclick:async()=>{ await setTaskDone(c,d,true); viewLimits(); }},I("check"))]}); }),t("ނެތް.","Nothing here.")));
 }
 /* every court order issued, newest first */
 function viewOrders(){
@@ -504,7 +503,7 @@ function viewOrders(){
   const P=[]; Store.cases.forEach(c=>(c.apps||[]).filter(a=>a.status==="pend").forEach(a=>P.push({c,a})));
   R(V,page(t("ކޯޓު އަމުރުތަކާއި ހުށަހެޅުންތައް","Court orders and applications"),t("ނެރުނު އަމުރުތަކާއި ނިންމަން ބާކީ ހުށަހެޅުންތައް","Orders issued and applications waiting")),
     panel("inbox",t("ނިންމަން ބާކީ ހުށަހެޅުންތައް","Applications waiting")+" · "+P.length,null,P.length? h("div",{class:"list"},P.map(({c,a})=>h("div",{class:"bar",style:"justify-content:space-between"},h("div",null,caseLink(c)," · ",kName(AKIND,a.kind),h("div",{class:"sm mut"},fD(a.filedAt)+" · "+(a.text||"").slice(0,90))),h("button",{class:"btn sm",type:"button",onclick:()=>editApp(c,a)},t("ހުޅުވުން","Open"))))): h("div",{class:"mut sm"},t("ނެތް.","None."))),
-    h("section",{class:"panel"},L.length? tbl([t("ނަންބަރު","No."),t("އަމުރު","Order"),t("މައްސަލަ","Case"),t("ނެރުނު","Issued"),""],
-      L.map(({c,o})=>h("tr",null,h("td",{class:"n"},o.no||"—"),h("td",null,t(ORDER_TPL[o.tpl].dv,ORDER_TPL[o.tpl].en)),h("td",null,caseLink(c)),h("td",{class:"n"},fDT(o.issuedAt)),h("td",null,h("button",{class:"btn sm",type:"button",onclick:()=>printHTML(orderHTML(c,o))},t("ޗާޕުކުރުން","Print"))))),640)
-      : h("div",{class:"empty"},t("އަދި އަމުރެއް ނެރެފައެއް ނުވެއެވެ. އަމުރު ނެރެވޭނީ މައްސަލައިގެ «ކޯޓު އަމުރުތައް» އިންނެވެ.","No orders yet. Orders are issued from a case's Court orders."))));
+    h("h2",null,t("ނެރުނު އަމުރުތައް","Orders issued")),
+    qlist(L.map(({c,o})=>qitem({lead:h("span",{class:"qav"},I("pen")),title:[t(ORDER_TPL[o.tpl].dv,ORDER_TPL[o.tpl].en),o.no?" · "+o.no:""],sub:[h("a",{href:"#c-"+c.id,class:"n"},c.no)," · ",fDT(o.issuedAt)],
+      right:h("button",{class:"btn sm",type:"button",onclick:()=>printHTML(orderHTML(c,o))},I("doc"),t("ޗާޕުކުރުން","Print"))})),t("އަދި އަމުރެއް ނެރެފައެއް ނުވެއެވެ. އަމުރު ނެރެވޭނީ މައްސަލައިގެ «ކޯޓު އަމުރުތައް» އިންނެވެ.","No orders yet. Orders are issued from a case's Court orders.")));
 }

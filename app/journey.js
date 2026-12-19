@@ -100,6 +100,8 @@ viewCase=function(id){
   const secs=h("nav",{class:"qsecs","aria-label":t("މައްސަލައިގެ ބައިތައް","Case sections")},picker,
     M.map(m=>[h("div",{class:"gl"},t(m[2],m[3])),m[4].map(([k,dv,en])=>{ const b=h("button",{type:"button",class:UI.caseTab===k?"on":"","aria-current":UI.caseTab===k?"page":null},t(dv,en),counts[k]?h("span",{class:"ct"+(k==="tasks"&&tkOver?" red":"")},counts[k]):null); b.onclick=()=>go(k); return b; })]));
   R(V,noteBar(),head,h("div",{class:"qcbody"},secs,h("div",{class:"qcmain"},body,UI.caseTab==="over"?jSide(c,M,counts,tkOver,go):null)));
+  /* where the sections slide sideways (iPad upright), keep the open one in view */
+  requestAnimationFrame(()=>{ const on=secs.querySelector("button.on"); if(on&&secs.scrollWidth>secs.clientWidth+2){ const a=secs.getBoundingClientRect(), b=on.getBoundingClientRect(); secs.scrollLeft+=(b.left+b.width/2)-(a.left+a.width/2); } });
   (TABS[UI.caseTab]||jJourney)(c,body);
 };
 

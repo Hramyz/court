@@ -288,3 +288,25 @@ html[dir] aside#side .qtabs a.qt.on{color:var(--ox);font-weight:700;background:n
   .modal.hearing .hclock{margin-inline-start:auto}
   .hquick>span{display:none}
 }
+
+/* iPad mini (744 upright, 1133 on its side) */
+/* upright: the case sections in one sliding bar under the top bar, instead of a drop-down */
+@media(min-width:600px) and (max-width:980px){
+  .qsecs{position:sticky;top:var(--topH);z-index:5;flex-direction:row;align-items:center;overflow-x:auto;gap:4px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:12px;scrollbar-width:none;overscroll-behavior-x:contain}
+  .qsecs::-webkit-scrollbar{display:none}
+  .qsecs>button{display:flex;flex:none;white-space:nowrap;padding:8px 12px}
+  .qsecs .gl{display:block;flex:none;margin:0;padding:0 10px;font-size:12px;white-space:nowrap;border-inline-start:1px solid var(--line)}
+  .qsecs .gl:first-child{border:0}
+  .qsecs select,.qsecs .section-picker{display:none!important}
+}
+/* stage names wrap to two lines instead of being cut */
+.qcase .stages .sl{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
+/* on its side: a less crowded top bar */
+@media(min-width:901px) and (max-width:1240px){
+  header.top#top{gap:10px}
+  .qbrand small,.qsearch kbd{display:none}
+  .qn{padding:0 9px;font-size:15px;gap:5px}
+  .qsearch{flex:1 1 140px;min-width:0}
+}
+/* law references under each step: big enough to tap with a finger */
+details.art>summary{padding-block:6px}

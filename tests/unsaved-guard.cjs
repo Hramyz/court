@@ -1,0 +1,45 @@
+/* Leaving with something typed that is not saved asks first: save (or add) and go, go without saving, or stay.
+   Windows ask on ✕ and Esc; page forms ask on Back, the menus, another case section and the browser's own back.
+   A refused save keeps you on the page; fields that save themselves never ask. */
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1366,height:900}});
+const errs=[];p.on('pageerror',e=>errs.push('PE '+e.message)); const fail=m=>errs.push(m);
+await p.goto('http://127.0.0.1:8765/');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForFunction(()=>Store.ready);
+await p.evaluate(async()=>{ await loadSamples(); Store.note=null; Store.settings.lang='en'; await saveSettings(); });
+const id=await p.evaluate(()=>Store.cases.find(c=>c.group==='crim'&&c.status!=='closed').id);
+const dialog=()=>p.evaluate(()=>!!document.querySelector('.qguard'));
+const pick=async tx=>{ await p.click(`.qguard button:has-text("${tx}")`); await p.waitForTimeout(700); };
+const modalOn=()=>p.evaluate(()=>$("modal").classList.contains('on'));
+await p.evaluate(()=>location.hash='#cases'); await p.waitForTimeout(400);
+await p.evaluate(i=>location.hash='#c-'+i,id); await p.waitForTimeout(900);
+const hn=()=>p.evaluate(i=>caseById(i).hearings.length,id), h0=await hn();
+const openAdd=async()=>{ await p.evaluate(i=>addHearing(caseById(i),{kind:'trial'}),id); await p.waitForTimeout(500); await p.fill('#mbox input[type=datetime-local]','2027-01-12T10:00'); await p.locator('#mbox input[type=datetime-local]').dispatchEvent('change'); };
+await openAdd(); await p.click('#mbox button[aria-label="Close"]'); await p.waitForTimeout(400);
+if(!await dialog()) fail('window: no question on ✕');
+await pick('Stay here'); if(!await modalOn()) fail('window: Stay closed it');
+await p.click('#mbox button[aria-label="Close"]'); await p.waitForTimeout(400); await pick('Go without saving');
+if(await modalOn()||await hn()!==h0) fail('window: Go without saving');
+await openAdd(); await p.keyboard.press('Escape'); await p.waitForTimeout(400); await pick('Save and go');
+if(await modalOn()||await hn()!==h0+1) fail('window: Save and go');
+await p.evaluate(i=>addHearing(caseById(i),{kind:'trial'}),id); await p.waitForTimeout(400); await p.click('#mbox button[aria-label="Close"]'); await p.waitForTimeout(400);
+if(await dialog()||await modalOn()) fail('window: asked with nothing changed');
+await p.click('.qsecs button:has-text("Time limits")'); await p.waitForTimeout(600);
+const tn=()=>p.evaluate(i=>(caseById(i).manualDl||[]).length,id), t0=await tn();
+await p.fill('input[placeholder="Task"]','Call the registrar'); await p.locator('input[placeholder="Task"]').dispatchEvent('change');
+await p.click('.qbackbtn'); await p.waitForTimeout(400); if(!await dialog()) fail('page: no question on Back');
+await pick('Stay here'); if(await p.inputValue('input[placeholder="Task"]')!=='Call the registrar') fail('page: Stay lost the text');
+await p.click('.qnav a[href="#cal"]'); await p.waitForTimeout(400); await pick('Add and go');
+if(!/\/tasks$/.test(await p.evaluate(()=>location.hash))) fail('page: a refused Add should stay');
+await p.fill('#view input[type=datetime-local]','2027-01-05T09:00'); await p.locator('#view input[type=datetime-local]').first().dispatchEvent('change');
+await p.click('.qnav a[href="#cal"]'); await p.waitForTimeout(400); await pick('Add and go');
+if(await p.evaluate(()=>location.hash)!=='#cal'||await tn()!==t0+1) fail('page: Add and go');
+await p.goBack(); await p.waitForTimeout(800); await p.click('.qsecs button:has-text("Time limits")'); await p.waitForTimeout(600);
+await p.fill('input[placeholder="Task"]','Another'); await p.locator('input[placeholder="Task"]').dispatchEvent('change');
+await p.evaluate(()=>history.back()); await p.waitForTimeout(700); if(!await dialog()) fail('browser back: no question');
+await pick('Stay here'); if(!/\/tasks$/.test(await p.evaluate(()=>location.hash))) fail('browser back: Stay left the page');
+await p.click('.qsecs button:has-text("Hearings")'); await p.waitForTimeout(400); await pick('Go without saving');
+if(!/\/hear$/.test(await p.evaluate(()=>location.hash))||await tn()!==t0+1) fail('section: Go without saving');
+await p.click('.qsecs button:has-text("Case file")'); await p.waitForTimeout(600);
+await p.evaluate(()=>{ const el=[...document.querySelectorAll('#view .qcmain input.inp')].find(e=>e.getClientRects().length&&e.type==='text'); el.focus(); el.value+=' x'; el.dispatchEvent(new Event('change',{bubbles:true})); });
+await p.waitForTimeout(300); await p.click('.qbackbtn'); await p.waitForTimeout(700); if(await dialog()) fail('a field that saves itself asked');
+console.log(errs.length?'FAIL\n'+errs.join('\n'):'PASS unsaved-guard'); await b.close(); process.exit(errs.length?1:0);})();

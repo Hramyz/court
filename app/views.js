@@ -26,12 +26,12 @@ function openModal(...kids){
   for(const node of [$("side"),document.querySelector(".ws")]) node.inert=true;
   const heading=box.querySelector("h2,h3");
   modal.setAttribute("aria-label",heading?.textContent||t("މެނޫ","Dialog"));
-  modal.onclick=e=>{ if(e.target===modal) closeModal(); };
+  modal.onclick=e=>{ if(e.target===modal) (typeof askClose==="function"?askClose:closeModal)(); };
   const focusable=()=>[...box.querySelectorAll("button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,[tabindex='0']")].filter(el=>el.getClientRects().length);
   box.tabIndex=-1;
   (focusable()[0]||box).focus({preventScroll:true});
   modal.onkeydown=e=>{
-    if(e.key==="Escape"){ e.preventDefault(); closeModal(); return; }
+    if(e.key==="Escape"){ e.preventDefault(); (typeof askClose==="function"?askClose:closeModal)(); return; }
     if(e.key!=="Tab") return;
     const nodes=focusable(), first=nodes[0], last=nodes.at(-1);
     if(!first){ e.preventDefault(); box.focus(); }
@@ -55,7 +55,7 @@ function closeModal(restoreRoute=true){
     else history.replaceState(null,"",location.hash.split("/doc/")[0]);
   }
 }
-function mhead(title,sub){ return h("div",{class:"bar",style:"justify-content:space-between;align-items:flex-start"},h("div",null,sub?h("div",{class:"mut sm"},h("bdi",null,sub)):null,h("h2",null,title)),h("button",{class:"btn ghost",type:"button",onclick:closeModal,"aria-label":t("ނިންމާލުން","Close")},"✕")); }
+function mhead(title,sub){ return h("div",{class:"bar",style:"justify-content:space-between;align-items:flex-start"},h("div",null,sub?h("div",{class:"mut sm"},h("bdi",null,sub)):null,h("h2",null,title)),h("button",{class:"btn ghost",type:"button",onclick:()=>(typeof askClose==="function"?askClose:closeModal)(),"aria-label":t("ނިންމާލުން","Close")},"✕")); }
 function fld(label,input,full){
   const control=input?.matches?.("input,select,textarea")?input:input?.querySelector?.("input,select,textarea");
   if(control&&!control.id) control.id="field-"+uid();
@@ -139,7 +139,7 @@ const _route=route; route=function(){ const v=_route.apply(this,arguments); try{
 /* places visited inside Qaziyya; every section of one case counts as one place */
 const placeKey=hsh=>{ const m=/^#c-([a-z0-9]+)/.exec(hsh||""); return m?"#c-"+m[1]:(hsh||"#today"); };
 const HIST=[location.hash||"#today"]; let backing=false;
-window.addEventListener("hashchange",()=>{ const hsh=location.hash||"#today", k=placeKey(hsh);
+window.addEventListener("hashchange",()=>{ if(typeof guardHolds==="function"&&guardHolds()) return; const hsh=location.hash||"#today", k=placeKey(hsh);
   if(backing){ backing=false; HIST[HIST.length-1]=hsh; return; }
   if(placeKey(HIST[HIST.length-1])===k){ HIST[HIST.length-1]=hsh; return; }
   if(HIST.length>1&&placeKey(HIST[HIST.length-2])===k){ HIST.pop(); HIST[HIST.length-1]=hsh; return; }
@@ -169,6 +169,7 @@ function drawBack(){
   b.onclick=go; R(el,b);
 }
 window.addEventListener("hashchange",()=>{
+  if(typeof guardHolds==="function"&&guardHolds()) return; /* unsaved changes: guard.js asks first */
   if($("modal").classList.contains("on")) closeModal(false);
   route();
 });
@@ -641,7 +642,7 @@ async function openDoc(caseId,docId){
     }
     d.title=title.value; const prev=(rec.versions||[]).concat(rec.text?[{at:rec.updated||d.updated,text:rec.text}]:[]); const r2=await putDocText(d.id,c.id,ta.value,changed?prev:rec.versions); Object.assign(rec,r2); if(changed) d.ver=(d.ver||1)+1; d.updated=isoDT(new Date()); if(final){ d.status="final"; c.timeline.push({at:isoDT(new Date()),text:d.title+" ނިހާއީކުރީ"}); } await saveCase(c); toast(final?t("ނިހާއީ ކުރެވިއްޖެ.","Finalised."):t("ރައްކާކުރެވިއްޖެ.","Saved.")); };
   openModal(
-    h("div",{class:"bar",style:"justify-content:space-between"},h("div",{style:"flex:1 1 300px"},h("div",{class:"mut sm"},N(c.no||"")," · ",DVU((DOCK[d.kind]||{dv:"ލިޔުން"}).dv)," ",docChip(d)),title),h("button",{class:"btn ghost",type:"button",onclick:closeModal,"aria-label":t("ނިންމާލުން","Close")},"✕")),
+    h("div",{class:"bar",style:"justify-content:space-between"},h("div",{style:"flex:1 1 300px"},h("div",{class:"mut sm"},N(c.no||"")," · ",DVU((DOCK[d.kind]||{dv:"ލިޔުން"}).dv)," ",docChip(d)),title),h("button",{class:"btn ghost",type:"button",onclick:()=>(typeof askClose==="function"?askClose:closeModal)(),"aria-label":t("ނިންމާލުން","Close")},"✕")),
     d.ai? h("div",{class:"note ai"},t("މި ލިޔުމުގެ އަސްލު ލިޔުނީ އޭއައި އިންނެވެ"+(d.aiApproved?" ("+fD(d.aiApproved)+" ގައި ކަށަވަރުކުރި)":"")+". [ ] ތެރޭގައިވާ ތަންތަނާއި ޔަގީންކުރަން ބުނާ ތަންތަން ބައްލަވާ.","The AI wrote the first version of this document"+(d.aiApproved?" (approved "+d.aiApproved.slice(0,10)+")":"")+". Check every [ ] and every point marked to verify.")):null,
     draftSourceDesk(c,ta), aiOut,
     h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:()=>save(false)},d.status==="final"?t("އާ ޑްރާފްޓެއް","Save as new draft"):t("ޑްރާފްޓު ރައްކާކުރުން","Save draft")),d.status!=="final"?h("button",{class:"btn",type:"button",onclick:async()=>{ if(typeof isJudgDoc==="function"&&isJudgDoc(d)&&!(await judgmentCheck(c,ta.value))) return; save(true); }},I("check"),t("ނިހާއީކުރުން","Finalise")):null,

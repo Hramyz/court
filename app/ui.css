@@ -310,3 +310,11 @@ html[dir] aside#side .qtabs a.qt.on{color:var(--ox);font-weight:700;background:n
 }
 /* law references under each step: big enough to tap with a finger */
 details.art>summary{padding-block:6px}
+/* iPad mini upright: list rows keep their button on the same line (phones still stack it) */
+@media(min-width:600px) and (max-width:760px){
+  .qrow{grid-template-columns:auto minmax(0,1fr) auto}
+  .qrow .ac{grid-column:auto;justify-content:flex-end}
+}
+/* the case number in a row opens the case: a finger-sized target */
+.qrow a.n{display:inline-block;padding:8px 4px;margin:-8px -4px;border-radius:6px}
+.qrow a.n:hover{background:var(--bls)}

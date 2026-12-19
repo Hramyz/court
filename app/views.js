@@ -154,48 +154,47 @@ function dlRow(c,d){
 }
 function stat(href,icon,cls,v,label){ return h("a",{class:"card stat",href},h("div",{class:"si "+cls},I(icon)),h("div",null,h("b",null,v),h("span",null,label))); }
 function viewDash(){
-  const now=new Date(), t0=today0();
-  const todays=allHearings().filter(a=>dayDiff(a.x.at,t0)===0).sort((a,b)=>D(a.x.at)-D(b.x.at));
-  const nextH=todays.find(a=>D(a.x.at)>=now&&a.x.status==="sched");
-  const tasks=allTasks(); const over=tasks.filter(a=>urg(a.d.due)==="over"); const soon=tasks.filter(a=>urg(a.d.due)!=="over"&&dayDiff(a.d.due,t0)<=7);
+  const now=new Date(), t0=today0(), en=Store.settings.lang==="en";
+  const filedOf=c=>(c.dates&&(c.dates.acceptedAt||c.dates.filedOn||c.dates.appliedAt))||c.created;
+  const closedOf=c=>c.closedOn||(c.dates||{}).judgedAt||(c.dates||{}).orderAt;
   const open=Store.cases.filter(c=>c.status!=="closed");
+  const m0=new Date(now.getFullYear(),now.getMonth(),1);
+  const inMonth=v=>{ const d=D(v); return d&&d>=m0&&d<=now; };
+  const filedM=Store.cases.filter(c=>inMonth(filedOf(c))).length, closedM=Store.cases.filter(c=>c.status==="closed"&&inMonth(closedOf(c))).length;
+  const tasks=allTasks(), over=tasks.filter(a=>urg(a.d.due)==="over");
   const apps=[]; Store.cases.forEach(c=>(c.apps||[]).filter(a=>a.status==="pend").forEach(a=>apps.push({c,a})));
-  const awaiting=Store.inbox.length+apps.length;
-  const ph={}; PHASES.forEach(p=>ph[p[0]]=0); Store.cases.forEach(c=>ph[phaseOf(c)]++);
   const orders=[]; Store.cases.forEach(c=>(c.orders||[]).forEach(o=>orders.push({c,o}))); orders.sort((a,b)=>D(b.o.issuedAt)-D(a.o.issuedAt));
-  const det=detainees().filter(x=>x.until&&dayDiff(x.until,t0)<=7);
-  const off=isOff(now)&&now.getDay()<5? offName(now):"";
-  const tf=UI.dashT||"over"; const TL=tf==="over"?over:soon;
-  const tseg=h("div",{class:"tabs"},[["over",t("މުއްދަތު ފަހަނައަޅާފައި","Overdue")+" "+over.length],["soon",t("މުއްދަތު ހަމަވަނީ","Due soon")+" "+soon.length]].map(([k,tx])=>{ const b=h("button",{type:"button",class:(tf===k?"on ":"")+(k==="over"&&over.length?"redt":"")},tx); b.onclick=()=>{ UI.dashT=k; viewDash(); }; return b; }));
-  const kpi=(href,lab,v,sub,cls)=>h("a",{class:"card kpi "+(cls||""),href},h("div",{class:"kl"},lab),h("b",null,v),sub?h("div",{class:"ks"},sub):null);
+  const month=en?now.toLocaleDateString("en-GB",{month:"long"}):DV_M[now.getMonth()];
+  /* 1. where every case stands: one bar per kind of case, split by phase */
+  const G=["crim","ord","civ","fam"];
+  const bar=L=>h("div",{class:"qbar"},PHASES.map(p=>{ const n=L.filter(c=>phaseOf(c)===p[0]).length; return n?h("span",{class:"ph-"+p[0],style:"flex:"+n,title:t(p[1],p[2])+" "+n},n):null; }));
+  const stand=h("div",{class:"qlist"},G.map(g=>{ const L=Store.cases.filter(c=>c.group===g); if(!L.length) return null;
+      return h("a",{class:"qrow qstand",href:"#cases",onclick:()=>{ UI.caseG=g; UI.caseP="all"; }},h("div",{class:"bd"},h("b",null,groupName(g)),h("span",{class:"mut"},t(L.filter(c=>c.status!=="closed").length+" ބަލަމުންދާ",L.filter(c=>c.status!=="closed").length+" open")+" · "+t(L.length+" ޖުމްލަ",L.length+" in all"))),bar(L)); }),
+    h("div",{class:"qkey"},PHASES.map(p=>h("span",null,h("i",{class:"ph-"+p[0]}),t(p[1],p[2])))));
+  /* 2. how old the open cases are, from the day they were filed */
+  const B=[[0,90,t("90 ދުވަހާއި ދެމެދު","Up to 90 days")],[91,180,t("91 އިން 180 ދުވަހާއި ދެމެދު","91 to 180 days")],[181,365,t("181 އިން 365 ދުވަހާއި ދެމެދު","181 to 365 days")],[366,1e9,t("އެއް އަހަރަށްވުރެ ގިނަ","Over a year")]];
+  const ages=open.map(c=>daysSince(filedOf(c))||0), max=Math.max(1,...B.map(([a,b])=>ages.filter(x=>x>=a&&x<=b).length));
+  const age=h("div",{class:"qlist"},B.map(([a,b,lab],i)=>{ const n=ages.filter(x=>x>=a&&x<=b).length;
+    return h("div",{class:"qrow qage"},h("div",{class:"bd"},h("b",null,lab)),h("div",{class:"qmeter"},h("span",{class:i>=2?"old":"",style:"width:"+Math.round(n/max*100)+"%"})),h("div",{class:"tm"},String(n))); }));
+  /* 3. what is waiting on the magistrate's decision */
+  const waitRows=[
+    apps.length?qitem({href:"#orders",dot:"due",title:t(apps.length+" ހުށަހެޅުމެއް ނިންމަން ބާކީ",apps.length+" application"+(apps.length>1?"s":"")+" to decide"),sub:apps.slice(0,3).map(({c,a})=>c.no+" "+kName(AKIND,a.kind)).join(" · ")}):null,
+    Store.inbox.length?qitem({href:"#inbox",dot:"due",title:t(Store.inbox.length+" ލިޔުން އޭއައި އިން ކަށަވަރުކުރަން",Store.inbox.length+" AI draft"+(Store.inbox.length>1?"s":"")+" to check")}):null,
+    typeof jDueList==="function"&&jDueList().length?qitem({href:"#cases",dot:"over",title:t(jDueList().length+" ހުކުމް / އަމުރު ލިޔަން ބާކީ",jDueList().length+" judgment"+(jDueList().length>1?"s or orders":" or order")+" to write"),sub:jDueList().slice(0,3).map(x=>x.c.no).join(" · ")}):null,
+    over.length?qitem({href:"#deadlines",dot:"over",title:t(over.length+" މުއްދަތު ފަހަނައަޅާފައި",over.length+" time limit"+(over.length>1?"s":"")+" overdue")}):null].filter(Boolean);
   R(V,noteBar(),
-    h("div",{class:"bar",style:"justify-content:space-between;align-items:flex-end"},h("div",null,h("div",{class:"mut sm"},DV_D[now.getDay()]+"، "+fD(now)+(off?" · "+off:"")),h("h1",null,t("ފުރަތަމަ ސަފުހާ","My dashboard"))),
-      h("div",{class:"bar"},h("a",{class:"btn ai",href:"#intake"},I("upload"),t("ލިޔުމަކުން މައްސަލަ ރަޖިސްޓަރީކުރުން","Case from a file")),h("a",{class:"btn dk",href:"#new"},I("plus"),t("މައްސަލަ ރަޖިސްޓަރީކުރުން","New case")))),
-    h("div",{class:"kpis"},
-      kpi("#cases",t("ބަލަމުންދާ މައްސަލަތައް","Active caseload"),open.length,["crim","civ","ord","fam"].map(g=>open.filter(c=>c.group===g).length+" "+groupName(g)).join(" · ")),
-      kpi("#cal",t("މިއަދު ބާއްވާ އަޑުއެހުން","Hearings today"),todays.length,nextH?t("ދެން "+fT(nextH.x.at)+" ގައި","Next at "+fT(nextH.x.at)):t("މިއަދަށް ބާކީ އަޑުއެހުމެއް ނެތް","None left today")),
-      kpi("#inbox",t("ފަނޑިޔާރު ނިންމަން ބާކީ","Awaiting my decision"),awaiting,Store.inbox.length+" "+t("ކަށަވަރުކުރަން","inbox")+" · "+apps.length+" "+t("ހުށަހެޅުން","applications")),
-      kpi("#deadlines",t("މުއްދަތު ފަހަނައަޅާފައިވާ މަސައްކަތް","Overdue tasks"),over.length,soon.length+" "+t("7 ދުވަހުގެ ތެރޭ","in the next 7 days"),over.length?"red":"")),
-    h("div",{class:"row"},
-      h("div",{class:"col3",style:"display:flex;flex-direction:column;gap:16px"},
-        panel("cal",t("މިއަދުގެ އަޑުއެހުންތަކުގެ ތާވަލު","Today's docket")+(todays.length?" · "+todays.length:""),h("a",{href:"#cal",class:"sm"},t("ހުރިހާ އަޑުއެހުމެއް ›","All hearings ›")),
-          todays.length? h("div",{class:"docket"},todays.map(a=>docketRow(a.c,a.x))): h("div",{class:"empty"},t("މިއަދަށް ތާވަލުކުރެވިފައިވާ އަޑުއެހުމެއް ނެތް.","Nothing scheduled today."))),
-        h("section",{class:"panel"},h("div",{class:"ph"},h("h2",null,I("check"),t("މުއްދަތު ހަމަވާން ކައިރި މަސައްކަތް","Tasks due")),tseg),
-          h("div",{class:"pb"},TL.length? h("div",{class:"list"},TL.slice(0,10).map(({c,d})=>h("div",{class:"trow"},h("div",null,h("div",null,d.title," ",caseLink(c)),h("div",{class:"sm mut"},(c.title||"")+(d.cite?" · "+d.cite:""))),h("span",{class:"od "+urg(d.due)},urg(d.due)==="over"?t(dayDiff(new Date(),d.due)+" ދުވަސް ފަހަނައަޅާފައި",dayDiff(new Date(),d.due)+" days overdue"):whenTxt(d.due))))): h("div",{class:"mut"},t("ނެތް.","None.")),
-            TL.length>10?h("a",{href:"#deadlines",class:"sm"},t("ހުރިހާ ›","All ›")):null)),
-        panel("list",t("އިޖުރާއަތު ފުރިހަމަނުވާ މައްސަލަތައް","Cases waiting on a step"),null,blockedList())),
-      h("div",{class:"col2",style:"display:flex;flex-direction:column;gap:16px"},
-        panel("spark",t("އަވަސް ލިންކުތައް","Quick actions"),null,h("div",{class:"qa"},
-          [["#cases","folder",t("މައްސަލަތައް","Browse cases")],["#orders","pen",t("އަމުރާއި ހުށަހެޅުން","Orders and applications")],["#cal","cal",t("އަޑުއެހުންތައް","Hearings")],["#remand","users",t("ބަންދުގައި","In detention")],["#intake","upload",t("އަޕްލޯޑު","Upload")],["#research","book",t("ގާނޫނު","Laws")]].map(([hr,ic,tx])=>h("a",{href:hr},I(ic),tx)))),
-        panel("folder",t("މަރުހަލާއިން މައްސަލަތަކުގެ އަދަދު","Cases by phase")+" · "+Store.cases.length,null,
-          h("div",{class:"phbar"},PHASES.map(p=>ph[p[0]]?h("span",{class:"ph-"+p[0],style:"flex:"+ph[p[0]]}):null)),
-          h("div",{class:"bar",style:"margin-top:8px"},PHASES.map(p=>h("a",{class:"ph-pill "+p[0],href:"#cases",onclick:()=>{ UI.caseP=p[0]; }},t(p[1],p[2])+" "+ph[p[0]])))),
-        det.length? panel("users",t("ބަންދުގެ މުއްދަތު ހަމަވަނީ","Detention ending"),h("a",{href:"#remand",class:"sm"},t("ހުރިހާ ›","All ›")),h("div",{class:"list"},det.slice(0,5).map(x=>h("div",{class:"trow"},h("div",null,h("b",null,x.p.name||"")," ",caseLink(x.c)),h("span",{class:"od "+urg(x.until)},whenTxt(x.until)))))):null,
-        panel("pen",t("ނެރުނު އަމުރުތައް","Orders")+(orders.length?" · "+orders.length:""),h("a",{href:"#orders",class:"sm"},t("ހުރިހާ ›","All ›")),
-          orders.length? h("div",{class:"list"},orders.slice(0,6).map(({c,o})=>h("div",{class:"trow"},h("div",null,h("div",null,t(ORDER_TPL[o.tpl].dv,ORDER_TPL[o.tpl].en)),h("div",{class:"sm mut"},caseLink(c)," · ",fDT(o.issuedAt))),h("span",{class:"pill done"},t("ނެރުނު","Issued"))))): h("div",{class:"mut sm"},t("ނެތް.","None."))),
-        panel("spark",t("ކަށަވަރުކުރަން ހުށަހެޅުނު ލިޔުން","AI inbox"),h("a",{href:"#inbox",class:"sm"},t("ހުޅުވުން","Open")),
-          Store.inbox.length? h("div",{class:"list"},Store.inbox.slice(-5).reverse().map(inboxRow)): h("div",{class:"mut"},t("ކަށަވަރުކުރަން ބާކީ ލިޔުމެއް ނެތެވެ.","Nothing waiting."))))),
-    !Store.cases.length? h("div",{class:"card"},h("h2",null,t("ފެށުމަށް","Getting started")),h("p",null,"ފުލުހުންގެ ފޯމެއް، ދައުވާ ފޯމެއް ނުވަތަ ކޯޓަށް ހުށަހަޅާ ކޮންމެ ލިޔުމެއް އަޕްލޯޑުކުރެވޭނެއެވެ. އޭއައި އިން ބައިތައް ފުރާނެއެވެ. ފަނޑިޔާރު ކަށަވަރުކުރުމުން މައްސަލަ ރަޖިސްޓަރީކުރެވޭނެއެވެ.")):null);
+    h("header",{class:"page-heading qhero"},h("div",null,h("div",{class:"dt"},t("ކޯޓުގެ މައްސަލަތައް، "+fD(now)+" ގެ ނިޔަލަށް","All the court's cases, as at "+now.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}))),h("h1",null,t("ކޯޓުގެ ހުލާސާ","Court overview"))),
+      h("div",{class:"bar"},h("a",{class:"btn",href:"#stats"},I("list"),t("ތަފްސީލީ ތަފާސްހިސާބު","Detailed statistics")))),
+    h("div",{class:"qstats four"},[["#cases",open.length,t("ބަލަމުންދާ މައްސަލަ","open cases"),""],["#cases",filedM,t(month+" ގައި ހުށަހެޅުނު","filed in "+month),""],["#cases",closedM,t(month+" ގައި ނިމުނު","closed in "+month),""],["#deadlines",over.length,t("މުއްދަތު ފަހަނައަޅާފައި","time limits overdue"),over.length?"red":""]]
+      .map(([href,n,l,tone])=>h("a",{class:"qstat "+tone,href},h("b",null,String(n)),h("span",null,l)))),
+    h("div",{class:"qday"},
+      h("div",{class:"qsec"},h("h2",null,t("މައްސަލަތައް ހުރި މަރުހަލާ","Where the cases stand")),stand,
+        h("h2",{style:"margin-top:10px"},t("ބަލަމުންދާ މައްސަލަތަކުގެ އުމުރު","How old the open cases are")),age,
+        h("h2",{style:"margin-top:10px"},t("މަރުހަލާގެ އިޖުރާއަތު ފުރިހަމަނުވާ","Cases waiting on a step")),h("div",{class:"qlist"},h("div",{class:"pb"},blockedList()))),
+      h("div",{class:"qsec"},h("h2",null,t("ފަނޑިޔާރު ނިންމަން ބާކީ","Waiting on your decision")),qlist(waitRows,t("ނިންމަން ބާކީ އެއްޗެއް ނެތް.","Nothing waiting.")),
+        h("h2",{style:"margin-top:10px"},t("ފަހުން ނެރުނު އަމުރުތައް","Latest orders"),orders.length?h("span",{class:"n"},String(orders.length)):null),
+        qlist(orders.slice(0,5).map(({c,o})=>qitem({href:"#c-"+c.id,lead:h("span",{class:"qav"},I("pen")),title:t(ORDER_TPL[o.tpl].dv,ORDER_TPL[o.tpl].en),sub:[h("span",{class:"n"},c.no)," · ",fDT(o.issuedAt)]})),t("އަދި އަމުރެއް ނެރެފައެއް ނުވޭ.","No orders yet.")),
+        orders.length>5?h("a",{class:"btn ghost",href:"#orders"},t("ހުރިހާ އަމުރެއް ›","All orders ›")):null)));
 }
 function docketRow(c,x){
   const k=HK[x.kind]||[x.kind,"",c.group];

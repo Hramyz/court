@@ -266,3 +266,25 @@ html[dir] aside#side .qtabs a.qt.on{color:var(--ox);font-weight:700;background:n
 .qmeter span.old{background:var(--acc)}
 @media(max-width:760px){.qrow.qstand,.qrow.qage{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.qrow.qage{grid-template-columns:minmax(0,1fr) 40px}.qrow.qage .qmeter{grid-column:1/-1;grid-row:2}}
+
+/* hearing screen: a calm header (title, order of proceedings, clock, then close), the record chips in one sliding row */
+.modal.hearing{background:var(--ox)}
+.modal.hearing .box>div:first-child{flex-wrap:nowrap;align-items:center;border-bottom:1px solid var(--line);gap:10px 14px}
+.modal.hearing .box>div:first-child>div:first-child{flex:1 1 auto;min-width:0}
+.modal.hearing .box>div:first-child h2{font-size:20px;line-height:1.35;margin:2px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.modal.hearing .box>div:first-child>.btn.ghost{order:9;flex:none;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
+.modal.hearing .hsteps-btn{flex:none;order:5}
+.modal.hearing .hclock{order:6;flex:none;margin-inline-start:0}
+.modal.hearing .hclock .pill{background:var(--bls);color:var(--ox);white-space:nowrap}
+.modal.hearing .row>section.card{border:1px solid var(--line);box-shadow:none}
+.hquick>span{flex:none}
+.hfoot{border-top:1px solid var(--line)}
+.hfoot .btn.dk.big{background:var(--ox);border-color:var(--ox)}
+@media(max-width:600px){
+  .modal.hearing .box>div:first-child{flex-wrap:wrap}
+  .modal.hearing .box>div:first-child>div:first-child{flex:1 1 calc(100% - 60px)}
+  .modal.hearing .box>div:first-child>.btn.ghost{order:2}
+  .modal.hearing .box>div:first-child h2{font-size:16px}
+  .modal.hearing .hclock{margin-inline-start:auto}
+  .hquick>span{display:none}
+}

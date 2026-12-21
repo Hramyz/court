@@ -296,16 +296,16 @@ async function extendRemand(c){
 
 /* ======================= jurisdiction: Courts Act, Schedule 5 ======================= */
 const SCH5=[[/ޤަޞްދުގައި މީހ|ގަސްދުގައި މީހ|މީހުން މެރުމ|މީހަކު މެރުމ|މަރާލުމ/,"2(ހ)","ގަސްދުގައި މީހުން މެރުމުގެ ކުށް","Intentional murder"],[/މަސްތުވާ|17\/2011/,"2(ށ)","މަސްތުވާތަކެއްޗާ ބެހޭ ގާނޫނުގެ މައްސަލަ","Drugs Act case"],[/ވަގު ނޫޓ|ވަގު ކޮއިން/,"2(ރ)","ވަގު ނޫޓާއި ކޮއިން","Counterfeit currency"],[/ޓެރަރިޒަމ|ޓެރަރިސްޓ/,"2(ބ)","ޓެރަރިޒަމް","Terrorism"],[/ގަދަކަމުން ޒިނޭ|ރޭޕ/,"2(ކ)","ގަދަކަމުން ޒިނޭކުރުން","Rape"],[/ފިތުނަ|ދައުލަތާ އިދިކޮޅ/,"2(ޅ)","ދައުލަތާ އިދިކޮޅު ހަރަކާތާއި ފިތުނަ","Crimes against the State"]];
-/* Bill 44/2026 to amend the Courts Act, as passed by the Majlis Judiciary Committee on 13 Dec 2026 (report M20/R/JD/2026/4,
-   schedule 1, item 85): a new Schedule 5. Until the court sets the date it came into force, the current Schedule 5 is applied
-   and the box only says what the bill would change. */
-const SCH5_26=[[/ޤަޞްދުގައި މީހ|ގަސްދުގައި މީހ|މީހުން މެރުމ|މީހަކު މެރުމ|މަރާލުމ/,"2(ހ)","ގަސްދުގައި މީހުން މެރުމުގެ ކުށް","Intentional murder"],[/ޓްރެފިކ|ޓްރެފިކިންގ|traffick/i,"2(ށ)","މަސްތުވާތަކެތި ޓްރެފިކްކުރުން","Drug trafficking"],[/ވަގު ނޫޓ|ވަގު ކޮއިން/,"2(ރ)","ވަގު ނޫޓާއި ކޮއިން","Counterfeit currency"],[/ޓެރަރިޒަމ|ޓެރަރިސްޓ/,"2(ބ)","ޓެރަރިޒަމް","Terrorism"],[/ގަދަކަމުން ޒިނޭ|ރޭޕ/,"2(ޅ)","ގަދަކަމުން ޒިނޭކުރުން","Rape"]];
-/* Members' amendment tabled for the 30th sitting, 15 Dec 2026: 2(ށ) excludes only drug-trafficking cases that carry the death
-   penalty. Death is set in the Drugs Act only by s.112(ބ) (bringing in Schedule 1 drugs above the s.112(ޅ) weights). */
-const SCH5_26F=[/(މަސްތުވާ|17\/2011)[\s\S]*(މަރުގެ އަދަބ|\b112\b)|(މަރުގެ އަދަބ|\b112\b)[\s\S]*(މަސްތުވާ|17\/2011)/,"2(ށ)","މަރުގެ އަދަބު ކަނޑައަޅާ މަސްތުވާތަކެތީގެ ކުށް (17/2011، 112(ބ))","Drug offence carrying the death penalty (Act 17/2011 s.112(ބ))"];
-const ja26Rules=()=>(Store.settings||{}).ja26floor? SCH5_26.map(r=>r[1]==="2(ށ)"?SCH5_26F:r): SCH5_26;
-const ja26From=()=>(Store.settings||{}).ja26||"";
-const ja26On=c=>{ const f=ja26From(); if(!f) return false; const d=D(c&&(typeof filedOn==="function"?filedOn(c):c.created))||new Date(); return isoD(d)>=f; };
+/* Law 27/2026, the Courts Act's 5th amendment (Gazette vol. 55 no. 198, 21 Dec 2026; in force that day, s.94), s.85:
+   a new Schedule 5. 2(ށ) excludes only drug trafficking that carries the death penalty, which the Drugs Act sets only in
+   s.112(ބ) (bringing in Schedule 1 drugs above the s.112(ޅ) weights). Cases filed before 21 Dec 2026 are checked against
+   the 2010 schedule, with a note of what the new one changes: the Act has no transitional rule for pending cases. */
+const SCH5_26F=[/(މަސްތުވާ|17\/2011)[\s\S]*(މަރުގެ އަދަބ|\b112\b)|(މަރުގެ އަދަބ|\b112\b)[\s\S]*(މަސްތުވާ|17\/2011)/,"2(ށ)","މަރުގެ އަދަބު ކަނޑައަޅާ މަސްތުވާތަކެތި ޓްރެފިކްކުރުމުގެ ކުށް (17/2011، 112(ބ))","Drug trafficking carrying the death penalty (Act 17/2011 s.112(ބ))"];
+const SCH5_26=[[/ޤަޞްދުގައި މީހ|ގަސްދުގައި މީހ|މީހުން މެރުމ|މީހަކު މެރުމ|މަރާލުމ/,"2(ހ)","ގަސްދުގައި މީހުން މެރުމުގެ ކުށް","Intentional murder"],SCH5_26F,[/ވަގު ނޫޓ|ވަގު ކޮއިން/,"2(ރ)","ވަގު ނޫޓާއި ކޮއިން","Counterfeit currency"],[/ޓެރަރިޒަމ|ޓެރަރިސްޓ/,"2(ބ)","ޓެރަރިޒަމް","Terrorism"],[/ގަދަކަމުން ޒިނޭ|ރޭޕ/,"2(ޅ)","ގަދަކަމުން ޒިނޭކުރުން","Rape"]];
+const JA26_FROM="2026-12-21";
+const ja26Rules=()=>SCH5_26;
+const ja26From=()=>JA26_FROM;
+const ja26On=c=>{ const d=D(c&&(typeof filedOn==="function"?filedOn(c):c.created))||new Date(); return isoD(d)>=JA26_FROM; };
 function jurisdictionFlags(c,rules){
   const neu=rules===undefined? ja26On(c): rules==="2026";
   const hay=DVN([c.offence,c.laws,c.title].concat((c.charges||[]).map(x=>x.text+" "+x.law)).join(" ")), out=[];
@@ -326,31 +326,27 @@ function ja26Diff(c){
   const drugs=gone.some(f=>k(f)==="drug");
   return gone.length||added.length? {gone,added,drugs}: null;
 }
-function ja26FloorBox(){
-  const cb=h("input",{type:"checkbox",onchange:async e=>{ Store.settings.ja26floor=e.target.checked; await saveSettings(); }}); cb.checked=!!(Store.settings||{}).ja26floor;
-  return h("label",{class:"bar sm",style:"margin-top:4px;gap:6px;cursor:pointer"},cb,t("15 ޑިސެމްބަރު 2026 ގެ ހުށަހެޅުމުން 2(ށ) އިސްލާހުކުރެވިއްޖެ (މަރުގެ އަދަބު ކަނޑައަޅާ ޓްރެފިކްކުރުމުގެ މައްސަލަ އެކަނި)","The 15 Dec 2026 amendment to 2(ށ) was passed (only drug trafficking carrying the death penalty)"));
-}
 function ja26Note(c){
   const d=ja26Diff(c); if(!d) return null;
-  const when=h("input",{class:"inp",type:"date",style:"max-width:170px",value:ja26From(),onchange:async e=>{ Store.settings.ja26=e.target.value||""; await saveSettings(); }});
   return h("div",{class:"sm",style:"margin-top:8px;padding-top:8px;border-top:1px dashed var(--line2)"},
-    h("div",null,h("b",null,t("ބިލު 44/2026 (ކޯޓުތަކުގެ ޤާނޫނަށް އިޞްލާޙު): ","Bill 44/2026 (Courts Act amendment): ")),
-      t("ޖުޑީޝިއަރީ ކޮމިޓީން 13 ޑިސެމްބަރު 2026 ގައި ފާސްކުރި ގޮތަށް، ޖަދުވަލު 5 ބަދަލުވާނީ މިގޮތަށް. މިހާރު ޢަމަލުކުރެވެނީ ކުރީގެ ޖަދުވަލަށް.","As passed by the Judiciary Committee on 13 Dec 2026, the new Schedule 5 would change this. The current schedule still applies.")),
-    d.gone.map(f=>h("div",null,"✓ ",t("މި ކޯޓުން ބެލޭނެ: ","Would be heard here: ")+f.txt+(d.drugs&&f.n==="2(ށ)"?t(" (ބިލުގައި ވަކިކުރަނީ ޓްރެފިކްކުރުމުގެ މައްސަލަ އެކަނި)"," (the bill excludes only drug trafficking)"):""))),
-    d.added.map(f=>h("div",null,"✕ ",t("މި ކޯޓުން ނުބެލޭނެ: ","Would not be heard here: ")+f.txt+" ("+t("ބިލުގެ ޖަދުވަލު 5، ","bill's Sch. 5, ")+f.n+")")),
-    h("div",{class:"bar",style:"margin-top:6px"},h("span",{class:"mut"},t("ބިލު ޤާނޫނަކަށްވެ ޢަމަލުކުރަން ފެށި ތާރީޚު:","Date the amendment came into force:")),when),ja26FloorBox());
+    h("div",null,h("b",null,t("ޤާނޫނު 27/2026 (ކޯޓުތަކުގެ ޤާނޫނަށް 5 ވަނަ އިޞްލާޙު): ","Law 27/2026 (Courts Act, 5th amendment): ")),
+      t("21 ޑިސެމްބަރު 2026 އިން ފެށިގެން ޢަމަލުކުރާ އާ ޖަދުވަލު 5 ގައި މި މައްސަލައިގެ އިޚްތިސާސް ބަދަލުވޭ. މި މައްސަލަ ހުށަހެޅީ އެ ތާރީޚުގެ ކުރިން. ބަލަމުންދާ މައްސަލަތަކާ ބެހޭ އިންތިޤާލީ މާއްދާއެއް ޤާނޫނުގައި ނެތް.","The new Schedule 5, in force from 21 Dec 2026, changes jurisdiction for this case. It was filed before that date. The amending Act has no transitional rule for pending cases.")),
+    d.gone.map(f=>h("div",null,"✓ ",t("އާ ޖަދުވަލުގައި މި ކޯޓުން ބެލޭނެ: ","Heard here under the new schedule: ")+f.txt)),
+    d.added.map(f=>h("div",null,"✕ ",t("އާ ޖަދުވަލުގައި މި ކޯޓުން ނުބެލޭނެ: ","Not heard here under the new schedule: ")+f.txt+" ("+t("ޖަދުވަލު 5، ","Sch. 5, ")+f.n+")")));
 }
 function jurisdictionBox(c){
   const neu=ja26On(c), F=jurisdictionFlags(c), diff=ja26Note(c), island=(c.group==="civ"||c.group==="fam")&&(c.type==="inherit"||/ބިނ|ގޯތި|ޢިމާރާތ|އިމާރާތ|ތަރިކަ/.test(DVN(c.title+" "+c.offence)));
   const needV=(c.group==="crim"&&/ވައްކަނ|ޓެކުނ|ހިޔާނާތ|މަކަރާއި|ހީލަތ|ފޭރުނ/.test(DVN(c.offence+" "+(c.charges||[]).map(x=>x.text).join(" "))))||c.group==="civ";
-  if(!F.length&&!island&&!needV&&!diff) return null;
+  const hayT=DVN([c.offence,c.laws].concat((c.charges||[]).map(x=>x.text+" "+x.law)).join(" ")), traf=(c.group==="crim"||c.type==="remand")&&/މަސްތުވާ|17\/2011/.test(hayT)&&/ޓްރެފިކ|traffick|އެތެރެކުރ/i.test(hayT);
+  if(!F.length&&!island&&!needV&&!diff&&!(traf&&ja26On(c))) return null;
   const v=inp(c.value||"",async val=>{ c.value=val; await saveCase(c); },{dir:"ltr",placeholder:"MVR",style:"max-width:180px"});
-  return h("section",{class:"card"+(F.length?" warnc":"")},h("h3",{style:"margin-bottom:6px"},neu?t("ކޯޓުގެ އިޚްތިސާސް (ކޯޓުތަކުގެ ގާނޫނު، 2026 ގައި އިސްލާހުކުރި ޖަދުވަލު 5)","Jurisdiction (Courts Act, Schedule 5 as amended in 2026)"):t("ކޯޓުގެ އިޚްތިސާސް (ކޯޓުތަކުގެ ގާނޫނު، ޖަދުވަލު 5)","Jurisdiction (Courts Act, Schedule 5)")),
+  return h("section",{class:"card"+(F.length?" warnc":"")},h("h3",{style:"margin-bottom:6px"},neu?t("ކޯޓުގެ އިޚްތިސާސް (ކޯޓުތަކުގެ ގާނޫނު، ޖަދުވަލު 5، ޤާނޫނު 27/2026 އިން އިސްލާހުކުރި ގޮތަށް)","Jurisdiction (Courts Act, Schedule 5 as amended by Law 27/2026)"):t("ކޯޓުގެ އިޚްތިސާސް (ކޯޓުތަކުގެ ގާނޫނު، ޖަދުވަލު 5)","Jurisdiction (Courts Act, Schedule 5)")),
     F.map(f=>h("div",{class:"note"},t("މެޖިސްޓްރޭޓް ކޯޓަކުން ނުބެލޭނެ: ","Not for a magistrate court: ")+f.txt+" ("+(f.law?t("ޤާނޫނު ","Act ")+f.n:t("ޖަދުވަލު 5، ","Sch. 5, ")+f.n)+")")),
     island? h("div",{class:"sm"},neu?t("މި ޖުޑީޝަލް ދާއިރާގެ ރަށެއްގެ ބިމާއި ޢިމާރާތާއި ނުއުފުލޭ މުދަލުގެ މައްސަލަ ބަލާނީ މި ކޯޓުން، މަދަނީ އިޖުރާއަތުގެ ޤާނޫނުގައި އެހެން ގޮތަކަށް ނެތްނަމަ (ޖަދުވަލު 5، 3).","Land, buildings and other immovable property on an island of this judicial area are heard here, unless the Civil Procedure Act says otherwise (Sch. 5, item 3)."):t("މި ރަށުގެ ބިމާއި ޢިމާރާތާއި، ރަށްވެއްސެއްގެ ތަރިކައިގެ މައްސަލަ ބަލާނީ މި ކޯޓުން (ޖަދުވަލު 5، 3).","Land on the island and an islander's estate are heard here (Sch. 5, item 3).")):null,
     needV? h("div",{class:"bar",style:"margin-top:6px"},h("span",{class:"sm mut"},t("މައްސަލައިގެ އަގު / ފައިސާގެ އަދަދު:","Value involved:")),v):null,
     F.length&&c.status!=="closed"? h("div",{class:"bar",style:"margin-top:8px"},nsBtn(t("ޕީޖީއަށް / އެދުނު ފަރާތަށް އަނބުރާ ފޮނުވުން","Return to the PG / applicant"),async()=>{ c.closedReason=t("އިޚްތިސާސް ނެތުމުން އަނބުރާ ފޮނުވި","Returned: no jurisdiction")+" ("+F.map(f=>f.n).join("، ")+")"; await closeCase(c,c.closedReason); if(c.type==="trial") openForm(c,"j31"); },"red")):null,
-    diff, neu&&(c.group==="crim"||c.type==="remand")? ja26FloorBox(): null);
+    neu&&traf&&!F.some(f=>f.n==="2(ށ)")? h("div",{class:"sm"},t("މަސްތުވާތަކެތި ޓްރެފިކްކުރުމުގެ މައްސަލަ މި ކޯޓުން ނުބެލޭނީ، އޭގެ އަދަބަކީ މަރުގެ އަދަބުކަމުގައިވާނަމަ (ޖަދުވަލު 5، 2(ށ)؛ 17/2011، 112(ބ)). ދައުވާއާއި ބަރުދަން ބައްލަވާ.","Drug trafficking is not heard here only where the penalty is death (Sch. 5, 2(ށ); Act 17/2011 s.112(ބ)). Check the charge and the quantity.")): null,
+    diff);
 }
 
 /* ======================= people: one file for each person ======================= */

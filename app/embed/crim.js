@@ -322,17 +322,20 @@ function missing(){
   if(!f.finalSentence.trim()) m.push("the sentence or the acquittal in words (box 08)");
   return m;
 }
+/* Law 27/2026 (in force 21 Dec 2026) replaced the Courts Act's Schedule 5. */
+function filedBeforeJA26(f){ const d=Date.parse(String(f.filedOn||"").replace(/\s*\(.*$/,"")); return !isNaN(d) && d<Date.UTC(2026,11,21); }
 function warnings(){
   const f=S.form, w=[];
   if(isProc(f)) return procWarnings(f);
   f.charges.forEach((c,i)=>{
     const n="Charge "+(i+1);
     const art=String(c.art||"").trim(), artN=Number((art.match(/^\d+/)||[])[0]);
-    if(c.law==="da") w.push(n+": magistrate courts cannot hear Drug Act cases (Judicature Act, Schedule 5 item 2(ށ)).");
-    if(c.law==="ta") w.push(n+": magistrate courts cannot hear terrorism cases (Judicature Act, Schedule 5 item 2(ބ)).");
-    if(c.law==="pc" && artN===110) w.push(n+": magistrate courts cannot hear intentional murder (Judicature Act, Schedule 5 item 2(ހ)). Check the charge.");
-    if((c.law==="pc" && artN===130) || (c.law==="soa" && artN===14)) w.push(n+": magistrate courts cannot hear rape by force (Judicature Act, Schedule 5 item 2(ކ)). Check the charge.");
-    if(c.law==="pc" && artN>=211 && artN<=216 && /^F[34]$/.test(c.grade)) w.push(n+": theft, fraud and similar offences of MVR 100,000 or more are outside magistrate jurisdiction (Judicature Act, Schedule 5 item 2(ނ)). This grade covers values over MVR 50,000 (Penal Code s.210(ށ)): check the value.");
+    if(c.law==="da" && artN===112) w.push(n+": drug trafficking that carries the death penalty (Drugs Act s.112(ބ), (ޅ)) cannot be heard by a magistrate court (Courts Act, Schedule 5 item 2(ށ)). Check whether the charge seeks it.");
+    if(c.law==="ta") w.push(n+": magistrate courts cannot hear terrorism cases (Courts Act, Schedule 5 item 2(ބ)).");
+    if(c.law==="pc" && artN===110) w.push(n+": magistrate courts cannot hear intentional murder (Courts Act, Schedule 5 item 2(ހ)). Check the charge.");
+    if((c.law==="pc" && artN===130) || (c.law==="soa" && artN===14)) w.push(n+": magistrate courts cannot hear rape by force (Courts Act, Schedule 5 item 2(ޅ)). Check the charge.");
+    if(c.law==="pc" && artN>=211 && artN<=216 && c.grade==="F3") w.push(n+": theft, fraud and similar offences of MVR 1,000,000 or more cannot be heard by a magistrate court (Courts Act, Schedule 5 item 2(ނ)). This grade covers values over MVR 500,000 (Penal Code s.210(ށ)): check the value.");
+    if(filedBeforeJA26(f) && (c.law==="da" || (c.law==="pc" && artN>=211 && artN<=216 && /^F[34]$/.test(c.grade)))) w.push(n+": this case was filed before 21 December 2026. The old Schedule 5 kept all Drug Act cases, and theft or fraud of MVR 100,000 or more, from magistrate courts; Law 27/2026 has no transitional rule for pending cases.");
     if(c.law==="pc" && c.offence.trim() && !c.grade) w.push(n+": the grade is not set, so the guideline sentence cannot be worked out.");
     if(c.verdict==="proved" && c.depart && !String(c.departWhy||"").trim()) w.push(n+": the sentence departs from the guideline by two steps or more but no reasons are given (s.1003(ށ)).");
     if(c.verdict==="proved" && !String(c.sentence||"").trim()) w.push(n+": proved, but no sentence is given for it in box 08.");
@@ -1540,7 +1543,7 @@ const RULES = [
 "- Cite ONLY those judgments. Never cite, name or allude to any other case, and never write that the higher courts have held something without one of them. Where none is listed for a question, decide it on the statute and the evidence and cite no case.",
 "- Cite each ONLY in the part deciding its question, and ONLY for what it HELD. First citation: [parties exactly as given] ([neutral citation], [case number]) ގަޒިއްޔާގެ [paragraph] ވަނަ ޕެރެގްރާފުގައި ދިވެހިރާއްޖޭގެ ސުޕްރީމް ކޯޓުން / ދިވެހިރާއްޖޭގެ ހައިކޯޓުން ...; later: the neutral citation or case number alone. Quote the court's words only where they are supplied. Then APPLY it in one or two sentences to the facts found. The magistrate court follows the higher courts (Constitution art. 143(d) [Thaana (ރ)]).",
 "",
-"STATUTES. Cite a provision only where it governs the point being decided. Never give a section number you were not given; if an Act governs the point but its section is not supplied, name the Act and write [ޔަގީންކުރައްވާ: މާއްދާ]. Other laws, cite in Dhivehi as: ގާނޫނު ނަންބަރު 17/2011 (މަސްތުވާތަކެއްޗާބެހޭ ގާނޫނު); ގާނޫނު ނަންބަރު 17/2014 (ޖިންސީ ކުށުގެ ގާނޫނު); ގާނޫނު ނަންބަރު 17/2010 (ހަތިޔާރާއި ހަތިޔާރުގެ ގޮތުގައި ބޭނުންކުރެވޭނެ ތަކެތީގެ ގާނޫނު); ގާނޫނު ނަންބަރު 2/2000 (ކުރަޕްޝަން ހުއްޓުވުމާއި މަނާކުރުމުގެ ގާނޫނު); ގާނޫނު ނަންބަރު 22/2010 (ދިވެހިރާއްޖޭގެ ކޯޓުތަކުގެ ގާނޫނު) for jurisdiction (Schedule 5: magistrate courts cannot hear intentional murder, Drug Act cases, theft or fraud of MVR 100,000 or more, counterfeit currency, terrorism, offences against the State, rape by force).",
+"STATUTES. Cite a provision only where it governs the point being decided. Never give a section number you were not given; if an Act governs the point but its section is not supplied, name the Act and write [ޔަގީންކުރައްވާ: މާއްދާ]. Other laws, cite in Dhivehi as: ގާނޫނު ނަންބަރު 17/2011 (މަސްތުވާތަކެއްޗާބެހޭ ގާނޫނު); ގާނޫނު ނަންބަރު 17/2014 (ޖިންސީ ކުށުގެ ގާނޫނު); ގާނޫނު ނަންބަރު 17/2010 (ހަތިޔާރާއި ހަތިޔާރުގެ ގޮތުގައި ބޭނުންކުރެވޭނެ ތަކެތީގެ ގާނޫނު); ގާނޫނު ނަންބަރު 2/2000 (ކުރަޕްޝަން ހުއްޓުވުމާއި މަނާކުރުމުގެ ގާނޫނު); ގާނޫނު ނަންބަރު 22/2010 (ދިވެހިރާއްޖޭގެ ކޯޓުތަކުގެ ގާނޫނު) for jurisdiction (Schedule 5 as replaced by Law 27/2026 from 21 December 2026: magistrate courts cannot hear intentional murder, drug trafficking that carries the death penalty, theft, embezzlement, fraud or robbery of MVR 1,000,000 or more, counterfeit notes and coins, terrorism, rape by force, or cases of MVR 10,000,000 or more).",
 "",
 "SHARI'AH: statutes first; add a verse or maxim only where it bears on a question and say why; cite as: ...ކަން، ކީރިތި ގުރުއާނުގެ [Arabic with harakat] ﴿سورة: رقم﴾ މި ވަހީ ބަސްފުޅުން އެނގެއެވެ. (މާނައަކީ: ...) [ޔަގީންކުރައްވާ: އާޔަތުގެ ނައްސާއި މާނަ]. Allowed verses: 4:58 وَإِذَا حَكَمْتُم بَيْنَ النَّاسِ أَن تَحْكُمُوا بِالْعَدْلِ ; 49:6 إِن جَاءَكُمْ فَاسِقٌ بِنَبَإٍ فَتَبَيَّنُوا ; 6:164 وَلَا تَزِرُ وَازِرَةٌ وِزْرَ أُخْرَىٰ ; 2:283 وَلَا تَكْتُمُوا الشَّهَادَةَ ; 65:2 وَأَشْهِدُوا ذَوَيْ عَدْلٍ مِّنكُمْ ; 5:8 وَلَا يَجْرِمَنَّكُمْ شَنَآنُ قَوْمٍ عَلَىٰ أَلَّا تَعْدِلُوا. Maxims (call them ޝަރުއީ ގާއިދާ, never hadith unless sure): الأصل براءة الذمة ; اليقين لا يزول بالشك ; البينة على المدعي واليمين على من أنكر ; ادرءوا الحدود بالشبهات (call it a well-known principle; [ޔަގީންކުރައްވާ: މަސްދަރު])."
 ].join("\n");

@@ -132,7 +132,7 @@ ORDER_STAGES = {
     'property': ['app', 'hear', 'decided', 'decided', 'decided'],
     'nocase': ['app', 'app', 'hear', 'decided', 'decided', 'decided'],
     'ptm': ['app', 'app', 'app', 'hear', 'decided'],
-    'contempt': ['hear', 'hear', 'decided'],
+    'contempt': ['hear', 'hear', 'hear', 'decided', 'decided', 'decided'],
 }
 ORD_APPEAL = {'id': 'ap1', 'stage': 'appeal', 'dv': 'އަމުރާމެދު ނުވަތަ ނިންމުމާމެދު އިސްތިއުނާފުކުރުމުގެ ހައްގާއި 10 ދުވަހުގެ މުއްދަތު ފަރާތްތަކަށް އެންގުން',
               'en': 'The parties are told of the right of appeal and the 10-day period', 'cite': 'ގާނޫނު 198-3', 'refs': [['crpc', '198-3']]}
@@ -338,25 +338,10 @@ TR['crim-adm'] = {'g': 'crim', 'dv': 'ޖިނާއީ ދައުވާ · އިއުތި�
 for k in ORDER_STAGES:
     P = rules['PROC'][k]
     TR['ord-' + k] = {'g': 'ord', 'dv': DV.get(P['en']) or P['dv'], 'en': P['en'], 'checks': from_proc(k)}
-# Contempt: Chapter 8 of the Courts Act as Law 27/2026 replaced it (in force 21 Dec 2026). The order page's own
-# checks (rules.json PROC.contempt, from the judgment pages) still follow the old s.76; this list follows the new law.
-TR['ord-contempt']['checks'] = [
-    C('o1', 'hear', 'ޝަރީއަތުގެ މަޖިލީހުގައި، ކޯޓުގެ އިމާރާތުގައި، ނުވަތަ މަޖިލީހުން ބޭރުގައި ހިނގި ކަމެއްތޯ ކަނޑައެޅުން (82 ވަނަ މާއްދާގެ (ހ)، (ށ)، (ނ))؛ ކަމަކީ ހުރުމަތް ކެނޑުމެއް ނޫން ހާލަތެއްތޯ ބެލުން (83)',
-      'Where it happened: in the hearing, in the court building or outside the hearing (s.82(ހ),(ށ),(ނ)); not one of the cases that are not contempt (s.83)', 'crpc 170; ja 81, 82, 83'),
-    C('o2', 'hear', 'މަޖިލީހުގައިނަމަ: އިންޒާރުދިނުން، މަޖިލީހުން ބޭރުކުރުން، ނުވަތަ ހިނގި ކަމާއި ދިފާއުވުމާއި މައާފަށް އެދުމުގެ ފުރުސަތު ދިނުމަށްފަހު އަދަބާމެދު ނިންމުން. މަޖިލީހުން ބޭރުގައިނަމަ: ލިޔުމުން އަންގައި، ޖަވާބުދިނުމުގެ ފުރުސަތު ދީ، އަޑުއެހުމެއް ބޭއްވުން',
-      'In a hearing: warn, remove, or tell him what he did and let him answer or apologise before any penalty. Outside a hearing: tell him in writing, let him answer and hold a hearing', 'ja 84(ހ), 84(ށ), 84(ނ)'),
-    C('o3', 'hear', 'ކުރެވެންހުރިނަމަ، އަދަބުގެ ކުރިން އިންޒާރުދީ މައާފަށް އެދުމުގެ ފުރުސަތު ދެވުނު',
-      'Where possible, he was warned and given the chance to apologise before the penalty', 'ja 86(ރ)'),
-    C('o4', 'decided', 'އަދަބަކީ 85 ވަނަ މާއްދާގެ ތެރޭގައިވާ އަދަބެއް: މަޖިލީހުގައި ނުވަތަ ކޯޓުގެ އިމާރާތުގައި ހިނގި ކަމަކަށް 25,000 ރުފިޔާއާ ހަމައަށް ޖޫރިމަނާ އަދި/ނުވަތަ 7 އިން 14 ދުވަހާ ދެމެދަށް ޖަލު؛ މަޖިލީހުން ބޭރުގައި ހިނގި ކަމަކަށް 100,000 ރުފިޔާއާ ހަމައަށް ޖޫރިމަނާ އަދި/ނުވަތަ 3 މަހާ ހަމައަށް ޖަލު؛ 85(ށ) ގެ ކަންކަމަށް ރިއާޔަތްކުރުން',
-      'The penalty is within s.85: in a hearing or the court building, a fine up to MVR 25,000 and/or jail of 7 to 14 days; outside a hearing, a fine up to MVR 100,000 and/or jail up to 3 months; the s.85(ށ) factors weighed', 'ja 85(ހ), 85(ށ)'),
-    C('o5', 'decided', 'ޖަލު އަދަބެއްނަމަ: 86(ށ) ގައިވާ އަމަލެއް، 85(ނ) ގެ ހާލަތްތައް ސާބިތުވެ، އެންމެ ފަހު ފިޔަވަޅެއްގެ ގޮތުން، ވަކިން ބާއްވާ އަޑުއެހުމެއްގައި',
-      'If jail: one of the acts in s.86(ށ), the s.85(ނ) conditions shown, as a last resort, at a separate hearing', 'ja 85(ނ), 86(ށ), 86(ބ), 86(ޅ)'),
-    C('o6', 'decided', 'މަޖިލީހުގައި ހިނގި ކަމަކަށްނަމަ ވަގުތުން ނުވަތަ 24 ގަޑިއިރުގެ ތެރޭގައި، އެނޫން ކަމަކަށްނަމަ 6 މަހުގެ ތެރޭގައި އަދަބު ކަނޑައެޅުން',
-      'Decided at once or within 24 hours for conduct in a hearing; otherwise within 6 months', 'ja 86(ނ)'),
-    {'id': 'ap1', 'stage': 'appeal', 'dv': 'މަތީ ކޯޓަށް އާންމު އުސޫލުން އިސްތިއުނާފުކުރުމުގެ ހައްގު ފަރާތަށް އެންގުން',
-     'en': 'He is told he may appeal to the higher court under the general rules', 'cite': 'ކޯޓުތަކުގެ ގާނޫނު 88؛ ގާނޫނު 198-3',
-     'cite_en': 'Judicature Act 88; CrPC 198-3', 'refs': [['ja', '88'], ['crpc', '198-3']]},
-]
+# Contempt (Chapter 8 of the Courts Act as Law 27/2026 replaced it): appeal to the higher court under s.88
+TR['ord-contempt']['checks'][-1] = {'id': 'ap1', 'stage': 'appeal', 'dv': 'މަތީ ކޯޓަށް އާންމު އުސޫލުން އިސްތިއުނާފުކުރުމުގެ ހައްގު ފަރާތަށް އެންގުން',
+    'en': 'He is told he may appeal to the higher court under the general rules', 'cite': 'ކޯޓުތަކުގެ ގާނޫނު 88؛ ގާނޫނު 198-3',
+    'cite_en': 'Judicature Act 88; CrPC 198-3', 'refs': [['ja', '88'], ['crpc', '198-3']]}
 TR['ord-civorder'] = {'g': 'ord', 'dv': 'މަދަނީ ކޯޓު އަމުރު', 'en': 'Civil court order', 'checks': CIVORD}
 for t, dv, en in (('small', 'ކުދި މައްސަލަތަކުގެ ޓްރެކް', 'small claims'), ('fast', 'އަވަސްނިޔާގެ ޓްރެކް', 'fast track'), ('multi', 'ބޮޑެތި މައްސަލަތަކުގެ ޓްރެކް', 'multi-track')):
     TR['civ-' + t] = {'g': 'civ', 'dv': 'މަދަނީ ދައުވާ · ' + dv, 'en': 'Civil claim · ' + en,

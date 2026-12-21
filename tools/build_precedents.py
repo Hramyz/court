@@ -1,17 +1,26 @@
-"""Build caselaw-more.json: criminal SC/HC judgments from lib-data, loaded behind the checked list in caselaw.json."""
+"""Build the generated precedent lists from lib-data, each loaded behind its checked list:
+caselaw-more.json (criminal, behind caselaw.json) and civ/caselaw-more.json (civil and family, behind civ/caselaw.json)."""
 import json
 import re
 from pathlib import Path
 from urllib.parse import quote
 
 
+CIVIL = {"މަދަނީ", "އާއިލީ", "ޢާއިލީ", "ފައިސާ ހޯދުން", "އާބިޓްރޭޝަން", "އިންޝުއަރެންސާ ބެހޭ", "ބެލެނިވެރިކަމުގެ އިހްތިޞާޞް"}
+
+
 def build(app):
+    _build(app, {"ޖިނާއީ"}, app / "caselaw-more.json", "criminal")
+    _build(app, CIVIL, app / "civ" / "caselaw-more.json", "civil")
+
+
+def _build(app, cats, dest, what):
     library = app / "lib-data"
     rows = json.loads((library / "index.json").read_text())["cases"]
     shards = {}
     cases = []
     for row in rows:
-        if row[5] != "ޖިނާއީ":
+        if row[5] not in cats:
             continue
         cid, cite, number, court, date = row[:5]
         if not court:
@@ -32,8 +41,8 @@ def build(app):
                           pdf=row[17], status="unverified",
                           later="Appeal pending" if row[18] else "Verify subsequent treatment"))
     if not cases:
-        raise ValueError("No classified criminal judgments in the source index")
-    (app / "caselaw-more.json").write_text(json.dumps(cases, ensure_ascii=False, separators=(",", ":")))
+        raise ValueError("No classified %s judgments in the source index" % what)
+    dest.write_text(json.dumps(cases, ensure_ascii=False, separators=(",", ":")))
 
 
 if __name__ == "__main__":

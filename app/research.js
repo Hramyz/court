@@ -10,10 +10,16 @@ const shard=(pre,i,M)=>M[i]? Promise.resolve(M[i]): fetch("lib-data/"+pre+"-"+St
 const courtName=k=>k==="SC"?t("ސުޕްރީމް ކޯޓު","Supreme Court"):k==="HC"?t("ހައިކޯޓު","High Court"):t("ކޯޓު","Court");
 const terms=q=>DVN(q).split(/\s+/).filter(x=>x.length>1);
 
+/* the snapshot line, filled from the library index (tools/sync_saeedlex.py keeps its date and counts) */
+function libSnap(full){
+  const el=h("span",null,t("Saeed Lex ގެ ސްނެޕްޝޮޓް","Saeed Lex snapshot"));
+  loadLibIndex().then(j=>{ const i=j.info||{}, n=x=>Number(x||0).toLocaleString("en-US");
+    el.textContent=t("Saeed Lex ގެ ސްނެޕްޝޮޓް: ","Saeed Lex snapshot: ")+(i.updated||"")+(full?" · "+n(i.laws)+t(" ގާނޫނު"," laws")+" · "+n(i.cases)+t(" ހުކުމް"," judgments")+" · "+n(i.texts)+t(" ހުކުމުގެ ފުރިހަމަ ލަފުޒު"," full-text judgments"):""); }).catch(()=>{});
+  return el; }
 function viewResearch(){
   const tabs=h("div",{class:"tabs"},[["judg",t("ހުކުމްތައް","Judgments")],["laws",t("ގާނޫނުތައް","Laws")],["up",t("އަޕްލޯޑުކުރި ގާނޫނު","Uploaded laws")],["cur",t("ހޮވާފައިވާ ސާބިގާ","Precedent library")]].map(([k,tx])=>{ const b=h("button",{type:"button",class:RS.tab===k?"on":""},tx); b.onclick=()=>{ RS.tab=k; viewResearch(); }; return b; }));
   const body=h("div",{style:"display:flex;flex-direction:column;gap:16px"});
-  R(V,page(t("ގާނޫނުތަކާއި ހުކުމްތައް","Laws and judgments"),t("Saeed Lex ގެ ސްނެޕްޝޮޓް: ","Saeed Lex snapshot: ")+"2026-12-05",tabs),body);
+  R(V,page(t("ގާނޫނުތަކާއި ހުކުމްތައް","Laws and judgments"),libSnap(),tabs),body);
   ({judg:resJudg,laws:resLaws,up:resUp,cur:resCur}[RS.tab])(body);
 }
 /* ---- judgments: index search, filters, opt-in full-text search ---- */
@@ -209,7 +215,7 @@ function viewSettings(){
           tracks.length? h("div",{class:"list"},tracks.map(([k,v])=>h("div",{class:"bar",style:"justify-content:space-between"},h("span",null,t(DVU(v.dv),v.en)," ",h("span",{class:"sm mut"},v.checks.length)),S.reviewedTracks[k]? h("span",{class:"bar"},h("span",{class:"pill done"},t("ކަށަވަރު ","Approved ")+S.reviewedTracks[k]),h("button",{class:"btn sm ghost",type:"button",onclick:async()=>{ delete S.reviewedTracks[k]; await saveSettings(); }},t("އަނބުރާ ގެނައުން","Undo"))): h("button",{class:"btn sm",type:"button",onclick:async()=>{ S.reviewedTracks[k]=isoD(new Date()); await saveSettings(); }},I("check"),t("ކަށަވަރުކުރުން","Approve"))))): h("span",{class:"spin"})),
         samplesPanel(),
         panel("down",t("ބެކަޕް","Backup"),null,h("p",{class:"sm mut",style:"margin:0 0 8px"},t("ހުރިހާ މައްސަލައެއް، ލިޔުމެއް، ކަށަވަރުކުރަން ހުށަހެޅުނު ލިޔުމާއި ސެޓިންގްސް، އެއް JSON ފައިލަކަށް. އަސްލު ފައިލުތައް ނުހިމެނޭ.","All cases, documents, inbox and settings in one JSON file. Stored originals are not included.")),backup),
-        panel("book",t("ލައިބްރަރީ","Library"),null,h("div",{class:"sm"},t("Saeed Lex ސްނެޕްޝޮޓް: 2026-12-05 · 236 ގާނޫނު · 2,125 ހުކުމުގެ ފުރިހަމަ ލަފުޒު","Saeed Lex snapshot 2026-12-05 · 236 laws · 2,125 full-text judgments"))))));
+        panel("book",t("ލައިބްރަރީ","Library"),null,h("div",{class:"sm"},libSnap(true))))));
   const sections=[...V.querySelectorAll(".panel>.ph h2")];
   const label=t("ސެޓިންގްސްގެ ބައިތައް","Settings sections");
   /* every section as one row of links under the title */

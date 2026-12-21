@@ -484,9 +484,10 @@ const loadRules=()=>RULES? Promise.resolve(RULES): fetch("rules.json").then(r=>r
 const LIBS={};
 const hayOf=c=>DVN([c.cite,c.no,c.parties,(c.t||[]).join(" "),c.outcome,c.question,c.facts,(c.hn||[]).map(x=>Array.isArray(x)?x[1]:(x&&x.t)||"").join(" ")].join(" "));
 const normHn=c=>{ c.hn=(c.hn||[]).map(x=>Array.isArray(x)?x:[(x&&x.p)||"",(x&&x.t)||""]); return c; };
-/* two libraries: criminal (caselaw.json) and civil (civ/caselaw.json). g: "civ" or anything else for criminal */
+/* two libraries: criminal (caselaw.json) and civil (civ/caselaw.json), each with its generated Saeed Lex list behind it
+   (caselaw-more.json, civ/caselaw-more.json). g: "civ" or anything else for criminal */
 const loadCaselaw=g=>{ const k=g==="civ"?"civ":"crim"; if(LIBS[k]) return Promise.resolve(LIBS[k]);
-  const more=k==="crim"?fetch("caselaw-more.json").then(r=>r.ok?r.json():[]).catch(()=>[]):Promise.resolve([]);
+  const more=fetch(k==="civ"?"civ/caselaw-more.json":"caselaw-more.json").then(r=>r.ok?r.json():[]).catch(()=>[]);
   const key=x=>String(x.no||x.cite||"").replace(/\s+/g,"").toUpperCase();
   return Promise.all([fetch(k==="civ"?"civ/caselaw.json":"caselaw.json").then(r=>r.json()),more]).then(([j,extra])=>{
     /* the checked list first; generated judgments only where the checked list lacks them */

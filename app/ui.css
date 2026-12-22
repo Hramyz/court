@@ -47,13 +47,7 @@ aside#side.side{display:none}
 @media(max-width:900px){
   .qnav{display:none}
   .qbrand small{display:none}
-}
-@media(max-width:760px){
-  header.top#top{gap:10px;height:56px;--topH:56px}
-  .qsearch{min-height:38px;padding:0 10px}.qsearch kbd{display:none}
-  .qnew span,.qbrand .nm{display:none}
-  .qsearch{flex:1 1 auto;min-width:0}.qacts{gap:4px}.qlang{min-width:40px}
-  .qacts .btn.qnew{padding:0 10px;min-width:44px}
+  /* the bottom bar takes over at the same width the top tabs go, so there is always one of them */
   aside#side.side{display:block;position:fixed;inset:auto 0 0 0;width:auto;height:auto;padding:0 0 env(safe-area-inset-bottom);
     background:#fff;border:0;border-top:1px solid var(--line);z-index:20;overflow:visible;box-shadow:0 -4px 16px #0b1f4b12}
   .qtabs{display:grid;grid-template-columns:repeat(5,1fr)}
@@ -62,6 +56,19 @@ aside#side.side{display:none}
   .qt.on{color:var(--ox);font-weight:700}
   .qt.on::before{content:"";position:absolute;top:0;inset-inline:22%;height:3px;border-radius:0 0 3px 3px;background:var(--acc)}
   .qt .ct{position:absolute;top:5px;inset-inline-start:56%;background:var(--ox);color:#fff}
+  main{padding-bottom:96px}
+  .toast{top:auto;bottom:76px}
+}
+/* a phone on its side: a lower bar, icon beside the name */
+@media(max-width:900px) and (max-height:500px){
+  main{padding-bottom:70px}
+}
+@media(max-width:760px){
+  header.top#top{gap:10px;height:56px;--topH:56px}
+  .qsearch{min-height:38px;padding:0 10px}.qsearch kbd{display:none}
+  .qnew span,.qbrand .nm{display:none}
+  .qsearch{flex:1 1 auto;min-width:0}.qacts{gap:4px}.qlang{min-width:40px}
+  .qacts .btn.qnew{padding:0 10px;min-width:44px}
   main{padding:18px 14px 96px}
   .toast{top:auto;bottom:76px}
 }
@@ -250,6 +257,8 @@ body{background-image:none}
 .modal.hearing .box{background:#fff}
 html[dir] aside#side .qtabs a.qt{background:none;color:var(--mut);border:0;box-shadow:none;border-radius:0;padding:0;min-height:58px;font-size:12px}
 html[dir] aside#side .qtabs a.qt.on{color:var(--ox);font-weight:700;background:none}
+html[dir] aside#side .qtabs a.qt>span:not(.ct){display:inline}
+@media(max-width:900px) and (max-height:500px){html[dir] aside#side .qtabs a.qt{flex-direction:row;gap:7px;min-height:44px;font-size:13px}aside#side .qtabs a.qt svg.i{width:19px;height:19px}html[dir] aside#side .qtabs a.qt .ct{position:static;margin:0}}
 
 /* court overview */
 .qstats.four{grid-template-columns:repeat(4,minmax(0,1fr))}

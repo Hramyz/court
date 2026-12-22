@@ -47,9 +47,10 @@ const pdate=d=>{ const x=Date.parse(String(d||"").replace(/(\d{1,2}) (\w{3})\w* 
 
 const PS={subj:"",q:"",court:"",show:"",sort:"lead",n:40,open:{}};
 function viewPrec(){
+  if(PS.mode==="guide"&&typeof viewLook==="function") return viewLook();
   R(V,h("div",{class:"empty"},h("span",{class:"spin"})," ",t("ސާބިގާތައް ލޯޑުކުރަނީ…","Loading the precedents…")));
   Promise.all([loadCaselaw("crim"),loadCaselaw("civ"),loadPrecNotes()]).then(([A,B])=>{
-    if((location.hash||"")!=="#prec") return;
+    if((location.hash||"")!=="#prec"||PS.mode==="guide") return;
     const ALL=A.concat(B).filter(c=>c.court==="SC"||c.court==="HC");
     ALL.forEach(subjOf);
     const cnt={}; ALL.forEach(c=>c._subj.forEach(k=>cnt[k]=(cnt[k]||0)+1));
@@ -86,7 +87,7 @@ function viewPrec(){
       R(more,L.length>PS.n?h("button",{class:"btn",type:"button",onclick:()=>{ PS.n+=40; draw(); }},t("އިތުރަށް ("+(L.length-PS.n)+")","More ("+(L.length-PS.n)+")")):null);
     }
     R(V,page(t("ސާބިގާ","Precedents"),h("span",null,t("ސުޕްރީމް ކޯޓާއި ހައިކޯޓުގެ "+ALL.length+" ހުކުމް، މައުޟޫއުން. "+noted+" ހުކުމެއްގެ މާނަ ލިޔެފައި.",ALL.length+" Supreme Court and High Court judgments, by subject. "+noted+" have a written explanation."))),
-      h("div",{class:"pwrap"},rail,
+      typeof lookTabs==="function"?lookTabs():null,h("div",{class:"pwrap"},rail,
         h("div",{class:"pmain"},
           h("div",{class:"card",style:"display:flex;flex-direction:column;gap:8px"},q,
             h("div",{class:"bar qfilters"},subjSel,

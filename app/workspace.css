@@ -334,3 +334,22 @@ details.jev summary{cursor:pointer;font-weight:700}
 /* the top menu with Precedents added: tighter on narrower screens */
 @media (max-width:1500px){.qn{padding:0 9px;gap:5px}}
 @media (max-width:1380px){.qn{font-size:15px;padding:0 7px}.qn>svg{display:none}}
+/* what to look out for (lookout.js) */
+.lktabs{display:inline-flex;gap:4px;background:#eceff6;border-radius:12px;padding:4px;margin:0 0 14px}
+.lktab{border:0;background:none;font:inherit;font-size:15px;padding:8px 16px;min-height:40px;border-radius:9px;cursor:pointer;color:inherit}
+.lktab.on{background:#fff;font-weight:700;box-shadow:0 1px 3px #0000001f}
+.lksecs{display:flex;flex-direction:column;gap:12px}
+.lksec h3{margin:0 0 8px;font-size:18px}
+.lklist{margin:0;padding-inline-start:26px;display:flex;flex-direction:column;gap:14px}
+.lklist>li::marker{color:#7a5a2e;font-weight:700}
+.lkt{line-height:1.8}
+.lkchips{gap:6px;flex-wrap:wrap;margin-top:4px}
+.lkc{border:1px solid #d8cbb8;background:#fbf9f5;color:#5b3a1e;cursor:pointer;font:inherit;font-size:13px;min-height:30px}
+.lkc[aria-expanded=true]{background:#5b3a1e;color:#fff}
+.lkc.red{border-color:#d88;color:#9b1c1c}
+.lkcard:not(:empty){margin-top:8px}
+.lkbox .lksecs{margin-top:10px}
+.lkbox .pexp{grid-template-columns:1fr}
+.lkin>summary{padding:4px 0}
+.lkin .lklist{margin-top:8px}
+html[dir=ltr] #view .psearch input.inp:placeholder-shown,html[dir=ltr] #view input[type=search].inp:placeholder-shown{direction:ltr;text-align:left}

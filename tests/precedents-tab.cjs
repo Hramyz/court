@@ -32,7 +32,7 @@ out.search=await p.evaluate(async()=>{ document.querySelector('#view .prail .psu
   const n=document.querySelectorAll('#view .pcase').length; q.value=""; q.dispatchEvent(new Event('input')); await new Promise(r=>setTimeout(r,200)); return n>=1&&n<40; });
 /* explained only */
 out.noted=await p.evaluate(async()=>{ const s=document.querySelectorAll('#view .qfilters select')[2]; s.value="noted"; s.dispatchEvent(new Event('change')); await new Promise(r=>setTimeout(r,300));
-  const info=document.querySelector('#view .qfilters').parentNode.querySelector('.sm.mut').innerText; s.value=""; s.dispatchEvent(new Event('change')); return /^2\d\d precedents/.test(info); });
+  const info=document.querySelector('#view .qfilters').parentNode.querySelector('.sm.mut').innerText; s.value=""; s.dispatchEvent(new Event('change')); return /^3\d\d precedents/.test(info); });
 /* open an explained card */
 const open=await p.evaluate(async()=>{ const d=[...document.querySelectorAll('#view .pcase')].find(x=>/Explained/.test(x.querySelector('summary').innerText)); d.open=true; await new Promise(r=>setTimeout(r,300));
   const ex=d.querySelector('.pexp'); return {id:d.querySelector('b.n').innerText,ex:ex&&ex.innerText,mark:!![...d.querySelectorAll('button')].find(x=>/I have checked/.test(x.innerText)),hn:!!d.querySelector('details.art')}; });

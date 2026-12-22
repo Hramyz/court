@@ -271,6 +271,7 @@ function caseReady(c,body){
           h("button",{class:"btn",type:"button",onclick:()=>{ UI.caseTab="dv"; viewCase(c.id); }},I("scale"),t("ހުކުމް ލިޔުން","Write the judgment")))),
       gaps.length? h("div",{class:"note",style:"margin-top:10px"},h("b",null,t("ހުކުމްކުރުމުގެ ކުރިން ބަލަންވީ: ","Check before judgment: ")),h("ul",{style:"margin:4px 0 0"},gaps.map(g=>h("li",null,g))))
         : h("div",{class:"note blue",style:"margin-top:10px"},t("ރެކޯޑުގައި ބާކީ ކަމެއް ނުފެނުނު.","Nothing outstanding found in the record."))),
+    typeof lookBox==="function"?lookBox(c,"judg"):null,
     charges,c.group==="fam"?jFamPanel(c,body):null,course,evid,rulings,subs,cust);
 }
 function jAgeAt(dob,at){ const b=D(dob), a=D(at); if(!b||!a) return ""; let n=a.getFullYear()-b.getFullYear(); if(a<new Date(a.getFullYear(),b.getMonth(),b.getDate())) n--; return t(n+" އަހަރު",n+" years"); }
@@ -401,6 +402,7 @@ function caseReadyOrder(c,body){
           h("button",{class:"btn",type:"button",onclick:()=>{ UI.caseTab="dv"; viewCase(c.id); }},I("scale"),t("އަމުރު ލިޔުން","Write the order")))),
       gaps.length? h("div",{class:"note",style:"margin-top:10px"},h("b",null,t("ބަލަންވީ: ","Check: ")),h("ul",{style:"margin:4px 0 0"},gaps.map(g=>h("li",null,g))))
         : h("div",{class:"note blue",style:"margin-top:10px"},t("ރެކޯޑުގައި ބާކީ ކަމެއް ނުފެނުނު.","Nothing outstanding found in the record."))),
+    typeof lookBox==="function"?lookBox(c,"judg"):null,
     panel("doc",t("1. ހުށަހެޅުން","1. The application"),null,
       h("div",null,h("b",null,typeName(c)),c.partyA?h("span",{class:"sm mut"}," · "+c.partyA):null),
       (c.charges||[]).length? h("ol",{class:"jcl",style:"margin-top:6px"},c.charges.map(y=>h("li",null,y.text||"—",y.arts?h("span",{class:"sm mut"}," · "+[y.law,y.arts].filter(Boolean).join(" ")):null))):null,

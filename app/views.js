@@ -71,12 +71,12 @@ function panel(icon,title,right,...body){ return h("section",{class:"panel"},h("
 
 /* ---------- shell: the menu on the right and the bar on top ---------- */
 /* ---------- the shell: one bar across the top, a tab bar at the foot on phones, everything else on More ---------- */
-const NAV_MAIN=[["today","home","މިއަދު","Today"],["cases","folder","މައްސަލަތައް","Cases"],["cal","cal","ތާވަލު","Calendar"],["research","book","ލައިބްރަރީ","Library"],["procs","list","އިޖުރާއަތު","Procedures"]];
+const NAV_MAIN=[["today","home","މިއަދު","Today"],["cases","folder","މައްސަލަތައް","Cases"],["cal","cal","ތާވަލު","Calendar"],["research","book","ލައިބްރަރީ","Library"],["prec","scale","ސާބިގާ","Precedents"],["procs","list","އިޖުރާއަތު","Procedures"]];
 const NAV_MORE=[
   [["ކޮންމެ ދުވަހެއްގެ މަސައްކަތް","Daily work"],[["remand","users","ބަންދުގައި ތިބޭ މީހުން","Custody board","ބަންދުގެ މުއްދަތު ހަމަވާ ތާރީޚާއެކު","Who is held, and until when"],["deadlines","clock","މުއްދަތުތަކާއި މަސައްކަތްތައް","Time limits","ހަމަވާ ތާރީޚުގެ ތަރުތީބުން","Every time limit, soonest first"],["orders","pen","އަމުރުތަކާއި ހުށަހެޅުންތައް","Orders and applications","ނިންމަން ބާކީ ހުށަހެޅުންތައް","Applications waiting for a decision"],["inbox","spark","ކަށަވަރުކުރަން ހުށަހެޅުނު ލިޔުން","AI inbox","AI ލިޔުނު ލިޔުން، ކަށަވަރުކުރަން","What the AI drafted, to check"]]],
   [["ރެކޯޑު","Records"],[["people","users","މީހުން","People","ކޮންމެ މީހެއްގެ ފައިލު","Everyone in the court's cases"],["reg","doc","ރަޖިސްޓަރީކުރާ ލިޔުންތައް","Registrations","ކައިވެނި، ވަރި، އަދި އެހެނިހެން","Marriages, divorces and other records"],["docs","doc","ލިޔެކިޔުން","Documents","ހުރިހާ ލިޔުމެއް އެއްތަނެއްގައި","Every paper in one place"],["intake","upload","ލިޔުމެއް އަޕްލޯޑުކުރުން","Upload a file","PDF ނުވަތަ ފޮޓޯ، މައްސަލައަކަށް","A PDF or photo, into a case"]]],
   [["ރިޕޯޓު","Reports"],[["stats","list","ތަފްސީލީ ހިސާބު","Statistics","މަހުގެ ރިޕޯޓާއި ޖަދުވަލުތައް","Monthly report and tables"],["dash","home","ކޯޓުގެ ހާލަތު","Court overview","ހުރިހާ މައްސަލައެއްގެ ހާލަތު","Where every case stands"]]],
-  [["އެހެނިހެން","Tools"],[["tharika","calc","ތަރިކަ ބެހުން","Inheritance","ވާރިސުންނަށް ބެހޭ މިންވަރު","Shares of an estate"],["settings","gear","ސެޓިންގްސް","Settings","ކޯޓު، ފަނޑިޔާރު، ބެކަޕް","Court, magistrate, backups"]]]
+  [["އެހެނިހެން","Tools"],[["prec","scale","ސާބިގާ","Precedents","މައުޟޫއުން، މާނައާއެކު","By subject, with what each means"],["tharika","calc","ތަރިކަ ބެހުން","Inheritance","ވާރިސުންނަށް ބެހޭ މިންވަރު","Shares of an estate"],["settings","gear","ސެޓިންގްސް","Settings","ކޯޓު، ފަނޑިޔާރު، ބެކަޕް","Court, magistrate, backups"]]]
 ];
 const NAV=[[null,NAV_MAIN],[["އިތުރު","More"],NAV_MORE.flatMap(g=>g[1])]];
 function navCounts(){
@@ -87,7 +87,7 @@ function navCounts(){
 function drawShell(r){
   const en=Store.settings.lang==="en"; document.documentElement.lang=en?"en":"dv"; document.documentElement.dir=en?"ltr":"rtl";
   const cnt=navCounts();
-  const moreKeys=NAV_MORE.flatMap(g=>g[1].map(x=>x[0])), onMore=r==="more"||moreKeys.includes(r);
+  const moreKeys=NAV_MORE.flatMap(g=>g[1].map(x=>x[0])).filter(k=>!NAV_MAIN.some(m=>m[0]===k)), onMore=r==="more"||moreKeys.includes(r);
   const moreRed=["deadlines","remand"].reduce((n,k)=>n+(cnt[k]?cnt[k][0]:0),0);
   const link=([k,ic,dv,en2],cls)=>h("a",{href:"#"+k,class:cls+(r===k?" on":""),"aria-current":r===k?"page":null},I(ic),h("span",null,t(dv,en2)),cnt[k]&&k!=="cases"?h("span",{class:"ct "+cnt[k][1]},cnt[k][0]):null);
   const moreLink=cls=>h("a",{href:"#more",class:cls+(onMore?" on":""),"aria-current":onMore?"page":null},I("grid"),h("span",null,t("އިތުރު","More")),moreRed?h("span",{class:"ct red"},moreRed):null);
@@ -99,7 +99,7 @@ function drawShell(r){
     h("nav",{class:"qnav","aria-label":t("މެނޫ","Menu")},NAV_MAIN.map(x=>link(x,"qn")),moreLink("qn")),
     search,
     h("div",{class:"qacts"},lang,h("a",{class:"btn dk qnew",href:"#new"},I("plus"),h("span",null,t("އައު މައްސަލަ","New case")))));
-  R($("side"),h("nav",{class:"qtabs","aria-label":t("މެނޫ","Menu")},NAV_MAIN.filter(x=>x[0]!=="procs").map(x=>link(x,"qt")),moreLink("qt")));
+  R($("side"),h("nav",{class:"qtabs","aria-label":t("މެނޫ","Menu")},NAV_MAIN.filter(x=>x[0]!=="procs"&&x[0]!=="prec").map(x=>link(x,"qt")),moreLink("qt")));
 }
 /* More: the pages that are not every day, as a page of their own */
 function viewMore(){
@@ -129,7 +129,7 @@ function route(){
     }
     if(r==="tharika") return viewTharika();
     if(r.startsWith("p-")) return viewPerson(decodeURIComponent(r.slice(2)));
-    ({more:viewMore,today:viewToday,people:viewPeople,reg:viewReg,stats:viewStats,dash:viewDash,cases:viewCases,cal:viewCal,deadlines:viewLimits,remand:viewRemand,orders:viewOrders,inbox:viewInbox,docs:viewDocs,research:viewResearch,procs:viewProcs,intake:viewIntake,settings:viewSettings,new:viewNew}[r]||viewToday)();
+    ({more:viewMore,today:viewToday,people:viewPeople,reg:viewReg,stats:viewStats,dash:viewDash,cases:viewCases,cal:viewCal,deadlines:viewLimits,remand:viewRemand,orders:viewOrders,inbox:viewInbox,docs:viewDocs,research:viewResearch,prec:viewPrec,procs:viewProcs,intake:viewIntake,settings:viewSettings,new:viewNew}[r]||viewToday)();
   }catch(e){ console.error(e); R(V,h("div",{class:"card"},t("ސަފްހާ ދައްކާއިރު މައްސަލައެއް ދިމާވެއްޖެ.","Something went wrong showing this page."))); }
   window.scrollTo(0,r==="cases"?registerScroll:0);
 }

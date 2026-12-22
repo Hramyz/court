@@ -56,6 +56,12 @@ out.family=L(...await p.evaluate(async()=>{ const bad=[], full=k=>SCR_META[k].ma
   has("custody","މަންމަ، ދެން މަންމަގެ މަންމަ، ދެން ބައްޕަ","7 އަހަރެވެ","އެ ރިޕޯޓު ނުދައްކާ","އެއްބަސްނުވެވޭތީ، ކޯޓުން ކަނޑައަޅަމެވެ"); has("maint","އެއް މަހުގެ ތެރޭގައެވެ","ކޯޓަށް ޖަމާކުރުމަށް، {respondent}އަށް","ހަރަދުގެ އެކައުންޓެއް");
   has("marriage","ދެން ޖެހިގެން ހުރި ވަލީވެރިޔާއަށެވެ","18 އަހަރު","އިސް މެޖިސްޓްރޭޓަށް"); has("paternity","71(ބ)","ދެ ފިރިހެނުންގެ ހެކިބަސް","އެއް މަސްދުވަހުގެ ތެރޭގައެވެ");
   for(const k of SCR_GROUPS.find(g=>g[0]==="fam")[4]) SCR_META[k].forEach(m=>m.r.concat([[m.en]]).forEach(r=>{ if(/\b(He|She|he|she|him|her)\b/.test(r[0])) bad.push("label "+r[0]); })); return bad; }));
+out.sit=L(...await p.evaluate(()=>{ const bad=[], full=k=>SCR_META[k].map(m=>[SAY0[k][m.t]].concat(m.r.map(r=>r[2])).join("\n")).join("\n"), has=(k,...z)=>z.forEach(x=>{ if(!full(k).includes(x)) bad.push(k+": "+x); }), no=(k,...z)=>z.forEach(x=>{ if(full(k).includes(x)) bad.push(k+" still: "+x); });
+  has("sitatt","އިބްތިދާއީ އަޑުއެހުމެއް ނުބޭއްވޭނެއެވެ (112)","އިބްތިދާއީ އަޑުއެހުމަށެވެ (113)","2 ދުވަހުގެ ތެރޭގައި","48 ގަޑިއިރުގެ ތެރޭގައި","(42)","(44)","(45)","2020/SC-A/107","2021/SC-A/56","އެ ރަށެއްގެ ކޯޓަށް ހާޒިރުވުމަށް","(148)"); no("sitatt","||The State may join by video conference.");
+  has("sitlaw","ބަންދުކުރަންޖެހޭ ސަބަބެއް އޮތްނަމަ","30 ދުވަހުގެ ތެރޭގައެވެ","އިހްލާސްތެރިކަމާ އެކުގައެވެ","(147(ޅ))","(47(ޅ))","(162)","(144-1)","2019/HC-JC/14"); no("sitlaw","މައްސަލަ އަވަސްނިޔާއިން ބަލާނަމެވެ","އެކަމުން ތިޔަބޭފުޅާއާ ދެކޮޅަކަށް އެއްޗެއް ނުބެލޭނެއެވެ.");
+  has("sitwit","ބެލެނިވެރި","(110)","(51)","(53)","(54)","(103)","(105(ނ))","(106)","(107)","(108)","(101(ރ))","އަހުދުވެ، އިގްރާރުވަމެވެ","12/2009");
+  has("sitcourt","(84(ށ))","(82(ހ)(1))","(199)","(151(ޅ)، (ކ))","(110)","(110(މ))","(148)","ޖުޑީޝަލް ސަރވިސް ކޮމިޝަނަށެވެ","30 ދުވަހުގެ މުއްދަތެއް ދެމެވެ");
+  for(const k of ["sitatt","sitlaw","sitwit","sitcourt"]) SCR_META[k].forEach(m=>m.r.concat([[m.en]]).forEach(r=>{ if(/\b(He|She|he|she|him|her|his|His)\b/.test(r[0])) bad.push("label "+r[0]); })); return bad; }));
 out.types=L(...await p.evaluate(()=>Object.keys(TYPES).filter(k=>!SCR_PATH[k]||SCR_PATH[k].some(x=>!SAY0[x]))));
 await p.click('#top .qnav a[href="#scripts"]'); await p.waitForSelector('#view .scr-steps');
 out.fits=await p.evaluate(()=>{ const n=document.querySelector('#top .qnav').getBoundingClientRect(), s=document.querySelector('#top .qsearch').getBoundingClientRect(); return document.documentElement.scrollWidth<=innerWidth&&(n.right<=s.left+1||s.right<=n.left+1); });

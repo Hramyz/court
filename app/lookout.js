@@ -22,10 +22,10 @@ const lookPoint=p=>h("li",{class:"lkp"},h("div",{class:"lkt",dir:"auto"},t(p.r[1
 const lookReady=()=>Promise.all([loadGuide(),loadCaselaw("crim"),loadCaselaw("civ"),loadPrecNotes()]);
 const lookNote=()=>h("p",{class:"sm mut",style:"margin:2px 4px"},t("މި ނުކުތާތައް ލިޔެފައިވަނީ ހުކުމްތަކުގެ ހެޑްނޯޓުންނެވެ. ހުކުމާ އަޅާކިޔައި އަދި ބަލާފައެއް ނެތެވެ. ބަރޯސާވުމުގެ ކުރިން ހުކުމް ކިޔުއްވާށެވެ.","These points are written from the headnotes and have not been checked against the judgments. Read the judgment before you rely on one."));
 
-/* the switch between the two views of the Precedents page */
+/* the switch between the three views of the Precedents page */
 function lookTabs(){
   const B=(m,dv,en,ic)=>h("button",{type:"button",class:"lktab"+((PS.mode||"list")===m?" on":""),"aria-pressed":String((PS.mode||"list")===m),onclick:()=>{ PS.mode=m; viewPrec(); window.scrollTo(0,0); }},I(ic)," ",t(dv,en));
-  return h("div",{class:"lktabs"},B("list","ހުކުމްތައް","Judgments","scale"),B("guide","ބަލަންޖެހޭ ކަންކަން","What to look out for","check"));
+  return h("div",{class:"lktabs"},B("list","ހުކުމްތައް","Judgments","scale"),B("law","ގާނޫނުގެ މާއްދާއިން","By law","book"),B("guide","ބަލަންޖެހޭ ކަންކަން","What to look out for","check"));
 }
 function viewLook(){
   lookReady().then(([S])=>{

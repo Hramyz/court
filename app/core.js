@@ -573,7 +573,7 @@ const isGazKey=k=>/^\d{4}-[A-Z]+-/.test(k||"");
 const gazNote=url=>h("div",{class:"sm mut gaznote"},t("މި ލަފުޒު ނަގާފައިވަނީ ދިވެހި ސަރުކާރުގެ ގެޒެޓުގެ PDF އިން މެޝިނުން ކިޔައިގެން. ބަހުގެ ފިލި ނުވަތަ ބަސް ގޯސްވެދާނެ. ޙަވާލާ ދިނުމުގެ ކުރިން ގެޒެޓާ އަޅާކިޔާ.","Text machine-read from the Government Gazette PDF: a fili or word may be wrong. Check against the gazette before quoting."),url?[" ",h("a",{href:url,target:"_blank",rel:"noopener",dir:"ltr"},t("ގެޒެޓު","Gazette"))]:null);
 /* {law, n, head, paras:[[label,text,level]]} */
 async function lawArticle(law,n){
-  if(isLibKey(law)){
+  if(isLibKey(law)||law==="constitution"){
     const L=await libLaw(law); if(!L) return null;
     const S=L.s||[]; const i=S.findIndex(x=>x[0]===1&&String(x[1])===String(n)); if(i<0) return null;
     const paras=[]; if(S[i][3]) paras.push(["",S[i][3],0]);

@@ -48,9 +48,10 @@ const pdate=d=>{ const x=Date.parse(String(d||"").replace(/(\d{1,2}) (\w{3})\w* 
 const PS={subj:"",q:"",court:"",show:"",sort:"lead",n:40,open:{}};
 function viewPrec(){
   if(PS.mode==="guide"&&typeof viewLook==="function") return viewLook();
+  if(PS.mode==="law"&&typeof viewByLaw==="function") return viewByLaw();
   R(V,h("div",{class:"empty"},h("span",{class:"spin"})," ",t("ސާބިގާތައް ލޯޑުކުރަނީ…","Loading the precedents…")));
   Promise.all([loadCaselaw("crim"),loadCaselaw("civ"),loadPrecNotes()]).then(([A,B])=>{
-    if((location.hash||"")!=="#prec"||PS.mode==="guide") return;
+    if((location.hash||"")!=="#prec"||(PS.mode&&PS.mode!=="list")) return;
     const ALL=A.concat(B).filter(c=>c.court==="SC"||c.court==="HC");
     ALL.forEach(subjOf);
     const cnt={}; ALL.forEach(c=>c._subj.forEach(k=>cnt[k]=(cnt[k]||0)+1));

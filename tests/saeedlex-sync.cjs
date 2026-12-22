@@ -8,11 +8,11 @@ await p.goto('http://127.0.0.1:8765/');await p.evaluate(()=>localStorage.clear()
 await p.evaluate(async()=>{ Store.settings.lang="en"; await saveSettings(); location.hash="#research"; }); await p.waitForTimeout(1500);
 const r=await p.evaluate(async()=>{
   const out={}; const ix=await loadLibIndex(), i=ix.info;
-  out.index=i.updated==="2026-12-21"&&i.cases>=4476&&i.texts>=2186&&i.tshards===29&&i.laws===236;
+  out.index=i.updated==="2026-12-22"&&i.cases>=4477&&i.texts>=2187&&i.syncs[0].added.length+i.syncs[0].published.length>=62&&i.tshards===29&&i.laws===236;
   const row=ix.cases.find(x=>x[0]==="2024HCA260_16122026150213");
   out.newCase=!!row&&row[16]===28;
   const sh=await (await fetch("lib-data/t-28.json")).json(); out.newText=Array.isArray(sh[row[0]])&&JSON.stringify(sh[row[0]]).length>2000;
-  out.header=/Saeed Lex snapshot: 2026-12-21/.test(document.querySelector('#view').innerText);
+  out.header=/Saeed Lex snapshot: 2026-12-22/.test(document.querySelector('#view').innerText);
   const civ=await loadCaselaw("civ"), checked=(await (await fetch("civ/caselaw.json")).json()).length;
   out.civMore=civ.length>checked+700&&civ.some(c=>c.id==="2024HCA260_16122026150213");
   out.civSearch=libSearch(["ކުލި","އެއްބަސްވުން"],10,civ).length>0;

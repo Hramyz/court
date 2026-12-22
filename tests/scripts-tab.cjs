@@ -1,0 +1,51 @@
+/* Hearing scripts tab (app/scripts.js, scripts-data.js): every script has both languages for headings, answers and notes; every cited
+   article exists; every case type has a path; the page filters by type, searches, fills names from a case, keeps own wording;
+   the hearing screen shows the answers, the words for that kind of case and "When something happens"; the words stay Dhivehi in English. */
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1366,height:900}});
+const errs=[];p.on('pageerror',e=>errs.push('PE '+e.message));p.on('console',m=>{if(m.type()==='error')errs.push('CE '+m.text())});
+await p.goto('http://127.0.0.1:8765/');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForFunction(()=>Store.ready);
+await p.evaluate(async()=>{ await loadSamples(); Store.note=null; Store.settings.lang="en"; await saveSettings(); });
+const out={}, L=(...a)=>a.length?a.join(' | '):true;
+out.data=L(...await p.evaluate(()=>{ const bad=[], dotted=/[\u0798-\u079C\u079E-\u07A5]/, lat=/[A-Za-z]{3}/;
+  for(const [k] of SAY_KEYS){ const M=SCR_META[k]; if(!M||M.length!==Object.keys(SAY0[k]).length){ bad.push("meta "+k); continue; } if(!SAY_KEY_DV[k]) bad.push("dv "+k);
+    if(!SCR_GROUPS.some(g=>g[4].includes(k))) bad.push("group "+k);
+    if(SCR_OLD[k]&&SCR_OLD[k].length!==M.length) bad.push("count "+k);
+    for(const m of M){ if(!m.en||/[\u0780-\u07BF]/.test(m.en)||!SAY0[k][m.t]) bad.push("step "+k+":"+m.t);
+      const W=[SAY0[k][m.t]].concat(m.r.map(x=>x[2]));
+      m.r.forEach(x=>{ if(x.length!==3||!x[0]||!x[1]||!x[2]||/[\u0780-\u07BF]/.test(x[0])) bad.push("reply "+k+":"+x[0]); });
+      if(SCR_NEW[k]&&[m.t].concat(W,m.r.map(x=>x[1])).some(s=>dotted.test(s))) bad.push("dotted "+k+":"+m.en);
+      W.forEach(s=>DV(s).split("\n").forEach(l=>{ l=l.trim(); if(/^\(.*\)$/.test(l)&&!SCR_NOTE_DV[l.slice(1,-1)]) bad.push("note "+k+": "+l); (l.match(/\{(\w+)\}/g)||[]).forEach(z=>{ if(!(z.slice(1,-1) in SCR_BLANK)) bad.push("var "+z); }); if(lat.test(l.replace(/\{\w+\}/g,""))) bad.push("latin "+k+": "+l); })); } }
+  return bad; }));
+out.cites=L(...await p.evaluate(async()=>{ const bad=[],seen=new Set(); for(const k in SCR_META) for(const m of SCR_META[k]) for(const [l,n] of scrRefs(m.refs)){ const z=l+":"+n; if(seen.has(z)) continue; seen.add(z); let a=null; try{ a=await lawArticle(l,n); }catch(e){} if(!a) bad.push(z); } return bad; }));
+out.types=L(...await p.evaluate(()=>Object.keys(TYPES).filter(k=>!SCR_PATH[k]||SCR_PATH[k].some(x=>!SAY0[x]))));
+await p.click('#top .qnav a[href="#scripts"]'); await p.waitForSelector('#view .scr-steps');
+out.fits=await p.evaluate(()=>{ const n=document.querySelector('#top .qnav').getBoundingClientRect(), s=document.querySelector('#top .qsearch').getBoundingClientRect(); return document.documentElement.scrollWidth<=innerWidth&&(n.right<=s.left+1||s.right<=n.left+1); });
+out.page=await p.evaluate(()=>/Hearing scripts/.test(view.innerText)&&/Take the plea/.test(view.innerText)&&/If they answer/.test(view.innerText)&&document.querySelectorAll('#view .prail .psub').length===SAY_KEYS.length&&/[\u0780-\u07BF]/.test(document.querySelector('#view .scr .say').innerText));
+out.reply=await p.evaluate(()=>{ const d=[...document.querySelectorAll('#view .scr-r')].find(x=>/I did it, but/.test(x.innerText)); d.open=true; return d.querySelector('.say p').innerText.length>30; });
+await p.selectOption('#view .fgrid select >> nth=0','custody'); await p.waitForTimeout(200);
+out.type=await p.evaluate(()=>{ const r=[...document.querySelectorAll('#view .prail .psub')].map(x=>x.innerText.trim()); return r.length===7&&/custody/i.test(r[1])||r.join(); });
+await p.evaluate(()=>{ SCR.type=""; viewScripts(); });
+await p.fill('#view input[type=search]','lawyer does not come'); await p.waitForTimeout(200);
+out.search=await p.evaluate(()=>{ const n=document.querySelectorAll('#view .scr-steps>li').length; return n===1||n; });
+await p.fill('#view input[type=search]','');
+out.names=await p.evaluate(async()=>{ const c=Store.cases.find(c=>c.type==="trial"&&c.status!=="closed"); const s=document.querySelectorAll('#view .fgrid select')[1]; s.value=c.id; s.dispatchEvent(new Event('change')); await new Promise(r=>setTimeout(r,200)); const ok=view.innerText.includes(c.no)&&!/\[ދައުވާލިބޭ މީހާ\]/.test(view.innerText); SCR.caseId=""; viewScripts(); return ok; });
+/* own wording from the tab */
+await p.evaluate(()=>{ SCR.key="khul"; viewScripts(); }); await p.click('#view .scr-foot button >> nth=0'); await p.fill('#view .scr-steps textarea','މިއީ ޓެސްޓެކެވެ.'); await p.click('#view .scr-steps .btn.dk'); await p.waitForTimeout(300);
+out.own=await p.evaluate(async()=>{ const ok=/Your wording/.test(view.innerText)&&/މިއީ ޓެސްޓެކެވެ/.test(view.innerText); delete Store.settings.say.khul; await saveSettings(); return ok&&!/Your wording/.test(view.innerText); });
+/* the hearing screen, for each kind of case with a script of its own */
+out.hear=L(...await p.evaluate(async()=>{ const bad=[], w=ms=>new Promise(r=>setTimeout(r,ms));
+  for(const [ty,g,re] of [["trial","crim",null],["contempt","ord",/contempt/i],["inherit","civ",/inheritance/i],["custody","fam",/custody/i],["civenf","civ",/enforcing/i],["maint","fam",/maintenance/i]]){
+    const base=Store.cases.find(c=>c.group===g); const c=JSON.parse(JSON.stringify(base)); c.id=uid(); c.type=ty; c.proc={}; c.hearings=[{id:"h1",at:isoD(new Date())+"T10:00",kind:ty==="trial"?"prelim":defaultHK(c),status:"sched",checks:{}}]; Store.cases.push(c);
+    await runHearing(c.id,"h1"); const B=[...document.querySelectorAll('#mbox .scr-box')]; const names=B.map(x=>x.querySelector('summary').innerText).join('|');
+    if(re?!re.test(names):B.length!==1) bad.push(ty+": "+names);
+    if(ty==="trial"&&document.querySelectorAll('#mbox .steps .scr-r').length<8) bad.push("replies");
+    const last=B[B.length-1]; last.open=true; await w(50); const s=last.querySelector('select'); s.value="sitatt:0"; s.dispatchEvent(new Event('change')); if(!last.querySelector('.say p')) bad.push(ty+" situation");
+    if(re){ B[0].open=true; await w(50); if(!B[0].querySelectorAll('.scr-steps>li').length) bad.push(ty+" steps"); }
+    closeModal(); Store.cases=Store.cases.filter(z=>z.id!==c.id); }
+  return bad; }));
+await p.evaluate(async()=>{ Store.settings.lang="dv"; await saveSettings(); SCR.key="contempt"; location.hash="#scripts"; viewScripts(); });
+out.dv=await p.evaluate(()=>!/[A-Za-z]{4}/.test(document.querySelector('#view').innerText.replace(/\s+/g," "))||document.querySelector('#view').innerText.match(/[A-Za-z]{4,}/g).join());
+out.dvfits=await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
+console.log(JSON.stringify(out,null,1)); console.log("errors:",JSON.stringify(errs));
+await b.close(); process.exit(Object.values(out).every(v=>v===true)&&!errs.length?0:1);})();

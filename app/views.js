@@ -71,12 +71,12 @@ function panel(icon,title,right,...body){ return h("section",{class:"panel"},h("
 
 /* ---------- shell: the menu on the right and the bar on top ---------- */
 /* ---------- the shell: one bar across the top, a tab bar at the foot on phones, everything else on More ---------- */
-const NAV_MAIN=[["today","home","މިއަދު","Today"],["cases","folder","މައްސަލަތައް","Cases"],["cal","cal","ތާވަލު","Calendar"],["research","book","ލައިބްރަރީ","Library"],["prec","scale","ސާބިގާ","Precedents"],["procs","list","އިޖުރާއަތު","Procedures"]];
+const NAV_MAIN=[["today","home","މިއަދު","Today"],["cases","folder","މައްސަލަތައް","Cases"],["cal","cal","ތާވަލު","Calendar"],["research","book","ލައިބްރަރީ","Library"],["prec","scale","ސާބިގާ","Precedents"],["procs","list","އިޖުރާއަތު","Procedures"],["scripts","chat","ސްކްރިޕްޓް","Scripts"]];
 const NAV_MORE=[
   [["ކޮންމެ ދުވަހެއްގެ މަސައްކަތް","Daily work"],[["remand","users","ބަންދުގައި ތިބޭ މީހުން","Custody board","ބަންދުގެ މުއްދަތު ހަމަވާ ތާރީޚާއެކު","Who is held, and until when"],["deadlines","clock","މުއްދަތުތަކާއި މަސައްކަތްތައް","Time limits","ހަމަވާ ތާރީޚުގެ ތަރުތީބުން","Every time limit, soonest first"],["orders","pen","އަމުރުތަކާއި ހުށަހެޅުންތައް","Orders and applications","ނިންމަން ބާކީ ހުށަހެޅުންތައް","Applications waiting for a decision"],["inbox","spark","ކަށަވަރުކުރަން ހުށަހެޅުނު ލިޔުން","AI inbox","AI ލިޔުނު ލިޔުން، ކަށަވަރުކުރަން","What the AI drafted, to check"]]],
   [["ރެކޯޑު","Records"],[["people","users","މީހުން","People","ކޮންމެ މީހެއްގެ ފައިލު","Everyone in the court's cases"],["reg","doc","ރަޖިސްޓަރީކުރާ ލިޔުންތައް","Registrations","ކައިވެނި، ވަރި، އަދި އެހެނިހެން","Marriages, divorces and other records"],["docs","doc","ލިޔެކިޔުން","Documents","ހުރިހާ ލިޔުމެއް އެއްތަނެއްގައި","Every paper in one place"],["intake","upload","ލިޔުމެއް އަޕްލޯޑުކުރުން","Upload a file","PDF ނުވަތަ ފޮޓޯ، މައްސަލައަކަށް","A PDF or photo, into a case"]]],
   [["ރިޕޯޓު","Reports"],[["stats","list","ތަފްސީލީ ހިސާބު","Statistics","މަހުގެ ރިޕޯޓާއި ޖަދުވަލުތައް","Monthly report and tables"],["dash","home","ކޯޓުގެ ހާލަތު","Court overview","ހުރިހާ މައްސަލައެއްގެ ހާލަތު","Where every case stands"]]],
-  [["އެހެނިހެން","Tools"],[["prec","scale","ސާބިގާ","Precedents","މައުޟޫއުން، މާނައާއެކު","By subject, with what each means"],["tharika","calc","ތަރިކަ ބެހުން","Inheritance","ވާރިސުންނަށް ބެހޭ މިންވަރު","Shares of an estate"],["settings","gear","ސެޓިންގްސް","Settings","ކޯޓު، ފަނޑިޔާރު، ބެކަޕް","Court, magistrate, backups"]]]
+  [["އެހެނިހެން","Tools"],[["prec","scale","ސާބިގާ","Precedents","މައުޟޫއުން، މާނައާއެކު","By subject, with what each means"],["scripts","chat","އަޑުއެހުމުގެ ސްކްރިޕްޓް","Hearing scripts","ބުނާނެ ބަސްތަކާއި ޖަވާބު","What to say, and to each answer"],["tharika","calc","ތަރިކަ ބެހުން","Inheritance","ވާރިސުންނަށް ބެހޭ މިންވަރު","Shares of an estate"],["settings","gear","ސެޓިންގްސް","Settings","ކޯޓު، ފަނޑިޔާރު، ބެކަޕް","Court, magistrate, backups"]]]
 ];
 const NAV=[[null,NAV_MAIN],[["އިތުރު","More"],NAV_MORE.flatMap(g=>g[1])]];
 function navCounts(){
@@ -99,7 +99,7 @@ function drawShell(r){
     h("nav",{class:"qnav","aria-label":t("މެނޫ","Menu")},NAV_MAIN.map(x=>link(x,"qn")),moreLink("qn")),
     search,
     h("div",{class:"qacts"},lang,h("a",{class:"btn dk qnew",href:"#new"},I("plus"),h("span",null,t("އައު މައްސަލަ","New case")))));
-  R($("side"),h("nav",{class:"qtabs","aria-label":t("މެނޫ","Menu")},NAV_MAIN.filter(x=>x[0]!=="procs"&&x[0]!=="prec").map(x=>link(x,"qt")),moreLink("qt")));
+  R($("side"),h("nav",{class:"qtabs","aria-label":t("މެނޫ","Menu")},NAV_MAIN.filter(x=>!["procs","prec","scripts"].includes(x[0])).map(x=>link(x,"qt")),moreLink("qt")));
 }
 /* More: the pages that are not every day, as a page of their own */
 function viewMore(){
@@ -129,7 +129,7 @@ function route(){
     }
     if(r==="tharika") return viewTharika();
     if(r.startsWith("p-")) return viewPerson(decodeURIComponent(r.slice(2)));
-    ({more:viewMore,today:viewToday,people:viewPeople,reg:viewReg,stats:viewStats,dash:viewDash,cases:viewCases,cal:viewCal,deadlines:viewLimits,remand:viewRemand,orders:viewOrders,inbox:viewInbox,docs:viewDocs,research:viewResearch,prec:viewPrec,procs:viewProcs,intake:viewIntake,settings:viewSettings,new:viewNew}[r]||viewToday)();
+    ({more:viewMore,today:viewToday,people:viewPeople,reg:viewReg,stats:viewStats,dash:viewDash,cases:viewCases,cal:viewCal,deadlines:viewLimits,remand:viewRemand,orders:viewOrders,inbox:viewInbox,docs:viewDocs,research:viewResearch,prec:viewPrec,procs:viewProcs,scripts:()=>viewScripts(),intake:viewIntake,settings:viewSettings,new:viewNew}[r]||viewToday)();
   }catch(e){ console.error(e); R(V,h("div",{class:"card"},t("ސަފްހާ ދައްކާއިރު މައްސަލައެއް ދިމާވެއްޖެ.","Something went wrong showing this page."))); }
   window.scrollTo(0,r==="cases"?registerScroll:0);
 }
@@ -560,7 +560,7 @@ async function runHearing(caseId,hid){
   const save=async(status)=>{ x.minutes=notes.value; x.outcome=outcome.value; x.adjWhy=adjWhy.value; x.adjBy=adjBy.value; if(status) x.status=status; const i=c.hearings.findIndex(y=>y.id===x.id); c.hearings[i]=x; if(status==="held") c.timeline.push({at:x.at,text:DVU((HK[x.kind]||[x.kind])[0])+" ބޭއްވީ"+(x.outcome?": "+x.outcome:"")}); if(status==="held"&&typeof onHearingHeld==="function") onHearingHeld(c,x); if(status==="adj") c.timeline.push({at:x.at,text:DVU((HK[x.kind]||[x.kind])[0])+" ފަސްކުރީ"+(x.adjWhy?": "+x.adjWhy:"")}); await saveCase(c); };
   openModal(mhead(DVU(k[0])+": "+(c.title||c.partyB||""),c.no+" · "+fDT(x.at)),
     h("div",{class:"row"},
-      h("section",{class:"card col2"},briefBox(c),h("h3",{style:"margin-bottom:6px"},sc?(sc.t||"ތަރުތީބު"):"ތަރުތީބު"),sc&&sc.lead?h("p",{class:"sm mut",style:"margin:0 0 6px"},sc.lead):null,sc&&typeof sayBar==="function"?sayBar(k[1],steps):null,steps,qa,typeof lookBox==="function"?lookBox(c,"hearing",x.kind):null),
+      h("section",{class:"card col2"},briefBox(c),h("h3",{style:"margin-bottom:6px"},sc?(sc.t||"ތަރުތީބު"):"ތަރުތީބު"),sc&&sc.lead?h("p",{class:"sm mut",style:"margin:0 0 6px"},sc.lead):null,sc&&typeof sayBar==="function"?sayBar(k[1],steps):null,steps,qa,typeof scrBoxes==="function"?scrBoxes(c,x):null,typeof lookBox==="function"?lookBox(c,"hearing",x.kind):null),
       h("section",{class:"card col3",style:"display:flex;flex-direction:column;gap:10px"},
         h("h3",null,t("ނޯޓު","Notes")),
         typeof inkPad==="function"? [inkPad(c,x), x.minutes?h("details",{class:"art"},h("summary",null,t("ކުރިން ޓައިޕްކުރި ނޯޓު","Earlier typed notes")),h("div",{style:"white-space:pre-wrap"},x.minutes)):null]

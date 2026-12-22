@@ -14,7 +14,7 @@ out.data=await p.evaluate(async()=>{ const S=await loadGuide(), N=await loadPrec
 /* no precedent the guide leans on has been overruled */
 out.notBad=await p.evaluate(async()=>{ const S=await loadGuide(); const L=S.flatMap(s=>s.p.flatMap(x=>x.p)).filter(i=>laterKind(precById("crim",i)||precById("civ",i))==="bad"); return !L.length||L.join(); });
 await p.evaluate(()=>{ location.hash="#prec"; }); await p.waitForSelector('#view .plist2 .pcase',{timeout:15000});
-await p.click('#view .lktab:nth-child(2)'); await p.waitForSelector('#view .lksec');
+await p.click('#view .lktab:nth-child(3)'); await p.waitForSelector('#view .lksec');
 out.page=await p.evaluate(()=>document.querySelectorAll('#view .lksec').length>=14&&/What to look out for/.test(document.querySelector('.lktab.on').innerText)&&/not been checked/.test(document.querySelector('#view .pmain').innerText));
 out.stage=await p.evaluate(async()=>{ [...document.querySelectorAll('#view .prail .psub')].find(x=>/Remand and release/.test(x.innerText)).click(); await new Promise(r=>setTimeout(r,200));
   const n=document.querySelectorAll('#view .lksec').length; document.querySelector('#view .prail .psub').click(); return n===1; });

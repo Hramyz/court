@@ -125,7 +125,7 @@ function lawReader(body){
       const show=arts.filter(a=>(!num&&!w.length)||(a.a&&(num?String(a.a[1])===num:w.every(x=>DVN([a.a[2],a.a[3]].concat(a.sub.map(s=>s[3]||s[2])).join(" ")).includes(x)))));
       R(box,show.slice(0,visible).map(a=>a.ch? h("h3",{style:"margin:16px 0 6px;color:var(--blue)"},DVU([a.ch[1],a.ch[2]].filter(Boolean).join(" · "))):
         a.loose? h("p",null,DVU(a.loose[3]||a.loose[2])):
-        h("div",{class:"art",style:"margin:8px 0"},h("b",null,a.a[1]+". "+DVU(a.a[2]||"")),a.a[3]?h("p",{style:"margin:4px 0"},DVU(a.a[3])):null,a.sub.map(s=>h("p",{style:"margin:2px 0;padding-inline-start:"+((s[0]-1)*18)+"px"},s[1]?h("b",null,s[1]+" "):null,DVU(s[3]||s[2]||""))))),
+        h("div",{class:"art",style:"margin:8px 0"},h("b",null,a.a[1]+". "+DVU(a.a[2]||"")),a.a[3]?h("p",{style:"margin:4px 0"},DVU(a.a[3])):null,a.sub.map(s=>h("p",{style:"margin:2px 0;padding-inline-start:"+((s[0]-1)*18)+"px"},s[1]?h("b",null,s[1]+" "):null,DVU(s[3]||s[2]||""))),typeof readerJudgments==="function"?readerJudgments(RS.law,String(a.a[1])):null)),
         show.length>visible?h("button",{type:"button",class:"btn",onclick:()=>{ visible+=100; draw(); }},t("އިތުރަށް ދައްކާ","Show more")):null,
         !show.length? h("div",{class:"empty"},t("ނުފެނުނު.","Nothing found.")):null); };
     q.oninput=()=>{ RS.lawIn=q.value; visible=100; draw(); };

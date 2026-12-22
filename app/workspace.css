@@ -353,3 +353,59 @@ details.jev summary{cursor:pointer;font-weight:700}
 .lkin>summary{padding:4px 0}
 .lkin .lklist{margin-top:8px}
 html[dir=ltr] #view .psearch input.inp:placeholder-shown,html[dir=ltr] #view input[type=search].inp:placeholder-shown{direction:ltr;text-align:left}
+/* hearing scripts */
+.scr-steps{list-style:none;counter-reset:s;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:22px}
+.scr-steps>li{counter-increment:s}
+.scr-steps h4{margin:0 0 6px;font-size:17px;display:flex;gap:8px;align-items:center}
+.scr-steps h4::before{content:counter(s);font:700 13px system-ui;min-width:24px;height:24px;border-radius:99px;background:var(--bls);display:inline-flex;align-items:center;justify-content:center}
+.scr-steps .say,.scr-r .say{margin:0}
+.scr .scr-steps>li>.say{font-size:19px;line-height:2}
+.scr-rs{margin:8px 0 0;display:flex;flex-direction:column;gap:4px}
+.scr-r{border:1px solid var(--line);border-radius:9px;background:#fff}
+.scr-r>summary{cursor:pointer;padding:8px 12px;min-height:40px}
+.scr-r[open]>summary{border-bottom:1px solid var(--line)}
+.scr-r .say{border-inline-start:0;border-radius:0 0 9px 9px}
+.scr-foot{margin-top:6px;gap:8px;align-items:flex-start;justify-content:space-between}
+.scr-foot .art{flex:1;min-width:200px}
+.scr-in .scr-rs{margin:4px 28px 8px 0}
+.steps.say-off .scr-in{display:none}
+.scr-g{font-weight:700;padding:10px 12px 4px;font-size:15px}
+.scr-box{margin-top:10px}.scr-box>summary{cursor:pointer}
+html[dir=ltr] select.inp{direction:ltr}
+/* eight places in the top bar: the names never shrink, the search box does */
+@media (min-width:1000px){#top .qn,#top .qnav{flex:none}#top .qsearch{flex:1 1 120px;min-width:0}}
+@media (min-width:1000px) and (max-width:1500px){#top .qsearch kbd{display:none}}
+@media (min-width:1000px) and (max-width:1240px){html[dir=ltr] #top .qbrand .nm{display:none}html[dir=ltr] #top .qn{font-size:14.5px;padding:0 6px}}
+@media (min-width:1000px) and (max-width:1120px){html[dir=ltr] #top .qnew span{display:none}}
+@media (min-width:1000px) and (max-width:1560px){html[dir=ltr] #top .qn{font-size:14.5px;padding:0 6px}html[dir=ltr] #top .qn>svg{display:none}}
+/* precedents by law */
+.lktabs{flex-wrap:wrap}
+.blarts{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line,#e3e6ee);border-radius:12px;overflow:hidden}
+.blrow{display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:start;width:100%;text-align:start;padding:12px 14px;border:0;border-bottom:1px solid var(--line,#e3e6ee);background:none;font:inherit;color:inherit;cursor:pointer}
+.blrow:last-child{border-bottom:0}.blrow:hover{background:#f7f8fb}
+.bln{font-size:19px;color:#5b3a1e;line-height:1.5}
+.blh{display:flex;flex-direction:column;gap:3px;min-width:0}
+.blhd{font-weight:700;line-height:1.7}
+html[dir=ltr] .blhd{text-align:left}
+.blp{font-size:14.5px;line-height:1.7;color:#4a5265;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.blc{display:flex;flex-direction:column;gap:4px;align-items:flex-end;white-space:nowrap}
+.blpick{display:flex;flex-direction:column;gap:8px}
+.blpick .bar .inp{width:100%}.blpick select{width:auto}
+.blback{gap:8px;flex-wrap:wrap}
+.blart h2{margin:2px 0 8px;font-size:21px;line-height:1.6}
+.bltext p{margin:4px 0;line-height:1.9}
+.bltext.clip{max-height:230px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.blnote h3,.blsec h3{margin:0 0 10px;font-size:18px}
+.bljs{display:flex;flex-direction:column;gap:10px}
+.blmore{align-self:flex-start}
+.blrest>summary,.blin>summary{cursor:pointer}
+.blrest .bljs{margin-top:10px}
+.blbad{border-color:#d88}
+.blhn{padding-inline-start:20px;margin:8px 0;line-height:1.9}
+.blcav{margin:4px}
+.blin{margin:6px 0 2px}.blin>summary{color:#5b3a1e;font-size:14.5px;padding:4px 0}
+.blinb{display:flex;flex-direction:column;gap:12px;padding:8px 0}
+.blg h5{margin:10px 0 6px;font-size:15px}
+.blstep .pexp{grid-template-columns:1fr}
+@media (max-width:560px){.blrow{grid-template-columns:46px 1fr}.blc{grid-column:2;flex-direction:row;align-items:center}}
+.lkc span[dir=ltr],.pcase summary b.n{font-family:Inter,system-ui,sans-serif;unicode-bidi:isolate}

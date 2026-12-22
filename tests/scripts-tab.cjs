@@ -46,6 +46,16 @@ out.civil=L(...await p.evaluate(()=>{ const bad=[], full=k=>SCR_META[k].map(m=>[
   has("civj","މުޅި ހުކުމުގެ އަސްލު މިހާރު","{appealDays}","ސާބިތުނުވާ ކަމަށް ކަނޑައަޅައި","14 ދުވަހުގެ ތެރޭގައި ދައްކަންވާނެއެވެ"); has("civorder","މުއްދަތަކީ 7 ދުވަހެވެ"); has("civenf","މުއްދަތަކީ 7 ދުވަހެވެ","(384)","(371(ނ))");
   has("inherit","އާންމުކޮށް އިއުލާންކުރުމަށް","ވަކި މައްސަލައެއް ހުށަހަޅުއްވާށެވެ","ބަންޑާރަ ބިމަކީ");
   for(const k of ["civ","civpre","civdef","civadm","civorder","civenf","inherit","civj"]) SCR_META[k].forEach(m=>m.r.forEach(r=>{ if(/^(He|She)\b/.test(r[0])) bad.push("label "+r[0]); })); return bad; }));
+/* the family scripts: reconciliation, the kind of divorce, the order of custody, the minimums and the time limits are those of the Family Act, its Regulation and the family procedure rules */
+out.family=L(...await p.evaluate(async()=>{ const bad=[], full=k=>SCR_META[k].map(m=>[SAY0[k][m.t]].concat(m.r.map(r=>r[2])).join("\n")).join("\n"), has=(k,...z)=>z.forEach(x=>{ if(!full(k).includes(x)) bad.push(k+": "+x); }); await loadRules();
+  for(const k of ["fam","famr"]) if(CIV_SCRIPTS[k].steps.map(x=>x[0]).join("|")!==Object.keys(SAY0[k]).join("|")) bad.push("order "+k);
+  if(!Object.values(SAY0.fam)[0].startsWith(SAY_OPEN)||!Object.values(SAY0.famr)[0].startsWith(SAY_MEET)||!full("fam").includes(SAY_OATH)) bad.push("opening or oath");
+  has("fam","އިބްތިދާއީ އަޑުއެހުންތައް ފެށުނީއެވެ","އިބްތިދާއީ އަޑުއެހުންތައް މިހިސާބުން ނިންމާލަމެވެ","އަޑުއެހުންތައް މިހިސާބުން ނިންމާލަމެވެ. ހުކުމްކުރުމުގެ","ގިނަވެގެން 14 ދުވަހެވެ","3 މަސްދުވަހުގެ ތެރޭގައެވެ","30 ދުވަހަށްވުރެ");
+  has("famr","(އުސޫލު 48)","(އުސޫލު 50)","ސޮއިކުރައްވާށެވެ"); has("talaq","ރުޖޫއީ ވަރިއަކުން","އެއްފަށުންނެވެ (29)","ކާވެނީގެ އެއްބަސްވުމެއް އެބައޮތްތޯ","ތަފްރީގުކޮށްދެމެވެ","3 ދުވަހުގެ ތެރޭގައި ކޯޓަށް");
+  has("wife","ހުލްއު ވަރިއަކުން ވަރިކުރުމަށް، {respondent}އަށް އަމުރުކުރަމެވެ","ތަފްރީގުކޮށްދެމެވެ","ބާއިނު ވަރިއެކެވެ","އިންކާރުކުރުމުގެ ކުރިން 24(ނ)"); has("khul","ރުޖޫއައެއް ނުކުރެވޭނެ","އަގެއްހުރި އެއްޗަކަށް"); has("fasakh","މި މުއްދަތު ދޭންޖެހެއެވެ","48(ނ)","(30)");
+  has("custody","މަންމަ، ދެން މަންމަގެ މަންމަ، ދެން ބައްޕަ","7 އަހަރެވެ","އެ ރިޕޯޓު ނުދައްކާ","އެއްބަސްނުވެވޭތީ، ކޯޓުން ކަނޑައަޅަމެވެ"); has("maint","އެއް މަހުގެ ތެރޭގައެވެ","ކޯޓަށް ޖަމާކުރުމަށް، {respondent}އަށް","ހަރަދުގެ އެކައުންޓެއް");
+  has("marriage","ދެން ޖެހިގެން ހުރި ވަލީވެރިޔާއަށެވެ","18 އަހަރު","އިސް މެޖިސްޓްރޭޓަށް"); has("paternity","71(ބ)","ދެ ފިރިހެނުންގެ ހެކިބަސް","އެއް މަސްދުވަހުގެ ތެރޭގައެވެ");
+  for(const k of SCR_GROUPS.find(g=>g[0]==="fam")[4]) SCR_META[k].forEach(m=>m.r.concat([[m.en]]).forEach(r=>{ if(/\b(He|She|he|she|him|her)\b/.test(r[0])) bad.push("label "+r[0]); })); return bad; }));
 out.types=L(...await p.evaluate(()=>Object.keys(TYPES).filter(k=>!SCR_PATH[k]||SCR_PATH[k].some(x=>!SAY0[x]))));
 await p.click('#top .qnav a[href="#scripts"]'); await p.waitForSelector('#view .scr-steps');
 out.fits=await p.evaluate(()=>{ const n=document.querySelector('#top .qnav').getBoundingClientRect(), s=document.querySelector('#top .qsearch').getBoundingClientRect(); return document.documentElement.scrollWidth<=innerWidth&&(n.right<=s.left+1||s.right<=n.left+1); });

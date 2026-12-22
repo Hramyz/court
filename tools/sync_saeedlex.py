@@ -12,7 +12,8 @@ The law shards and the index's law rows are left as they are, because later
 builders (gazette laws, the Courts Act consolidation, the family laws) replaced
 some of them with checked texts. Laws whose Saeed Lex text differs from the
 library's are only listed, for a person to look at.
-Afterwards the generated precedent lists are rebuilt (build_precedents.py).
+Afterwards the generated precedent lists are rebuilt (build_precedents.py), and the
+precedents linked to procedure steps (build_proc_precedents.py). info.syncs records what each import added.
 """
 import glob, gzip, hashlib, json, os, sys
 from pathlib import Path
@@ -73,7 +74,7 @@ for n, s in enumerate(shards):
         held[cid] = i
 
 summ = cat.get('summaries') or {}
-rows, touched, added, changed = [], set(), [], []
+rows, touched, added, changed, published = [], set(), [], [], []
 for x in cat['cases']:
     cid = x['id']
     k = hsh(cid)
@@ -92,6 +93,8 @@ for x in cat['cases']:
         added.append(cid)
     elif old_rows[cid] != row:
         changed.append(cid)
+        if (old_rows[cid][18] and not row[18]) or (old_rows[cid][16] < 0 <= row[16]):
+            published.append(cid)
 kept = [r for cid, r in old_rows.items() if cid not in {r[0] for r in rows}]
 rows += kept  # nothing is dropped: a judgment Saeed Lex no longer lists stays in the library
 for k in sorted(touched):
@@ -113,6 +116,10 @@ for l in cat['laws']:
 
 info.update(updated=cat.get('updated'), synced=cat.get('synced'), cases=len(rows),
             texts=sum(1 for r in rows if r[16] >= 0), tshards=info['tshards'] + len(shards))
+# what each import brought, for the app's "New judgments" list (the last 12 imports)
+if added or published:
+    info['syncs'] = ([{'d': cat.get('updated'), 'added': added, 'published': published}] +
+                     [x for x in info.get('syncs', []) if x.get('d') != cat.get('updated')])[:12]
 ix['cases'] = rows
 dump('index.json', ix)
 print(json.dumps({'info': info, 'added': len(added), 'changed': len(changed), 'kept': len(kept),
@@ -123,3 +130,4 @@ if law_diff:
 
 import runpy
 runpy.run_path(str(Path(__file__).with_name('build_precedents.py')))['build'](Path(app))
+runpy.run_path(str(Path(__file__).with_name('build_proc_precedents.py')))['build'](Path(app))

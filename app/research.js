@@ -17,10 +17,11 @@ function libSnap(full){
     el.textContent=t("Saeed Lex ގެ ސްނެޕްޝޮޓް: ","Saeed Lex snapshot: ")+(i.updated||"")+(full?" · "+n(i.laws)+t(" ގާނޫނު"," laws")+" · "+n(i.cases)+t(" ހުކުމް"," judgments")+" · "+n(i.texts)+t(" ހުކުމުގެ ފުރިހަމަ ލަފުޒު"," full-text judgments"):""); }).catch(()=>{});
   return el; }
 function viewResearch(){
-  const tabs=h("div",{class:"tabs"},[["judg",t("ހުކުމްތައް","Judgments")],["laws",t("ގާނޫނުތައް","Laws")],["up",t("އަޕްލޯޑުކުރި ގާނޫނު","Uploaded laws")],["cur",t("ހޮވާފައިވާ ސާބިގާ","Precedent library")]].map(([k,tx])=>{ const b=h("button",{type:"button",class:RS.tab===k?"on":""},tx); b.onclick=()=>{ RS.tab=k; viewResearch(); }; return b; }));
+  const tabs=h("div",{class:"tabs"},[["judg",t("ހުކުމްތައް","Judgments")],["laws",t("ގާނޫނުތައް","Laws")],["up",t("އަޕްލޯޑުކުރި ގާނޫނު","Uploaded laws")],["cur",t("ހޮވާފައިވާ ސާބިގާ","Precedent library")],["new",t("އާ ހުކުމްތައް","New judgments")]].map(([k,tx])=>{ const b=h("button",{type:"button",class:RS.tab===k?"on":""},tx);
+    if(k==="new") loadLibIndex().then(ix=>{ const n=newUnread(ix); if(n) b.appendChild(h("span",{class:"ct red",style:"margin-inline-start:6px"},String(n))); }).catch(()=>{}); b.onclick=()=>{ RS.tab=k; viewResearch(); }; return b; }));
   const body=h("div",{style:"display:flex;flex-direction:column;gap:16px"});
   R(V,page(t("ގާނޫނުތަކާއި ހުކުމްތައް","Laws and judgments"),libSnap(),tabs),body);
-  ({judg:resJudg,laws:resLaws,up:resUp,cur:resCur}[RS.tab])(body);
+  ({judg:resJudg,laws:resLaws,up:resUp,cur:resCur,new:resNew}[RS.tab]||resJudg)(body);
 }
 /* ---- judgments: index search, filters, opt-in full-text search ---- */
 function resJudg(body){
@@ -275,7 +276,7 @@ function viewProcs(){
     const body=st.map(([s])=>{ const L=checks.filter(x=>x.stage===s); if(!L.length) return null;
       return h("div",{class:"pstage"},h("h4",null,stageLabel(tr.g,s)),h("ol",{class:"psteps",start:n+1},L.map(x=>{ n++; return h("li",null,h("div",null,checkText(x)),articleBox(x)); }))); });
     const d=h("details",{class:"card pcard"},h("summary",null,h("b",null,t(DVU(tr.dv),tr.en)),h("span",{class:"sm mut"}," · "+checks.length+" "+t("އިޖުރާއަތު","steps")),tr.unrev?h("span",{class:"pill due",style:"margin-inline-start:6px"},t("ފަނޑިޔާރު ބަލަން","Not yet reviewed")):null,
-      typesOf(k).length?h("span",{class:"sm mut"}," · "+typesOf(k).map(ty=>t(DVU(TYPES[ty].dv),(typeof TYPES_EN!=="undefined"&&TYPES_EN[ty])||ty)).join("، ")):null),body);
+      typesOf(k).length?h("span",{class:"sm mut"}," · "+typesOf(k).map(ty=>t(DVU(TYPES[ty].dv),(typeof TYPES_EN!=="undefined"&&TYPES_EN[ty])||ty)).join("، ")):null),onlyLaw?null:leadBox(k),body);
     d.open=!!procUI.open[k]||!!procUI.q.trim(); d.ontoggle=()=>{ procUI.open[k]=d.open; };
     return d;
   }

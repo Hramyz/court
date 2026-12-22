@@ -459,6 +459,7 @@ function caseProc(c,body){
     !rev? h("div",{class:"note ai bar",style:"justify-content:space-between"},h("span",null,I("info")," ",t("މި ލިސްޓަކީ ގާނޫނާއި ގަވާއިދުން ތައްޔާރުކުރި ޑްރާފްޓެކެވެ. ފަނޑިޔާރު ބައްލަވައި ކަށަވަރުކުރައްވަންދެން، މަރުހަލާ ބަދަލުކުރުމަށް ހުރަހެއް ނާޅާނެއެވެ.","This checklist is a draft made from the Act. Until you approve it, it informs but does not block.")),
       h("button",{class:"btn sm",type:"button",onclick:async()=>{ Store.settings.reviewedTracks[key]=isoD(new Date()); await saveSettings(); toast(t("ކަށަވަރުކުރެވިއްޖެ.","Approved.")); }},I("check"),t("ބަލައި ކަށަވަރުކުރީމެވެ","I have reviewed it"))):null,
     c.proc.from!==st[0][0]? h("div",{class:"note blue"},t("މި މައްސަލަ ކޯޓު ޑެސްކުން އައިސްފައިވާތީ، «"+stageLabel(c.group,c.proc.from)+"» ގެ ކުރީގެ މަރުހަލާތައް ހުއްޓުވާކަށް ނުބެލޭ.","This case came from Court Desk: stages before «"+stageLabel(c.group,c.proc.from)+"» are not gated.")):null,
+    typeof leadBox==="function"?leadBox(key):null,
     h("section",{class:"panel"},blocks));
   UI.openStage=null;
 }

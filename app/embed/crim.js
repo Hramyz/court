@@ -326,7 +326,7 @@ function missing(){
 function filedBeforeJA26(f){ const d=Date.parse(String(f.filedOn||"").replace(/\s*\(.*$/,"")); return !isNaN(d) && d<Date.UTC(2026,11,21); }
 function warnings(){
   const f=S.form, w=[];
-  if(isProc(f)) return procWarnings(f);
+  if(isProc(f)) return procWarnings(f).concat(precWarnings(f));
   f.charges.forEach((c,i)=>{
     const n="Charge "+(i+1);
     const art=String(c.art||"").trim(), artN=Number((art.match(/^\d+/)||[])[0]);
@@ -349,7 +349,7 @@ function warnings(){
   if(/under 18|1[0-7] (at|years)|ކުޑަކުއްޖ/i.test(f.accusedAge)) w.push("The accused was a minor: apply the juvenile rules (CrPC s.205; Penal Code s.1104(ބ)) and check that this court may hear the case.");
   f.issues.forEach((x,i)=>{ if(x.q.trim() && (!x.finding.trim() || !x.reasons.trim())) w.push("Question "+(i+1)+" needs both a finding and reasons (CrPC s.155(ށ), s.156(ށ))."); });
   if(f.compensation.trim() && !/\d/.test(f.compensation)) w.push("Compensation is ordered without an amount (CrPC s.156(ށ)(9)).");
-  return w;
+  return w.concat(precWarnings(f));
 }
 let SECS=[["01","Parties"],["02","Charges"],["03","Plea"],["04","Defence"],["05","Trial"],["06","Evidence"],["07","Questions"],["08","Verdict"],["09","Orders"],["10","Style"]];
 function secOf(m){ const x=/box (\d\d|p\d)/.exec(m); return x?x[1]:""; }
@@ -771,6 +771,21 @@ const courtName = c => c.court==="SC" ? "Supreme Court" : "High Court";
 const qList = f => (f.issues||[]).map((x,i)=>({x,i})).filter(o=>o.x.q.trim());
 const precOf = f => { if(!Array.isArray(f.prec)) f.prec=[]; return f.prec; };
 /* a confirmed precedent, joined to its library record (or to what the magistrate typed for a case outside the library) */
+/* later treatment: "bad" overruled or set aside, "part" partly varied, "doubt" history unclear, "pending" appeal pending */
+function laterKind(c){
+  const s=String((c&&c.later)||"");
+  if(!c) return "";
+  if(c.status==="setaside") return "bad";
+  if(/^prior\b/i.test(s)) return "";
+  if(/partly|partially|in part|varied by/i.test(s)) return "part";
+  if(/inconsistent|conflict|contradict|unclear/i.test(s)) return /set aside|overturn|overrul|annul|revers|stayed|suspended/i.test(s)?"doubt":/pending|under appeal|being heard|leave to appeal granted|granted leave/i.test(s)?"pending":"";
+  if(/set aside|overturn|overrul|annul|revers/i.test(s)) return "bad";
+  if(/appeal pending|pending appeal|leave to appeal granted|under appeal|being heard/i.test(s)) return "pending";
+  return "";
+}
+const LATER_MSG={bad:"overruled or set aside by a later judgment. Do not rely on it; check its later history.",part:"partly varied by a later judgment. Check which part before relying on it.",doubt:"its later history is unclear. Check it on Saeed Lex before relying on it.",pending:"an appeal against it is pending in the Supreme Court."};
+const LATER_PILL={bad:"Overruled or set aside",part:"Partly varied",doubt:"Later history unclear",pending:"Appeal pending"};
+function precWarnings(f){ const w=[]; precOf(f).filter(inUse).forEach(p=>{ const c=precFull(p), k=laterKind(c); if(k&&k!=="pending") w.push("Precedent "+clLabel(c)+": "+LATER_MSG[k]); }); return w; }
 function precFull(p){ const c=(p.id&&clFind(p.id))||p.own||{}; return Object.assign({court:"SC",cite:"",no:"",parties:"",hn:[],t:[]},c,{p}); }
 const inUse = p => p.confirmed || p.auto;
 const clSelected = () => precOf(S.form).filter(inUse).map(precFull).filter(c=>c.no||c.cite);
@@ -780,7 +795,7 @@ function idf(term){ if(idfCache[term]!=null) return idfCache[term]; let n=0; CAS
 function libSearch(terms, topics, limit){
   terms=[...new Set((terms||[]).map(t=>DVN(String(t).toLowerCase().trim())).filter(t=>t.length>2))];
   const tp=new Set(topics||[]);
-  return CASELAW.filter(c=>c.status!=="setaside").map(c=>{
+  return CASELAW.filter(c=>laterKind(c)!=="bad").map(c=>{
     const hay=clHay(c); let s=0, hits=0;
     terms.forEach(t=>{ if(hay.includes(t)){ s+=idf(t); hits++; } });
     if(hits && (c.t||[]).some(t=>tp.has(t))) s+=2;
@@ -833,11 +848,11 @@ async function runMatch(){
       const prec=precOf(f);
       f.prec=prec.filter(p=>!(p.qi===o.i && p.src==="match" && !p.confirmed && !p.kept));
       (Array.isArray(picks)?picks:[]).slice(0,3).forEach(pk=>{
-        const c=clFind(String(pk.id||"")); if(!c || c.status==="setaside") return;
+        const c=clFind(String(pk.id||"")); if(!c || laterKind(c)==="bad") return;
         if(f.prec.some(p=>p.qi===o.i && p.id===c.id)) return;
         const h=(c.hn||[])[Number(pk.principle)]||null;
         f.prec.push({id:c.id,qi:o.i,src:"match",prop:String(pk.proposition||"").trim(),fit:String(pk.fit||"").trim(),diff:String(pk.differences||"").trim(),strength:pk.strength==="direct"?"direct":"analogous",
-          note:h?h[1]:"",para:h&&h[0]?String(h[0]):"",text:"",confirmed:false,auto:pk.strength==="direct"});
+          note:h?h[1]:"",para:h&&h[0]?String(h[0]):"",text:"",confirmed:false,auto:pk.strength==="direct"&&!laterKind(c)});
       });
       run.q[o.i]={issue:String(pl.issue||""),seen:cands.length};
       f.matchRun=run; save(); renderPrec();
@@ -858,7 +873,7 @@ function precCard(p){
   if(p.confirmed) head.appendChild(el("span","pill good","Read and confirmed by you")); else if(p.auto) head.appendChild(el("span","pill mid","In use, from the summary")); else head.appendChild(el("span","pill bad","Not used"));
   card.appendChild(head);
   if(c.parties){ const pt=el("div","parties",c.parties); pt.lang="dv"; pt.dir="rtl"; card.appendChild(pt); }
-  if(c.status==="setaside") card.appendChild(el("div","warnline","Set aside on appeal. Do not rely on it."));
+  { const k=laterKind(c); if(k&&k!=="pending") card.appendChild(el("div","warnline",(k==="bad"&&c.status==="setaside"?"Set aside on appeal. Do not rely on it.":"Later treatment: "+LATER_MSG[k]))); }
   if(c.later) card.appendChild(el("div","meta","Later history: "+c.later));
   const dl=el("dl","kv");
   const kv=(k,v)=>{ if(!v) return; dl.appendChild(el("dt",null,k)); dl.appendChild(el("dd",null,v)); };
@@ -945,12 +960,12 @@ function renderLib(){
   res.slice(0,libShow).forEach(c=>{
     const card=el("div","pcard");
     const head=el("div","pc-head"); head.appendChild(el("span","court "+(c.court==="SC"?"sc":"hc"),courtName(c))); head.appendChild(el("span","cite",clLabel(c)+(c.date?" · "+c.date:"")));
-    if(c.status==="setaside") head.appendChild(el("span","pill bad","Set aside on appeal")); card.appendChild(head);
+    { const k=laterKind(c); if(k) head.appendChild(el("span","pill "+(k==="bad"?"bad":"mid"),c.status==="setaside"?"Set aside on appeal":LATER_PILL[k])); } card.appendChild(head);
     if(c.parties){ const pt=el("div","parties",c.parties); pt.lang="dv"; pt.dir="rtl"; card.appendChild(pt); }
     card.appendChild(el("div","meta",(c.t||[]).join(" · ")));
     if(c.outcome) card.appendChild(el("p","outcome",c.outcome));
     const d=el("details"); d.appendChild(el("summary",null,(c.hn||[]).length+" principle"+((c.hn||[]).length===1?"":"s")+" noted (AI-written summary, not the judgment)"));
-    const ol=el("ol"); (c.hn||[]).forEach((x,i)=>{ const li=el("li",null,(x[0]?"Para "+x[0]+": ":"")+x[1]); if(qs.length && c.status!=="setaside"){ li.appendChild(document.createTextNode(" ")); li.appendChild(btn("Use this","small",()=>{
+    const ol=el("ol"); (c.hn||[]).forEach((x,i)=>{ const li=el("li",null,(x[0]?"Para "+x[0]+": ":"")+x[1]); if(qs.length && laterKind(c)!=="bad"){ li.appendChild(document.createTextNode(" ")); li.appendChild(btn("Use this","small",()=>{
       const f=S.form; precOf(f); if(f.prec.some(p=>p.qi===libFor&&p.id===c.id)){ status("That judgment is already listed under this question."); return; }
       f.prec.push({id:c.id,qi:libFor,src:"manual",prop:x[1],fit:"",diff:"",strength:"",note:x[1],para:x[0]?String(x[0]):"",text:"",confirmed:false}); save(); markOutlineStale(); show("cl"); status("Added. Read the paragraph in the judgment, then confirm it.");
     })); } ol.appendChild(li); });

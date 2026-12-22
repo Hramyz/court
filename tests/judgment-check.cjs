@@ -22,6 +22,6 @@ const res=await p.evaluate(id=>{ const c=caseById(id); const txt1="ހުކުމް 
   return [a,b2,c2,d,e].join("\n"); },id);
 console.log(res);
 // dialog flow: finalise anyway requires a reason
-const r2=await p.evaluate(async id=>{ const c=caseById(id); const pr=judgmentCheck(c,"x"); await new Promise(r=>setTimeout(r,200)); const d=document.querySelector("dialog.jcheck"); const go=[...d.querySelectorAll("button")].find(b=>b.value==="go"); go.click(); await new Promise(r=>setTimeout(r,200)); const still=!!document.querySelector("dialog.jcheck[open]"); d.querySelector("textarea").value="urgent"; go.click(); const ok=await pr; return {blockedWithoutReason:still,ok,logged:c.timeline.slice(-1)[0].text.slice(0,60)}; },id);
+const r2=await p.evaluate(async id=>{ const c=caseById(id); const pr=judgmentCheck(c,"x"); for(let i=0;i<100&&!document.querySelector("dialog.jcheck");i++) await new Promise(r=>setTimeout(r,100)); const d=document.querySelector("dialog.jcheck"); const go=[...d.querySelectorAll("button")].find(b=>b.value==="go"); go.click(); await new Promise(r=>setTimeout(r,200)); const still=!!document.querySelector("dialog.jcheck[open]"); d.querySelector("textarea").value="urgent"; go.click(); const ok=await pr; return {blockedWithoutReason:still,ok,logged:c.timeline.slice(-1)[0].text.slice(0,60)}; },id);
 console.log(JSON.stringify(r2));
 console.log(JSON.stringify(errs));await b.close();})();

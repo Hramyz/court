@@ -154,7 +154,7 @@ function resCur(body){
     const q=h("input",{class:"inp",value:RS.curQ,placeholder:t("މައުޒޫއު، ސުވާލު، ނަންބަރު…","Subject, issue, number…"),style:"flex:1"});
     const list=h("div",{class:"list"});
     const draw=()=>{ const w=terms(RS.curQ); const L=(w.length?LIB.filter(c=>w.every(x=>c._hay.includes(x))):LIB).slice(0,80);
-      R(list,L.map(c=>h("details",{class:"art"},h("summary",null,h("b",{class:"n"},c.cite||c.no)," · "+courtName(c.court)+" · "+(c.date||"")+" · ",c.parties||"",c.status==="setaside"?h("span",{class:"pill over"},t("އަނބުރާ ގެނައުން","Set aside")):null),
+      R(list,L.map(c=>h("details",{class:"art"},h("summary",null,h("b",{class:"n"},c.cite||c.no)," · "+courtName(c.court)+" · "+(c.date||"")+" · ",c.parties||"",c.status==="setaside"?h("span",{class:"pill over"},t("އަނބުރާ ގެނައުން","Set aside")):(typeof laterPill==="function"?laterPill(c):null)),
         c.outcome?h("p",null,c.outcome):null,h("ul",{style:"padding-inline-start:20px"},(c.hn||[]).map(x=>h("li",null,x[0]?h("b",null,x[0]+" "):null,x[1]))),c.later?h("div",{class:"note"},c.later):null,c.url&&/^https:\/\//.test(c.url)?h("a",{href:c.url,target:"_blank",rel:"noopener"},"Saeed Lex"):null))); };
     q.oninput=()=>{ RS.curQ=q.value; draw(); };
     R(body,h("div",{class:"card bar"},q,sel(RS.curLib,[["crim",groupName("crim")],["civ",groupName("civ")]],v=>{ RS.curLib=v; viewResearch(); }),h("span",{class:"sm mut"},LIB.length)),h("section",{class:"panel"},h("div",{class:"pb"},list)));

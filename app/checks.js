@@ -8,6 +8,27 @@ const isJudgDoc=d=>d&&(d.sec==="judg"||/judg/.test(d.kind||""));
 function appealDays(c){ return c.type==="trial"?60:c.group==="ord"?10:30; }
 const DVNUM=s=>String(s||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
 
+/* a precedent's later treatment (same reading as the judgment pages): "bad" overruled or set aside, "part" partly varied,
+   "doubt" history unclear, "pending" appeal pending */
+function laterKind(x){
+  const s=String((x&&x.later)||"");
+  if(!x) return "";
+  if(x.status==="setaside") return "bad";
+  if(/^prior\b/i.test(s)) return "";
+  if(/partly|partially|in part|varied by/i.test(s)) return "part";
+  if(/inconsistent|conflict|contradict|unclear/i.test(s)) return /set aside|overturn|overrul|annul|revers|stayed|suspended/i.test(s)?"doubt":/pending|under appeal|being heard|leave to appeal granted|granted leave/i.test(s)?"pending":"";
+  if(/set aside|overturn|overrul|annul|revers/i.test(s)) return "bad";
+  if(/appeal pending|pending appeal|leave to appeal granted|under appeal|being heard/i.test(s)) return "pending";
+  return "";
+}
+/* precedents named in a judgment's text whose later treatment means they should not be relied on as they stand */
+function laterCited(text){
+  const T=String(text||"").replace(/\s+/g,"").toUpperCase(), out=[], seen=new Set();
+  ["crim","civ"].forEach(k=>(LIBS[k]||[]).forEach(x=>{ const kind=laterKind(x); if(!kind||kind==="pending") return;
+    const keys=[x.no,x.cite].map(v=>String(v||"").replace(/\s+/g,"").toUpperCase()).filter(v=>v.length>=6);
+    keys.forEach(q=>{ if(!seen.has(q)&&T.includes(q)){ seen.add(q); out.push({x,kind,q}); } }); }));
+  return out;
+}
 function judgmentChecks(c,text){
   const T=DVU(text||""), out=[], crim=c.group==="crim";
   const add=(ok,dv,en,fix)=>out.push({ok,dv,en,fix});
@@ -29,11 +50,16 @@ function judgmentChecks(c,text){
   if(!/އިސްތިއު?ނާފ/.test(T)) add(false,"އިސްތިއުނާފުކުރެވޭނެ މުއްދަތު ހުކުމުގައި ބަޔާންކޮށްފައެއް ނުވޭ ("+want+" ދުވަސް)","The appeal period is not stated ("+want+" days)");
   else if(m&&+m[1]!==want) add(false,"ހުކުމުގައިވާ އިސްތިއުނާފުގެ މުއްދަތު "+m[1]+" ދުވަސް؛ ގާނޫނުގައިވަނީ "+want+" ދުވަސް","The judgment says "+m[1]+" days to appeal; the law gives "+want);
   else add(true,"އިސްތިއުނާފުގެ މުއްދަތު ("+want+" ދުވަސް)","Appeal period stated ("+want+" days)");
+  /* 4. no precedent cited that a later judgment overruled, set aside or partly varied */
+  const LC=laterCited(text), KD={bad:["ފަހުން ބާތިލުކޮށް ނުވަތަ ބަދަލުކޮށްފައިވާ ސާބިގާއެއް ހުކުމުގައި ބަޔާންކޮށްފައި: ","A precedent cited was later overruled or set aside: "],part:["ފަހުން ބައެއް ބަދަލުކޮށްފައިވާ ސާބިގާއެއް ހުކުމުގައި ބަޔާންކޮށްފައި (ބަދަލުވި ބައި ބައްލަވާ): ","A precedent cited was later partly varied (check which part): "],doubt:["ފަހުން ހިނގި ގޮތް ސާފުނޫން ސާބިގާއެއް ހުކުމުގައި ބަޔާންކޮށްފައި (Saeed Lex ގައި ބައްލަވާ): ","A precedent cited has an unclear later history (check on Saeed Lex): "]};
+  LC.forEach(({x,kind})=>add(false,KD[kind][0]+(x.cite||x.no),KD[kind][1]+(x.cite||x.no)+(x.later?" · "+x.later:"")));
+  if(!LC.length) add(true,"ބަޔާންކުރި ސާބިގާތަކުގެ ތެރޭގައި ފަހުން ބާތިލުކުރި ސާބިގާއެއް ނެތް","No precedent cited was later overruled or set aside");
   return out;
 }
 
 /* shown when a judgment is finalised; resolves true to go ahead */
-function judgmentCheck(c,text){
+async function judgmentCheck(c,text){
+  try{ await Promise.all([loadCaselaw("crim"),loadCaselaw("civ")]); }catch(e){}
   const L=judgmentChecks(c,text), bad=L.filter(x=>!x.ok);
   const why=h("textarea",{class:"inp",rows:2,placeholder:t("ސަބަބު (ލިޔުން ލާޒިމު)","Reason (required)")});
   const noCosts=(c.group==="civ"||c.group==="fam")&&L.some(x=>x.fix==="costs")? h("label",{class:"bar",style:"gap:6px"},(()=>{ const cb=h("input",{type:"checkbox"}); cb.onchange=()=>{ c.noCosts=cb.checked?isoD(new Date()):""; }; return cb; })(),t("ޚަރަދާމެދު އަމުރެއް ނުކުރަން ނިންމީ","I decided to make no order on costs")):null;

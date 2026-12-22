@@ -14,7 +14,10 @@ function precMarkBtn(c,redraw){
   return h("button",{class:"btn sm"+(on?" ghost":""),type:"button",onclick:async()=>{ await holdSave(()=>setChecked(key,!on)); toast(on?t("ބެލިކަމުގެ ފާހަގަ ނަގައިފި.","Mark removed."):t("ބެލިކަމަށް ފާހަގަކުރެވިއްޖެ.","Marked as checked.")); redraw&&redraw(); }},
     on?t("ފާހަގަ ނެގުން","Remove my mark"):[I("check"),t(" ހުކުމް ބަލައި ކަށަވަރުކުރީމް"," I have checked this judgment")]);
 }
-const LATER_BAD=/overturn|overrul|set aside|reversed|ބާތިލ|ބާޠިލ|އުވާލ/i;
+/* the later-treatment pill, from laterKind (checks.js), read the same way as the judgment pages */
+function laterPill(c){ const k=laterKind(c); if(!k) return null;
+  const L={bad:["ފަހުން ބާތިލުކޮށް ނުވަތަ ބަދަލުކޮށްފައި","Overruled or set aside"],part:["ބައެއް ބަދަލުކޮށްފައި","Partly varied"],doubt:["ފަހުން ހިނގި ގޮތް ސާފެއް ނޫން","Later history unclear"],pending:["އިސްތިއުނާފުގައި","Appeal pending"]}[k];
+  return h("span",{class:"pill "+(k==="bad"?"over":"due"),title:c.later||""},t(L[0],L[1])); }
 
 /* one precedent: number, court, date, standing, the rule (the headnote that cites the section), later treatment */
 function precRow(c,hi){
@@ -25,10 +28,9 @@ function precRow(c,hi){
   if(short){ ruleEl.style.cursor="pointer"; ruleEl.title=t("ފުރިހަމައަށް ކިޔުމަށް","Click to read it all"); ruleEl.onclick=()=>{ ruleEl.textContent=rule; ruleEl.style.cursor=""; ruleEl.onclick=null; }; }
   const row=h("div",{class:"prec"});
   const draw=()=>R(row,
-    h("div",{class:"bar",style:"gap:8px;flex-wrap:wrap"},h("b",{class:"n"},c.cite||c.no),h("span",{class:"sm mut"},courtName(c.court)+(c.date?" · "+c.date:"")),precPill(c),
-      later?h("span",{class:"pill "+(LATER_BAD.test(later)?"over":"due"),title:later},LATER_BAD.test(later)?t("ފަހުން ބަދަލުވެފައި","Later changed"):t("ފަހުން","Later")):null),
+    h("div",{class:"bar",style:"gap:8px;flex-wrap:wrap"},h("b",{class:"n"},c.cite||c.no),h("span",{class:"sm mut"},courtName(c.court)+(c.date?" · "+c.date:"")),precPill(c),laterPill(c)),
     ruleEl,
-    later?h("div",{class:"sm"+(LATER_BAD.test(later)?"":" mut"),style:LATER_BAD.test(later)?"color:#9b1c1c":""},later):null,
+    later?h("div",{class:"sm"+(laterKind(c)==="bad"?"":" mut"),style:laterKind(c)==="bad"?"color:#9b1c1c":""},later):null,
     h("div",{class:"bar",style:"gap:8px;margin-top:2px"},c.url&&/^https:\/\//.test(c.url)?h("a",{class:"sm",href:c.url,target:"_blank",rel:"noopener"},"Saeed Lex"):null,precMarkBtn(c,draw)));
   draw();
   return row;

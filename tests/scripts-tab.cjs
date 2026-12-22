@@ -18,6 +18,14 @@ out.data=L(...await p.evaluate(()=>{ const bad=[], dotted=/[\u0798-\u079C\u079E-
       W.forEach(s=>DV(s).split("\n").forEach(l=>{ l=l.trim(); if(/^\(.*\)$/.test(l)&&!SCR_NOTE_DV[l.slice(1,-1)]) bad.push("note "+k+": "+l); (l.match(/\{(\w+)\}/g)||[]).forEach(z=>{ if(!(z.slice(1,-1) in SCR_BLANK)) bad.push("var "+z); }); if(lat.test(l.replace(/\{\w+\}/g,""))) bad.push("latin "+k+": "+l); })); } }
   return bad; }));
 out.cites=L(...await p.evaluate(async()=>{ const bad=[],seen=new Set(); for(const k in SCR_META) for(const m of SCR_META[k]) for(const [l,n] of scrRefs(m.refs)){ const z=l+":"+n; if(seen.has(z)) continue; seen.add(z); let a=null; try{ a=await lawArticle(l,n); }catch(e){} if(!a) bad.push(z); } return bad; }));
+/* remand and review follow the Act: the clock stops at the court door, both questions are asked, all four outcomes have words, reasons and appeal are given */
+out.remand=L(...await p.evaluate(async()=>{ const bad=[], R=SAY0.remand, V=SAY0.review, k=Object.keys(R); await loadRules();
+  for(const [ty,S] of [["remand",R],["review",V]]) if(RULES.SCRIPTS[ty].steps.map(x=>x[0]).join("|")!==Object.keys(S).join("|")) bad.push("order "+ty);
+  if(k[0]!=="މަޖިލިސް ހުޅުވުން") bad.push("opens first");
+  if(/ގުނަން ފަށާނީ/.test(RULES.SCRIPTS.remand.steps[1][1])) bad.push("clock");
+  const w=R["ވަޒަންކޮށް ނިންމުން"]; ["ފުރަތަމަ ސުވާލަކީ","ދެވަނަ ސުވާލަކީ","60(ށ)","60(ބ)","60(ރ)","60(ނ)"].forEach(z=>{ if(!w.includes(z)) bad.push("weigh "+z); });
+  const o=R["އަމުރު ނެރުން"]; if(o.split("(ނުވަތަ:)").length!==4||!/ސަބަބަކީ/.test(o)||!/10 ދުވަހެވެ/.test(o)) bad.push("order words");
+  if(!/ހަނުހުންނެވުމުގެ/.test(R["ދިފާއީ ވަކީލު"])) bad.push("silence"); return bad; }));
 out.types=L(...await p.evaluate(()=>Object.keys(TYPES).filter(k=>!SCR_PATH[k]||SCR_PATH[k].some(x=>!SAY0[x]))));
 await p.click('#top .qnav a[href="#scripts"]'); await p.waitForSelector('#view .scr-steps');
 out.fits=await p.evaluate(()=>{ const n=document.querySelector('#top .qnav').getBoundingClientRect(), s=document.querySelector('#top .qsearch').getBoundingClientRect(); return document.documentElement.scrollWidth<=innerWidth&&(n.right<=s.left+1||s.right<=n.left+1); });

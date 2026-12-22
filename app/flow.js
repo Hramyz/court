@@ -205,7 +205,7 @@ function nextCard(c){
   const priority=review||handover||tasks[0];
   const warns=[];
   if(adj>=3) warns.push(t("މި މައްސަލަ "+adj+" ފަހަރު ފަސްކޮށްފައި","Adjourned "+adj+" times")+" ("+ADJ_BY.map(a=>{ const k=(c.hearings||[]).filter(y=>y.status==="adj"&&y.adjBy===a[0]).length; return k?t(a[1],a[2])+": "+k:null; }).filter(Boolean).join("، ")+")");
-  conflictsOf(c).forEach(m=>warns.push(t("އުޒުރުވެރިވުމާ ބެހޭ ލިސްޓުގައިވާ ނަމެއް: ","On your recusal list: ")+m));
+  conflictsOf(c).forEach(m=>warns.push(t("ތަނާޒުލުވުމާ ބެހޭ ލިސްޓުގައިވާ ނަމެއް: ","On your recusal list: ")+m));
   return h("section",{class:"card ns"},h("div",{class:"ns-l"},t("ދެން ކުރަންވީ","NEXT STEP")),priority?h("div",{class:"priority-task"},h("h2",null,priority.title),
     h("div",null,I("clock")," ",N(fDT(priority.due))," · ",urg(priority.due)==="over"?t("ފަހަނައަޅާފައި","Overdue"):t("މުއްދަތު","Due"),priority.cite?" · "+priority.cite:""),
     handover===priority?h("p",null,t("ރިޕޯޓު ހަވާލުކުރި ތާރީހު ބަލާ","The ordinary appeal period depends on when the appellant received the report.")):null,
@@ -392,7 +392,7 @@ function viewPerson(key){
     ((c.bail||{}).breaches||[]).forEach(b=>ev.push([b.at,t("ކަފާލަތުގެ ޝަރުތާ ހިލާފުވި","Bail breach"),c])); });
   ev.sort((a,b)=>D(a[0])-D(b[0]));
   R(V,page(e.name,(e.idNo?e.idNo+" · ":"")+t(e.cases.length+" މައްސަލަ",e.cases.length+" matters"),h("a",{class:"btn",href:"#people"},t("މީހުން","People"))),
-    conflictHit(e.name+" "+e.idNo)? h("div",{class:"note"},t("މި ނަމަކީ ފަނޑިޔާރު އުޒުރުވެރިވާންޖެހިދާނެ ފަރާތެއްގެ ލިސްޓުގައިވާ ނަމެކެވެ.","This person is on your recusal list.")):null,
+    conflictHit(e.name+" "+e.idNo)? h("div",{class:"note"},t("މި ނަމަކީ ފަނޑިޔާރު ތަނާޒުލުވާންޖެހިދާނެ ފަރާތެއްގެ ލިސްޓުގައިވާ ނަމެކެވެ.","This person is on your recusal list.")):null,
     h("div",{class:"row"},
       h("div",{class:"col3"},panel("clock",t("ބަންދާއި ކަފާލަތާއި ދައުވާގެ ތާރީހު","Custody, bail and charges"),null,
         ev.length? h("ol",{class:"tl"},ev.map(([at,tx,c])=>h("li",null,h("span",{class:"n sm"},fDT(at))," ",h("b",null,tx)," ",caseLink(c)))): h("div",{class:"mut"},"—"),
@@ -610,7 +610,7 @@ function flowSettingsPanel(){
   const jt=inp(Store.settings.judgeTitle||"މެޖިސްޓްރޭޓް",async v=>{ Store.settings.judgeTitle=v; await saveSettings(); });
   const dot=h("input",{type:"checkbox",checked:!!Store.settings.formsDotted}); dot.onchange=async()=>{ Store.settings.formsDotted=dot.checked; await saveSettings(); };
   return h("div",{style:"display:flex;flex-direction:column;gap:16px"},panel("doc",t("ގަވާއިދުގެ ފޯމުތައް","Official forms"),null,h("div",{class:"fgrid"},fld(t("ކޯޓު ހުންނަ ރަށް (ފޯމުތަކުގެ ބޮލުގައި)","Island (form header)"),isl),fld(t("ފަނޑިޔާރުގެ މަގާމު (ސޮއިކުރާ ތަނުގައި)","Judge's title (signature)"),jt)),h("label",{class:"bar sm",style:"gap:8px;margin-top:6px"},dot,t("ފޯމުތަކުގެ އަސްލު ލިޔުމުގެ ތިކިޖެހި އަކުރުތައް ބަދަލުނުކުރުން","Keep the forms' original dotted spelling"))),
-  panel("users",t("އެދޭ މުއައްސަސާތަކާއި އުޒުރުވެރިވުން","Agencies and recusal"),null,h("div",{class:"fgrid"},fld(t("ބަންދަށް / އަމުރަށް އެދޭ މުއައްސަސާތައް (ކޮންމެ ސަތަރެއްގައި އެއް)","Agencies that apply (one per line)"),ag,true),fld(t("ފަނޑިޔާރު އުޒުރުވެރިވާންޖެހިދާނެ ފަރާތްތައް: ނަން ނުވަތަ އައިޑީ (ކޮންމެ ސަތަރެއްގައި އެއް). މި ލިސްޓު ހުންނަނީ ހަމައެކަނި މި ސިސްޓަމުގައި.","People you may need to recuse from: name or ID, one per line. Kept only here."),cf,true))));
+  panel("users",t("އެދޭ މުއައްސަސާތަކާއި ތަނާޒުލުވުން","Agencies and recusal"),null,h("div",{class:"fgrid"},fld(t("ބަންދަށް / އަމުރަށް އެދޭ މުއައްސަސާތައް (ކޮންމެ ސަތަރެއްގައި އެއް)","Agencies that apply (one per line)"),ag,true),fld(t("ފަނޑިޔާރު ތަނާޒުލުވާންޖެހިދާނެ ފަރާތްތައް: ނަން ނުވަތަ އައިޑީ (ކޮންމެ ސަތަރެއްގައި އެއް). މި ލިސްޓު ހުންނަނީ ހަމައެކަނި މި ސިސްޓަމުގައި.","People you may need to recuse from: name or ID, one per line. Kept only here."),cf,true)),recusalGuide(t("މި ލިސްޓަށް ލިޔަންވީ ކޮން ބައެއްތޯ؟","Whom should you list?"))));
 }
 
 function recordHandover(c){

@@ -293,3 +293,5 @@ def main(pdf_dir):
 
 if __name__ == '__main__':
     main(sys.argv[1])
+    import add_law_texts  # noqa: E402  (the hand-typed texts that share this shard)
+    add_law_texts.main()

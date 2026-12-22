@@ -11,7 +11,7 @@ const BL={law:"12-2016",art:"",q:"",sort:"most"};
 /* the laws a magistrate uses most, first; the English names */
 const BLMAIN=["12-2016","32-2021","22-2010","constitution","11-2022","9-2014","4-2000","13-2010"];
 const BLEN={"12-2016":"Criminal Procedure Act","32-2021":"Civil Procedure Act","22-2010":"Courts Act",constitution:"Constitution","11-2022":"Evidence Act","9-2014":"Penal Code","4-2000":"Family Act","13-2010":"Judges Act",
-  "17-2011":"Drugs Act","17-2014":"Sexual Offences Act","12-2009":"Child Sex Abuse Act","4-91":"Contracts Act","2-2008":"Employment Act","1-2002":"Land Act","10-96":"Companies Act","19-2019":"Child Rights Act","18-2019":"Juvenile Justice Act"};
+  "17-2011":"Drugs Act","17-2014":"Sexual Offences Act","12-2009":"Child Sex Abuse Act","4-91":"Contracts Act","2-2008":"Employment Act","1-2002":"Land Act","10-96":"Companies Act","19-2019":"Child Rights Act","18-2019":"Juvenile Justice Act","2026-R-35":"Recusal Regulation"};
 const BLKEY={crpc:"12-2016",cpa:"32-2021",ja:"22-2010",jda:"13-2010",pc:"9-2014",con:"constitution",ea:"11-2022",da:"17-2011",soa:"17-2014",wa:"17-2010",aca:"2-2000",ta:"32-2015"};
 const lawFile=k=>BLKEY[k]||k;
 const blName=(j,k)=>{ const n=j.names[k]||["",k]; const dv=k==="constitution"?"ގާނޫނުއަސާސީ":DVU(n[1]); return t(dv,BLEN[k]||dv); };

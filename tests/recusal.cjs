@@ -1,0 +1,32 @@
+/* Stepping aside (recusal): the JSC regulation 2026/R-35 and the current Judges Act are in the library, the script cites them,
+   and the case page's Recusals section shows who counts, what to do, and keeps the date of the written permission. */
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:900}});
+const errs=[];p.on('pageerror',e=>errs.push('PE '+e.message));p.on('console',m=>{if(m.type()==='error')errs.push('CE '+m.text())});
+await p.goto('http://127.0.0.1:8765/');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForFunction(()=>Store.ready);
+await p.evaluate(async()=>{ await loadSamples(); Store.note=null; Store.settings.lang="en"; await saveSettings(); });
+const out=await p.evaluate(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={};
+  const R=await libLaw("2026-R-35"), J=await libLaw("13-2010"), arts=L=>L.s.filter(x=>x[0]===1).map(x=>x[1]);
+  o.reg=arts(R).join()==="1,2,3,4,5,6,7,8,9,10"&&R.typed&&!R.machine;
+  const i3=R.s.findIndex(x=>x[0]===1&&x[1]==="3"), i4=R.s.findIndex(x=>x[0]===1&&x[1]==="4"), A3=R.s.slice(i3,i4), kin=A3.slice(A3.findIndex(x=>x[1]==="(ނ)")+1,A3.findIndex(x=>x[1]==="(ރ)"));
+  o.kin=kin.length===13&&RECUSE_KIN.length===13;
+  o.act=["30-1","31-1","40-1","40-2","40-3","40-4","40-5","40-6","40-7","72"].every(n=>arts(J).includes(n))&&arts(J).length===83&&J.s.filter(x=>x[0]===0).length===6;
+  const a=await lawArticle("13-2010","40-3"); o.act403=!!a&&/ތަނާޒުލު/.test(a.paras.map(x=>x[1]).join());
+  const idx=await loadLibLaws(); o.rows=idx.find(r=>r[2]==="13-2010")[3]===83&&idx.find(r=>r[2]==="2026-R-35")[3]===10;
+  const m=SCR_META.sitcourt.find(x=>/recusal/.test(x.en)); o.script=/2026-R-35:3,4/.test(m.refs)&&/13-2010:40-3/.test(m.refs)&&!/not in this system/.test(JSON.stringify(SCR_NOTE))&&m.r.length===4;
+  await procLawsReady(); o.procs=PROC_LAWS.some(l=>l[0]==="2026-R-35"&&/stepping aside/.test(l[2])&&/2026\/R-35/.test(l[1]));
+  const c=Store.cases.find(c=>c.type==="trial"&&c.status!=="closed"); Store.settings.conflicts=c.parties[0].name; UI.caseTab="recus"; location.hash="#c-"+c.id; await w(700);
+  const g=document.querySelector('.rec-g'); o.page=!!g&&g.open&&/First cousins/.test(g.innerText)&&/written permission/.test(g.innerText)&&g.querySelector('ol').children.length===13;
+  o.listed=/on your own list/.test(view.innerText);
+  const F=l=>[...document.querySelectorAll('#view .fld')].find(x=>x.querySelector('label').textContent===l).querySelector('input');
+  F("Judge who stepped aside").value="A"; F("Judge who took the case").value="B"; F("Date of the written permission").value="2027-03-02";
+  [...document.querySelectorAll('#view button')].find(x=>/^Record$/.test(x.textContent.trim())).click(); await w(400);
+  const z=caseById(c.id).recusals.slice(-1)[0]; o.saved=z.perm==="2027-03-02"&&/Written permission: /.test(view.innerText); 
+  const cite=document.querySelector('.rec-g details.art'); document.querySelector('.rec-g').open=true; cite.open=true; await w(800); o.text=cite.querySelectorAll('p').length>20;
+  return o; });
+await p.evaluate(()=>{ location.hash="#settings"; }); await p.waitForTimeout(500);
+out.settings=await p.evaluate(()=>[...document.querySelectorAll('.rec-g summary')].some(x=>/Whom should you list/.test(x.textContent)));
+await p.evaluate(async()=>{ Store.settings.lang="dv"; await saveSettings(); const c=Store.cases.find(c=>(c.recusals||[]).length); UI.caseTab="recus"; location.hash="#c-"+c.id; }); await p.waitForTimeout(500);
+out.dv=await p.evaluate(()=>{ const g=document.querySelector('.rec-g'); g.open=true; return !/[A-Za-z]{4}/.test(g.innerText)&&!/[\u0798-\u079C\u079E-\u07A5]/.test(g.innerText)&&document.documentElement.scrollWidth<=innerWidth; });
+console.log(JSON.stringify(out,null,1)); console.log("errors:",JSON.stringify(errs));
+await b.close(); process.exit(Object.values(out).every(v=>v===true)&&!errs.length?0:1);})();

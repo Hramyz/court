@@ -409,3 +409,9 @@ html[dir=ltr] .blhd{text-align:left}
 .blstep .pexp{grid-template-columns:1fr}
 @media (max-width:560px){.blrow{grid-template-columns:46px 1fr}.blc{grid-column:2;flex-direction:row;align-items:center}}
 .lkc span[dir=ltr],.pcase summary b.n{font-family:Inter,system-ui,sans-serif;unicode-bidi:isolate}
+
+/* when a judge must step aside */
+.rec-g{margin-top:12px}
+.rec-g h4{margin:14px 0 4px;font-size:14px}
+.rec-l{margin:0;padding-inline-start:26px}
+.rec-l li{margin:4px 0;line-height:1.7}

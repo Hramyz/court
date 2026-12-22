@@ -31,11 +31,21 @@ out.crim=L(...await p.evaluate(async()=>{ const bad=[], W=(k,i)=>Object.values(S
   for(const k of ["prelim","exp","s115","ptm","status","trial","judg"]) if(RULES.SCRIPTS[k].steps.map(x=>x[0]).join("|")!==Object.keys(SAY0[k]).join("|")) bad.push("order "+k);
   const flat=s=>DV(String(s)).replace(/\u0627\u0644\u0644\u0647|\uFDF2/g,"").replace(/[^\u0780-\u07BF]/g,""), ea=await lawArticle("ea","94"), q=SAY_OATH.match(/"([^]*)"/)[1].replace("{court}","");
   const law=flat(JSON.stringify(ea)), sworn=flat(q.slice(q.indexOf("ގައި ހިނގަމުންދާ"))); if(!law.includes(sworn)) bad.push("oath");
-  for(const k of ["prelim","exp","s115","ptm","status","judg","enf"]) if(!W(k,0).startsWith(SAY_OPEN)) bad.push("opens "+k);
+  for(const k of ["prelim","exp","s115","ptm","status","judg","enf"]) if(!W(k,0).startsWith(k==="status"?SAY_MEET:SAY_OPEN)) bad.push("opens "+k);
   if(!/ބުއްދި ސަލާމަތުން/.test(W("prelim",5))||!/ކުރަން އުޅުމުގެ/.test(W("prelim",3))||!/ދައުލަތުގެ ފަރާތުން ޖަވާބު[^]*ވަކީލުވެސް/.test(W("prelim",6))) bad.push("prelim");
   if(!/{appealDays}/.test(W("exp",5))||!/{appealDays}/.test(W("judg",5))) bad.push("appeal 60");
   for(const k of ["s115","ptm","enf"]) if(!/10 ދުވަހެވެ/.test(all(k))) bad.push("appeal 10 "+k);
   if(!["ސާބިތުނުވާ ކަމަށް ކަނޑައަޅަމެވެ","އުފުލަން ނުޖެހޭ ކަމަށް ކަނޑައަޅަމެވެ","ސާބިތުވާ ކަމަށް ކަނޑައަޅަމެވެ"].every(z=>W("judg",0).includes(z))) bad.push("verdicts"); return bad; }));
+/* the civil scripts: the steps match the instructions, the sitting opens as the Regulation says, and the times and duties are those of the Civil Procedure Act */
+out.civil=L(...await p.evaluate(()=>{ const bad=[], full=k=>SCR_META[k].map(m=>[SAY0[k][m.t]].concat(m.r.map(r=>r[2])).join("\n")).join("\n"), has=(k,...z)=>z.forEach(x=>{ if(!full(k).includes(x)) bad.push(k+": "+x); });
+  for(const k of ["civ","civj"]) if(CIV_SCRIPTS[k].steps.map(x=>x[0]).join("|")!==Object.keys(SAY0[k]).join("|")) bad.push("order "+k);
+  for(const k of ["civ","civj","civorder","civenf","inherit"]) if(!Object.values(SAY0[k])[0].startsWith(SAY_OPEN)) bad.push("opens "+k);
+  if(!SAY_OPEN.includes("{court}ގެ ޝަރީއަތުގެ މަޖިލިސް ފެށުނީ!")) bad.push("opening words");
+  has("civ","ރައްދު ދައުވާއެކެވެ","އަޑުއެހުންތައް މިހިސާބުން ނިންމާލަމެވެ","30 ދުވަހަށްވުރެ","3 ފަހަރެވެ","28 ދުވަހުގެ ތެރޭގައި ޖަވާބެއް"); if(/އިޒާފީ ދައުވާ/.test(full("civ"))) bad.push("counterclaim word");
+  has("civpre","އެންމެ ފަރާތަކުން އެދުނަސް","21 ދުވަސް ކުރިން","މަދުވެގެން 14 ދުވަސް ކުރިން"); has("civdef","(124(ހ))","(124(ށ))","30 ދުވަހުގެ ތެރޭގައި ހައިކޯޓަށް","6 މަސްވެ"); has("civadm","ކޯޓުގެ ހުއްދައާއެކުގައެވެ","(135)","(136)");
+  has("civj","މުޅި ހުކުމުގެ އަސްލު މިހާރު","{appealDays}","ސާބިތުނުވާ ކަމަށް ކަނޑައަޅައި","14 ދުވަހުގެ ތެރޭގައި ދައްކަންވާނެއެވެ"); has("civorder","މުއްދަތަކީ 7 ދުވަހެވެ"); has("civenf","މުއްދަތަކީ 7 ދުވަހެވެ","(384)","(371(ނ))");
+  has("inherit","އާންމުކޮށް އިއުލާންކުރުމަށް","ވަކި މައްސަލައެއް ހުށަހަޅުއްވާށެވެ","ބަންޑާރަ ބިމަކީ");
+  for(const k of ["civ","civpre","civdef","civadm","civorder","civenf","inherit","civj"]) SCR_META[k].forEach(m=>m.r.forEach(r=>{ if(/^(He|She)\b/.test(r[0])) bad.push("label "+r[0]); })); return bad; }));
 out.types=L(...await p.evaluate(()=>Object.keys(TYPES).filter(k=>!SCR_PATH[k]||SCR_PATH[k].some(x=>!SAY0[x]))));
 await p.click('#top .qnav a[href="#scripts"]'); await p.waitForSelector('#view .scr-steps');
 out.fits=await p.evaluate(()=>{ const n=document.querySelector('#top .qnav').getBoundingClientRect(), s=document.querySelector('#top .qsearch').getBoundingClientRect(); return document.documentElement.scrollWidth<=innerWidth&&(n.right<=s.left+1||s.right<=n.left+1); });

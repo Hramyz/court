@@ -5,3 +5,5 @@ Study book built from the Qaziyya data in `app/`. Not part of the artifact.
 notes and hearing scripts from `app/` and the JSON files beside `build.py`.
 To rebuild: copy `src/` to a scratch folder with `app/fonts/Faruma.ttf`, then run
 `python3 build.py` twice (the second run fills in the contents page numbers).
+
+Second edition, 23 December 2026: every citation re-checked against the law texts in `app/`.

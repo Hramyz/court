@@ -64,13 +64,12 @@ caseMenu=function(c){
   const o=M.find(m=>m[0]==="over"); if(o&&o[4][0]&&o[4][0][0]==="over"){ o[4][0]=["over","މަރުހަލާތައް","Stages"]; }
   return M;
 };
-viewCase=function(id){
+function viewCase(id){
   const c=caseById(id); if(!c){ R(V,h("div",{class:"card"},t("މި މައްސަލައެއް ނުފެނެއެވެ. ","Case not found. "),h("a",{href:"#cases"},t("މައްސަލަތަކުގެ ލިސްޓަށް","Back to cases")))); return; }
   if(!PROC){ R(V,h("div",{class:"empty"},h("span",{class:"spin"}))); Promise.all([loadProc(),loadRules()]).then(()=>{ if(caseRoute()?.[1]===id) route(); }); return; }
   if(typeof migrateCourt==="function"&&!Array.isArray(c.parties)) migrateCourt(c);
   const old={edit:"file",bench:"dv",prec:"cl",proc:"life",docs:"recs",files:"recs",dates:"tasks"}; if(old[UI.caseTab]) UI.caseTab=old[UI.caseTab];
   const M=caseMenu(c), TABS=JTABS(); if(!TABS[UI.caseTab]||!M.some(m=>m[4].some(x=>x[0]===UI.caseTab))) UI.caseTab="over";
-  const main=M.find(m=>m[4].some(x=>x[0]===UI.caseTab))||M[0];
   const path=caseRoute();
   if(path?.[1]===id&&!path[3]&&path[2]!==UI.caseTab){ const href="#c-"+id+"/"+UI.caseTab; if(path[2]) history.pushState(null,"",href); else history.replaceState(null,"",href); }
   if(UI.jCase!==c.id||!UI.jStage||stageIdx(c,UI.jStage)<0){ UI.jCase=c.id; UI.jStage=c.stage; }
@@ -104,7 +103,7 @@ viewCase=function(id){
   if(typeof drawBack==="function") drawBack();
   requestAnimationFrame(()=>{ const on=secs.querySelector("button.on"); if(on&&secs.scrollWidth>secs.clientWidth+2){ const a=secs.getBoundingClientRect(), b=on.getBoundingClientRect(); secs.scrollLeft+=(b.left+b.width/2)-(a.left+a.width/2); } });
   (TABS[UI.caseTab]||jJourney)(c,body);
-};
+}
 
 /* the side: who, what is charged or claimed, the evidence, what is due, and every section of the case */
 /* one toolbar under the case details: everyday actions together, the judgment apart at the far end; the step that fits now is the filled button */
@@ -256,7 +255,7 @@ function caseReady(c,body){
   offD.onchange=async()=>{ c.dates.offenceAt=offD.value; await saveCase(c); caseReady(c,body); };
   const cust=crim? panel("clock",t("6. ބަންދާއި ކުރީގެ ރެކޯޑު","6. Custody and record"),null,
     h("div",{class:"bar",style:"margin-bottom:8px"},h("span",{class:"sm"},t("ކުށް ކުރި ތާރީހު:","Date of the offence:")),offD,
-      x.offenceAt?P.map(p=>p.dob?h("span",{class:"pill "+(jAgeN(p.dob,x.offenceAt)<18?"over":"ok")},(p.name||"")+" · "+jAgeAt(p.dob,x.offenceAt)+t(" ކުށް ކުރިއިރު"," at the offence")):null):h("span",{class:"sm mut"},t("ޢުމުރު ބަލަނީ މި ތާރީހުން (ކުޑަކުދިން: 18/2019، 21).","Age is taken on this date (children: Act 18/2019 s.21)."))),
+      x.offenceAt?P.map(p=>p.dob?h("span",{class:"pill "+(jAgeN(p.dob,x.offenceAt)<18?"over":"ok")},(p.name||"")+" · "+jAgeAt(p.dob,x.offenceAt)+t(" ކުށް ކުރިއިރު"," at the offence")):null):h("span",{class:"sm mut"},t("އުމުރު ބަލަނީ މި ތާރީހުން (ކުޑަކުދިން: 18/2019، 21).","Age is taken on this date (children: Act 18/2019 s.21)."))),
     h("div",{class:"list"},P.map(p=>h("div",null,h("b",null,p.name),p.dob?h("span",{class:"sm mut"}," · "+t("އުފަން ","born ")+fD(p.dob)+(x.arrestedAt?" · "+t("ހައްޔަރުކުރިއިރު ","at arrest ")+jAgeAt(p.dob,x.arrestedAt):"")):null,
       p.custody?h("span",{class:"pill due",style:"margin-inline-start:6px"},t("ބަންދުގައި","in custody")):null))),
     x.arrestedAt?h("div",{class:"sm"},t("ހައްޔަރުކުރި ތާރީހު: ","Arrested: ")+fDT(x.arrestedAt)):null,
@@ -375,9 +374,9 @@ function jFamPanel(c,body){
   return panel("users",t("ސުލްހައާއި ކުދިން","Reconciliation and children"),null,
     h("div",{class:"sm"},[x.reconFrom?t("ސުލްހައަށް ފޮނުވީ ","Sent to reconciliation ")+fD(x.reconFrom):t("ސުލްހައަށް ފޮނުވި ތާރީހެއް ނެތް","No date sent to reconciliation"),x.reconAt?t("ނަތީޖާ ލިބުނީ ","result received ")+fD(x.reconAt):""].filter(Boolean).join(" · ")),
     rec.map(y=>h("div",{class:"jmin",style:"margin-top:6px"},fD(y.at)+(y.outcome?" · "+y.outcome:"")+(y.minutes?"\n"+y.minutes:""))),
-    h("div",{class:"note",style:"margin-top:8px"},t("ފަސްޚު ސުލްހައަށް ނުފޮނުވޭ. ތަލާގާއި ޚުލުޢު: އާއިލާ ގާނޫނު 23، 24، 25.","Fasakh is not sent to reconciliation. Talaq and khul': Family Act ss.23–25.")),
+    h("div",{class:"note",style:"margin-top:8px"},t("ފަސްޚު ސުލްހައަށް ނުފޮނުވޭ. ތަލާގާއި ޚުލުއު: އާއިލާ ގާނޫނު 23، 24، 25.","Fasakh is not sent to reconciliation. Talaq and khul': Family Act ss.23–25.")),
     h("div",{class:"fgrid",style:"margin-top:8px"},
-      fld(t("އެދޭ ގޮތާއި ބިނާކުރާ ސަބަބު (ތަލާގު / ޚުލުޢު / ފަސްޚު)","What is sought and the grounds (talaq / khul' / fasakh)"),area(R0.grounds,async v=>{ R0.grounds=v; await saveCase(c); },3),true),
+      fld(t("އެދޭ ގޮތާއި ބިނާކުރާ ސަބަބު (ތަލާގު / ޚުލުއު / ފަސްޚު)","What is sought and the grounds (talaq / khul' / fasakh)"),area(R0.grounds,async v=>{ R0.grounds=v; await saveCase(c); },3),true),
       fld(t("ކުދިން (ނަމާއި އުފަން ތާރީހު)","Children (names, dates of birth)"),area(c.fields["ކުދިން"],async v=>{ c.fields["ކުދިން"]=v; await saveCase(c); },2),true)));
 }
 

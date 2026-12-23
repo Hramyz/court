@@ -29,7 +29,7 @@ const DISP_H={evid:"ހެކި ހުށަހެޅުމާއި ހެކިބަސް ނެގު�
 const DSP=c=>c.disposal=c.disposal||{s:{},h:{},arts:[],ai:{}};
 /* what can be said from the record without the AI */
 function dispDefaults(c){
-  const x=c.dates||{}, A=accused(c), P=partiesOf(c,"a")[0]||{name:c.partyA||""}, names=A.map(p=>[p.address,p.name].filter(Boolean).join("، ")).join("، އަދި ");
+  const x=c.dates||{}, A=accused(c), names=A.map(p=>[p.address,p.name].filter(Boolean).join("، ")).join("، އަދި ");
   const ch=c.charges||[], conf=confessed(c), lawArts=ch.filter(y=>y.law||y.arts).map(y=>(y.law?"ޤާނޫނު ނަންބަރު "+y.law+" ":"")+(y.arts?"ގެ "+y.arts+" ވަނަ މާއްދާ":"")).join("، ");
   const out={kw:[c.offence,...ch.filter(y=>y.law||y.arts).map(y=>(y.law?"ޤާނޫނު ނަންބަރު "+y.law+" ":"")+(y.arts?"ގެ "+y.arts+" ވަނަ މާއްދާ":""))].filter(Boolean).join(" – "),
     sum:names?"މިއީ ދައުލަތުގެ ފަރާތުން، "+names+" ގެ މައްޗަށް ކުރާ ދަޢުވާއެވެ."+(c.offence?" ދަޢުވާގެ ބާވަތަކީ، "+c.offence+"އެވެ.":""):"",
@@ -74,7 +74,7 @@ function openDisposal(c){
   DISP.forEach(([k])=>{ if(D0.s[k]==null&&def[k]) D0.s[k]=def[k]; });
   const show=k=>!(k==="exp"&&!conf&&!D0.s.exp)&&!((k==="evid"||k==="weigh")&&conf&&!D0.s[k]);
   const list=h("div",{class:"fslots"}), prev=h("div");
-  const draw=()=>R(list,DISP.filter(([k])=>show(k)).map(([k,dv,en,num])=>{ const head=dv||(k in DISP_H?null:"");
+  const draw=()=>R(list,DISP.filter(([k])=>show(k)).map(([k,dv,en,num])=>{ 
     const ta=area(D0.s[k]||"",v=>{ D0.s[k]=v; delete D0.ai[k]; ta.style.borderColor=""; },k==="kw"?2:4); if(D0.ai[k]) ta.style.borderColor="var(--ai)";
     const hIn=k in DISP_H? inp(D0.h[k]!=null?D0.h[k]:DISP_H[k],v=>D0.h[k]=v,{placeholder:t("ސުރުޚީ","Heading")}):null;
     return h("div",{class:"fslot",style:"display:block"},h("div",{class:"sm"},h("b",null,dv?t(DVU(dv),en):t(DISP_DV[k]||en,en))," ",h("span",{class:"mut"},num==="n"?t("· ކޮންމެ ސަތަރަކީ ނަންބަރު ޖަހާ ޕެރެގްރާފެއް","· one numbered paragraph per line"):"")),hIn,ta); }),

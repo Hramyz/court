@@ -30,7 +30,7 @@ function lookTabs(){
 function viewLook(){
   lookReady().then(([S])=>{
     if((location.hash||"")!=="#prec"||PS.mode!=="guide") return;
-    const rail=h("nav",{class:"prail","aria-label":t("މަރުހަލާތައް","Stages")}), body=h("div",{class:"pmain"}), info=h("div",{class:"sm mut"});
+    const rail=h("nav",{class:"prail","aria-label":t("މަރުހަލާތައް","Stages")}), info=h("div",{class:"sm mut"});
     const total=S.reduce((a,s)=>a+s.p.length,0), nj=new Set(S.flatMap(s=>s.p.flatMap(p=>p.p))).size;
     const go=k=>{ LKS.sec=k; dSel.value=k; drawRail(); draw(); window.scrollTo(0,0); };
     const drawRail=()=>R(rail,h("button",{type:"button",class:"psub"+(LKS.sec===""?" on":""),onclick:()=>go("")},h("span",null,t("ހުރިހާ ކަމެއް","Everything")),h("b",null,total)),

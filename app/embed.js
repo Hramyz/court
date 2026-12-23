@@ -146,6 +146,12 @@ function embedMount(kind){
   });
   return E.ready;
 }
+/* a judgment opened for the first time starts in the format chosen in Settings; after that its own choice stands */
+function embedFormat(kind,E){
+  const want=Store.settings[kind==="crim"?"format":"formatCiv"]; if(!want||E.api.hasDraft()||E.api.isProc()) return;
+  const s=E.host.shadowRoot.querySelector('select[data-k="format"]'); if(!s||s.value===want||![...s.options].some(o=>o.value===want)) return;
+  s.value=want; s.dispatchEvent(new Event("input",{bubbles:true})); s.dispatchEvent(new Event("change",{bubbles:true}));
+}
 /* draw a part in a container; with a case, open that case's record in it */
 async function embedShow(kind,box,c,view){
   R(box,h("div",{class:"empty"},h("span",{class:"spin"})));
@@ -154,7 +160,7 @@ async function embedShow(kind,box,c,view){
   R(box,E.host);
   if(!E.api){ R(box,h("div",{class:"note"},t("މި ބައި ފެށިއެއް ނުގަނެވުނު.","This part did not start."))); return E; }
   if(kind==="tharika"){ if(E.caseId!==(c?c.id:null)||!c){ E.caseId=c?c.id:null; E.api.open(c||null); } return E; }
-  if(c&&E.caseId!==c.id){ E.caseId=c.id; await E.api.ready(); await E.api.open(benchPayload(c)); }
+  if(c&&E.caseId!==c.id){ const first=!c.bench; E.caseId=c.id; await E.api.ready(); await E.api.open(benchPayload(c)); if(first&&E.caseId===c.id) embedFormat(kind,E); }
   if(!c) E.caseId=null;
   E.host.dataset.view=view||"";
   if(view) E.api.show(view);

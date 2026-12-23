@@ -201,7 +201,6 @@ function writeCell(doc,tc,txt){ let p=[...tc.getElementsByTagNameNS(WNS,"p")].fi
   ownTs(p).forEach(t=>{ if(/^[\s\-–.…_]*$/.test(t.textContent)) t.textContent=""; }); p.appendChild(mkRun(doc,p,txt)); }
 
 const SKIPTOK=/^(ސޮއި|ސިއްކަ|ސިއްކަ ޖެހުމަށް|އިނގިލީގެ ނިޝާން|ü ?|[ހ-ޥ]|\d+)$/;
-const FILL=/[.…_]{4,}/;
 const normL=s=>DVU(String(s||"").replace(/\([^)]*[)(]?/g," ").replace(/[:：]/g," ").replace(/\s+/g," ").trim());
 const KNOWN=/ނަން|އެޑްރެސް|އައި\.?ޑީ|ޕާސްޕޯޓ|އުފަން|އުމުރު|ޢުމުރު|ޖިންސ|ގައުމ|ޤައުމ|ފޯނ|ގުޅޭނެ|ވަކީލ|މަގާމ|މަޤާމ|އިދާރާ|ސ\.ނ|ތާރީ|ނަންބަރ|ވަޒީފާ|ބާވަތ|ނިންމި ކޯޓ|ގަޑި|ހައިސިއްޔަތ/;
 const SECT=/މައުލޫމާތު|މަޢުލޫމާތު|ފަރާތް(?:\/?ފަރާތްތައް|\(ތައް\))?[:：]?$|ފަރާތުގެ[:：؛]?$|މީހާގެ[:：]?$|ވެރިޔާގެ[:：؛]?$|ގަރަންޓަރ|ހާޒިރުވާންޖެހޭ|ޙާޟިރުވާންޖެހޭ/;
@@ -291,7 +290,7 @@ function guessSlot(s,c,ctx){
   if(s.nth&&(role==="a"||role==="b")&&s.kind!=="tok") who=partiesOf(c,role)[s.nth]||{};
   const sexT=p=>p.sex==="m"?"ފިރިހެން":p.sex==="f"?"އަންހެން":"";
   if(s.kind==="num") return ctx.number||c.no||"";
-  if(c.type==="enforce"){ const E=c.enf||{}, S=DVU(s.sect||"");
+  if(c.type==="enforce"){ const E=c.enf||{};
     if(/ތަންފީ[ޒޛ]ު? މައްސަލައަށް ދީފައިވާ/.test(L)) return c.no||"";
     if(/ގަޒިއްޔާ ނަންބަރ|ގަޝިއްޔާ ނަންބަރ|ގަޒިއްޔާގެ ފައިލު/.test(L)) return E.origNo||"";
     if(/ޕީޖީގެ ފޯމު|ޕީޖީ އޮފީހުގެ ރެފަރެންސް/.test(L)) return c.refNo||"";

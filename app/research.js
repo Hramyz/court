@@ -73,7 +73,7 @@ function attachJudgment(r){
   select.setAttribute("aria-label",label);
   return h("div",{class:"bar"},select,h("button",{class:"btn dk",type:"button",onclick:async()=>{
     const c=caseById(select.value);
-    if(!c){ select.focus(); return; }
+    if(!c){ toast(t("ފުރަތަމަ މައްސަލައެއް ހޮއްވަވާ.","Choose a case first.")); select.focus(); return; }
     c.prec=c.prec||[];
     if(!c.prec.some(p=>p.id===r[0])){
       c.prec.push({id:r[0],label:[r[1],r[2]].filter(Boolean).join(" · "),court:r[3],date:r[4],prop:"",fit:"",url:"https://saeedlex.com/c/"+encodeURIComponent(r[0])+"/",later:r[18]?t("އިސްތިއުނާފުގައި","Appeal pending"):""});
@@ -170,11 +170,11 @@ function viewSettings(){
   const hy=h("div",{class:"list"});
   const drawH=()=>R(hy,S.holidays.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(x=>h("div",{class:"bar",style:"justify-content:space-between"},
     h("div",null,h("span",{class:"n"},x.d)," · "+DV_D[D(x.d).getDay()]+" · ",x.n,x.verify?h("span",{class:"pill due",style:"margin-inline-start:6px"},t("ކަށަވަރުކުރަން","To verify")):null),
-    h("div",{class:"bar"},x.verify?h("button",{class:"btn sm",type:"button",onclick:async()=>{ x.verify=false; await saveSettings(); drawH(); }},I("check"),t("ކަށަވަރު","Verified")):null,h("button",{class:"btn sm ghost red",type:"button",onclick:async()=>{ S.holidays=S.holidays.filter(y=>y!==x); await saveSettings(); drawH(); }},"✕")))));
+    h("div",{class:"bar"},x.verify?h("button",{class:"btn sm",type:"button",onclick:async()=>{ x.verify=false; await saveSettings(); drawH(); }},I("check"),t("ކަށަވަރު","Verified")):null,h("button",{class:"btn sm ghost red",type:"button",title:t("ފުހެލުން","Remove"),"aria-label":t("ފުހެލުން","Remove"),onclick:async()=>{ S.holidays=S.holidays.filter(y=>y!==x); await saveSettings(); drawH(); }},"✕")))));
   drawH();
   const hd=h("input",{class:"inp",type:"date"}), hn=h("input",{class:"inp",placeholder:t("ބަންދު ދުވަހުގެ ނަން","Name")});
   const cf=h("input",{class:"inp",type:"date"}), ct=h("input",{class:"inp",type:"date"}), cn=h("input",{class:"inp",placeholder:t("ސަބަބު (މިސާލު: ކޯޓު ބަދަލުވުން)","Reason")});
-  const cl=h("div",{class:"list"},(S.closures||[]).map(x=>h("div",{class:"bar",style:"justify-content:space-between"},h("span",null,h("span",{class:"n"},x.from+(x.to&&x.to!==x.from?" – "+x.to:""))," · "+(x.n||"")),h("button",{class:"btn sm ghost red",type:"button",onclick:async()=>{ S.closures=S.closures.filter(y=>y!==x); await saveSettings(); }},"✕"))));
+  const cl=h("div",{class:"list"},(S.closures||[]).map(x=>h("div",{class:"bar",style:"justify-content:space-between"},h("span",null,h("span",{class:"n"},x.from+(x.to&&x.to!==x.from?" – "+x.to:""))," · "+(x.n||"")),h("button",{class:"btn sm ghost red",type:"button",title:t("ފުހެލުން","Remove"),"aria-label":t("ފުހެލުން","Remove"),onclick:async()=>{ S.closures=S.closures.filter(y=>y!==x); await saveSettings(); }},"✕"))));
   const tracks=PROC? Object.entries(PROC.tracks).filter(([k,v])=>v.unrev): [];
   if(!PROC) loadProc().then(()=>{ if(location.hash==="#settings") viewSettings(); });
   const backup=h("button",{class:"btn",type:"button"},I("down"),t("ބެކަޕް (JSON)","Backup (JSON)"));
@@ -200,8 +200,8 @@ function viewSettings(){
           fld(t("ކޯޓުގެ ކޯޑު (ގަޒިއްޔާ ނަންބަރު)","Court code (case numbers)"),inp(S.courtCode||"F10C",set("courtCode"))),
           ...["crim","ord","civ","fam"].map(g=>fld(t("ނަންބަރުގެ ކޯޑު: ","Number code: ")+groupName(g),inp((S.noCodes||{})[g]||NO_CODES[g],async v=>{ S.noCodes=Object.assign({},S.noCodes,{[g]:v.trim().toUpperCase()}); await saveSettings(); }))))),
         panel("pen",t("ހުކުމުގެ ފޯމެޓު (ޑިފޯލްޓު)","Judgment formats (default)"),null,h("div",{class:"fgrid"},
-          fld(t("ޖިނާއީ / އަމުރު","Criminal / orders"),sel(S.format,[["t12","12 ބައިގެ ފޯމެޓު"],["crc","ކްރިމިނަލް ކޯޓުގެ ފޯމެޓު"]],set("format"))),
-          fld(t("މަދަނީ / އާއިލީ","Civil / family"),sel(S.formatCiv,[["hs","ސުޕްރީމް ކޯޓުގެ ސުރުޚީ · ސިވިލް ކޯޓުގެ ހެޑަރު"],["sc","ސުޕްރީމް ކޯޓުގެ ފޯމެޓު"],["cc","ސިވިލް ކޯޓުގެ ފޯމެޓު"]],set("formatCiv"))),
+          fld(t("ޖިނާއީ / އަމުރު","Criminal / orders"),sel(S.format,[["t12",t("12 ބައިގެ ފޯމެޓު","12-part format")],["sc",t("ސުޕްރީމް ކޯޓުގެ ފޯމެޓު","Supreme Court format")],["crc",t("ކްރިމިނަލް ކޯޓުގެ ފޯމެޓު","Criminal Court format")]],set("format"))),
+          fld(t("މަދަނީ / އާއިލީ","Civil / family"),sel(S.formatCiv,[["hs",t("ސުޕްރީމް ކޯޓުގެ ސުރުޚީ · ސިވިލް ކޯޓުގެ ހެޑަރު","Supreme Court headings · Civil Court header")],["sc",t("ސުޕްރީމް ކޯޓުގެ ފޯމެޓު","Supreme Court format")],["cc",t("ސިވިލް ކޯޓުގެ ފޯމެޓު","Civil Court format")]],set("formatCiv"))),
           fld(t("ސްކްރީނުގެ ބަސް","Screen language"),sel(S.lang,[["dv","ދިވެހި"],["en","English"]],async v=>{ S.lang=v; await saveSettings(); }))),
           h("p",{class:"sm mut",style:"margin:8px 0 0"},t("ކޮންމެ މައްސަލައެއްގެ ފޯމެޓު ޑްރާފްޓު ލިޔާއިރު ބަދަލުކުރެވޭނެއެވެ. ހުކުމްތައް ލިޔެވެނީ އަބަދުވެސް ދިވެހިބަހުންނެވެ.","Each case's format can be changed when drafting. Judgments are always written in Dhivehi."))),
         styleBox,
@@ -230,8 +230,8 @@ function viewSettings(){
 Promise.all([loadRules().catch(()=>null),loadProc().catch(()=>null)]).finally(()=>{ initStore(); route(); });
 
 /* ======================= Procedures: every case type's steps, stage by stage, by case type or by procedure law ======================= */
-const PROC_LAWS=[["crpc","ޖިނާއީ އިޖުރާއަތުގެ ޤާނޫނު (12/2016)","Criminal Procedure Act (12/2016)"],["reg","ޝަރީޢަތްކުރުމާބެހޭ ޖިނާއީ އިޖުރާއަތުގެ ގަވާއިދު (2021-SC-REG-01)","Criminal Trial Procedure Regulation (2021-SC-REG-01)"],["cpa","މަދަނީ އިޖުރާއަތުގެ ޤާނޫނު (32/2021)","Civil Procedure Act (32/2021)"],["4-2000","ދިވެހިރާއްޖޭގެ އާއިލާ ޤާނޫނު (4/2000)","Family Act (4/2000)"],["19-2019","ކުޑަކުދިންގެ ޙައްޤުތައް ހިމާޔަތްކުރުމުގެ ޤާނޫނު (19/2019)","Child Rights Protection Act (19/2019)"],["ja","ކޯޓުތަކުގެ ޤާނޫނު (22/2010)","Judicature Act (22/2010)"],
-  ["2026-R-60","މެޖިސްޓްރޭޓް ކޯޓުތަކުގެ ގަވާއިދު (2026/R-60)","Magistrate Courts Regulation (2026/R-60)"],["2026-R-35","*","Regulation on judges stepping aside from cases (2026/R-35)"],["2022-G-26","މެޖިސްޓްރޭޓް ކޯޓުތަކުގެ ޢާއިލީ އިޖުރާއަތުގެ އުސޫލު (2022/G-26)","Magistrate Courts Family Procedure Rules (2022/G-26)"],["2022-R-99","ޢާއިލާއާބެހޭ ގަވާއިދު (2022/R-99)","Family Regulation (2022/R-99)"],
+const PROC_LAWS=[["crpc","ޖިނާއީ އިޖުރާއަތުގެ ގާނޫނު (12/2016)","Criminal Procedure Act (12/2016)"],["reg","ޝަރީއަތްކުރުމާބެހޭ ޖިނާއީ އިޖުރާއަތުގެ ގަވާއިދު (2021-SC-REG-01)","Criminal Trial Procedure Regulation (2021-SC-REG-01)"],["cpa","މަދަނީ އިޖުރާއަތުގެ ގާނޫނު (32/2021)","Civil Procedure Act (32/2021)"],["4-2000","ދިވެހިރާއްޖޭގެ އާއިލާ ގާނޫނު (4/2000)","Family Act (4/2000)"],["19-2019","ކުޑަކުދިންގެ ހައްގުތައް ހިމާޔަތްކުރުމުގެ ގާނޫނު (19/2019)","Child Rights Protection Act (19/2019)"],["ja","ކޯޓުތަކުގެ ގާނޫނު (22/2010)","Judicature Act (22/2010)"],
+  ["2026-R-60","މެޖިސްޓްރޭޓް ކޯޓުތަކުގެ ގަވާއިދު (2026/R-60)","Magistrate Courts Regulation (2026/R-60)"],["2026-R-35","*","Regulation on judges stepping aside from cases (2026/R-35)"],["2022-G-26","މެޖިސްޓްރޭޓް ކޯޓުތަކުގެ އާއިލީ އިޖުރާއަތުގެ އުސޫލު (2022/G-26)","Magistrate Courts Family Procedure Rules (2022/G-26)"],["2022-R-99","އާއިލާއާބެހޭ ގަވާއިދު (2022/R-99)","Family Regulation (2022/R-99)"],
   ["2022-R-187","*","*"],["2025-R-116","*","*"],["2020-N-198-2","*","Notice: CrPC ch. 29-1 (2020)"],
   ["2020-R-72","*","*"],["2026-R-9","*","*"],["2021-R-117","*","*"],["2021-R-82","*","*"],["2021-R-81","*","*"],["2021-R-94","*","*"],
   ["2010-R-3","*","*"],["2022-R-102","*","*"],["2022-R-105","*","*"],["2023-R-170","*","*"],["2023-R-180","*","*"],["2019-R-1052","*","*"],["2025-R-113","*","*"],["2022-R-13","*","*"],["2022-R-183","*","*"],["2023-R-152","*","*"],["2022-R-235","*","*"]];
@@ -299,7 +299,7 @@ function viewProcs(){
     R(list,cards.length?cards:h("div",{class:"empty"},t("ނުފެނުނު.","Nothing found.")),
       missing.length&&!procUI.q.trim()?h("div",{class:"sm mut",style:"margin-top:10px"},t("މި ބާވަތްތަކަށް އިޖުރާއަތުގެ ލިސްޓެއް ނެތް: ","No step list yet for: ")+missing.map(ty=>t(DVU(TYPES[ty].dv),(typeof TYPES_EN!=="undefined"&&TYPES_EN[ty])||ty)).join("، ")):null);
   }
-  R(V,page(t("އިޖުރާއަތުތައް","Procedures"),t("ކޮންމެ ބާވަތެއްގެ މައްސަލައެއް ކުރިއަށް ގެންދާނެ ގޮތް، މަރުޙަލާއަކުން މަރުޙަލާއަކަށް، ގާނޫނުގެ މާއްދާއާއެކު. މާއްދާ ފިތާލުމުން ލަފުޒު ފެނޭނެ.","How each kind of case goes, stage by stage, with the article each step rests on. Open an article to read its text.")),
+  R(V,page(t("އިޖުރާއަތުތައް","Procedures"),t("ކޮންމެ ބާވަތެއްގެ މައްސަލައެއް ކުރިއަށް ގެންދާނެ ގޮތް، މަރުހަލާއަކުން މަރުހަލާއަކަށް، ގާނޫނުގެ މާއްދާއާއެކު. މާއްދާ ފިތާލުމުން ލަފުޒު ފެނޭނެ.","How each kind of case goes, stage by stage, with the article each step rests on. Open an article to read its text.")),
     h("div",{class:"card bar",style:"flex-wrap:wrap;gap:8px"},h("div",{class:"bar",style:"gap:4px"},segBtn("type","ބާވަތުން","By case type"),segBtn("law","ގާނޫނުން","By procedure law")),pick,q,count),list);
   draw();
 }

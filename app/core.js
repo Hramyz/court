@@ -19,8 +19,8 @@ const N=(t)=>h("span",{class:"n"},t);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function toast(m,ms){ const t=$("toast"); t.textContent=m; t.style.display="block"; clearTimeout(toast._t); toast._t=setTimeout(()=>t.style.display="none",ms||3200); }
 const clone=o=>JSON.parse(JSON.stringify(o));
-/* Dhivehi normalisation for search: dotted to undotted */
-const DVN=s=>String(s||"").replace(/ޢ/g,"އ").replace(/ޙ/g,"ހ").replace(/ޤ/g,"ގ").replace(/ޠ/g,"ތ").replace(/[ޞޘ]/g,"ސ").replace(/[ޟޛޡޜ]/g,"ޒ").replace(/ޥ/g,"ވ").replace(/ށަރީއަތ|ށާރީއަތ/g,"ޝަރީއަތ").toLowerCase();
+/* Dhivehi normalisation for search: dotted to undotted, and ޚ ޣ read as ހ ގ, so either spelling finds the other */
+const DVN=s=>String(s||"").replace(/ޢ/g,"އ").replace(/[ޙޚ]/g,"ހ").replace(/[ޤޣ]/g,"ގ").replace(/ޠ/g,"ތ").replace(/[ޞޘ]/g,"ސ").replace(/[ޟޛޡޜ]/g,"ޒ").replace(/ޥ/g,"ވ").replace(/ށަރީއަތ|ށާރީއަތ/g,"ޝަރީއަތ").toLowerCase();
 /* the Dhivehi Academy's undotted spelling, for law texts and labels shown on screen (ޚ ޣ ޝ stay) */
 const DVU=s=>String(s==null?"":s).replace(/ޢ/g,"އ").replace(/ޙ/g,"ހ").replace(/ޤ/g,"ގ").replace(/ޠ/g,"ތ").replace(/[ޞޘ]/g,"ސ").replace(/[ޟޛޡޜ]/g,"ޒ").replace(/ޥ/g,"ވ");
 /* screen language: Dhivehi, with English where the magistrate turns it on */
@@ -168,7 +168,7 @@ DATES.trial.push(
   ["motionDays","ހުށަހެޅުން ނިންމުމަށް ހޭދަވި ދުވަސް (141)","n"],
   ["extendedTrialBy","ކޯޓުން އިތުރުކުރި މުއްދަތު ހަމަވާ ތާރީހު (141)","d"],
   ["trialWaitFrom","ގާނޫނު 140(ނ) · 30 ދުވަސް ގުނަން ފަށާ ތާރީހު",[["prelimAt","އިބްތިދާއީ އަޑުއެހުން","Preliminary hearing"],["papersServed","ލިޔެކިޔުން ލިބުނު ދުވަސް","Receipt of papers"]]],
-  ["earlyTrialRequest","އަވަހަށް ފެށުމަށް ދަޢުވާ ލިބޭ މީހާ އެދި ތާރީހު","d"]
+  ["earlyTrialRequest","އަވަހަށް ފެށުމަށް ދައުވާ ލިބޭ މީހާ އެދި ތާރީހު","d"]
 );
 
 function ageAtArrest(c,p){
@@ -183,7 +183,7 @@ function juvenileReviews(c){
   return (c.parties||[]).filter(p=>p.role==="b"&&p.custody&&ageAtArrest(c,p)==="child").map(p=>{
     const order=D(c.dates.orderAt), reviewed=D(p.reviewedAt);
     const anchor=reviewed&&reviewed>=order&&reviewed<=new Date()?reviewed:order;
-    return {key:"juvenileReview_"+p.id,partyId:p.id,title:t("ބަންދު މުރާޖަޢާކުރުން","Review continued juvenile detention")+" · "+p.name,
+    return {key:"juvenileReview_"+p.id,partyId:p.id,title:t("ބަންދު މުރާޖައާކުރުން","Review continued juvenile detention")+" · "+p.name,
       due:isoDT(addD(anchor,15)),cite:"18/2019 § 59(ބ)",done:false};
   });
 }
@@ -570,7 +570,7 @@ async function libLaw(file){
 /* library keys: Acts "4-2000"; gazette texts "2026-R-60", "2022-G-26", "2020-N-198-2" */
 const isLibKey=k=>/^(\d+-\d{4}|\d{4}-[A-Z]+-[\w-]+)$/.test(k||"");
 const isGazKey=k=>/^\d{4}-[A-Z]+-/.test(k||"");
-const gazNote=url=>h("div",{class:"sm mut gaznote"},t("މި ލަފުޒު ނަގާފައިވަނީ ދިވެހި ސަރުކާރުގެ ގެޒެޓުގެ PDF އިން މެޝިނުން ކިޔައިގެން. ބަހުގެ ފިލި ނުވަތަ ބަސް ގޯސްވެދާނެ. ޙަވާލާ ދިނުމުގެ ކުރިން ގެޒެޓާ އަޅާކިޔާ.","Text machine-read from the Government Gazette PDF: a fili or word may be wrong. Check against the gazette before quoting."),url?[" ",h("a",{href:url,target:"_blank",rel:"noopener",dir:"ltr"},t("ގެޒެޓު","Gazette"))]:null);
+const gazNote=url=>h("div",{class:"sm mut gaznote"},t("މި ލަފުޒު ނަގާފައިވަނީ ދިވެހި ސަރުކާރުގެ ގެޒެޓުގެ PDF އިން މެޝިނުން ކިޔައިގެން. ބަހުގެ ފިލި ނުވަތަ ބަސް ގޯސްވެދާނެ. ހަވާލާ ދިނުމުގެ ކުރިން ގެޒެޓާ އަޅާކިޔާ.","Text machine-read from the Government Gazette PDF: a fili or word may be wrong. Check against the gazette before quoting."),url?[" ",h("a",{href:url,target:"_blank",rel:"noopener",dir:"ltr"},t("ގެޒެޓު","Gazette"))]:null);
 /* {law, n, head, paras:[[label,text,level]]} */
 async function lawArticle(law,n){
   if(isLibKey(law)||law==="constitution"){

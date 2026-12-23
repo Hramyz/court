@@ -25,7 +25,6 @@ const ROLE={
 };
 const roleName=(c,r)=>r==="o"?t("އެހެން ފަރާތް","Other party"):t(...(ROLE[c.group]||ROLE.crim)[r]);
 const partiesOf=(c,r)=>(c.parties||[]).filter(p=>!r||p.role===r);
-const pName=p=>p? (p.name||"")+(p.idNo?" ("+p.idNo+")":""):"";
 /* the short fields the judgment pages and the AI read stay in step with the parties and charges */
 function syncAB(c){
   if(Array.isArray(c.parties)&&c.parties.length){
@@ -144,12 +143,12 @@ function editParty(c,p,isNew){
     h("div",{class:"fgrid"},fld(t("ބައި","Role"),sel(q.role,["a","b","o"].map(r=>[r,roleName(c,r)]),v=>q.role=v)),f("name",t("ނަން","Name")),f("idNo",t("އައިޑީ ކާޑު / ރަޖިސްޓްރީ ނަންބަރު","ID card / registration no.")),f("dob",t("އުފަން ތާރީހު","Date of birth"),"date"),
       fld(t("ޖިންސު","Sex"),sel(q.sex,[["",""],["m",t("ފިރިހެން","Male")],["f",t("އަންހެން","Female")]],v=>q.sex=v)),f("nat",t("ގައުމު","Nationality")),f("address",t("އެޑްރެސް","Address")),f("phone",t("ފޯނު","Phone")),f("lawyer",t("ވަކީލު","Counsel"))),
     q.role==="b"? h("div",{class:"card fgrid",style:"align-items:end"},h("label",{class:"bar"},cust,t("ބަންދުގައި","In custody")),f("custodyWhere",t("ބަންދުކޮށްފައިވާ ތަން","Held at")),f("custodyUntil",t("ބަންދުގެ މުއްދަތު ހަމަވާ ތާރީހު","Detention ends"),"datetime-local")):null,
-    q.role==="b"&&c.type==="remand"&&q.custody?f("reviewedAt",t("ބަންދު މުރާޖަޢާކުރި ފަހު ވަގުތު","Last judicial custody review"),"datetime-local"):null,
+    q.role==="b"&&c.type==="remand"&&q.custody?f("reviewedAt",t("ބަންދު މުރާޖައާކުރި ފަހު ވަގުތު","Last judicial custody review"),"datetime-local"):null,
     fld(t("ނޯޓު","Note"),area(q.note,v=>q.note=v,2),true),
     h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ if(!q.name.trim()){ toast(t("ނަން ލިޔުން ލާޒިމުވެއެވެ.","Enter the name.")); return; }
         if(q.reviewedAt!==p.reviewedAt&&q.reviewedAt){
           if(!D(q.reviewedAt)||D(q.reviewedAt)>new Date()||D(q.reviewedAt)<D(c.dates.orderAt)){ toast(t("ތާރީޚު ބަލާ","Check the review date against the order date and today.")); return; }
-          logEv(c,t("ބަންދު މުރާޖަޢާކުރި","Custody review recorded")+" · "+q.name+" · "+q.reviewedAt);
+          logEv(c,t("ބަންދު މުރާޖައާކުރި","Custody review recorded")+" · "+q.name+" · "+q.reviewedAt);
         }
         if(isNew){ c.parties.push(q); logEv(c,t("ފަރާތް އިތުރުކުރީ: ","Party added: ")+q.name); } else { Object.assign(p,q); }
         if(p.custody!==q.custody||isNew&&q.custody) logEv(c,(q.custody?t("ބަންދުގައި: ","In custody: "):t("ބަންދުން ދޫކުރެވުނު: ","Released: "))+q.name);

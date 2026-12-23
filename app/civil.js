@@ -270,7 +270,7 @@ function costsEditor(c){
   const draw=()=>{ R(list,L.map((r,i)=>{ const K=COST_K.find(z=>z[0]===r.k)||COST_K[5]; const bar=small&&!K[3];
       return h("div",{class:"bar"},sel(r.k,COST_K.map(z=>[z[0],t(z[1],z[2])]),v=>{ r.k=v; draw(); }),inp(r.amt,v=>{ r.amt=v; sum(); },{dir:"ltr",inputmode:"decimal",style:"width:120px"}),
         bar?h("span",{class:"pill over"},t("ކުދި ޓްރެކްގައި ނުނަގައިދެވޭ (279)","Not recoverable on the small claims track (s.279)")):null,
-        h("button",{class:"btn sm ghost",type:"button",onclick:()=>{ L.splice(i,1); draw(); }},"✕")); })); sum(); };
+        h("button",{class:"btn sm ghost",type:"button",title:t("ފުހެލުން","Remove"),"aria-label":t("ފުހެލުން","Remove"),onclick:()=>{ L.splice(i,1); draw(); }},"✕")); })); sum(); };
   const sum=()=>{ const s=L.reduce((n,r)=>{ const K=COST_K.find(z=>z[0]===r.k)||COST_K[5]; return n+(small&&!K[3]?0:(+String(r.amt).replace(/[^\d.]/g,"")||0)); },0); total.textContent=s.toLocaleString("en-US")+" MVR"; return s; };
   openModal(mhead(t("ޝަރީއަތުގެ ޚަރަދު ހިސާބުކުރުން","Assess the costs"),c.no+" · "+t("25 ވަނަ ބާބު","Ch.25")),
     small?h("div",{class:"note"},t("ކުދި މައްސަލަތަކުގެ ޓްރެކްގައި ނަގައިދެވޭނީ ފީތަކާއި 279 ވަނަ މާއްދާގައިވާ ޚަރަދުތައް އެކަނި.","Small claims track: only the fees and the items in s.279 can be awarded.")):null,
@@ -295,7 +295,7 @@ async function newCivEnforce(c){
 
 /* ---------- the next step ---------- */
 function civilStep(c,K){
-  const {R0,nsBtn,hearBtn,openH,nextOr,n}=K, x=c.dates, now=new Date();
+  const {R0,nsBtn,nextOr}=K, x=c.dates, now=new Date();
   const dl=deadlines(c).filter(d=>!d.done), find=k=>dl.find(d=>d.key===k);
   const when=d=>d?d.title+": "+fD(d.due)+(d.cite?" ("+d.cite+")":""):"";
   const set=(k,text,to,extra)=>async()=>{ x[k]=isoD(new Date()); if(extra) extra(); logEv(c,DV(text)); await saveCase(c); if(to&&stageIdx(c,to)>stageIdx(c,c.stage)) await moveStage(c,to); };
@@ -448,11 +448,11 @@ function witnessBox(c,x){
         h("label",{class:"bar",style:"gap:4px;display:inline-flex;margin-inline-start:8px"},st("ex"),t("ސުވާލު","exam")),
         h("label",{class:"bar",style:"gap:4px;display:inline-flex;margin-inline-start:8px"},st("cross"),t("ކްރޮސް","cross")),
         h("label",{class:"bar",style:"gap:4px;display:inline-flex;margin-inline-start:8px"},st("re"),t("ރީ-އެގްޒެމިން","re-exam")),
-        h("button",{class:"btn sm ghost",type:"button",onclick:()=>{ x.wit=x.wit.filter(z=>z!==w); draw(); }},"✕")); })):h("div",{class:"sm mut"},t("ހެކިވެރިއެއް ނެތް","No witnesses yet"))); };
+        h("button",{class:"btn sm ghost",type:"button",title:t("ފުހެލުން","Remove"),"aria-label":t("ފުހެލުން","Remove"),onclick:()=>{ x.wit=x.wit.filter(z=>z!==w); draw(); }},"✕")); })):h("div",{class:"sm mut"},t("ހެކިވެރިއެއް ނެތް","No witnesses yet"))); };
   draw();
   return h("details",{class:"art"},h("summary",null,t("ހެކިން (202 ގެ ތަރުތީބުން)","Witnesses (in the s.202 order)")),
     h("p",{class:"sm mut",style:"margin:4px 0"},t("ފުރަތަމަ ދައުވާކުރާ ފަރާތުގެ ހެކިން: ސުވާލު، ދެން ދައުވާ ލިބޭ ފަރާތުން ކްރޮސް (ދިން ހެކިބަހާ ގުޅޭ ކަންކަމަށް)، ދެން ރީ-އެގްޒެމިން. ދެން ދައުވާ ލިބޭ ފަރާތުގެ ހެކިން.","First the claimant's witnesses: examination, cross-examination by the respondent (limited to their evidence), re-examination. Then the respondent's witnesses.")),
-    box,h("div",{class:"bar"},name,side,h("button",{class:"btn sm",type:"button",onclick:()=>{ if(!name.value.trim()) return; x.wit.push({id:uid(),name:name.value.trim(),side:side.value}); name.value=""; draw(); }},I("plus"),t("އިތުރުކުރުން","Add"))));
+    box,h("div",{class:"bar"},name,side,h("button",{class:"btn sm",type:"button",onclick:()=>{ if(!name.value.trim()){ toast(t("ހެކިވެރިޔާގެ ނަން ލިޔުއްވާ.","Enter the witness's name.")); name.focus(); return; } x.wit.push({id:uid(),name:name.value.trim(),side:side.value}); name.value=""; draw(); }},I("plus"),t("އިތުރުކުރުން","Add"))));
 }
 
 /* postponements per party (s.199): the reason kept, a warning from the third */

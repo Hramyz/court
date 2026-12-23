@@ -5,7 +5,6 @@ const SAVE_EXACT=/^(ރައްކާކުރުން|Save|Save changes|ރައްކާކޮ�
 const SAVE_ANY=/ރައްކާ|\bSave\b/;
 const CANCEL_TX=/^(ބާތިލުކުރުން|Cancel)$/;
 function guardScope(el){ if(!el||!el.closest) return null; if(el.closest("#mbox")) return "modal"; if(el.closest("#view")) return "view"; return null; }
-function guardRoot(scope){ return scope==="modal"?$("mbox"):$("view"); }
 const ADD_TX=/^(އިތުރުކުރުން|Add|ރެކޯޑުކުރުން|Record)$/;
 const btnTx=b=>b.textContent.replace(/\s+/g," ").trim();
 function findSave(root,withAdd){
@@ -106,3 +105,17 @@ window.addEventListener("hashchange",async e=>{
 { const _open=openModal; openModal=function(){ if(GUARD.dirty!=="view") guardReset(); return _open.apply(this,arguments); }; }
 { const _close=closeModal; closeModal=function(){ if(GUARD.dirty==="modal") guardReset(); return _close.apply(this,arguments); }; }
 window.addEventListener("beforeunload",e=>{ if(GUARD.dirty){ e.preventDefault(); e.returnValue=""; } });
+
+/* a field with no label of its own takes its name from its table column, its section heading or the page title, so a screen reader and voice control can say it */
+function nameFields(root){
+  const tx=e=>e?e.textContent.replace(/\s+/g," ").trim().slice(0,80):"";
+  for(const el of root.querySelectorAll("input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),select,textarea")){
+    if(el.labels&&el.labels.length||el.title||el.placeholder||el.hasAttribute("aria-label")||el.hasAttribute("aria-labelledby")) continue;
+    const td=el.closest("td"), th=td&&td.closest("table").querySelector("tr").children[td.cellIndex], box=el.closest("details,.panel,.card,section");
+    const near=th&&th.tagName==="TH"?tx(th):tx(box&&box.querySelector("summary,h2,h3"));
+    const all=el.tagName==="SELECT"&&el.options[0]&&(el.options[0].value===""||el.options[0].value==="all")?tx(el.options[0]):"";
+    const name=[near||tx($("view").querySelector("h1,h2")),all].filter(Boolean).join(": "); if(name) el.setAttribute("aria-label",name);
+  }
+}
+{ let due=0; const later=()=>{ if(!due) due=setTimeout(()=>{ due=0; nameFields($("view")); nameFields($("mbox")); },200); };
+  for(const id of ["view","mbox"]) new MutationObserver(later).observe($(id),{childList:true,subtree:true}); }

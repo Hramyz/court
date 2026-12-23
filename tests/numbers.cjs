@@ -4,7 +4,7 @@ const errs=[];p.on('pageerror',e=>errs.push('PE '+e.message));
 await p.goto('http://127.0.0.1:8765/');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForFunction(()=>Store.ready);
 const r=await p.evaluate(async()=>{
  const out={};
- out.n1=nextNo('civ'); const c=newCase('trial'); await saveCase(c); await claimNo(c); out.crim=c.no; out.temp=isIcmsLess(c);
+ out.n1=nextNo('civ'); const c=newCase('trial'); await saveCase(c); await claimNo(c); out.crim=c.no; out.temp=!!c.noTemp||/^\d{4}\/\d{4}$/.test(c.no);
  const d=newCase(Object.keys(TYPES).find(k=>TYPES[k].g==='civ')); out.civ=d.no;
  const L=await loadCaselaw('crim'); out.lib=[L.length,L[0].id,L[0].hn[0][1],L[1].id];
  return out;});

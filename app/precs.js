@@ -9,7 +9,7 @@ const loadPrecNotes=()=>PNOTES? Promise.resolve(PNOTES): fetch("prec-notes.json"
 const myNotes=()=>(Store.settings.precNotes=Store.settings.precNotes||{});
 const noteOf=c=>myNotes()[c.id]||(PNOTES||{})[c.id]||null;
 
-const FAMW=/ވަރި|ޚުލުއު|ފަސްޚު|ނަފަގާ|ހަޟާނަތު|ހަސާނަތު|ބެލެނިވެރިކަމު|ކައިވެނި|ނަސަބު|އާއިލާ|ޢާއިލާ/;
+const FAMW=/ވަރި|ހުލުއު|ފަސްހު|ނަފަގާ|ހަޟާނަތު|ހަސާނަތު|ބެލެނިވެރިކަމު|ކައިވެނި|ނަސަބު|އާއިލާ|ޢާއިލާ/;
 /* subjects: the checked lists' topics, or words in a generated judgment's subject and keywords */
 const PSUBJ=[
   ["remand","crim","ބަންދާއި ހައްޔަރުކުރުން","Remand and arrest",["Detention and pre-trial"],/ބަންދ|ހައްޔަރ/],
@@ -56,14 +56,14 @@ function viewPrec(){
     ALL.forEach(subjOf);
     const cnt={}; ALL.forEach(c=>c._subj.forEach(k=>cnt[k]=(cnt[k]||0)+1));
     const noted=ALL.filter(c=>noteOf(c)).length;
-    const rail=h("nav",{class:"prail","aria-label":t("މައުޟޫއުތައް","Subjects")});
+    const rail=h("nav",{class:"prail","aria-label":t("މައުޒޫއުތައް","Subjects")});
     const drawRail=()=>R(rail,
       h("button",{type:"button",class:"psub"+(PS.subj===""?" on":""),onclick:()=>{ PS.subj=""; PS.n=40; drawRail(); draw(); }},h("span",null,t("ހުރިހާ ސާބިގާއެއް","All precedents")),h("b",null,ALL.length)),
       ...PGROUPS.map(([g,dv,en])=>h("div",{class:"pgrp"},h("h4",null,t(dv,en)),
         ...PSUBJ.filter(s=>s[1]===g).concat(g==="crim"?[["other"]]:g==="civ"?[["cother"]]:[]).filter(s=>cnt[s[0]]).map(s=>
           h("button",{type:"button",class:"psub"+(PS.subj===s[0]?" on":""),onclick:()=>{ PS.subj=s[0]; PS.n=40; drawRail(); draw(); window.scrollTo(0,0); }},h("span",null,subjName(s[0])),h("b",null,cnt[s[0]]))))));
     drawRail();
-    const subjSel=sel(PS.subj,[["",t("ހުރިހާ މައުޟޫއެއް","Every subject")]].concat(PSUBJ.concat([["other"],["cother"]]).filter(s=>cnt[s[0]]).map(s=>[s[0],subjName(s[0])])),v=>{ PS.subj=v; PS.n=40; drawRail(); draw(); });
+    const subjSel=sel(PS.subj,[["",t("ހުރިހާ މައުޒޫއެއް","Every subject")]].concat(PSUBJ.concat([["other"],["cother"]]).filter(s=>cnt[s[0]]).map(s=>[s[0],subjName(s[0])])),v=>{ PS.subj=v; PS.n=40; drawRail(); draw(); });
     subjSel.classList.add("psubsel");
     const q=h("input",{class:"inp",type:"search",value:PS.q,placeholder:t("ހޯދާ: ނަންބަރު، ފަރާތް، ބަސް (މިސާލު: ބަންދު، 107، lease)","Search: number, party, words (e.g. remand, 107, lease)"),oninput:e=>{ PS.q=e.target.value; PS.n=40; draw(); }});
     const S=(k,opts)=>{ const x=sel(PS[k],opts,v=>{ PS[k]=v; PS.n=40; draw(); }); x.style.maxWidth="230px"; return x; };
@@ -87,7 +87,7 @@ function viewPrec(){
       R(list,L.length?L.slice(0,PS.n).map(c=>precCard2(c)):h("div",{class:"empty"},t("ނުފެނުނު.","Nothing found.")));
       R(more,L.length>PS.n?h("button",{class:"btn",type:"button",onclick:()=>{ PS.n+=40; draw(); }},t("އިތުރަށް ("+(L.length-PS.n)+")","More ("+(L.length-PS.n)+")")):null);
     }
-    R(V,page(t("ސާބިގާ","Precedents"),h("span",null,t("ސުޕްރީމް ކޯޓާއި ހައިކޯޓުގެ "+ALL.length+" ހުކުމް، މައުޟޫއުން. "+noted+" ހުކުމެއްގެ މާނަ ލިޔެފައި.",ALL.length+" Supreme Court and High Court judgments, by subject. "+noted+" have a written explanation."))),
+    R(V,page(t("ސާބިގާ","Precedents"),h("span",null,t("ސުޕްރީމް ކޯޓާއި ހައިކޯޓުގެ "+ALL.length+" ހުކުމް، މައުޒޫއުން. "+noted+" ހުކުމެއްގެ މާނަ ލިޔެފައި.",ALL.length+" Supreme Court and High Court judgments, by subject. "+noted+" have a written explanation."))),
       typeof lookTabs==="function"?lookTabs():null,h("div",{class:"pwrap"},rail,
         h("div",{class:"pmain"},
           h("div",{class:"card",style:"display:flex;flex-direction:column;gap:8px"},q,

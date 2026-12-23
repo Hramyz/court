@@ -8,13 +8,11 @@ const ADJ_BY=[["state","ދައުލަތުގެ / އެދުނު ފަރާތުގެ ސ�
 /* the agencies that apply for remand and orders (Settings can add to it) */
 const AGENCIES0=["މޯލްޑިވްސް ޕޮލިސް ސަރވިސް","އެންޓި-ކޮރަޕްޝަން ކޮމިޝަން","މޯލްޑިވްސް އިންލަންޑް ރެވެނިއު އޮތޯރިޓީ","މޯލްޑިވްސް ކަސްޓަމްސް ސަރވިސް","މޯލްޑިވްސް އިމިގްރޭޝަން","ޕްރޮސިކިއުޓަރ ޖެނެރަލްގެ އޮފީސް"];
 const agencies=()=>(Store.settings.agencies&&Store.settings.agencies.length)? Store.settings.agencies: AGENCIES0;
-const isIcmsLess=c=>/^\d{4}\/\d{4}$/.test(String(c.no||""))||!!c.noTemp;      /* only Qaziyya's own running number so far */
+      /* only Qaziyya's own running number so far */
 const hoursLeft=v=>{ const d=D(v); return d? (d-new Date())/36e5:null; };
-function countdown(v){ const hl=hoursLeft(v); if(hl==null) return null; const neg=hl<0, a=Math.abs(hl), hh=Math.floor(a), mm=Math.round((a-hh)*60);
+function countdown(v){ const hl=hoursLeft(v); if(hl==null) return null; const neg=hl<0, all=Math.floor(Math.abs(hl)*60), hh=Math.floor(all/60), mm=all%60;
   return h("span",{class:"cdn "+(neg?"over":hl<6?"due":"ok")},neg?t(hh+" ގަޑިއިރާއި "+mm+" މިނެޓް ފަހަނައަޅާފައި",hh+"h "+mm+"m overdue"):t(hh+" ގަޑިއިރާއި "+mm+" މިނެޓް ބާކީ",hh+"h "+mm+"m left")); }
 
-/* ======================= Today ======================= */
-function needsRegistering(c){ if(c.status==="closed"||c.sample&&!isIcmsLess(c)&&(c.hearings||[]).length) return false; const first=STAGES[c.group][0][0]; return c.stage===first&&(isIcmsLess(c)||!(c.hearings||[]).length); }
 function stuckCases(){ const t0=today0(); return Store.cases.filter(c=>c.status!=="closed"&&!nextSched(c)).map(c=>{ const l=lastHeld(c); const since=l?D(l.at):D(c.created); return {c,days:since?dayDiff(t0,since):0}; }).filter(x=>x.days>=30).sort((a,b)=>b.days-a.days); }
 function weekPlan(){ /* a case whose next statutory limit falls in the next 14 days with no hearing before it */
   const t0=today0(), L=[];
@@ -93,16 +91,6 @@ function doTask(c,d){
     h("button",{class:"btn",type:"button",onclick:()=>open()},t("މައްސަލަ ހުޅުވުން","Open the case"))));
 }
 
-/* registering a new filing: the ICMS number, the date it was accepted, and the first hearing */
-function registerCase(c){
-  const no=inp(isIcmsLess(c)?"":c.no,null,{dir:"ltr",placeholder:t("ICMS ގެ ގަޒިއްޔާ ނަންބަރު","ICMS case number")});
-  const acc=h("input",{class:"inp",type:"date",value:(c.dates&&(c.dates.acceptedAt||c.dates.filedOn||c.dates.appliedAt))||isoD(new Date())});
-  openModal(mhead(t("މައްސަލަ ރަޖިސްޓަރީކުރުން","Register the filing"),c.title||""),
-    h("div",{class:"fgrid"},fld(t("ICMS ނަންބަރު (ނެތްނަމަ "+c.no+")","ICMS number (else "+c.no+")"),no),fld(t("ބަލައިގަތް ދުވަސް","Accepted on"),acc)),
-    jurisdictionBox(c),
-    h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ if(no.value.trim()&&no.value.trim()!==c.no){ c.no=no.value.trim(); delete c.noTemp; } const k=c.group==="crim"?"acceptedAt":c.group==="ord"?"appliedAt":"filedOn"; if(!c.dates[k]) c.dates[k]=acc.value; logEv(c,"ރަޖިސްޓަރީކުރީ: "+c.no); closeModal(); await saveCase(c); if(!(c.hearings||[]).some(x=>x.status==="sched")) addHearing(c,{why:t("ފުރަތަމަ އަޑުއެހުން (5 މަސައްކަތު ދުވަސް)","First hearing (5 working days)"),mustBy:addWD(D(acc.value)||new Date(),5)}); }},t("ރަޖިސްޓަރީކޮށް ފުރަތަމަ އަޑުއެހުން ތާވަލުކުރުން","Register and set the first hearing")),
-      h("button",{class:"btn",type:"button",onclick:closeModal},t("ބާތިލުކުރުން","Cancel"))));
-}
 
 /* ======================= urgent requests: remand and orders, any hour ======================= */
 function urgentRequest(){
@@ -171,7 +159,7 @@ function nextStep(c){
     if(S==="judg"){
       const due=deadlines(c).find(d=>d.key==="sent10"||d.key==="judg");
       return R0(t("ހުކުމް: ނިންމުމާއި އަދަބު","Judgment and sentence"),due?due.title+": "+fD(due.due)+" ("+due.cite+")":"",
-        [nsBtn(t("ހުކުމް ލިޔުން","Write the judgment"),()=>{ UI.caseTab="dv"; viewCase(c.id); },"ai"),nsBtn(t("ޝަރީޢަތް ނިމުނު ގޮތުގެ ރިޕޯޓު","Disposal report"),()=>openDisposal(c),"dk"),nextOr(null,t("ހުކުމް އިއްވުމުގެ މަޖިލިސް","Judgment hearing"),{kind:x.guiltAt?"sent":"judg"}),nsBtn(t("އަދަބުގެ މިސާލުތައް","Sentences elsewhere"),()=>{ UI.caseTab="sent"; viewCase(c.id); })]);
+        [nsBtn(t("ހުކުމް ލިޔުން","Write the judgment"),()=>{ UI.caseTab="dv"; viewCase(c.id); },"ai"),nsBtn(t("ޝަރީއަތް ނިމުނު ގޮތުގެ ރިޕޯޓު","Disposal report"),()=>openDisposal(c),"dk"),nextOr(null,t("ހުކުމް އިއްވުމުގެ މަޖިލިސް","Judgment hearing"),{kind:x.guiltAt?"sent":"judg"}),nsBtn(t("އަދަބުގެ މިސާލުތައް","Sentences elsewhere"),()=>{ UI.caseTab="sent"; viewCase(c.id); })]);
     }
     if(S==="appeal"){
       const limits=deadlines(c);
@@ -209,7 +197,7 @@ function nextCard(c){
   return h("section",{class:"card ns"},h("div",{class:"ns-l"},t("ދެން ކުރަންވީ","NEXT STEP")),priority?h("div",{class:"priority-task"},h("h2",null,priority.title),
     h("div",null,I("clock")," ",N(fDT(priority.due))," · ",urg(priority.due)==="over"?t("ފަހަނައަޅާފައި","Overdue"):t("މުއްދަތު","Due"),priority.cite?" · "+priority.cite:""),
     handover===priority?h("p",null,t("ރިޕޯޓު ހަވާލުކުރި ތާރީހު ބަލާ","The ordinary appeal period depends on when the appellant received the report.")):null,
-    h("button",{class:"btn dk",type:"button",onclick:()=>review===priority?(scheduled?runHearing(c.id,scheduled.id):addHearing(c,{kind:"review",reviewParty:review.partyId,reviewDue:review.due,mustBy:D(review.due),why:review.title})):handover===priority?recordHandover(c):doTask(c,priority)},review===priority?(scheduled?t("އަޑުއެހުން ހުޅުވާ","Open scheduled review"):t("މުރާޖަޢާ ތާވަލުކުރުން","Schedule review")):handover===priority?t("ރިޕޯޓު ހަވާލުކުރި ތާރީހު","Confirm handover date"):t("މަސައްކަތް ހުޅުވާ","Open task"))):null,
+    h("button",{class:"btn dk",type:"button",onclick:()=>review===priority?(scheduled?runHearing(c.id,scheduled.id):addHearing(c,{kind:"review",reviewParty:review.partyId,reviewDue:review.due,mustBy:D(review.due),why:review.title})):handover===priority?recordHandover(c):doTask(c,priority)},review===priority?(scheduled?t("އަޑުއެހުން ހުޅުވާ","Open scheduled review"):t("މުރާޖައާ ތާވަލުކުރުން","Schedule review")):handover===priority?t("ރިޕޯޓު ހަވާލުކުރި ތާރީހު","Confirm handover date"):t("މަސައްކަތް ހުޅުވާ","Open task"))):null,
     h(priority?"h3":"h2",null,ns.title),ns.why?h("div",{class:"sm"},ns.why):null,
     warns.map(w=>h("div",{class:"note"},w)),
     ns.acts.length?h("div",{class:"bar",style:"margin-top:8px"},ns.acts):null,typeof stepForms==="function"&&isCrim(c)?stepForms(c):null);
@@ -286,7 +274,7 @@ function recordEnf(c){ const E=c.enf=c.enf||{}, q={out:"enforce",present:E.prese
 }
 /* an extension is a new request with its own ICMS number, on the same person's file */
 async function extendRemand(c){
-  const n=newCase("remand"); const p=partiesOf(c,"b")[0]||{};
+  const n=newCase("remand");
   n.title=c.title; n.offence=c.offence; n.partyA=c.partyA; n.partyB=c.partyB; n.parties=clone(c.parties||[]).map(q=>Object.assign(q,{id:uid()}));
   n.inCustody=true; n.dates.courtAt=isoDT(new Date()); n.dates.basis="60l"; n.linked=[c.id]; c.linked=(c.linked||[]).concat(n.id);
   n.hearings.push({id:uid(),at:isoDT(new Date()),kind:"remand",status:"sched",minutes:"",outcome:"",checks:{}});
@@ -304,7 +292,6 @@ const SCH5_26F=[/(މަސްތުވާ|17\/2011)[\s\S]*(މަރުގެ އަދަބ|\b11
 const SCH5_26=[[/ޤަޞްދުގައި މީހ|ގަސްދުގައި މީހ|މީހުން މެރުމ|މީހަކު މެރުމ|މަރާލުމ/,"2(ހ)","ގަސްދުގައި މީހުން މެރުމުގެ ކުށް","Intentional murder"],SCH5_26F,[/ވަގު ނޫޓ|ވަގު ކޮއިން/,"2(ރ)","ވަގު ނޫޓާއި ކޮއިން","Counterfeit currency"],[/ޓެރަރިޒަމ|ޓެރަރިސްޓ/,"2(ބ)","ޓެރަރިޒަމް","Terrorism"],[/ގަދަކަމުން ޒިނޭ|ރޭޕ/,"2(ޅ)","ގަދަކަމުން ޒިނޭކުރުން","Rape"]];
 const JA26_FROM="2026-12-21";
 const ja26Rules=()=>SCH5_26;
-const ja26From=()=>JA26_FROM;
 const ja26On=c=>{ const d=D(c&&(typeof filedOn==="function"?filedOn(c):c.created))||new Date(); return isoD(d)>=JA26_FROM; };
 function jurisdictionFlags(c,rules){
   const neu=rules===undefined? ja26On(c): rules==="2026";
@@ -314,7 +301,7 @@ function jurisdictionFlags(c,rules){
   if(c.group==="crim"&&/ވައްކަނ|ޓެކުނ|ހިޔާނާތ|މަކަރާއި|ހީލަތ|ފޭރުނ/.test(hay)&&v>=(neu?1000000:100000)) out.push({n:"2(ނ)",txt:neu?t("ވައްކަން، ޓެކުން، ހިޔާނާތް، މަކަރާއި ހީލަތް ނުވަތަ ފޭރުމުގައި 1,000,000 ރުފިޔާ ނުވަތަ އެއަށްވުރެ ގިނަ","Theft, embezzlement, fraud or robbery of MVR 1 million or more"):t("ވައްކަން، ޓެކުން، ހިޔާނާތް، މަކަރާއި ހީލަތް ނުވަތަ ފޭރުމުގައި 100,000 ރުފިޔާ ނުވަތަ އެއަށްވުރެ ގިނަ","Theft, embezzlement, fraud or robbery of MVR 100,000 or more")});
   if(c.type==="trial"){ const atOff=!!D(c.dates&&c.dates.offenceAt), ref=D(c.dates&&c.dates.offenceAt)||D(c.dates&&c.dates.arrestedAt)||D(typeof filedOn==="function"?filedOn(c):c.created)||new Date();
     (c.parties||[]).filter(p=>p.role==="b"&&D(p.dob)).forEach(p=>{ const adult=new Date(D(p.dob)); adult.setFullYear(adult.getFullYear()+18);
-      if(ref<adult) out.push({n:"18/2019 · 21",law:1,txt:t((p.name||"ތުހުމަތުކުރެވޭ ފަރާތް")+" ކުޑަކުއްޖެއް (18 އަހަރު ނުފުރޭ"+(atOff?" ކުށް ކުރި ތާރީޚުގައި":"")+"). ކުޑަކުދިން ކުރާ ކުށުގެ މައްސަލަ ފުރަތަމަ މަރުޙަލާގައި ބަލާނީ ޖުވެނައިލް ކޯޓުން."+(atOff?"":" ކުށް ކުރި ތާރީޚު ލިޔުއްވާ."),(p.name||"The accused")+" is a child (under 18"+(atOff?" on the date of the offence":"")+"). Offences by children are heard at first instance by the Juvenile Court."+(atOff?"":" Enter the date of the offence to be sure."))}); }); }
+      if(ref<adult) out.push({n:"18/2019 · 21",law:1,txt:t((p.name||"ތުހުމަތުކުރެވޭ ފަރާތް")+" ކުޑަކުއްޖެއް (18 އަހަރު ނުފުރޭ"+(atOff?" ކުށް ކުރި ތާރީޚުގައި":"")+"). ކުޑަކުދިން ކުރާ ކުށުގެ މައްސަލަ ފުރަތަމަ މަރުހަލާގައި ބަލާނީ ޖުވެނައިލް ކޯޓުން."+(atOff?"":" ކުށް ކުރި ތާރީޚު ލިޔުއްވާ."),(p.name||"The accused")+" is a child (under 18"+(atOff?" on the date of the offence":"")+"). Offences by children are heard at first instance by the Juvenile Court."+(atOff?"":" Enter the date of the offence to be sure."))}); }); }
   if(neu? v>=10000000: v>=5000000) out.push(neu?{n:"2(ކ)",txt:t("10,000,000 ރުފިޔާ ނުވަތަ އެއަށްވުރެ ގިނަ","MVR 10 million or more")}:{n:"2(އ)",txt:t("5,000,000 ރުފިޔާ ނުވަތަ އެއަށްވުރެ ގިނަ","MVR 5 million or more")});
   return out;
 }
@@ -329,8 +316,8 @@ function ja26Diff(c){
 function ja26Note(c){
   const d=ja26Diff(c); if(!d) return null;
   return h("div",{class:"sm",style:"margin-top:8px;padding-top:8px;border-top:1px dashed var(--line2)"},
-    h("div",null,h("b",null,t("ޤާނޫނު 27/2026 (ކޯޓުތަކުގެ ޤާނޫނަށް 5 ވަނަ އިޞްލާޙު): ","Law 27/2026 (Courts Act, 5th amendment): ")),
-      t("21 ޑިސެމްބަރު 2026 އިން ފެށިގެން ޢަމަލުކުރާ އާ ޖަދުވަލު 5 ގައި މި މައްސަލައިގެ އިޚްތިސާސް ބަދަލުވޭ. މި މައްސަލަ ހުށަހެޅީ އެ ތާރީޚުގެ ކުރިން. ބަލަމުންދާ މައްސަލަތަކާ ބެހޭ އިންތިޤާލީ މާއްދާއެއް ޤާނޫނުގައި ނެތް.","The new Schedule 5, in force from 21 Dec 2026, changes jurisdiction for this case. It was filed before that date. The amending Act has no transitional rule for pending cases.")),
+    h("div",null,h("b",null,t("ގާނޫނު 27/2026 (ކޯޓުތަކުގެ ގާނޫނަށް 5 ވަނަ އިސްލާހު): ","Law 27/2026 (Courts Act, 5th amendment): ")),
+      t("21 ޑިސެމްބަރު 2026 އިން ފެށިގެން އަމަލުކުރާ އާ ޖަދުވަލު 5 ގައި މި މައްސަލައިގެ އިޚްތިސާސް ބަދަލުވޭ. މި މައްސަލަ ހުށަހެޅީ އެ ތާރީޚުގެ ކުރިން. ބަލަމުންދާ މައްސަލަތަކާ ބެހޭ އިންތިގާލީ މާއްދާއެއް ގާނޫނުގައި ނެތް.","The new Schedule 5, in force from 21 Dec 2026, changes jurisdiction for this case. It was filed before that date. The amending Act has no transitional rule for pending cases.")),
     d.gone.map(f=>h("div",null,"✓ ",t("އާ ޖަދުވަލުގައި މި ކޯޓުން ބެލޭނެ: ","Heard here under the new schedule: ")+f.txt)),
     d.added.map(f=>h("div",null,"✕ ",t("އާ ޖަދުވަލުގައި މި ކޯޓުން ނުބެލޭނެ: ","Not heard here under the new schedule: ")+f.txt+" ("+t("ޖަދުވަލު 5، ","Sch. 5, ")+f.n+")")));
 }
@@ -340,9 +327,9 @@ function jurisdictionBox(c){
   const hayT=DVN([c.offence,c.laws].concat((c.charges||[]).map(x=>x.text+" "+x.law)).join(" ")), traf=(c.group==="crim"||c.type==="remand")&&/މަސްތުވާ|17\/2011/.test(hayT)&&/ޓްރެފިކ|traffick|އެތެރެކުރ/i.test(hayT);
   if(!F.length&&!island&&!needV&&!diff&&!(traf&&ja26On(c))) return null;
   const v=inp(c.value||"",async val=>{ c.value=val; await saveCase(c); },{dir:"ltr",placeholder:"MVR",style:"max-width:180px"});
-  return h("section",{class:"card"+(F.length?" warnc":"")},h("h3",{style:"margin-bottom:6px"},neu?t("ކޯޓުގެ އިޚްތިސާސް (ކޯޓުތަކުގެ ގާނޫނު، ޖަދުވަލު 5، ޤާނޫނު 27/2026 އިން އިސްލާހުކުރި ގޮތަށް)","Jurisdiction (Courts Act, Schedule 5 as amended by Law 27/2026)"):t("ކޯޓުގެ އިޚްތިސާސް (ކޯޓުތަކުގެ ގާނޫނު، ޖަދުވަލު 5)","Jurisdiction (Courts Act, Schedule 5)")),
-    F.map(f=>h("div",{class:"note"},t("މެޖިސްޓްރޭޓް ކޯޓަކުން ނުބެލޭނެ: ","Not for a magistrate court: ")+f.txt+" ("+(f.law?t("ޤާނޫނު ","Act ")+f.n:t("ޖަދުވަލު 5، ","Sch. 5, ")+f.n)+")")),
-    island? h("div",{class:"sm"},neu?t("މި ޖުޑީޝަލް ދާއިރާގެ ރަށެއްގެ ބިމާއި ޢިމާރާތާއި ނުއުފުލޭ މުދަލުގެ މައްސަލަ ބަލާނީ މި ކޯޓުން، މަދަނީ އިޖުރާއަތުގެ ޤާނޫނުގައި އެހެން ގޮތަކަށް ނެތްނަމަ (ޖަދުވަލު 5، 3).","Land, buildings and other immovable property on an island of this judicial area are heard here, unless the Civil Procedure Act says otherwise (Sch. 5, item 3)."):t("މި ރަށުގެ ބިމާއި ޢިމާރާތާއި، ރަށްވެއްސެއްގެ ތަރިކައިގެ މައްސަލަ ބަލާނީ މި ކޯޓުން (ޖަދުވަލު 5، 3).","Land on the island and an islander's estate are heard here (Sch. 5, item 3).")):null,
+  return h("section",{class:"card"+(F.length?" warnc":"")},h("h3",{style:"margin-bottom:6px"},neu?t("ކޯޓުގެ އިޚްތިސާސް (ކޯޓުތަކުގެ ގާނޫނު، ޖަދުވަލު 5، ގާނޫނު 27/2026 އިން އިސްލާހުކުރި ގޮތަށް)","Jurisdiction (Courts Act, Schedule 5 as amended by Law 27/2026)"):t("ކޯޓުގެ އިޚްތިސާސް (ކޯޓުތަކުގެ ގާނޫނު، ޖަދުވަލު 5)","Jurisdiction (Courts Act, Schedule 5)")),
+    F.map(f=>h("div",{class:"note"},t("މެޖިސްޓްރޭޓް ކޯޓަކުން ނުބެލޭނެ: ","Not for a magistrate court: ")+f.txt+" ("+(f.law?t("ގާނޫނު ","Act ")+f.n:t("ޖަދުވަލު 5، ","Sch. 5, ")+f.n)+")")),
+    island? h("div",{class:"sm"},neu?t("މި ޖުޑީޝަލް ދާއިރާގެ ރަށެއްގެ ބިމާއި އިމާރާތާއި ނުއުފުލޭ މުދަލުގެ މައްސަލަ ބަލާނީ މި ކޯޓުން، މަދަނީ އިޖުރާއަތުގެ ގާނޫނުގައި އެހެން ގޮތަކަށް ނެތްނަމަ (ޖަދުވަލު 5، 3).","Land, buildings and other immovable property on an island of this judicial area are heard here, unless the Civil Procedure Act says otherwise (Sch. 5, item 3)."):t("މި ރަށުގެ ބިމާއި އިމާރާތާއި، ރަށްވެއްސެއްގެ ތަރިކައިގެ މައްސަލަ ބަލާނީ މި ކޯޓުން (ޖަދުވަލު 5، 3).","Land on the island and an islander's estate are heard here (Sch. 5, item 3).")):null,
     needV? h("div",{class:"bar",style:"margin-top:6px"},h("span",{class:"sm mut"},t("މައްސަލައިގެ އަގު / ފައިސާގެ އަދަދު:","Value involved:")),v):null,
     F.length&&c.status!=="closed"? h("div",{class:"bar",style:"margin-top:8px"},nsBtn(t("ޕީޖީއަށް / އެދުނު ފަރާތަށް އަނބުރާ ފޮނުވުން","Return to the PG / applicant"),async()=>{ c.closedReason=t("އިޚްތިސާސް ނެތުމުން އަނބުރާ ފޮނުވި","Returned: no jurisdiction")+" ("+F.map(f=>f.n).join("، ")+")"; await closeCase(c,c.closedReason); if(c.type==="trial") openForm(c,"j31"); },"red")):null,
     neu&&traf&&!F.some(f=>f.n==="2(ށ)")? h("div",{class:"sm"},t("މަސްތުވާތަކެތި ޓްރެފިކްކުރުމުގެ މައްސަލަ މި ކޯޓުން ނުބެލޭނީ، އޭގެ އަދަބަކީ މަރުގެ އަދަބުކަމުގައިވާނަމަ (ޖަދުވަލު 5، 2(ށ)؛ 17/2011، 112(ބ)). ދައުވާއާއި ބަރުދަން ބައްލަވާ.","Drug trafficking is not heard here only where the penalty is death (Sch. 5, 2(ށ); Act 17/2011 s.112(ބ)). Check the charge and the quantity.")): null,

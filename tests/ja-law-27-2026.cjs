@@ -18,7 +18,7 @@ const r=await p.evaluate(async()=>{
   c.value="1200000"; out.theftBig26=ns("2026");
   c.offence="ހަމަލާދިނުން"; c.value="7000000"; out.valOld=ns("2010"); out.val26=ns("2026");
   c.offence="ފިތުނަ ދައުލަތާ އިދިކޮޅު"; c.value=""; out.fitnaOld=ns("2010"); out.fitna26=ns("2026");
-  out.from=ja26From();
+  out.from=JA26_FROM;
   /* filed before the law: old schedule and a note; filed after: new schedule, no note */
   c.offence="މަސްތުވާތަކެތި ބޭނުންކުރުމުގެ ކުށް 17/2011"; c.created="2026-12-01T09:00"; c.dates=Object.assign(c.dates||{},{acceptedAt:"2026-12-01T09:00",filedOn:"",appliedAt:"",courtAt:"2026-12-01T09:00"});
   out.oldCase=ja26On(c)===false&&ns()==="2(ށ)"; await saveCase(c);

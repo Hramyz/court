@@ -40,7 +40,6 @@ header.top#top{position:sticky;top:0;z-index:20;height:var(--topH);flex-wrap:now
 .qacts .btn.qnew{background:var(--acc);border-color:var(--acc);color:#fff;min-height:40px;box-shadow:none}
 .qacts .btn.qnew:hover{background:#c20e52;color:#fff}
 
-
 .toast{width:max-content;max-width:min(90vw,520px);background:var(--ox)}
 /* phone tab bar, hidden on wide screens */
 aside#side.side{display:none}
@@ -98,8 +97,8 @@ html[dir=rtl] .qhero .dt{font:700 15px Faruma,system-ui}
 /* ---------- buttons ---------- */
 .btn{border-radius:10px;min-height:44px;padding:6px 16px;font-size:15px;border-color:var(--line);color:var(--ox);background:#fff;box-shadow:none}
 .btn:hover{background:var(--bls);color:var(--ox)}
-.btn.dk,.btn.ox{background:var(--ox);border-color:var(--ox);color:#fff;box-shadow:none}
-.btn.dk:hover,.btn.ox:hover{background:var(--ox2);color:#fff}
+.btn.dk{background:var(--ox);border-color:var(--ox);color:#fff;box-shadow:none}
+.btn.dk:hover{background:var(--ox2);color:#fff}
 .btn.sm{min-height:36px;padding:3px 12px;font-size:14px}
 .btn.ghost{background:transparent;border-color:transparent}
 .btn.ghost:hover{background:var(--bls)}
@@ -113,9 +112,8 @@ html[dir=rtl] .qhero .dt{font:700 15px Faruma,system-ui}
 .pill.ok{background:#eef0f4;color:#4a5468}
 
 /* ---------- tabs ---------- */
-.tabs button,.mtabs button,.stabs button{color:var(--mut);border-radius:8px}
-.tabs button.on,.mtabs button.on{background:var(--bls);color:var(--ox)}
-.stabs button.on{color:var(--ox);box-shadow:inset 0 -2px 0 var(--acc)}
+.tabs button{color:var(--mut);border-radius:8px}
+.tabs button.on{background:var(--bls);color:var(--ox)}
 
 /* ---------- tables ---------- */
 th{background:#f7f8fa;color:var(--mut);font-size:13px}
@@ -170,10 +168,6 @@ html[dir=rtl] .qrow.hot{box-shadow:inset -4px 0 0 var(--acc)}
 .qcase .top1{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .qcase .cno{font-size:15px;color:var(--mut)}
 .qcase h1{font-size:clamp(24px,2.6vw,32px)}
-.qnext{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;padding:14px 18px;border-radius:10px;background:var(--bls)}
-.qnext .lbl{font:700 12px system-ui;letter-spacing:.06em;color:var(--blue);text-transform:uppercase}
-html[dir=rtl] .qnext .lbl{font:700 14px Faruma,system-ui;letter-spacing:0}
-.qnext b{display:block;font-size:18px;color:var(--ox)}
 .qcbody{display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px;align-items:start}
 .qsecs{position:sticky;top:calc(var(--topH) + 16px);display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:8px}
 .qsecs .gl{font-size:13px;color:var(--mut);margin:10px 10px 2px;font-weight:700}
@@ -225,7 +219,7 @@ aside#side.side .qtabs{display:grid!important}
 @media(max-width:760px){.case-register .qrow{grid-template-columns:minmax(0,1fr)}.case-register .qrow .nx{align-items:flex-start;text-align:start}}
 
 html[lang] :is(h1,.page-heading h1,.qcase h1,.chead .vs b){font-family:inherit}
-.tabs,.mtabs{background:#f1f3f7;border-color:transparent}
+.tabs{background:#f1f3f7;border-color:transparent}
 .page-heading.qhero{flex-direction:row;align-items:flex-end;justify-content:space-between;text-align:start}
 .qn .ct{margin-inline-start:2px}
 

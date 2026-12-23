@@ -29,7 +29,7 @@ async function inkLoad(x){ const n=+x.inkPages||0, pages=[]; for(let i=0;i<n;i++
 
 /* the writing pad for one hearing */
 function inkPad(c,x){
-  let pages=[[]], tool="pen", color=0, size=0, penSeen=false, dirty=new Set(), timer=null, undo=[];
+  let pages=[[]], tool="pen", color=0, size=0, dirty=new Set(), timer=null, undo=[];
   const scroller=h("div",{class:"ink-scroll"}), status=h("span",{class:"sm mut ink-status"});
   const canv=[];
   const scaleOf=cv=>cv.width/INK_W;
@@ -52,7 +52,6 @@ function inkPad(c,x){
     const eraseAt=p=>{ const before=pages[i].length; pages[i]=pages[i].filter(s=>!s.p.some(q=>Math.abs(q[0]-p[0])<14&&Math.abs(q[1]-p[1])<14)); if(pages[i].length!==before){ draw(i); later(i); } };
     cv.addEventListener("pointerdown",e=>{
       if(e.pointerType==="touch"){ fy=e.clientY; pid=e.pointerId; try{ cv.setPointerCapture(e.pointerId); }catch(_){} return; } /* a finger scrolls */
-      if(e.pointerType==="pen") penSeen=true;
       e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(_){} pid=e.pointerId; snap(i);
       if(erasing(e)){ cur="erase"; eraseAt(pt(e)); return; }
       cur={c:color,w:INK_SIZES[size],p:[pt(e)]}; inkStroke(cv.getContext("2d"),cur,scaleOf(cv));

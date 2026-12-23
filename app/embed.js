@@ -57,6 +57,7 @@ input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus{b
 @media(max-width:760px){.card{padding:12px!important}.bar .in{flex-wrap:wrap}.page{overflow-wrap:anywhere}.steps{top:62px!important}.bar{bottom:66px!important}}
 `;
 /* bench records saved before Qaziyya: link each to its case by number, or open a case for it */
+const benchCol=kind=>Store.db.collection("data/users/"+Store.uid+"/bench/"+kind);
 async function benchMigrate(kind){
   const S=Store.settings; S.benchMigrated=S.benchMigrated||{};
   if(S.benchMigrated[kind]) return 0;
@@ -64,9 +65,9 @@ async function benchMigrate(kind){
   let local={}; try{ local=JSON.parse(localStorage.getItem(LK)||"{}")||{}; }catch(e){}
   const recs=Object.assign({},local); let col=null;
   if(Store.mode==="db"){
-    try{ col=Store.db.collection("data/users/"+Store.uid+"/bench/"+kind); const snap=await col.where("kind","==","case").get();
+    try{ col=benchCol(kind); const snap=await col.where("kind","==","case").get();
       snap.docs.forEach(d=>{ const r=d.data(); if(r&&r.id&&r.form&&(!recs[r.id]||(r.updated||0)>=(recs[r.id].updated||0))) recs[r.id]=clone(r); });
-    }catch(e){ console.warn(e); return 0; }
+    }catch(e){ console.warn(e); return 0; }   /* tried again the next time the page is opened */
   }
   const nz=s=>String(s||"").replace(/\s+/g,"").toLowerCase();
   let n=0;
@@ -89,7 +90,7 @@ async function benchMigrate(kind){
     f.courtId=c.id; r.form=f; r.updated=Date.now(); local[id]=r; n++;
     if(col){ try{ await col.doc("case_"+id).set(clone(r)); }catch(e){ console.warn(e); } }
   }
-  try{ localStorage.setItem(LK,JSON.stringify(local)); }catch(e){}
+  try{ localStorage.setItem(LK,JSON.stringify(local)); }catch(e){ console.warn(e); }
   S.benchMigrated[kind]=isoDT(new Date()); await saveSettings();
   if(n) toast(t(n+" ކުރީގެ ހުކުމް ޑްރާފްޓު މައްސަލަތަކާ ގުޅުވައިފި.",n+" earlier judgment drafts were linked to cases."));
   return n;

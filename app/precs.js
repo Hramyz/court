@@ -47,8 +47,8 @@ const pdate=d=>{ const x=Date.parse(String(d||"").replace(/(\d{1,2}) (\w{3})\w* 
 
 const PS={subj:"",q:"",court:"",show:"",sort:"lead",n:40,open:{}};
 function viewPrec(){
-  if(PS.mode==="guide"&&typeof viewLook==="function") return viewLook();
-  if(PS.mode==="law"&&typeof viewByLaw==="function") return viewByLaw();
+  if(PS.mode==="guide") return viewLook();
+  if(PS.mode==="law") return viewByLaw();
   R(V,h("div",{class:"empty"},h("span",{class:"spin"})," ",t("ސާބިގާތައް ލޯޑުކުރަނީ…","Loading the precedents…")));
   Promise.all([loadCaselaw("crim"),loadCaselaw("civ"),loadPrecNotes()]).then(([A,B])=>{
     if((location.hash||"")!=="#prec"||(PS.mode&&PS.mode!=="list")) return;
@@ -88,7 +88,7 @@ function viewPrec(){
       R(more,L.length>PS.n?h("button",{class:"btn",type:"button",onclick:()=>{ PS.n+=40; draw(); }},t("އިތުރަށް ("+(L.length-PS.n)+")","More ("+(L.length-PS.n)+")")):null);
     }
     R(V,page(t("ސާބިގާ","Precedents"),h("span",null,t("ސުޕްރީމް ކޯޓާއި ހައިކޯޓުގެ "+ALL.length+" ހުކުމް، މައުޒޫއުން. "+noted+" ހުކުމެއްގެ މާނަ ލިޔެފައި.",ALL.length+" Supreme Court and High Court judgments, by subject. "+noted+" have a written explanation."))),
-      typeof lookTabs==="function"?lookTabs():null,h("div",{class:"pwrap"},rail,
+      lookTabs(),h("div",{class:"pwrap"},rail,
         h("div",{class:"pmain"},
           h("div",{class:"card",style:"display:flex;flex-direction:column;gap:8px"},q,
             h("div",{class:"bar qfilters"},subjSel,
@@ -132,7 +132,7 @@ function precBody(c,redraw){
         const note={r:[fix(j.rule_en),DVU(fix(j.rule_dv))],d:[fix(j.means_en),DVU(fix(j.means_dv))],c:[fix(j.change_en),DVU(fix(j.change_dv))],by:"claude",at:isoD(new Date())};
         if(!note.r[0]) throw {message:"empty"};
         myNotes()[c.id]=note; await holdSave(saveSettings); redraw(); }
-      catch(e){ R(st,typeof aiErr==="function"?aiErr(e):t("ނުވި.","It did not work.")); go.disabled=false; } };
+      catch(e){ R(st,aiErr(e)); go.disabled=false; } };
     box.appendChild(h("div",{class:"bar pask"},go,st));
   }
   if((c.hn||[]).length) box.appendChild(h("details",{class:"art"},h("summary",null,t("ހެޑްނޯޓުތައް ("+c.hn.length+")","Headnotes ("+c.hn.length+")")),h("ul",{style:"padding-inline-start:20px"},c.hn.map(x=>h("li",{dir:"auto"},x[0]?h("b",null,x[0]+" "):null,x[1])))));

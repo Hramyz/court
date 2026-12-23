@@ -378,16 +378,10 @@ async function buildForm(F,vals){
   if(zip.file("docProps/core.xml")){ let x=await zip.file("docProps/core.xml").async("string"); x=x.replace(/<dc:creator>[^<]*<\/dc:creator>/,"<dc:creator>"+court.replace(/&/g,"&amp;")+"</dc:creator>").replace(/<cp:lastModifiedBy>[^<]*<\/cp:lastModifiedBy>/,"<cp:lastModifiedBy>Qaziyya</cp:lastModifiedBy>"); zip.file("docProps/core.xml",x); }
   return zip.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
 }
-async function saveBlobAs(name,blob){
-  const dl=window.claude&&window.claude.use? await cdUse("downloads").catch(()=>null):null;
-  if(dl){ await dl.save({filename:name,data:blob}); toast(t("ޑައުންލޯޑުކުރެވިއްޖެ.","Downloaded.")); }
-  else { const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click(); }
-}
-
 /* ---------- the fill-in window ---------- */
 const LONG=/ސަބަބ|ތަފްސީލ|ތަފްޞީލ|ފާހަގަކުރެވުނު|ނިންމުން|ނިންމިގޮތް|އެދުނު ގޮތް|އެދޭ ގޮތް|ހުލާސާ|ޚުލާޞާ|ބަޔާން|ތަޢާރަފް|ތައާރަފް|ޝަރުތު|ހުށަހެޅުން/;
 async function openForm(c,key,ctx0){
-  if(key==="disposal"&&typeof openDisposal==="function") return openDisposal(c);
+  if(key==="disposal") return openDisposal(c);
   const f=formByKey(key); if(!f) return;
   openModal(mhead(t(DVU(f[2]),f[3]),(f[1]?t("ޖަދުވަލު ","Schedule ")+f[1]+" · ":"")+(c.no||"")),h("div",{class:"empty"},h("span",{class:"spin"})));
   let F; try{ F=await parseForm(key); }catch(e){ console.error(e); openModal(mhead(f[3],""),h("div",{class:"note"},t("ފޯމު ލޯޑެއް ނުވި.","The form did not load."))); return; }
@@ -421,7 +415,7 @@ async function openForm(c,key,ctx0){
     h("div",{class:"bar",style:"margin-top:8px"},
       h("button",{class:"btn dk",type:"button",onclick:async ev=>{ ev.target.disabled=true; try{ const b=await make(); await saveBlobAs(name(),b); await record(b,false); }catch(e){ console.error(e); toast(t("ފޯމު ނުހެދުނު.","Could not make the form.")); } ev.target.disabled=false; }},I("down"),t("ވޯޑް ފައިލު","Word file")),
       h("button",{class:"btn",type:"button",onclick:async ev=>{ ev.target.disabled=true; try{ const b=await make(); const fl=new File([b],name(),{type:b.type}); const o=await storeOriginal(c,fl); if(o){ o.sec=f[4]==="ord"||f[4]==="dec"?"ord":f[4]==="rec"?"stmt":"case"; o.src="court"; } await record(b,!!o); if(o) toast(t("މައްސަލައިގެ ލިޔެކިޔުމުގައި ރައްކާކުރެވިއްޖެ.","Saved to the case documents.")); }catch(e){ console.error(e); toast(t("ރައްކާ ނުކުރެވުނު.","Could not save.")); } ev.target.disabled=false; }},I("folder"),t("މައްސަލައިގައި ރައްކާކުރުން","Save to the case")),
-      h("button",{class:"btn",type:"button",onclick:async()=>{ try{ if(!window.mammoth) await loadScript("lib/mammoth.browser.min.js"); const b=await make(); const r=await mammoth.convertToHtml({arrayBuffer:await b.arrayBuffer()}); const box=h("div",{class:"fprev",dir:"rtl"}); box.innerHTML=r.value; R(prev,box); box.scrollIntoView({behavior:"smooth"}); }catch(e){ console.error(e); toast(t("ބެލުމަށް ނުދައްކާލެވުނު.","No preview.")); } }},t("ބެލުން","Preview")),
+      h("button",{class:"btn",type:"button",onclick:()=>docPreview(prev,()=>make())},t("ބެލުން","Preview")),
       aiFill,
       h("button",{class:"btn",type:"button",onclick:closeModal},t("ނިންމާލުން","Close"))),prev);
 }

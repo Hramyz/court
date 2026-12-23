@@ -144,7 +144,7 @@ function sayVars(c,x){
   return {court:Store.settings.court||"………",judge:Store.settings.judge||"………",date:fD(at),day:DV_D[at.getDay()],time:fT(at),caseNo:c.no||"………",
     accused:names("b"),applicant:names("a"),claimant:names("a"),respondent:names("b"),child:childName(c)||"[ކުއްޖާގެ ނަން]",hearing:hk||"އަޑުއެހުން",
     charges:ch.length?ch.map((z,i)=>(i+1)+". "+(z.text||"")+(z.law||z.arts?" ("+[z.law,z.arts].filter(Boolean).join(" ")+")":"")).join("\n"):"………",
-    appealDays:typeof appealDays==="function"?appealDays(c):"………"};
+    appealDays:appealDays(c)};
 }
 function sayFill(s,v){ return String(s).replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?String(v[k]):m); }
 function sayLines(txt){ return DV(txt).split("\n").map(l=>/^\(.*\)$/.test(l.trim())?h("div",{class:"say-dir"},l.trim().slice(1,-1)):l.trim()?h("p",null,l):null); }
@@ -188,4 +188,4 @@ function sayPanel(){
 }
 const SAY_KEY_DV={prelim:"ޖިނާއީ: އިބްތިދާއީ އަޑުއެހުން",exp:"ޖިނާއީ: އަވަސްނިޔާގެ ޝަރީއަތް",s115:"ޖިނާއީ: ދައުވާއާއިގެން ކުރިއަށް ދާނެ ތަނެއް (115)",status:"ޖިނާއީ: މައްސަލައިގެ ހާލަތު ބެލުމުގެ ބައްދަލުވުން",ptm:"ޖިނާއީ: ޝަރީއަތުގެ ކުރިން ހުށަހަޅާ ހުށަހެޅުން",trial:"ޖިނާއީ: ޝަރީއަތާއި ހުލާސާ ބަޔާން",judg:"ޖިނާއީ: ހުކުމާއި އަދަބު",remand:"ބަންދު: ބަންދާމެދު ގޮތެއް ނިންމުން",review:"ބަންދު: މުރާޖައާ",side:"އަމުރު: ކަފާލަތު، ކޯޓު އަމުރު، ހޭބިއަސް ކޯޕަސް",enf:"އަދަބު މުރާޖައާކުރުން",civ:"މަދަނީ އަޑުއެހުން",civj:"މަދަނީ އަދި އާއިލީ ހުކުމް",fam:"އާއިލީ: ފުރަތަމަ އަޑުއެހުން",famr:"އާއިލީ: ސުލްހަކުރުވުން"};
 
-if(typeof viewSettings==="function"){ const _viewSettingsS=viewSettings; viewSettings=function(){ _viewSettingsS(); V.appendChild(sayPanel()); }; }
+{ const _viewSettingsS=viewSettings; viewSettings=function(){ _viewSettingsS(); V.appendChild(sayPanel()); }; }

@@ -200,7 +200,7 @@ function nextCard(c){
     h("button",{class:"btn dk",type:"button",onclick:()=>review===priority?(scheduled?runHearing(c.id,scheduled.id):addHearing(c,{kind:"review",reviewParty:review.partyId,reviewDue:review.due,mustBy:D(review.due),why:review.title})):handover===priority?recordHandover(c):doTask(c,priority)},review===priority?(scheduled?t("އަޑުއެހުން ހުޅުވާ","Open scheduled review"):t("މުރާޖައާ ތާވަލުކުރުން","Schedule review")):handover===priority?t("ރިޕޯޓު ހަވާލުކުރި ތާރީހު","Confirm handover date"):t("މަސައްކަތް ހުޅުވާ","Open task"))):null,
     h(priority?"h3":"h2",null,ns.title),ns.why?h("div",{class:"sm"},ns.why):null,
     warns.map(w=>h("div",{class:"note"},w)),
-    ns.acts.length?h("div",{class:"bar",style:"margin-top:8px"},ns.acts):null,typeof stepForms==="function"&&isCrim(c)?stepForms(c):null);
+    ns.acts.length?h("div",{class:"bar",style:"margin-top:8px"},ns.acts):null,isCrim(c)?stepForms(c):null);
 }
 /* the overview gets the next step on top */
 const _caseOverview=caseOverview;
@@ -292,14 +292,14 @@ const SCH5_26F=[/(މަސްތުވާ|17\/2011)[\s\S]*(މަރުގެ އަދަބ|\b11
 const SCH5_26=[[/ޤަޞްދުގައި މީހ|ގަސްދުގައި މީހ|މީހުން މެރުމ|މީހަކު މެރުމ|މަރާލުމ/,"2(ހ)","ގަސްދުގައި މީހުން މެރުމުގެ ކުށް","Intentional murder"],SCH5_26F,[/ވަގު ނޫޓ|ވަގު ކޮއިން/,"2(ރ)","ވަގު ނޫޓާއި ކޮއިން","Counterfeit currency"],[/ޓެރަރިޒަމ|ޓެރަރިސްޓ/,"2(ބ)","ޓެރަރިޒަމް","Terrorism"],[/ގަދަކަމުން ޒިނޭ|ރޭޕ/,"2(ޅ)","ގަދަކަމުން ޒިނޭކުރުން","Rape"]];
 const JA26_FROM="2026-12-21";
 const ja26Rules=()=>SCH5_26;
-const ja26On=c=>{ const d=D(c&&(typeof filedOn==="function"?filedOn(c):c.created))||new Date(); return isoD(d)>=JA26_FROM; };
+const ja26On=c=>{ const d=D(c&&filedOn(c))||new Date(); return isoD(d)>=JA26_FROM; };
 function jurisdictionFlags(c,rules){
   const neu=rules===undefined? ja26On(c): rules==="2026";
   const hay=DVN([c.offence,c.laws,c.title].concat((c.charges||[]).map(x=>x.text+" "+x.law)).join(" ")), out=[];
   if(c.group==="crim"||c.type==="remand"||c.type==="order") (neu?ja26Rules():SCH5).forEach(([re,n,dv,en])=>{ if(re.test(hay)||re.test(DVN(re.source))&&false) out.push({n,txt:t(dv,en)}); });
   const v=+String(c.value||"").replace(/[^\d.]/g,"");
   if(c.group==="crim"&&/ވައްކަނ|ޓެކުނ|ހިޔާނާތ|މަކަރާއި|ހީލަތ|ފޭރުނ/.test(hay)&&v>=(neu?1000000:100000)) out.push({n:"2(ނ)",txt:neu?t("ވައްކަން، ޓެކުން، ހިޔާނާތް، މަކަރާއި ހީލަތް ނުވަތަ ފޭރުމުގައި 1,000,000 ރުފިޔާ ނުވަތަ އެއަށްވުރެ ގިނަ","Theft, embezzlement, fraud or robbery of MVR 1 million or more"):t("ވައްކަން، ޓެކުން، ހިޔާނާތް، މަކަރާއި ހީލަތް ނުވަތަ ފޭރުމުގައި 100,000 ރުފިޔާ ނުވަތަ އެއަށްވުރެ ގިނަ","Theft, embezzlement, fraud or robbery of MVR 100,000 or more")});
-  if(c.type==="trial"){ const atOff=!!D(c.dates&&c.dates.offenceAt), ref=D(c.dates&&c.dates.offenceAt)||D(c.dates&&c.dates.arrestedAt)||D(typeof filedOn==="function"?filedOn(c):c.created)||new Date();
+  if(c.type==="trial"){ const atOff=!!D(c.dates&&c.dates.offenceAt), ref=D(c.dates&&c.dates.offenceAt)||D(c.dates&&c.dates.arrestedAt)||D(filedOn(c))||new Date();
     (c.parties||[]).filter(p=>p.role==="b"&&D(p.dob)).forEach(p=>{ const adult=new Date(D(p.dob)); adult.setFullYear(adult.getFullYear()+18);
       if(ref<adult) out.push({n:"18/2019 · 21",law:1,txt:t((p.name||"ތުހުމަތުކުރެވޭ ފަރާތް")+" ކުޑަކުއްޖެއް (18 އަހަރު ނުފުރޭ"+(atOff?" ކުށް ކުރި ތާރީޚުގައި":"")+"). ކުޑަކުދިން ކުރާ ކުށުގެ މައްސަލަ ފުރަތަމަ މަރުހަލާގައި ބަލާނީ ޖުވެނައިލް ކޯޓުން."+(atOff?"":" ކުށް ކުރި ތާރީޚު ލިޔުއްވާ."),(p.name||"The accused")+" is a child (under 18"+(atOff?" on the date of the offence":"")+"). Offences by children are heard at first instance by the Juvenile Court."+(atOff?"":" Enter the date of the offence to be sure."))}); }); }
   if(neu? v>=10000000: v>=5000000) out.push(neu?{n:"2(ކ)",txt:t("10,000,000 ރުފިޔާ ނުވަތަ އެއަށްވުރެ ގިނަ","MVR 10 million or more")}:{n:"2(އ)",txt:t("5,000,000 ރުފިޔާ ނުވަތަ އެއަށްވުރެ ގިނަ","MVR 5 million or more")});
@@ -422,7 +422,7 @@ function viberText(c,x){
 function noticeModal(c,x){
   const tx=viberText(c,x); const ta=area(tx,null,6); const ph=(c.parties||[]).filter(p=>p.phone).map(p=>h("div",{class:"sm"},h("b",null,p.name)," · ",h("span",{class:"n",dir:"ltr"},p.phone)));
   openModal(mhead(t("ނޯޓިސް: ވައިބަރަށް ކޮޕީކުރުން","Notice: copy for Viber"),c.no),ta,ph.length?h("div",null,ph):h("div",{class:"sm mut"},t("ފަރާތްތަކުގެ ފޯނު ނަންބަރު ފަރާތްތަކުގެ ބައިން ލިޔެވޭނެ.","Add phone numbers under Parties.")),
-    h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ try{ await navigator.clipboard.writeText(ta.value); }catch(e){} x.viber=isoDT(new Date()); logEv(c,"ނޯޓިސް ވައިބަރުން ފޮނުވަން ކޮޕީކުރީ: "+fDT(x.at)); closeModal(); await saveCase(c); toast(t("ކޮޕީކުރެވިއްޖެ. ވައިބަރުގައި ޕޭސްޓު ކުރައްވާ.","Copied. Paste it in Viber.")); }},t("ކޮޕީކޮށް ފޮނުވީކަން ރެކޯޑުކުރުން","Copy and record it as sent")),
+    h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ if(!await copyText(ta.value)) return; x.viber=isoDT(new Date()); logEv(c,"ނޯޓިސް ވައިބަރުން ފޮނުވަން ކޮޕީކުރީ: "+fDT(x.at)); closeModal(); await saveCase(c); toast(t("ކޮޕީކުރެވިއްޖެ. ވައިބަރުގައި ޕޭސްޓު ކުރައްވާ.","Copied. Paste it in Viber.")); }},t("ކޮޕީކޮށް ފޮނުވީކަން ރެކޯޑުކުރުން","Copy and record it as sent")),
       h("button",{class:"btn",type:"button",onclick:()=>printHTML('<div style="font:16px Faruma,serif;white-space:pre-wrap;direction:rtl;padding:40px">'+ta.value.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</div>')},t("ޗާޕުކުރުން","Print")),
       h("button",{class:"btn",type:"button",onclick:closeModal},t("ނުފޮނުވާ","Not now"))));
 }
@@ -433,9 +433,9 @@ function hearingRecordBtn(c,x){
 }
 function attachRecord(c,x){
   const fi=h("input",{type:"file",accept:".docx,.doc,.pdf,.txt"});
-  fi.onchange=async()=>{ const f=fi.files[0]; if(!f) return; try{ toast(t("ކިޔަނީ…","Reading…")); const fd=await readFile(f); const d=await newDocFromText(c,"ޝަރީއަތުގެ މަހުޒަރު (ކާތިބު)، "+fD(x.at),"minutes",fd.text||"",false); d.sec="stmt"; d.src="court"; x.recordDoc=d.id;
-      try{ const o=await storeOriginal(c,f); if(o){ o.sec="stmt"; o.src="court"; } }catch(e){}
-      logEv(c,"ކާތިބުގެ މަހުޒަރު ހަވާލުކުރީ: "+fD(x.at)); closeModal(); await saveCase(c); toast(t("ހަވާލުކުރެވިއްޖެ.","Attached.")); }catch(e){ console.error(e); toast(t("ފައިލު ނުކިޔެވުނު.","Could not read the file.")); } };
+  fi.onchange=async()=>{ const f=fi.files[0]; if(!f) return; try{ toast(t("ކިޔަނީ…","Reading…")); const fd=await readFile(f); const d=await newDocFromText(c,"ޝަރީއަތުގެ މަހުޒަރު (ކާތިބު)، "+fD(x.at),"minutes",fd.text||"",false); d.sec="stmt"; d.src="court"; x.recordDoc=d.id; let lost=false;
+      try{ const o=await storeOriginal(c,f); if(o){ o.sec="stmt"; o.src="court"; } }catch(e){ console.warn(e); lost=true; }
+      logEv(c,"ކާތިބުގެ މަހުޒަރު ހަވާލުކުރީ: "+fD(x.at)); closeModal(); await saveCase(c); toast(lost?t("ލިޔުން ހަވާލުކުރެވިއްޖެ. އެކަމަކު އަސްލު ފައިލު ރައްކާ ނުކުރެވުނު.","The text is attached, but the original file could not be stored."):t("ހަވާލުކުރެވިއްޖެ.","Attached.")); }catch(e){ console.error(e); toast(t("ފައިލު ނުކިޔެވުނު.","Could not read the file.")); } };
   openModal(mhead(t("ކާތިބުގެ ފުރިހަމަ މަހުޒަރު","The clerk's full record"),c.no+" · "+fDT(x.at)),h("p",{class:"sm mut"},t("ކާތިބު ލިޔުނު ވޯޑް ފައިލު. މަހުޒަރުގެ މަސައްކަތް ފުރިހަމަވާނީ މި ފައިލު ހަވާލުކުރުމުންނެވެ.","The Word file the clerk wrote. The minutes task closes when it is attached.")),h("label",{class:"btn dk"},I("upload"),t("ފައިލު ހޮވުން","Choose the file"),fi),
     h("div",{class:"bar"},h("button",{class:"btn",type:"button",onclick:async()=>{ x.noRecord=1; logEv(c,"މި އަޑުއެހުމަށް ކާތިބުގެ މަހުޒަރެއް ނުލިޔެ"); closeModal(); await saveCase(c); }},t("މި އަޑުއެހުމަށް މަހުޒަރެއް ނުލިޔޭ","No record for this hearing")),h("button",{class:"btn",type:"button",onclick:closeModal},t("ބާތިލުކުރުން","Cancel"))));
 }
@@ -469,7 +469,7 @@ function moveDay(){
         if(warning){ toast(item.c.no+" · "+warning); return; }
       }
       const texts=[]; for(const a of L){ const old=a.x.at; a.x.at=to.value+"T"+(old.split("T")[1]||"10:00"); a.x.adjBy="court"; a.c.timeline.push({at:isoDT(new Date()),text:"އަޑުއެހުން "+fDT(old)+" އިން "+fDT(a.x.at)+" އަށް ބަދަލުކުރީ"+(why.value?": "+why.value:"")}); await saveCase(a.c); texts.push(viberText(a.c,a.x)); }
-      closeModal(); openModal(mhead(t("ބަދަލުކުރެވިއްޖެ · ނޯޓިސްތައް","Moved · notices"),L.length+" "+t("އަޑުއެހުން","hearings")),area(texts.join("\n\n———\n\n"),null,14),h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ try{ await navigator.clipboard.writeText(texts.join("\n\n")); toast(t("ކޮޕީކުރެވިއްޖެ.","Copied.")); }catch(e){} }},t("ކޮޕީކުރުން","Copy")),h("button",{class:"btn",type:"button",onclick:closeModal},t("ނިންމާލުން","Close")))); }},t("ބަދަލުކުރުން","Move them")),h("button",{class:"btn",type:"button",onclick:closeModal},t("ބާތިލުކުރުން","Cancel"))));
+      closeModal(); openModal(mhead(t("ބަދަލުކުރެވިއްޖެ · ނޯޓިސްތައް","Moved · notices"),L.length+" "+t("އަޑުއެހުން","hearings")),area(texts.join("\n\n———\n\n"),null,14),h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ if(await copyText(texts.join("\n\n"))) toast(t("ކޮޕީކުރެވިއްޖެ.","Copied.")); }},t("ކޮޕީކުރުން","Copy")),h("button",{class:"btn",type:"button",onclick:closeModal},t("ނިންމާލުން","Close")))); }},t("ބަދަލުކުރުން","Move them")),h("button",{class:"btn",type:"button",onclick:closeModal},t("ބާތިލުކުރުން","Cancel"))));
 }
 function endOfDay(){
   const t0=today0(), tm=addD(t0,1);
@@ -489,15 +489,14 @@ function endOfDay(){
 
 /* ======================= registrations: agreements, powers of attorney, mortgages, wills (Sch. 5, 1(ވ)) ======================= */
 const REGK=[["agr","އެއްބަސްވުން","Agreement"],["poa","ޕަވަރ އޮފް އެޓަރނީ","Power of attorney"],["mort","ރަހުނުގެ އެއްބަސްވުން","Mortgage"],["will","ވަސިއްޔަތު","Will"]];
-Store.registry=null;
 function regLoad(){
   if(Store.registry) return; Store.registry=[];
-  if(Store.mode==="db"){ root().collection("registry").onSnapshot(s=>{ Store.registry=s.docs.map(d=>clone(d.data())); if((location.hash||"")==="#reg") route(); },e=>console.warn(e)); }
+  if(Store.mode==="db"){ root().collection("registry").onSnapshot(s=>{ Store.registry=takeList(s.docs.map(d=>clone(d.data())),Store.registry,"reg_"); if((location.hash||"")==="#reg") route(); },e=>console.warn(e)); }
   else Store.registry=LS.get("registry")||[];
 }
 async function regSave(e){ const i=Store.registry.findIndex(x=>x.id===e.id); if(i<0) Store.registry.push(e); else Store.registry[i]=e;
-  if(Store.mode==="db"){ try{ await root().collection("registry").doc(e.id).set(clone(e)); }catch(er){ toast(t("ރައްކާ ނުކުރެވުނު.","Could not save.")); } } else LS.set("registry",Store.registry); }
-function regNextNo(){ const y=new Date().getFullYear(); const n=(Store.registry||[]).filter(e=>String(e.no).endsWith("/"+y)).length+1; return "R-"+String(n).padStart(4,"0")+"/"+y; }
+  if(Store.mode==="db"){ const copy=clone(e); await keep("reg_"+e.id,()=>recDoc("registry",e.id).set(copy)); } else await keep("registry",()=>LS.set("registry",Store.registry)); }
+function regNextNo(){ const y=new Date().getFullYear(); const n=1+Math.max(0,...(Store.registry||[]).map(e=>/^R-(\d+)\/(\d+)$/.exec(String(e.no))).filter(m=>m&&+m[2]===y).map(m=>+m[1])); return "R-"+String(n).padStart(4,"0")+"/"+y; }
 function viewReg(){
   regLoad();
   const q=h("input",{class:"inp",value:UI.regQ||"",placeholder:t("ނަންބަރު، ފަރާތް…","Number, party…"),style:"flex:1 1 240px"});
@@ -539,7 +538,7 @@ function viewStats(){
   const seg=h("div",{class:"tabs"},[["m",t("މަސް","Month")],["q",t("ތިންމަސް","Quarter")],["y",t("އަހަރު","Year")]].map(([k,tx])=>{ const bt=h("button",{type:"button",class:P===k?"on":""},tx); bt.onclick=()=>{ UI.statP=k; UI.statOff=0; viewStats(); }; return bt; }));
   R(V,page(t("ތަފްސީލީ ހިސާބު","Statistics"),lab,h("button",{class:"btn",type:"button",onclick:()=>{ UI.statOff=off+1; viewStats(); }},t("ކުރީގެ","Previous")),off?h("button",{class:"btn",type:"button",onclick:()=>{ UI.statOff=off-1; viewStats(); }},t("ފަހުގެ","Next")):null,h("button",{class:"btn dk",type:"button",onclick:()=>exportDocx("ތަފްސީލީ ހިސާބު "+lab,text)},I("down"),t("ވޯޑް","Word"))),
     h("div",{class:"card bar"},seg,h("label",{class:"bar sm",style:"gap:6px"},(()=>{ const cb=h("input",{type:"checkbox",checked:!!UI.statSamples}); cb.onchange=()=>{ UI.statSamples=cb.checked; viewStats(); }; return cb; })(),t("ނަމޫނާ މައްސަލަތައް ހިމަނާ","Include sample cases"))),
-    P==="m"&&typeof reportsCard==="function"?reportsCard(a):null,
+    P==="m"&&reportsCard(a),
     h("section",{class:"panel"},tbl([t("ބާވަތް","Kind"),t("ހުށަހެޅުނު","Filed"),t("ނިމުނު","Disposed"),t("ބާކީ","Pending"),t("ނިމުމަށް ދުވަސް","Days to dispose"),"≤90","91–180","181–365",">365"],rows.map(r=>h("tr",null,h("td",null,groupName(r.g)),h("td",{class:"n"},r.filed),h("td",{class:"n"},r.disp),h("td",{class:"n"},r.pend),h("td",{class:"n"},r.avg),...r.age.map(v=>h("td",{class:"n"},v)))).concat([h("tr",null,h("td",null,h("b",null,t("ޖުމްލަ","Total"))),h("td",{class:"n"},h("b",null,tot.filed)),h("td",{class:"n"},h("b",null,tot.disp)),h("td",{class:"n"},h("b",null,tot.pend)),h("td",{colspan:5}))]),700)),
     h("div",{class:"kpis"},h("div",{class:"card kpi"},h("div",{class:"kl"},t("ބޭއްވި އަޑުއެހުން","Hearings held")),h("b",null,heard)),h("div",{class:"card kpi"},h("div",{class:"kl"},t("ފަސްކުރި","Adjourned")),h("b",null,Object.values(adj).reduce((n,v)=>n+v,0)),h("div",{class:"ks"},ADJ_BY.filter(x=>adj[x[0]]).map(x=>t(x[1],x[2])+" "+adj[x[0]]).join(" · "))),h("div",{class:"card kpi"},h("div",{class:"kl"},t("މިހާރު ބަންދުގައި","In custody now")),h("b",null,cust)),h("div",{class:"card kpi"},h("div",{class:"kl"},t("ރަޖިސްޓަރީކުރި ލިޔުން","Registrations")),h("b",null,regs))));
 }

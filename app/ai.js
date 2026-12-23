@@ -1,4 +1,4 @@
-/* Court Desk AI: reading files, intake, drafting, precedents, questions */
+/* Qaziyya AI: reading files, intake, drafting, precedents, questions */
 "use strict";
 const samplePromise=(window.claude&&window.claude.use)? cdUse("sample").catch(()=>null): Promise.resolve(null);
 let SAMPLE=null, IMG_OK=false;
@@ -9,7 +9,6 @@ async function ask(prompt,opts){ if(!SAMPLE) throw {code:"not_granted"}; const r
 async function askJSON(prompt,opts){ if(!SAMPLE) throw {code:"not_granted"}; return SAMPLE.json(prompt,Object.assign({modelTier:"default",cache:false},opts||{})); }
 
 /* ---------- reading uploaded files ---------- */
-function loadScript(src){ return new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); }); }
 async function readFile(file,onStep){
   const name=file.name||"file", ext=(name.split(".").pop()||"").toLowerCase(), out={name,text:"",images:[],pages:0};
   if(ext==="pdf"||file.type==="application/pdf"){
@@ -46,13 +45,7 @@ existing? "This paper is being ADDED to an existing case. The existing record:\n
   return askJSON(prompt,{images:fileData.images.length?fileData.images:undefined,modelTier:"complex",onText});
 }
 
-/* ---------- law text for prompts ---------- */
-
 /* ---------- drafting ---------- */
-async function aiMinutes(c,hr,notes){
-  const prompt="Write the official minutes (މަހުޒަރު) of this hearing of the B. Eydhafushi Magistrate Court from the judge's rough notes. Formal court Dhivehi, Academy spelling (court words undotted), short numbered paragraphs in the order things happened; nothing added that the notes do not say; [ޔަގީންކުރައްވާ: …] where the notes are unclear. Plain text only.\n\nCASE: "+(c.no||"")+" · "+(c.title||"")+"\nHEARING: "+(HK[hr.kind]||[hr.kind])[0]+" · "+fDT(hr.at)+"\n\nNOTES:\n"+notes;
-  const r=await ask(prompt,{modelTier:"default"}); return (r.text||"").trim();
-}
 async function aiAsk(c,q,onText){
   const hist=(c.chat||[]).slice(-6).map(m=>(m.r==="u"?"ސުވާލު: ":"ޖަވާބު: ")+m.t).join("\n");
   const prompt="You answer a magistrate's question about one case of the B. Eydhafushi Magistrate Court, Maldives, from its record only. Answer in clear Dhivehi (Academy spelling), short; say plainly when the record does not answer it; point to the hearing date or document the answer comes from. Do not decide the case.\n\n=== RECORD ===\n"+caseRecord(c)+(hist?"\n\n=== EARLIER ===\n"+hist:"")+"\n\nQUESTION: "+q;

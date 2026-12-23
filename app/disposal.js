@@ -96,7 +96,7 @@ function openDisposal(c){
     h("div",{class:"bar",style:"margin-top:8px"},
       h("button",{class:"btn dk",type:"button",onclick:async ev=>{ ev.target.disabled=true; try{ await saveCase(c); const b=await buildDisposal(c); await saveBlobAs(name(),b); await mark(false); }catch(e){ console.error(e); toast(t("ރިޕޯޓު ނުހެދުނު.","Could not make the report.")); } ev.target.disabled=false; }},I("down"),t("ވޯޑް ފައިލު","Word file")),
       h("button",{class:"btn",type:"button",onclick:async ev=>{ ev.target.disabled=true; try{ await saveCase(c); const b=await buildDisposal(c); const o=await storeOriginal(c,new File([b],name(),{type:b.type})); if(o){ o.sec="judg"; o.src="court"; } await mark(!!o); if(o) toast(t("މައްސަލައިގެ ލިޔެކިޔުމުގައި ރައްކާކުރެވިއްޖެ.","Saved to the case documents.")); }catch(e){ console.error(e); toast(t("ރައްކާ ނުކުރެވުނު.","Could not save.")); } ev.target.disabled=false; }},I("folder"),t("މައްސަލައިގައި ރައްކާކުރުން","Save to the case")),
-      h("button",{class:"btn",type:"button",onclick:async()=>{ try{ if(!window.mammoth) await loadScript("lib/mammoth.browser.min.js"); const b=await buildDisposal(c); const r=await mammoth.convertToHtml({arrayBuffer:await b.arrayBuffer()}); const box=h("div",{class:"fprev",dir:"rtl"}); box.innerHTML=r.value; R(prev,box); box.scrollIntoView({behavior:"smooth"}); }catch(e){ console.error(e); toast(t("ބެލުމަށް ނުދައްކާލެވުނު.","No preview.")); } }},t("ބެލުން","Preview")),
+      h("button",{class:"btn",type:"button",onclick:()=>docPreview(prev,()=>buildDisposal(c))},t("ބެލުން","Preview")),
       ai,
       h("button",{class:"btn",type:"button",onclick:async()=>{ await saveCase(c); closeModal(); }},t("ރައްކާކޮށް ނިންމާލުން","Save and close"))),prev);
 }

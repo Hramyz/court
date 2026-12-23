@@ -338,8 +338,7 @@ async function mergePdfs(c,files){
       const src=await PDFLib.PDFDocument.load(b,{ignoreEncryption:true}); const pages=await out.copyPages(src,src.getPageIndices()); pages.forEach(p=>out.addPage(p)); }
     const bytes=await out.save(); const blob=new Blob([bytes],{type:"application/pdf"});
     const name=(String(c.no||"case").replace(/[\/\\]/g,"-"))+"_bundle.pdf";
-    const dl=window.claude&&window.claude.use? await cdUse("downloads"):null;
-    if(dl) await dl.save({filename:name,data:blob}); else { const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click(); }
+    await saveBlobAs(name,blob);
     toast(t("އެއްކުރެވިއްޖެ.","Merged."));
   }catch(e){ console.error(e); toast(t("PDF އެއް ނުކުރެވުނު.","Could not merge the PDFs.")); }
 }
@@ -398,7 +397,7 @@ function orderHTML(c,o){
 function printHTML(html){
   let P=$("print"); if(!P){ P=h("div",{id:"print"}); document.body.appendChild(P); }
   /* the court's header: island and country under the court's name */
-  const isl=typeof COURT_ISLAND==="function"?COURT_ISLAND():"";
+  const isl=COURT_ISLAND();
   html=String(html).replace(/(<div class='ct'>[^<]*<\/div>)/g,"$1<div class='ci'>"+isl.replace(/[&<>]/g,"")+" · ދިވެހިރާއްޖެ</div>");
   P.innerHTML=html; window.print();
 }
@@ -444,7 +443,8 @@ function orderForm(c,o,pre){
         q.version=version;
         if(isNew){ c.orders.push(q); logEv(c,t("އަމުރު ނެރުނީ: ","Order issued: ")+ORDER_TPL[q.tpl].dv+(q.no?" "+q.no:"")); const d=await newDocFromText(c,ORDER_TPL[q.tpl].dv+(q.no?" · "+q.no:""),"order",orderText(c,q),false); d.sec="ord"; d.src="court"; d.status="final"; q.docId=d.id; }
         else { const i=c.orders.findIndex(x=>x.id===q.id); c.orders[i]=q; if(q.docId){
-          const old=await getDocText(q.docId);
+          const old=await getDocText(q.docId).catch(()=>false);
+          if(old===false){ toast(t("ކުރީގެ ލިޔުން ނުކިޔުނު. އަލުން މަސައްކަތްކުރައްވާ.","The earlier text could not be read. Try again.")); return; }
           await putDocText(q.docId,c.id,orderText(c,q),[...(old?.versions||[]),...(old?.text?[{at:old.updated,text:old.text}]:[])]);
           if(doc){doc.ver=version;doc.updated=isoDT(new Date());}
         } }

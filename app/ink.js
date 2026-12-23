@@ -25,7 +25,8 @@ function inkSeg(g,a,b,s,scale){
 function inkStroke(g,s,scale){ const P=s.p; if(!P.length) return; if(P.length===1){ inkSeg(g,P[0],[P[0][0]+0.3,P[0][1]+0.3,P[0][2]],s,scale); return; } for(let i=1;i<P.length;i++) inkSeg(g,P[i-1],P[i],s,scale); }
 function inkRender(cv,strokes,scale){ const g=cv.getContext("2d"); g.setTransform(1,0,0,1,0,0); inkPaper(g,scale); strokes.forEach(s=>inkStroke(g,s,scale)); }
 
-async function inkLoad(x){ const n=+x.inkPages||0, pages=[]; for(let i=0;i<n;i++){ const r=await getDocText("ink_"+x.id+"_"+i); pages.push(inkDecode(r&&r.text)); } return pages; }
+async function inkLoad(x){ const n=+x.inkPages||0, pages=[]; for(let i=0;i<n;i++){ const r=await getDocText("ink_"+x.id+"_"+i); pages.push(inkDecode(r&&r.text)); } return pages; }   /* throws when a page cannot be read */
+const INK_UNREAD=()=>t("ކުރިން ލިޔުނު ނޯޓު ނުކިޔުނު. އެ ނޯޓު އެބައޮތެވެ.","The notes written earlier could not be read. They are still there.");
 
 /* the writing pad for one hearing */
 function inkPad(c,x){
@@ -90,15 +91,18 @@ function inkPad(c,x){
   pad.flush=()=>{ if(timer) return save(); };
 
   /* load what was written before, then fit the pages to the width */
-  (async()=>{ const L=await inkLoad(x); if(L.length) pages=L; pages.forEach((_,i)=>addCanvas(i));
-    if(!(+x.inkPages)) R(status,t("ގަލަމުން ލިޔުއްވާ. އިނގިލިން ސްކްރޯލްކުރެވޭނެ.","Write with the pencil; a finger scrolls.")); })();
+  const start=async()=>{ let L; try{ L=await inkLoad(x); }catch(e){ console.warn(e); tools(false); const again=h("button",{class:"btn sm",type:"button",onclick:()=>{ again.disabled=true; start(); }},t("އަލުން މަސައްކަތްކުރުން","Try again")); R(status); R(scroller,h("div",{class:"note",role:"alert"},INK_UNREAD()," ",again)); return; }
+    tools(true); R(scroller); if(L.length) pages=L; pages.forEach((_,i)=>addCanvas(i));
+    if(!(+x.inkPages)) R(status,t("ގަލަމުން ލިޔުއްވާ. އިނގިލިން ސްކްރޯލްކުރެވޭނެ.","Write with the pencil; a finger scrolls.")); };
+  const tools=on=>bar.querySelectorAll("button").forEach(b=>b.disabled=!on);   /* no writing until the earlier pages are here */
+  tools(false); start();
   let rw=null; new ResizeObserver(()=>{ clearTimeout(rw); rw=setTimeout(()=>canv.forEach((cv,i)=>{ fit(cv); draw(i); }),120); }).observe(scroller);
   return pad;
 }
 
 /* the pages as a PDF, one page each */
 async function inkPdf(c,x,pages){
-  if(!pages){ pages=await inkLoad(x); }
+  if(!pages) try{ pages=await inkLoad(x); }catch(e){ console.warn(e); toast(INK_UNREAD()); return; }
   if(!pages.some(p=>p.length)){ toast(t("ލިޔެފައި އެއްވެސް އެއްޗެއް ނެތް.","Nothing written yet.")); return; }
   if(!window.PDFLib) await loadScript("lib/pdf-lib.min.js");
   const doc=await PDFLib.PDFDocument.create(), cv=document.createElement("canvas"), s=1.2; cv.width=INK_W*s; cv.height=INK_H*s;
@@ -109,7 +113,7 @@ async function inkPdf(c,x,pages){
 
 /* reading the notes again, from the hearings list */
 async function inkView(c,x){
-  const pages=await inkLoad(x);
+  let pages; try{ pages=await inkLoad(x); }catch(e){ console.warn(e); toast(INK_UNREAD()); return; }
   const box=h("div",{class:"ink-view"});
   openModal(mhead(t("އަޑުއެހުމުގެ ނޯޓު","Hearing notes"),c.no+" · "+fDT(x.at)),
     h("div",{class:"bar"},h("button",{class:"btn sm",type:"button",onclick:()=>inkPdf(c,x,pages)},t("ޕީޑީއެފް ޑައުންލޯޑުކުރުން","Download as PDF")),h("button",{class:"btn sm",type:"button",onclick:()=>runHearing(c.id,x.id)},t("އިތުރަށް ލިޔުން","Write more"))),box);
@@ -121,6 +125,6 @@ function inkBtn(c,x){
   const cv=h("canvas",{class:"ink-thumb","aria-hidden":"true"}), r=window.devicePixelRatio||1, w=84;
   cv.style.width=w+"px"; cv.style.height=Math.round(w*INK_H/INK_W)+"px"; cv.width=w*r; cv.height=Math.round(w*r*INK_H/INK_W);
   inkPaper(cv.getContext("2d"),cv.width/INK_W);
-  getDocText("ink_"+x.id+"_0").then(rec=>{ if(rec) inkRender(cv,inkDecode(rec.text),cv.width/INK_W); });
+  getDocText("ink_"+x.id+"_0").then(rec=>{ if(rec) inkRender(cv,inkDecode(rec.text),cv.width/INK_W); }).catch(()=>{});
   return h("button",{class:"ink-tbtn",type:"button",onclick:()=>inkView(c,x),title:t("ނޯޓު ހުޅުވުން","Open the notes")},cv,h("span",{class:"sm"},t("ނޯޓު","Notes")+" · "+x.inkPages));
 }

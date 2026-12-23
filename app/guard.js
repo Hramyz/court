@@ -21,7 +21,7 @@ const quiet=el=>!!el.closest(".qsearch,.qfilters,.qfilter,.qjump,.embed,.ink-bar
 function guardTake(){ return {cases:new Map(Store.cases.map(c=>[c.id,JSON.stringify(c)])),settings:JSON.stringify(Store.settings)}; }
 function guardRestore(){
   const s=GUARD.snap; if(!s) return;
-  for(const c of Store.cases){ const was=s.cases.get(c.id); if(was&&JSON.stringify(c)!==was){ const o=JSON.parse(was); for(const k of Object.keys(c)) delete c[k]; Object.assign(c,o); } }
+  for(const c of Store.cases){ const was=s.cases.get(c.id); if(was&&JSON.stringify(c)!==was){ const o=JSON.parse(was); if(o.rev!==c.rev) continue; /* saved since, here or on another device: that stands */ for(const k of Object.keys(c)) delete c[k]; Object.assign(c,o); } }
   if(JSON.stringify(Store.settings)!==s.settings){ const o=JSON.parse(s.settings); for(const k of Object.keys(Store.settings)) delete Store.settings[k]; Object.assign(Store.settings,o); }
 }
 function guardReset(){ GUARD.dirty=null; GUARD.snap=null; GUARD.btn=null; }
@@ -37,8 +37,6 @@ for(const name of ["saveCase","saveSettings","regSave"]){
   const f=window[name]; if(typeof f!=="function") continue;
   window[name]=async function(){ GUARD.pending++; try{ return await f.apply(this,arguments); } finally{ GUARD.pending--; if(!GUARD.pending){ guardReset(); } } };
 }
-/* top-level function declarations are reached by name, so point those names at the wrapped ones */
-try{ saveCase=window.saveCase; saveSettings=window.saveSettings; if(typeof regSave==="function") regSave=window.regSave; }catch(e){}
 const settle=async()=>{ for(let i=0;i<40&&GUARD.pending;i++) await new Promise(r=>setTimeout(r,50)); };
 
 /* the question itself, above everything else on the screen */

@@ -125,7 +125,7 @@ function lawReader(body){
       const show=arts.filter(a=>(!num&&!w.length)||(a.a&&(num?String(a.a[1])===num:w.every(x=>DVN([a.a[2],a.a[3]].concat(a.sub.map(s=>s[3]||s[2])).join(" ")).includes(x)))));
       R(box,show.slice(0,visible).map(a=>a.ch? h("h3",{style:"margin:16px 0 6px;color:var(--blue)"},DVU([a.ch[1],a.ch[2]].filter(Boolean).join(" · "))):
         a.loose? h("p",null,DVU(a.loose[3]||a.loose[2])):
-        h("div",{class:"art",style:"margin:8px 0"},h("b",null,a.a[1]+". "+DVU(a.a[2]||"")),a.a[3]?h("p",{style:"margin:4px 0"},DVU(a.a[3])):null,a.sub.map(s=>h("p",{style:"margin:2px 0;padding-inline-start:"+((s[0]-1)*18)+"px"},s[1]?h("b",null,s[1]+" "):null,DVU(s[3]||s[2]||""))),typeof readerJudgments==="function"?readerJudgments(RS.law,String(a.a[1])):null)),
+        h("div",{class:"art",style:"margin:8px 0"},h("b",null,a.a[1]+". "+DVU(a.a[2]||"")),a.a[3]?h("p",{style:"margin:4px 0"},DVU(a.a[3])):null,a.sub.map(s=>h("p",{style:"margin:2px 0;padding-inline-start:"+((s[0]-1)*18)+"px"},s[1]?h("b",null,s[1]+" "):null,DVU(s[3]||s[2]||""))),readerJudgments(RS.law,String(a.a[1])))),
         show.length>visible?h("button",{type:"button",class:"btn",onclick:()=>{ visible+=100; draw(); }},t("އިތުރަށް ދައްކާ","Show more")):null,
         !show.length? h("div",{class:"empty"},t("ނުފެނުނު.","Nothing found.")):null); };
     q.oninput=()=>{ RS.lawIn=q.value; visible=100; draw(); };
@@ -154,7 +154,7 @@ function resCur(body){
     const q=h("input",{class:"inp",value:RS.curQ,placeholder:t("މައުޒޫއު، ސުވާލު، ނަންބަރު…","Subject, issue, number…"),style:"flex:1"});
     const list=h("div",{class:"list"});
     const draw=()=>{ const w=terms(RS.curQ); const L=(w.length?LIB.filter(c=>w.every(x=>c._hay.includes(x))):LIB).slice(0,80);
-      R(list,L.map(c=>h("details",{class:"art"},h("summary",null,h("b",{class:"n"},c.cite||c.no)," · "+courtName(c.court)+" · "+(c.date||"")+" · ",c.parties||"",c.status==="setaside"?h("span",{class:"pill over"},t("އަނބުރާ ގެނައުން","Set aside")):(typeof laterPill==="function"?laterPill(c):null)),
+      R(list,L.map(c=>h("details",{class:"art"},h("summary",null,h("b",{class:"n"},c.cite||c.no)," · "+courtName(c.court)+" · "+(c.date||"")+" · ",c.parties||"",c.status==="setaside"?h("span",{class:"pill over"},t("އަނބުރާ ގެނައުން","Set aside")):(laterPill(c))),
         c.outcome?h("p",null,c.outcome):null,h("ul",{style:"padding-inline-start:20px"},(c.hn||[]).map(x=>h("li",null,x[0]?h("b",null,x[0]+" "):null,x[1]))),c.later?h("div",{class:"note"},c.later):null,c.url&&/^https:\/\//.test(c.url)?h("a",{href:c.url,target:"_blank",rel:"noopener"},"Saeed Lex"):null))); };
     q.oninput=()=>{ RS.curQ=q.value; draw(); };
     R(body,h("div",{class:"card bar"},q,sel(RS.curLib,[["crim",groupName("crim")],["civ",groupName("civ")]],v=>{ RS.curLib=v; viewResearch(); }),h("span",{class:"sm mut"},LIB.length)),h("section",{class:"panel"},h("div",{class:"pb"},list)));
@@ -177,23 +177,13 @@ function viewSettings(){
   const cl=h("div",{class:"list"},(S.closures||[]).map(x=>h("div",{class:"bar",style:"justify-content:space-between"},h("span",null,h("span",{class:"n"},x.from+(x.to&&x.to!==x.from?" – "+x.to:""))," · "+(x.n||"")),h("button",{class:"btn sm ghost red",type:"button",title:t("ފުހެލުން","Remove"),"aria-label":t("ފުހެލުން","Remove"),onclick:async()=>{ S.closures=S.closures.filter(y=>y!==x); await saveSettings(); }},"✕"))));
   const tracks=PROC? Object.entries(PROC.tracks).filter(([k,v])=>v.unrev): [];
   if(!PROC) loadProc().then(()=>{ if(location.hash==="#settings") viewSettings(); });
-  const backup=h("button",{class:"btn",type:"button"},I("down"),t("ބެކަޕް (JSON)","Backup (JSON)"));
-  backup.onclick=async()=>{ backup.disabled=true; try{
-    const docs={}; for(const c of Store.cases) for(const d of (c.docs||[])){ const r=await getDocText(d.id); if(r) docs[d.id]=r; }
-    for(const it of Store.inbox) if(it.docId){ const r=await getDocText(it.docId); if(r) docs[it.docId]=r; }
-    const blob=new Blob([JSON.stringify({app:"Qaziyya",at:isoDT(new Date()),settings:S,cases:Store.cases,inbox:Store.inbox,docs},null,1)],{type:"application/json"});
-    const name="qaziyya-backup-"+isoD(new Date())+".json";
-    const dl=window.claude&&window.claude.use? await cdUse("downloads"):null;
-    if(dl) await dl.save({filename:name,data:blob}); else { const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click(); }
-    toast(t("ބެކަޕް ޑައުންލޯޑުކުރެވިއްޖެ.","Backup downloaded."));
-  }catch(e){ toast(e&&e.code==="declined"?t("ބާތިލުކުރެވިއްޖެ.","Cancelled."):t("ބެކަޕް ނުހެދުނު.","Backup failed.")); } backup.disabled=false; };
   /* writing style: the judgment pages' own style instructions, confirmed law and model passages */
   const sbox=h("div");
   const stab=h("div",{class:"tabs"},[["crim",t("ޖިނާއީ · އަމުރު","Criminal · orders")],["civ",t("މަދަނީ · އާއިލީ","Civil · family")]].map(([k,tx])=>{ const bt=h("button",{type:"button",class:(UI.styleKind||"crim")===k?"on":""},tx); bt.onclick=()=>{ UI.styleKind=k; [...stab.children].forEach(x=>x.classList.toggle("on",x===bt)); embedShow(k,sbox,null,"set"); }; return bt; }));
   const styleBox=panel("pen",t("ލިޔާ ގޮތް","Writing style"),stab,h("p",{class:"sm mut",style:"margin:0 0 8px"},t("މިތަނުގައިވާ އިރުޝާދާއި ނަމޫނާ ޕެސެޖްތައް ކޮންމެ ހުކުމަކާއި އަމުރެއް ލިޔާއިރު ބޭނުންކުރެވޭނެ.","These instructions and model passages apply to every judgment and order.")),sbox);
   setTimeout(()=>embedShow(UI.styleKind||"crim",sbox,null,"set"),0);
   R(V,page(t("ސެޓިންގްސް","Settings"),Store.mode==="db"?t("ޑޭޓާ ރައްކާވަނީ ފަނޑިޔާރުގެ Claude އެކައުންޓުގައި، ހަމައެކަނި ފަނޑިޔާރުއަށް.","Your data is kept in your Claude account, private to you."):t("ޑޭޓާ ރައްކާވަނީ މި ބްރައުޒަރުގައި.","Data is kept in this browser.")),noteBar(),
-    typeof flowSettingsPanel==="function"?flowSettingsPanel():null,
+    flowSettingsPanel(),
     h("div",{class:"row"},
       h("div",{class:"col3",style:"display:flex;flex-direction:column;gap:16px"},
         panel("users",t("ކޯޓާއި ފަނޑިޔާރު","Court and magistrate"),null,h("div",{class:"fgrid"},fld(t("ފަނޑިޔާރުގެ ނަން","Magistrate's name"),inp(S.judge,set("judge"))),fld(t("ކޯޓު","Court"),inp(S.court,set("court"))),
@@ -215,7 +205,6 @@ function viewSettings(){
         panel("list",t("އާއިލީ މައްސަލަތަކުގެ އިޖުރާއަތުގެ ލިސްޓު","Family checklists"),null,h("p",{class:"sm mut",style:"margin:0 0 8px"},t("އާއިލާއާބެހޭ ގާނޫނާއި (4/2000) ކުޑަކުދިންގެ ހައްގުތައް ރައްކާތެރިކުރުމުގެ ގާނޫނުން (19/2019) ތައްޔާރުކުރި ޑްރާފްޓެކެވެ. ކަށަވަރުކުރުމުން، މި އިޖުރާއަތުތައް ފުރިހަމަނުވެ މަރުހަލާ ބަދަލު ނުކުރެވޭނެއެވެ.","Drafted from the Family Act (4/2000) and the Child Rights Act (19/2019). Once approved they block a stage until done.")),
           tracks.length? h("div",{class:"list"},tracks.map(([k,v])=>h("div",{class:"bar",style:"justify-content:space-between"},h("span",null,t(DVU(v.dv),v.en)," ",h("span",{class:"sm mut"},v.checks.length)),S.reviewedTracks[k]? h("span",{class:"bar"},h("span",{class:"pill done"},t("ކަށަވަރު ","Approved ")+S.reviewedTracks[k]),h("button",{class:"btn sm ghost",type:"button",onclick:async()=>{ delete S.reviewedTracks[k]; await saveSettings(); }},t("އަނބުރާ ގެނައުން","Undo"))): h("button",{class:"btn sm",type:"button",onclick:async()=>{ S.reviewedTracks[k]=isoD(new Date()); await saveSettings(); }},I("check"),t("ކަށަވަރުކުރުން","Approve"))))): h("span",{class:"spin"})),
         samplesPanel(),
-        panel("down",t("ބެކަޕް","Backup"),null,h("p",{class:"sm mut",style:"margin:0 0 8px"},t("ހުރިހާ މައްސަލައެއް، ލިޔުމެއް، ކަށަވަރުކުރަން ހުށަހެޅުނު ލިޔުމާއި ސެޓިންގްސް، އެއް JSON ފައިލަކަށް. އަސްލު ފައިލުތައް ނުހިމެނޭ.","All cases, documents, inbox and settings in one JSON file. Stored originals are not included.")),backup),
         panel("book",t("ލައިބްރަރީ","Library"),null,h("div",{class:"sm"},libSnap(true))))));
   const sections=[...V.querySelectorAll(".panel>.ph h2")];
   const label=t("ސެޓިންގްސްގެ ބައިތައް","Settings sections");
@@ -276,7 +265,7 @@ function viewProcs(){
     const body=st.map(([s])=>{ const L=checks.filter(x=>x.stage===s); if(!L.length) return null;
       return h("div",{class:"pstage"},h("h4",null,stageLabel(tr.g,s)),h("ol",{class:"psteps",start:n+1},L.map(x=>{ n++; return h("li",null,h("div",null,checkText(x)),articleBox(x)); }))); });
     const d=h("details",{class:"card pcard"},h("summary",null,h("b",null,t(DVU(tr.dv),tr.en)),h("span",{class:"sm mut"}," · "+checks.length+" "+t("އިޖުރާއަތު","steps")),tr.unrev?h("span",{class:"pill due",style:"margin-inline-start:6px"},t("ފަނޑިޔާރު ބަލަން","Not yet reviewed")):null,
-      typesOf(k).length?h("span",{class:"sm mut"}," · "+typesOf(k).map(ty=>t(DVU(TYPES[ty].dv),(typeof TYPES_EN!=="undefined"&&TYPES_EN[ty])||ty)).join("، ")):null),onlyLaw?null:leadBox(k),body);
+      typesOf(k).length?h("span",{class:"sm mut"}," · "+typesOf(k).map(ty=>t(DVU(TYPES[ty].dv),TYPES_EN[ty]||ty)).join("، ")):null),onlyLaw?null:leadBox(k),body);
     d.open=!!procUI.open[k]||!!procUI.q.trim(); d.ontoggle=()=>{ procUI.open[k]=d.open; };
     return d;
   }
@@ -297,11 +286,11 @@ function viewProcs(){
     const missing=Object.keys(TYPES).filter(ty=>!PROC.types[ty]);
     R(count,cards.filter(c=>c.tagName==="DETAILS").length+" "+t("ލިސްޓު","lists"));
     R(list,cards.length?cards:h("div",{class:"empty"},t("ނުފެނުނު.","Nothing found.")),
-      missing.length&&!procUI.q.trim()?h("div",{class:"sm mut",style:"margin-top:10px"},t("މި ބާވަތްތަކަށް އިޖުރާއަތުގެ ލިސްޓެއް ނެތް: ","No step list yet for: ")+missing.map(ty=>t(DVU(TYPES[ty].dv),(typeof TYPES_EN!=="undefined"&&TYPES_EN[ty])||ty)).join("، ")):null);
+      missing.length&&!procUI.q.trim()?h("div",{class:"sm mut",style:"margin-top:10px"},t("މި ބާވަތްތަކަށް އިޖުރާއަތުގެ ލިސްޓެއް ނެތް: ","No step list yet for: ")+missing.map(ty=>t(DVU(TYPES[ty].dv),TYPES_EN[ty]||ty)).join("، ")):null);
   }
   R(V,page(t("އިޖުރާއަތުތައް","Procedures"),t("ކޮންމެ ބާވަތެއްގެ މައްސަލައެއް ކުރިއަށް ގެންދާނެ ގޮތް، މަރުހަލާއަކުން މަރުހަލާއަކަށް، ގާނޫނުގެ މާއްދާއާއެކު. މާއްދާ ފިތާލުމުން ލަފުޒު ފެނޭނެ.","How each kind of case goes, stage by stage, with the article each step rests on. Open an article to read its text.")),
     h("div",{class:"card bar",style:"flex-wrap:wrap;gap:8px"},h("div",{class:"bar",style:"gap:4px"},segBtn("type","ބާވަތުން","By case type"),segBtn("law","ގާނޫނުން","By procedure law")),pick,q,count),list);
   draw();
 }
 /* the back button follows the library too: with a law open, it goes back to the list */
-{ const _viewResearch=viewResearch; viewResearch=function(){ const v=_viewResearch.apply(this,arguments); if(typeof drawBack==="function") drawBack(); return v; }; }
+{ const _viewResearch=viewResearch; viewResearch=function(){ const v=_viewResearch.apply(this,arguments); drawBack(); return v; }; }

@@ -75,7 +75,7 @@ function viewScripts(){
   const all=groups.flatMap(g=>g[4]); if(!all.includes(SCR.key)) SCR.key=all[0];
   const go=k=>{ SCR.key=k; SCR.q=""; q.value=""; dSel.value=k; draw(); window.scrollTo(0,0); };
   const dSel=h("select",{class:"inp psubsel","aria-label":t("ސްކްރިޕްޓް","Script"),onchange:e=>go(e.target.value)},groups.map(g=>h("optgroup",{label:t(DV(g[1]),g[2])},g[4].map(k=>h("option",{value:k},scrName(k)))))); dSel.value=SCR.key;
-  const tSel=sel(typ||"",[["",t("ހުރިހާ ސްކްރިޕްޓެއް","All scripts")]].concat(Object.keys(SCR_PATH).filter(k=>TYPES[k]).map(k=>[k,t(DVU(TYPES[k].dv),(typeof TYPES_EN!=="undefined"&&TYPES_EN[k])||k)])),x=>{ SCR.type=x; SCR.caseId=""; SCR.key=x?SCR_PATH[x][0]:"prelim"; viewScripts(); });
+  const tSel=sel(typ||"",[["",t("ހުރިހާ ސްކްރިޕްޓެއް","All scripts")]].concat(Object.keys(SCR_PATH).filter(k=>TYPES[k]).map(k=>[k,t(DVU(TYPES[k].dv),TYPES_EN[k]||k)])),x=>{ SCR.type=x; SCR.caseId=""; SCR.key=x?SCR_PATH[x][0]:"prelim"; viewScripts(); });
   const cSel=sel(SCR.caseId,[["",t("މައްސަލައެއްގެ ނަންތަކެއް ނުޖަހާ","No case: leave the names blank")]].concat(Store.cases.filter(x=>x.status!=="closed").map(x=>[x.id,x.no+" · "+DVU(x.title||x.partyB||x.partyA||"")])),x=>{ SCR.caseId=x; const d=x&&caseById(x); if(d) SCR.key=scrTypeKey(d)||(SCR_PATH[d.type]||["prelim"])[0]; viewScripts(); });
   const q=h("input",{class:"inp",type:"search",value:SCR.q,placeholder:t("ހޯދާ (މިސާލު: ވަކީލު، ހާޒިރުނުވުން، ހަރަދު)","Search (e.g. lawyer, absent, maintenance)"),oninput:e=>{ SCR.q=e.target.value; draw(); }});
   const railBtn=k=>h("button",{type:"button",class:"psub"+(SCR.key===k&&!SCR.q.trim()?" on":""),onclick:()=>go(k)},h("span",null,scrShort(k)),(S.sayReviewed||{})[k]?h("b",{title:t("ބެލިފައި","Reviewed")},"✓"):null);
@@ -100,7 +100,7 @@ function viewScripts(){
 
 /* the script that fits this case's type, if there is one of its own */
 function scrTypeKey(c){
-  const tr=typeof trackKey==="function"?(()=>{ try{ return trackKey(c); }catch(e){ return ""; } })():"";
+  const tr=(()=>{ try{ return trackKey(c); }catch(e){ return ""; } })();
   return {"fam-talaq":"talaq","fam-wife":"wife","fam-khul":"khul","fam-fasakh":"fasakh","civ-default":"civdef","civ-admit":"civadm"}[tr]||{civenf:"civenf",contempt:"contempt",civorder:"civorder",inherit:"inherit",custody:"custody",maint:"maint",marriage:"marriage",paternity:"paternity",civil:"civpre"}[c.type]||"";
 }
 /* in the hearing screen, under the steps */

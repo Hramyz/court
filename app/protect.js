@@ -1,5 +1,6 @@
 /* Qaziyya: keeping the magistrate's work safe, and showing what the magistrate has checked.
-   - A backup file (zip) with every case, the text of every document, the settings, the AI inbox and the original files.
+   - A backup file (zip) with every case, the text of every document, the judgments being drafted,
+     the register, the settings, the AI inbox and the original files.
    - Restoring from that file adds what is missing and replaces older copies; nothing newer is overwritten.
    - A reminder on the Today screen when the last backup is more than 30 days old.
    - "Checked by the magistrate" marks on precedents, with the date, used first when precedents are ranked.
@@ -10,55 +11,105 @@ const BACKUP_DAYS=30;
 function lastBackup(){ return Store.settings.lastBackup||""; }
 function backupDue(){ const b=D(lastBackup()); return Store.cases.some(c=>!c.sample)&&(!b||dayDiff(new Date(),b)>BACKUP_DAYS); }
 
+/* the judgment pages keep their drafts themselves: in the database under bench/<kind>, or in this browser under their own keys */
+const BENCH_LS={crim:{lib:"cjd-cases",set:"cjd-standing",out:"cjd-out-"},civ:{lib:"jd2-cases",set:"jd2-standing",out:"jd2-out-"}};
+const lsJSON=k=>{ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
+async function benchRead(kind){
+  if(EMB[kind]&&EMB[kind].api) await EMB[kind].api.flush();
+  const out={};
+  if(Store.mode==="db"){ const s=await benchCol(kind).get(); if(!firm(s)) throw new Error("not read"); s.docs.forEach(d=>{ out[d.id]=clone(d.data()); }); return out; }
+  const K=BENCH_LS[kind], lib=lsJSON(K.lib)||{}, set=lsJSON(K.set);
+  for(const id in lib){ out["case_"+id]=lib[id]; const o=lsJSON(K.out+id); if(o) out["out_"+id]={kind:"out",id,out:o}; }
+  if(set) out.settings=set;
+  return out;
+}
+/* a draft is put back when it is missing here or older here; the style settings only when there are none */
+async function benchRestore(kind,recs){
+  const now=await benchRead(kind), K=BENCH_LS[kind]; let n=0;
+  const put=async(k,v)=>{
+    if(Store.mode==="db") return keep("bench_"+kind+"_"+k,()=>benchCol(kind).doc(k).set(clone(v)));
+    if(k==="settings") localStorage.setItem(K.set,JSON.stringify(v)); else if(k.startsWith("out_")) localStorage.setItem(K.out+v.id,JSON.stringify(v.out)); };
+  const lib=lsJSON(K.lib)||{};
+  for(const [k,r] of Object.entries(recs||{})){
+    if(!k.startsWith("case_")||(now[k]&&(now[k].updated||0)>=(r.updated||0))) continue;
+    for(const x of ["out_"+r.id,"en_"+r.id]) if(recs[x]) await put(x,recs[x]);
+    await put(k,r); lib[r.id]=r; n++;
+  }
+  if(recs&&recs.settings&&!now.settings) await put("settings",recs.settings);
+  if(n){ try{ localStorage.setItem(K.lib,JSON.stringify(lib)); }catch(e){ if(Store.mode!=="db") throw e; } if(EMB[kind]){ EMB[kind].host&&EMB[kind].host.remove(); delete EMB[kind]; } }   /* opened afresh, it reads them */
+  return n;
+}
+async function regRead(){ if(Store.mode!=="db") return LS.get("registry")||[]; const s=await root().collection("registry").get(); if(!firm(s)) throw new Error("not read"); return s.docs.map(d=>clone(d.data())); }
+/* the texts a case and the inbox point to: [record, name shown if it cannot be read] */
+function textsOf(cases,inbox){
+  const L=[];
+  for(const c of cases){ for(const d of (c.docs||[])) L.push([d.id,d.title]);
+    for(const x of (c.hearings||[])) for(let i=0;i<(+x.inkPages||0);i++) L.push(["ink_"+x.id+"_"+i,t("އަޑުއެހުމުގެ ނޯޓު","Hearing notes")+" "+(c.no||"")]); }
+  for(const it of inbox) if(it.docId) L.push([it.docId,it.title]);
+  return L;
+}
+
 async function makeBackup(withOriginals){
+  if(!Store.got.cases||!Store.got.settings) throw new Error(t("ޑޭޓާ އަދި ލިބިފައެއް ނުވޭ. ކުޑައިރުކޮޅަކުން އަލުން މަސައްކަތްކުރައްވާ.","your data has not arrived yet; try again in a moment"));
   if(!window.JSZip) await loadScript("lib/jszip.min.js");
-  const zip=new JSZip(), docs={}, missing=[];
-  for(const c of Store.cases) for(const d of (c.docs||[])){ const rec=await getDocText(d.id); if(rec) docs[d.id]=rec; }
-  /* handwritten hearing notes: one record per page */
-  for(const c of Store.cases) for(const x of (c.hearings||[])) for(let i=0;i<(+x.inkPages||0);i++){ const k="ink_"+x.id+"_"+i, rec=await getDocText(k); if(rec) docs[k]=rec; }
+  const zip=new JSZip(), docs={}, missing=[], cases=Store.cases.filter(c=>!c.sample);
+  const inbox=Store.inbox.filter(it=>!(caseById(it.caseId)||{}).sample), texts=textsOf(cases,inbox);
+  const next=async()=>{ for(let x;(x=texts.shift());){ try{ const rec=await getDocText(x[0]); if(rec) docs[x[0]]=rec; }catch(e){ console.warn(e); missing.push(x[1]); } } };
+  await Promise.all([1,2,3,4,5,6].map(next));
+  const bench={}; for(const k of ["crim","civ"]) try{ bench[k]=await benchRead(k); }catch(e){ console.warn(e); missing.push(t("ލިޔަމުންދާ ހުކުމްތައް","Judgments being drafted")); }
+  let registry=[]; try{ registry=await regRead(); }catch(e){ console.warn(e); missing.push(t("ރަޖިސްޓަރީ","The register")); }
+  const whole=!missing.length;
   let files=0;
   if(withOriginals){
-    for(const c of Store.cases) for(const f of (c.files||[])) for(const v of (f.versions||[])){
+    for(const c of cases) for(const f of (c.files||[])) for(const v of (f.versions||[])){
       try{ const b=await fetch("/_blob/"+v.asset).then(r=>{ if(!r.ok) throw new Error(r.status); return r.blob(); }); zip.file("originals/"+v.asset,b); files++; }
       catch(e){ missing.push(f.name); }
     }
   }
-  const data={qaziyya:"backup",version:1,made:isoDT(new Date()),court:Store.settings.court||"",cases:Store.cases.filter(c=>!c.sample),settings:Store.settings,inbox:Store.inbox,docs};
+  const data={qaziyya:"backup",version:2,made:isoDT(new Date()),court:Store.settings.court||"",cases,settings:Store.settings,inbox,registry,bench,docs};
   zip.file("backup.json",JSON.stringify(data));
   zip.file("README.txt","Qaziyya backup "+data.made+"\nCases: "+data.cases.length+"\nDocument texts: "+Object.keys(docs).length+"\nOriginal files: "+files+(missing.length?"\nCould not be read: "+missing.join(", "):"")+"\nRestore it from Qaziyya: Settings, Backup, Restore.\n");
   const blob=await zip.generateAsync({type:"blob",compression:"DEFLATE"});
   const p=n=>String(n).padStart(2,"0"), d=new Date();
   await saveBlobAs("Qaziyya backup "+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+".zip",blob);
-  Store.settings.lastBackup=isoDT(new Date()); await saveSettings();
+  if(whole){ Store.settings.lastBackup=isoDT(new Date()); await saveSettings(); }   /* a backup with texts missing does not stop the reminder */
   return {cases:data.cases.length,docs:Object.keys(docs).length,files,missing};
 }
 
-/* adds what is missing; replaces a case only where the backup's copy is newer */
+/* adds what is missing; replaces a case, a text or a draft only where the backup's copy is newer */
 async function restoreBackup(file){
+  if(!Store.got.cases||!Store.got.settings) throw new Error(t("ޑޭޓާ އަދި ލިބިފައެއް ނުވޭ. ކުޑައިރުކޮޅަކުން އަލުން މަސައްކަތްކުރައްވާ.","your data has not arrived yet; try again in a moment"));
   if(!window.JSZip) await loadScript("lib/jszip.min.js");
+  const notOne=()=>new Error(t("މިއީ ގަޒިއްޔާގެ ބެކަޕެއް ނޫން","Not a Qaziyya backup"));
   let data, zip=null;
   if(/\.json$/i.test(file.name)) data=JSON.parse(await file.text());
-  else { zip=await JSZip.loadAsync(file); const j=zip.file("backup.json"); if(!j) throw new Error(t("މިއީ ގަޒިއްޔާގެ ބެކަޕެއް ނޫން","Not a Qaziyya backup")); data=JSON.parse(await j.async("string")); }
-  if(!data||data.qaziyya!=="backup"||!Array.isArray(data.cases)) throw new Error(t("މިއީ ގަޒިއްޔާގެ ބެކަޕެއް ނޫން","Not a Qaziyya backup"));
-  const out={added:0,replaced:0,kept:0,docs:0,files:0};
+  else { zip=await JSZip.loadAsync(file); const j=zip.file("backup.json"); if(!j) throw notOne(); data=JSON.parse(await j.async("string")); }
+  if(!data||(data.qaziyya!=="backup"&&data.app!=="Qaziyya")||!Array.isArray(data.cases)) throw notOne();   /* app: the JSON backups made before December 2026 */
+  const out={added:0,replaced:0,kept:0,docs:0,files:0,drafts:0}, docs=data.docs||{};
   const A=zip&&window.claude&&window.claude.use? await cdUse("assets").catch(()=>null):null;
+  const putText=async(id,caseId)=>{ const rec=docs[id]; if(!rec) return; const cur=await getDocText(id);
+    if(!cur||String(rec.updated||"")>String(cur.updated||"")){ await putDocText(id,caseId,rec.text,rec.versions,rec.updated); out.docs++; } };
   for(const b of data.cases){
+    if(!b||!b.id||b.sample) continue;
     const cur=caseById(b.id);
-    if(cur&&String(cur.updated||"")>=String(b.updated||"")){ out.kept++; continue; }
-    /* originals whose stored copy can no longer be read are put back from the backup */
-    if(A) for(const f of (b.files||[])) for(const v of (f.versions||[])){
-      const ok=await fetch("/_blob/"+v.asset,{method:"HEAD"}).then(r=>r.ok).catch(()=>false);
-      const z=zip.file("originals/"+v.asset);
-      if(!ok&&z){ try{ const r=await A.upload(await z.async("blob")); v.asset=r.id; out.files++; }catch(e){} }
+    if(cur&&String(cur.updated||"")>=String(b.updated||"")) out.kept++;
+    else {
+      /* originals whose stored copy can no longer be read are put back from the backup */
+      if(A) for(const f of (b.files||[])) for(const v of (f.versions||[])){
+        const ok=await fetch("/_blob/"+v.asset,{method:"HEAD"}).then(r=>r.ok).catch(()=>false);
+        const z=zip.file("originals/"+v.asset);
+        if(!ok&&z){ try{ const r=await A.upload(await z.async("blob")); v.asset=r.id; out.files++; }catch(e){ console.warn(e); } }
+      }
+      await saveCase(migrate(b)); cur?out.replaced++:out.added++;
     }
-    const c=migrate(b); await saveCase(c); cur?out.replaced++:out.added++;
-    for(const d of (c.docs||[])){ const rec=(data.docs||{})[d.id]; if(rec&&!(await getDocText(d.id))){ await putDocText(d.id,c.id,rec.text,rec.versions); out.docs++; } }
-    for(const x of (c.hearings||[])) for(let i=0;i<(+x.inkPages||0);i++){ const k="ink_"+x.id+"_"+i, rec=(data.docs||{})[k]; if(rec&&!(await getDocText(k))){ await putDocText(k,c.id,rec.text,[]); out.docs++; } }
+    for(const [id] of textsOf([caseById(b.id)],[])) await putText(id,b.id);
   }
-  for(const it of (data.inbox||[])) if(!Store.inbox.some(x=>x.id===it.id)) await inboxPut(it);
-  /* settings: only what this copy lacks */
-  const S=Store.settings; let ch=false;
-  for(const [k,v] of Object.entries(data.settings||{})) if(S[k]==null||S[k]===""){ S[k]=v; ch=true; }
+  for(const it of (data.inbox||[])) if(!Store.inbox.some(x=>x.id===it.id)&&caseById(it.caseId)){ if(it.docId) await putText(it.docId,it.caseId); await inboxPut(it); }
+  if((data.registry||[]).length){ regLoad(); const have=new Set((await regRead()).map(e=>e.id)); for(const e of data.registry) if(!have.has(e.id)) await regSave(e); }
+  for(const k of ["crim","civ"]) if(data.bench&&data.bench[k]) out.drafts+=await benchRestore(k,data.bench[k]);
+  /* settings: only what was never set here */
+  const S=Store.settings, base=JSON.parse(SETTINGS0), same=(a,b)=>JSON.stringify(a)===JSON.stringify(b); let ch=false;
+  for(const [k,v] of Object.entries(data.settings||{})) if(!["rev","lastBackup"].includes(k)&&(S[k]==null||S[k]===""||same(S[k],base[k]))&&!same(S[k],v)){ S[k]=v; ch=true; }
   if(data.settings&&data.settings.checked){ S.checked=Object.assign({},data.settings.checked,S.checked); ch=true; }
   if(ch) await saveSettings();
   return out;
@@ -73,14 +124,14 @@ function backupPanel(){
     b.disabled=false; };
   const fi=h("input",{type:"file",accept:".zip,.json",hidden:true});
   fi.onchange=async()=>{ const f=fi.files[0]; if(!f) return; R(status,h("span",{class:"spin"})," ",t("ރިސްޓޯ ކުރަނީ…","Restoring…"));
-    try{ const r=await restoreBackup(f); R(status,t("ރިސްޓޯ ކުރެވިއްޖެ: އިތުރުކުރި "+r.added+"، ބަދަލުކުރި "+r.replaced+"، މިހާރުގެ ކޮޕީ އާކަމުން ބެހެއްޓި "+r.kept+"، ލިޔުން "+r.docs+"، އަސްލު ފައިލު "+r.files,"Restored: "+r.added+" added, "+r.replaced+" replaced with the newer backup copy, "+r.kept+" kept (this copy is newer), "+r.docs+" documents, "+r.files+" original files")); }
+    try{ const r=await restoreBackup(f); R(status,t("ރިސްޓޯ ކުރެވިއްޖެ: އިތުރުކުރި "+r.added+"، ބަދަލުކުރި "+r.replaced+"، މިހާރުގެ ކޮޕީ އާކަމުން ބެހެއްޓި "+r.kept+"، ލިޔުން "+r.docs+"، އަސްލު ފައިލު "+r.files,"Restored: "+r.added+" added, "+r.replaced+" replaced with the newer backup copy, "+r.kept+" kept (this copy is newer), "+r.docs+" documents, "+r.files+" original files")+(r.drafts?t("، ޑްރާފްޓު ހުކުމް ",", judgment drafts ")+r.drafts:"")+(UNSAVED.size?" · "+whyUnsaved():"")); }
     catch(e){ console.error(e); R(status,t("ރިސްޓޯ ނުކުރެވުނު: ","Could not restore: ")+(e.message||e)); }
     fi.value=""; };
   const dlCur=async ev=>{ const b=ev.currentTarget; b.disabled=true;
     try{ for(const [path,name] of [["caselaw.json","Qaziyya checked precedents (criminal).json"],["civ/caselaw.json","Qaziyya checked precedents (civil).json"]]){ const r=await fetch(path); if(r.ok) await saveBlobAs(name,await r.blob()); } }
     catch(e){ toast(t("ޑައުންލޯޑު ނުކުރެވުނު.","Download failed.")); } b.disabled=false; };
   return panel("shield",t("ބެކަޕް","Backup"),null,
-    h("p",{class:"sm",style:"margin:0 0 8px"},t("ހުރިހާ މައްސަލައެއް، ލިޔުންތަކުގެ ލަފުޒު، ސެޓިންގްސް، އޭއައި އިންބޮކްސް އަދި އަސްލު ފައިލުތައް އެއް ފައިލަކަށް. ކޮމްޕިއުޓަރުގައި ނުވަތަ ޔޫއެސްބީއެއްގައި ބަހައްޓަވާ.","Every case, the text of every document, the settings, the AI inbox and the original files, in one file. Keep it on your computer or a USB drive.")),
+    h("p",{class:"sm",style:"margin:0 0 8px"},t("ހުރިހާ މައްސަލައެއް، ލިޔުންތަކުގެ ލަފުޒު، ލިޔަމުންދާ ހުކުމްތައް، ރަޖިސްޓަރީ، ސެޓިންގްސް، އޭއައި އިންބޮކްސް އަދި އަސްލު ފައިލުތައް އެއް ފައިލަކަށް. ކޮމްޕިއުޓަރުގައި ނުވަތަ ޔޫއެސްބީއެއްގައި ބަހައްޓަވާ.","Every case, the text of every document, the judgments being drafted, the register, the settings, the AI inbox and the original files, in one file. Keep it on your computer or a USB drive.")),
     h("p",{class:"sm "+(backupDue()?"od over":"mut"),style:"margin:0 0 8px"},last?t("ފަހުގެ ބެކަޕް: ","Last backup: ")+fDT(last):t("އަދި ބެކަޕެއް ނުހަދާ","No backup made yet")),
     h("div",{class:"bar"},
       h("button",{class:"btn dk",type:"button",onclick:run(true)},I("download"),t("ބެކަޕް ހެދުން (އަސްލު ފައިލުތަކާއެކު)","Make a backup (with original files)")),

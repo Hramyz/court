@@ -1,4 +1,4 @@
-/* Court Desk core: helpers, dates, store, domain rules */
+/* Qaziyya core: helpers, dates, holidays, kinds of case and their rules. Saving and loading are in store.js */
 "use strict";
 const $=id=>document.getElementById(id);
 function h(tag,attrs,...kids){
@@ -17,8 +17,27 @@ const BIDI_TOK=/[0-9A-Za-z]+(?:[\/\-.:][0-9A-Za-z]+)+/g;
 function bidiFix(s){ return /[\u0780-\u07BF]/.test(s)&&/[0-9A-Za-z][\/\-.:][0-9A-Za-z]/.test(s)? s.replace(BIDI_TOK,m=>"\u2068"+m+"\u2069"): s; }
 const N=(t)=>h("span",{class:"n"},t);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-function toast(m,ms){ const t=$("toast"); t.textContent=m; t.style.display="block"; clearTimeout(toast._t); toast._t=setTimeout(()=>t.style.display="none",ms||3200); }
+const SAID_SAVED=/ރައްކާކުރެވިއްޖެ|\bsaved\b/i;
+function toast(m,ms){ if(UNSAVED.size&&SAID_SAVED.test(m)) return;   /* the bar at the foot says what is not saved; nothing may say the opposite */
+  const t=$("toast"); t.textContent=m; t.style.display="block"; clearTimeout(toast._t); toast._t=setTimeout(()=>t.style.display="none",ms||3200); }
 const clone=o=>JSON.parse(JSON.stringify(o));
+/* libraries are fetched when first needed */
+function loadScript(src){ return new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); }); }
+/* hand a file to the magistrate: through Claude where there is one, else an ordinary download */
+async function saveBlobAs(name,blob){
+  const dl=window.claude&&window.claude.use? await cdUse("downloads").catch(()=>null):null;
+  if(dl){ await dl.save({filename:name,data:blob}); toast(t("ޑައުންލޯޑުކުރެވިއްޖެ.","Downloaded.")); return; }
+  const a=document.createElement("a"), url=URL.createObjectURL(blob); a.href=url; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+/* true when it was copied; says so when it was not */
+async function copyText(tx){ try{ await navigator.clipboard.writeText(tx); return true; }catch(e){ toast(t("ކޮޕީ ނުކުރެވުނު.","Could not copy.")); return false; } }
+/* a Word file shown on the page before it is downloaded */
+async function docPreview(place,make){
+  try{ if(!window.mammoth) await loadScript("lib/mammoth.browser.min.js");
+    const b=await make(), r=await mammoth.convertToHtml({arrayBuffer:await b.arrayBuffer()}), box=h("div",{class:"fprev",dir:"rtl"});
+    box.innerHTML=r.value; place.replaceChildren(box); box.scrollIntoView({behavior:"smooth"}); }
+  catch(e){ console.error(e); toast(t("ބެލުމަށް ނުދައްކާލެވުނު.","No preview.")); }
+}
 /* Dhivehi normalisation for search: dotted to undotted, and ޚ ޣ read as ހ ގ, so either spelling finds the other */
 const DVN=s=>String(s||"").replace(/ޢ/g,"އ").replace(/[ޙޚ]/g,"ހ").replace(/[ޤޣ]/g,"ގ").replace(/ޠ/g,"ތ").replace(/[ޞޘ]/g,"ސ").replace(/[ޟޛޡޜ]/g,"ޒ").replace(/ޥ/g,"ވ").replace(/ށަރީއަތ|ށާރީއަތ/g,"ޝަރީއަތ").toLowerCase();
 /* the Dhivehi Academy's undotted spelling, for law texts and labels shown on screen (ޚ ޣ ޝ stay) */
@@ -360,92 +379,6 @@ const HOLIDAYS_SEED=[
  ["2027-06-06","ހިޖުރީ އަހަރުގެ ފުރަތަމަ ދުވަސް",1],["2027-07-26","މިނިވަން ދުވަސް"],["2027-07-27","މިނިވަން ދުވަހުގެ ބަދަލު ބަންދު"],["2027-08-04","ގައުމީ ދުވަސް",1],["2027-08-15","މައުލޫދު",1],["2027-09-03","ދިވެހިން އިސްލާމްވި ދުވަސް",1],
  ["2027-11-03","ނަސްރުގެ ދުވަސް"],["2027-11-11","ޖުމްހޫރީ ދުވަސް"]
 ].map(([d,n,v])=>({d,n:DVU(n),verify:!!v}));
-const Store={mode:"none",uid:null,db:null,cases:[],inbox:[],settings:{judge:"",court:"ބ. އޭދަފުށީ މެޖިސްޓްރޭޓް ކޯޓު",format:"t12",formatCiv:"hs",lang:"dv",counters:{},holidays:null,closures:[],reviewedTracks:{}},ready:false,listeners:[]};
-function onStore(f){ Store.listeners.push(f); }
-function emit(){ Store.listeners.forEach(f=>{ try{f();}catch(e){console.error(e);} }); }
-const LS={get(k){ try{return JSON.parse(localStorage.getItem("cd_"+k));}catch(e){return null;} },set(k,v){ try{localStorage.setItem("cd_"+k,JSON.stringify(v));}catch(e){} }};
-function root(){ return Store.db.doc("data/users/"+Store.uid+"/court"); }
-/* each capability is asked for once and shared with the bench pages in frames below */
-const CAPS={};
-function cdUse(n){ if(!(n in CAPS)) CAPS[n]=Promise.resolve(window.claude.use(n)); return CAPS[n]; }
-window.__cdUse=cdUse;
-function fixSettings(){ const s=Store.settings; if(!Array.isArray(s.holidays)) s.holidays=clone(HOLIDAYS_SEED); s.closures=s.closures||[]; s.reviewedTracks=s.reviewedTracks||{}; s.lang=s.lang||"dv"; s.formatCiv=s.formatCiv||"hs"; s.counters=s.counters||{}; }
-async function initStore(){
-  let db=null,user=null;
-  try{ if(window.claude&&window.claude.use){ [db,user]=await Promise.all([cdUse("db"),cdUse("user")]); } }catch(e){}
-  let id=null; try{ id=user? await user.id():null; }catch(e){}
-  if(db&&id){
-    Store.mode="db"; Store.db=db; Store.uid=id;
-    const t=setTimeout(()=>{ if(!Store.ready){ Store.ready=true; Store.note="ޑޭޓާ ލިބެން ލަސްވެއްޖެ. ދެން ވެސް އަމިއްލައަށް ލިބިދާނެ."; emit(); } },10000);
-    root().onSnapshot(s=>{ if(s.exists) Store.settings=Object.assign(Store.settings,clone(s.data())); fixSettings(); emit(); },e=>console.warn(e));
-    root().collection("inbox").onSnapshot(s=>{ Store.inbox=s.docs.map(d=>clone(d.data())); emit(); },e=>console.warn(e));
-    root().collection("cases").onSnapshot(s=>{ clearTimeout(t); Store.cases=s.docs.map(d=>migrate(clone(d.data()))); Store.ready=true; Store.note=null; emit(); },e=>{ clearTimeout(t); Store.ready=true; Store.note="ޑޭޓާ ލިބެން ނެތް ("+e.code+")."; emit(); });
-  } else {
-    Store.mode="local"; Store.cases=(LS.get("cases")||[]).map(migrate); Store.inbox=LS.get("inbox")||[]; Store.settings=Object.assign(Store.settings,LS.get("settings")||{}); fixSettings(); Store.ready=true;
-    Store.note="މި ސަފްހާ Claude ގެ ތެރެއިން ހުޅުވާފައި ނުވާތީ، ޑޭޓާ ރައްކާވަނީ މި ބްރައުޒަރުގައި އެކަނި. އޭއައި ބައިތައް ވެސް ނުހިނގާނެ.";
-    emit();
-  }
-}
-/* cases saved by Court Desk get what Qaziyya needs; nothing already there changes */
-function migrate(c){
-  if(!c||!c.id) return c;
-  if(!TYPES[c.type]) c.type="trial";
-  c.group=TYPES[c.type].g;
-  ["hearings","docs","timeline","manualDl","prec","chat","files"].forEach(k=>{ if(!Array.isArray(c[k])) c[k]=[]; });
-  ["dates","fields","findings","doneDl"].forEach(k=>{ if(!c[k]||typeof c[k]!=="object") c[k]={}; });
-  const st=STAGES[c.group]; if(!st.some(s=>s[0]===c.stage)) c.stage=st[0][0];
-  if(!c.proc){ /* a case from before the checklists: stages already passed are not gated */
-    c.proc={track:null,from:c.stage,recs:{}}; c._migrated=true; }
-  c.proc.recs=c.proc.recs||{};
-  if(typeof migrateCourt==="function") migrateCourt(c);
-  return c;
-}
-const pending={};
-async function saveCase(c){
-  c.updated=isoDT(new Date()); delete c._migrated;
-  if(typeof abToParties==="function"){ abToParties(c); syncAB(c); }
-  const i=Store.cases.findIndex(x=>x.id===c.id); if(i<0) Store.cases.push(c); else Store.cases[i]=c;
-  if(Store.mode==="db"){
-    if(JSON.stringify(c).length>240000){ toast("މި މައްސަލައިގެ ޑޭޓާ ބޮޑުވެއްޖެ. ބައެއް ލިޔުން އެހެން ތަނަކަށް ބަދަލުކުރުން ލާޒިމުވެއެވެ."); }
-    const p=(pending[c.id]||Promise.resolve()).then(()=>root().collection("cases").doc(c.id).set(clone(c))).catch(e=>{ toast("ރައްކާ ނުކުރެވުނު: "+(e.code||e.message)); });
-    pending[c.id]=p; await p;
-  } else { LS.set("cases",Store.cases); }
-  emit();
-}
-async function deleteCase(id){
-  Store.cases=Store.cases.filter(c=>c.id!==id);
-  if(Store.mode==="db"){ try{ await root().collection("cases").doc(id).delete(); const ds=await root().collection("docs").where("caseId","==",id).get(); for(const d of ds.docs) await root().collection("docs").doc(d.id).delete(); }catch(e){ toast("ފުހެލެވުނީ ނުފުރިހަމައަށް."); } }
-  else { LS.set("cases",Store.cases); }
-  emit();
-}
-async function saveSettings(){ if(Store.mode==="db"){ try{ await root().set(clone(Store.settings)); }catch(e){ toast("ރައްކާ ނުކުރެވުނު."); } } else LS.set("settings",Store.settings); emit(); }
-/* document texts live in their own records (a judgement can be long) */
-async function getDocText(id){
-  if(Store.mode==="db"){ try{ const s=await root().collection("docs").doc(id).get(); return s.exists? clone(s.data()):null; }catch(e){ return null; } }
-  return LS.get("doc_"+id);
-}
-async function putDocText(id,caseId,text,prevVersions){
-  const versions=(prevVersions||[]).slice(-4);
-  const rec={caseId,text,versions,updated:isoDT(new Date())};
-  while(JSON.stringify(rec).length>240000&&rec.versions.length) rec.versions.shift();
-  if(Store.mode==="db"){ await root().collection("docs").doc(id).set(rec); } else LS.set("doc_"+id,rec);
-  return rec;
-}
-async function dropDocText(id){ try{ if(Store.mode==="db") await root().collection("docs").doc(id).delete(); else localStorage.removeItem("cd_doc_"+id); }catch(e){} }
-
-/* ---------- the AI inbox: nothing the AI writes enters a case until the magistrate approves it ---------- */
-/* item: {id, caseId, kind: doc|decision|prec, title, created, docId?, payload?} */
-async function inboxPut(it){
-  it.id=it.id||uid(); it.created=isoDT(new Date());
-  const i=Store.inbox.findIndex(x=>x.id===it.id); if(i<0) Store.inbox.push(it); else Store.inbox[i]=it;
-  if(Store.mode==="db"){ try{ await root().collection("inbox").doc(it.id).set(clone(it)); }catch(e){ toast("ރައްކާ ނުކުރެވުނު: "+(e.code||e.message)); } } else LS.set("inbox",Store.inbox);
-  emit(); return it;
-}
-async function inboxDrop(id){
-  Store.inbox=Store.inbox.filter(x=>x.id!==id);
-  if(Store.mode==="db"){ try{ await root().collection("inbox").doc(id).delete(); }catch(e){} } else LS.set("inbox",Store.inbox);
-  emit();
-}
 /* an AI draft: its text is stored now, and joins the case's documents on approval */
 async function inboxDoc(c,title,kind,text){
   const docId=uid(); await putDocText(docId,c.id,text,[]);
@@ -519,7 +452,7 @@ function caseRecord(c,opts){
   const f=c.fields||{}; Object.keys(f).forEach(k=>{ if(f[k]&&String(f[k]).trim()) L.push(k+": "+f[k]); });
   if((c.parties||[]).length){ L.push("\nފަރާތްތައް:"); c.parties.forEach(p=>L.push("- "+(p.role==="a"?"ދައުވާކުރާ / އެދޭ ފަރާތް":p.role==="b"?"ދައުވާ ލިބޭ / ތުހުމަތުކުރެވޭ ފަރާތް":"އެހެން ފަރާތް")+": "+[p.name,p.idNo,p.address,p.dob&&("އުފަން "+p.dob),p.lawyer&&("ވަކީލު "+p.lawyer),p.custody&&("ބަންދުގައި"+(p.custodyUntil?" "+p.custodyUntil+" އަށް":""))].filter(Boolean).join("، "))); }
   if((c.charges||[]).length>1||((c.charges||[])[0]||{}).plea){ L.push("\nދައުވާތައް:"); c.charges.forEach((x,i)=>L.push((i+1)+". "+[x.no,x.text,[x.law,x.arts].filter(Boolean).join(" "),x.plea&&("ޖަވާބުދާރީވި ގޮތް: "+({admit:"ކުށަށް އިއުތިރާފުވި",deny:"ދައުވާއަށް އިންކާރުކުރި",silent:"ދައުވާއަށް ޖަވާބުދާރީނުވި"}[x.plea]||x.plea)),x.outcome&&("ހުކުމް: "+x.outcome),x.sentence].filter(Boolean).join(" · "))); }
-  if((c.evidence||[]).length&&typeof evidenceText==="function"){ L.push("\nހެކީގެ ލިސްޓު:"); L.push(evidenceText(c)); }
+  if((c.evidence||[]).length){ L.push("\nހެކީގެ ލިސްޓު:"); L.push(evidenceText(c)); }
   if((c.apps||[]).length){ L.push("\nހުށަހެޅުންތައް:"); c.apps.forEach(a=>L.push("- "+a.filedAt+" · "+a.kind+" · "+(a.text||"")+(a.response?" · ޖަވާބު: "+a.response:"")+" · "+a.status+(a.reasons?" · "+a.reasons:""))); }
   if(c.hearings.length){ L.push("\nއަޑުއެހުންތައް:"); c.hearings.slice().sort((a,b)=>D(a.at)-D(b.at)).forEach(x=>{ L.push("- "+fDT(x.at)+" · "+(HK[x.kind]||[x.kind])[0]+" · "+({sched:"ތާވަލުކޮށްފައި",held:"ބޭއްވި",adj:"ފަސްކޮށްފައި"}[x.status]||"")+(x.minutes?"\n  މަހުޒަރު: "+x.minutes.replace(/\n/g,"\n  "):"")+(x.outcome?"\n  ނަތީޖާ: "+x.outcome:"")); }); }
   if(c.timeline&&c.timeline.length&&!(opts&&opts.short)){ L.push("\nހިނގި ކަންތައް:"); c.timeline.forEach(t=>L.push("- "+fD(t.at)+": "+t.text)); }

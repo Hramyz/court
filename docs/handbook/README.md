@@ -1,0 +1,7 @@
+# Magistrate's handbook (Dhivehi)
+
+Study book built from the Qaziyya data in `app/`. Not part of the artifact.
+`src/ch/*.txt` holds the chapters; lines starting with `@` pull tables, checklists,
+notes and hearing scripts from `app/` and the JSON files beside `build.py`.
+To rebuild: copy `src/` to a scratch folder with `app/fonts/Faruma.ttf`, then run
+`python3 build.py` twice (the second run fills in the contents page numbers).

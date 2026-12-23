@@ -103,6 +103,5 @@ wording of 218 and 310 underneath, for offences committed before 23 Dec 2026. `a
 
 `tools/add_pc7.py` puts articles 218, 310 and 616 as amended by Law 33/2026 into the copy the judgment page drafts from.
 For 218 and 310 the earlier wording stays below the new one, each under a line with its dates. The page gives a draft at
-most 9,000 characters of law per part and skips an article that does not fit, so 616's long definitions, (r)(3) to (10),
-stand in an entry of their own ("616-1", not a real article number). Known gap: 310 does not fit in the introduction and
-the charge summary; 246 (computer offences against children) has never fitted in any part.
+most 9,000 characters of law per part (16,000 for the outline and the review), plus the length of the articles charged, so
+those always fit (`lawText` in `bench-crim.html`). A very large case keeps the plain limit, to stay under Claude's 256 KB.

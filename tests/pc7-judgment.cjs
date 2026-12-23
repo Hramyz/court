@@ -9,9 +9,9 @@ const grab=(a,z)=>{ const i=src.indexOf(a), j=src.indexOf(z,i); if(i<0||j<0) thr
 const code=grab('const lawOf=','/* quotations that follow')+grab('function lawParse','function renderLaw');
 await p.goto('http://127.0.0.1:8765/');await p.waitForFunction(()=>Store.ready);
 const r=await p.evaluate(async code=>{
-  const A=(await (await fetch("act.json")).json()).laws, pc=A.find(l=>l.key==="pc"), out={};
+  const A=(await (await fetch("act.json")).json()).laws, pc=A.find(l=>l.key==="pc"), out={}; let big="";
   A.forEach(l=>{ l.byN={}; l.sections.forEach(s=>l.byN[String(s.n)]=s); });
-  const T=new Function("LAW","lawLoaded","isProc","anyProved","G","procLawRefs",code+"; return {lawText,lawSecText,lawParse,lawNums};")(A,true,()=>false,f=>f.charges.some(c=>c.verdict==="proved"),{law:""},()=>[]);
+  const T=new Function("LAW","lawLoaded","isProc","anyProved","G","procLawRefs","rulesFor","caseText","S","fullText",code+"; return {lawText,lawSecText,lawParse,lawNums};")(A,true,()=>false,f=>f.charges.some(c=>c.verdict==="proved"),{law:""},()=>[],()=>"",()=>big,{},()=>"");
   const F=art=>({charges:[{law:"pc",art,grade:"F4",verdict:"proved",agg:{},mit:{}}],issues:[{ci:0}],evidence:[],route:"trial"});
   const NEW="23 ޑިސެންބަރު 2026 އިން ފެށިގެން", OLD="2026 ގެ ކުރިން";
   const s218=T.lawSecText("pc","218"), s310=T.lawSecText("pc","310"), s616=T.lawSecText("pc","616");
@@ -19,12 +19,17 @@ const r=await p.evaluate(async code=>{
   out.old218=/ދަރަޖަ، އެއް ދަރަޖަ ތިރިވާނެއެވެ/.test(s218.split(OLD)[1])&&/އެއް ދަރަޖަ މަތިވާނެއެވެ/.test(s218.split(OLD)[0]);
   out.new310=/3 ވަނަ ދަރަޖައިގެ/.test(s310.split(OLD)[0])&&!/3 ވަނަ ދަރަޖައިގެ/.test(s310.split(OLD)[1]);
   out.s616=/ޖުވާކުޅުން/.test(s616)&&/ޖުނަހްގެ 3 ވަނަ/.test(s616)&&/ޖުނަޙްގެ 1 ވަނަ/.test(s616)&&s616.includes(NEW);
-  /* the charge's article reaches every part that uses it. Known gap: 310 does not fit the page's 9,000-character
-     limit in "intro" and "sum", after Courts Act s.66 and Schedule 5 */
-  out.drafting=["all","intro","sum","bg","why","verdict","q0"].flatMap(k=>["218(ށ)","310(ހ)","616(ނ)(1)"].filter(a=>!T.lawText(F(a),k).includes(a.slice(0,3)+" ވަނަ މާއްދާ (")).map(a=>k+" "+a.slice(0,3))).filter(x=>!["intro 310","sum 310"].includes(x)).join("; ")||true;
-  out.note6161=T.lawSecText("pc","616-1").includes("ކެސީނޯ")&&T.lawParse("616-1")[0]==="616-1"&&/616-1/.test(pc.byN["616"].note);
+  /* the charge's article reaches every part that uses it, the long ones (246, 310, 616) too */
+  out.drafting=["all","intro","sum","bg","why","verdict","q0"].flatMap(k=>["218(ށ)","310(ހ)","616(ނ)(1)","246(ހ)"].filter(a=>!T.lawText(F(a),k).includes(a.slice(0,3)+" ވަނަ މާއްދާ (")).map(a=>k+" "+a.slice(0,3))).join("; ")||true;
+  /* three long articles in one case: all of them, in every part about the whole case */
+  const three=Object.assign(F("246"),{charges:["246(ހ)","310(ހ)","616(ނ)(1)"].map(a=>F(a).charges[0])});
+  out.three=["all","intro","sum","bg","why","verdict"].every(k=>["246","310","616"].every(n=>T.lawText(three,k).includes(n+" ވަނަ މާއްދާ (")));
+  out.whole616=s616.includes("ކެސީނޯ")&&!pc.byN["616-1"];
+  /* a very large case: the old, smaller limit, so that the request stays under Claude's 256 KB */
+  big="ހ".repeat(100000); const small=T.lawText(F("616"),"all").length; big=""; const wide=T.lawText(F("616"),"all").length;
+  out.bigCase=small<17000&&wide>18000&&wide<27000||[small,wide].join();
   out.state=/33\/2026/.test(pc.state)&&/1 to 6/.test(pc.state);
-  out.others=pc.sections.length===214&&pc.sections.filter(s=>JSON.stringify(s).includes("33/2026")).map(s=>s.n).join()==="218,310,616,616-1";
+  out.others=pc.sections.length===213&&pc.sections.filter(s=>JSON.stringify(s).includes("33/2026")).map(s=>s.n).join()==="218,310,616";
   return out;
 },code);
 await b.close();

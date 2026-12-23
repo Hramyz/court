@@ -1898,7 +1898,13 @@ function lawRefs(f,k,extra){
 }
 function lawText(f,k,extra){
   if(!lawLoaded) return "";
-  const cap=k==="all"?16000:9000, parts=[]; let used=0;
+  /* the limit grows by the length of the articles charged, so that they always fit, however long (Penal Code s.246, 310,
+     616). Claude takes at most 256 KB in one request and a Thaana letter is 2 bytes: a very large case keeps the plain
+     limit instead of failing */
+  const base=k==="all"?16000:9000;
+  const charged=isProc(f)?0:[...new Set(f.charges.filter(c=>c.law!=="other").map(c=>c.law+":"+artBase(c.art)))].reduce((a,x)=>a+lawSecText(...x.split(":")).length,0);
+  const size=new Blob([rulesFor(f),caseText(f),S.out&&S.out.dv?fullText(S.out.dv):""]).size;
+  const cap=base+(size+2*(base+charged)+30000<262144?charged:0), parts=[]; let used=0;
   lawRefs(f,k,extra).forEach(([key,n])=>{ const t=lawSecText(key,n); if(!t||used+t.length>cap) return; used+=t.length; parts.push(t); });
   if(!parts.length) return "";
   return "\n\n=== ACT TEXT: THE EXACT WORDING OF THE LAW, CHECKED AGAINST THE OFFICIAL TEXT ===\nThese provisions are supplied so that they can be cited and quoted accurately. A provision being here does not mean it applies: cite one only where it governs the point. When you quote, quote word for word from here, and name the sub-section by the Thaana letter shown here.\n\n"+parts.join("\n\n");

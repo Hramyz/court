@@ -132,12 +132,17 @@ const SAY0={
 const SAY_KEYS=[["prelim","Criminal: preliminary hearing"],["exp","Criminal: expedited trial"],["s115","Criminal: case to answer (s.115)"],["status","Criminal: status conference"],["ptm","Criminal: pre-trial applications"],["trial","Criminal: trial and closing"],["judg","Criminal: judgment and sentencing"],["remand","Detention: remand"],["review","Detention: review"],["side","Orders: bail, court orders, habeas corpus"],["enf","Sentence enforcement review"],["civ","Civil hearings"],["civj","Civil and family judgment"],["fam","Family: first hearing"],["famr","Family: reconciliation"]];
 
 function sayText(key,title){ const own=(((Store.settings||{}).say||{})[key]||{})[title]; return own!=null&&String(own).trim()?own:((SAY0[key]||{})[title]||""); }
+/* the child's name, for speaking to the child: only when the case's children box plainly holds one name; otherwise the judge fills it in */
+function childName(c){
+  const L=String((c.fields||{})["ކުދިން"]||"").split(/[\n;؛]/).map(s=>s.trim()).filter(Boolean); if(L.length!==1||/ އަދި |އާއި /.test(L[0])) return "";
+  const m=/^(?:1[.)\-]\s*)?([\u0780-\u07b1A-Za-z' ]{2,50}?)\s*(?:[،,:\-–(]*\s*\d[\d\/.\- ]*\)?)?$/.exec(L[0]); return m?m[1].trim():"";
+}
 function sayVars(c,x){
   const at=D(x&&x.at)||new Date(), names=r=>partiesOf(c,r).map(p=>p.name).filter(Boolean).join("، ")||(r==="a"?c.partyA:c.partyB)||"………";
   const ch=(c.charges||[]).filter(z=>z.text||z.law);
   const hk=(HK[x&&x.kind]||[""])[0].replace(/^(މަދަނީ|އާއިލީ)\s*·\s*/,"");
   return {court:Store.settings.court||"………",judge:Store.settings.judge||"………",date:fD(at),day:DV_D[at.getDay()],time:fT(at),caseNo:c.no||"………",
-    accused:names("b"),applicant:names("a"),claimant:names("a"),respondent:names("b"),hearing:hk||"އަޑުއެހުން",
+    accused:names("b"),applicant:names("a"),claimant:names("a"),respondent:names("b"),child:childName(c)||"[ކުއްޖާގެ ނަން]",hearing:hk||"އަޑުއެހުން",
     charges:ch.length?ch.map((z,i)=>(i+1)+". "+(z.text||"")+(z.law||z.arts?" ("+[z.law,z.arts].filter(Boolean).join(" ")+")":"")).join("\n"):"………",
     appealDays:typeof appealDays==="function"?appealDays(c):"………"};
 }

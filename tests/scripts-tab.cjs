@@ -62,6 +62,11 @@ out.sit=L(...await p.evaluate(()=>{ const bad=[], full=k=>SCR_META[k].map(m=>[SA
   has("sitwit","ބެލެނިވެރި","(110)","(51)","(53)","(54)","(103)","(105(ނ))","(106)","(107)","(108)","(101(ރ))","އަހުދުވެ، އިގްރާރުވަމެވެ","12/2009");
   has("sitcourt","(84(ށ))","(82(ހ)(1))","(199)","(151(ޅ)، (ކ))","(110)","(110(މ))","(148)","ޖުޑީޝަލް ސަރވިސް ކޮމިޝަނަށެވެ","30 ދުވަހުގެ މުއްދަތެއް ދެމެވެ");
   for(const k of ["sitatt","sitlaw","sitwit","sitcourt"]) SCR_META[k].forEach(m=>m.r.concat([[m.en]]).forEach(r=>{ if(/\b(He|She|he|she|him|her|his|His)\b/.test(r[0])) bad.push("label "+r[0]); })); return bad; }));
+out.child=L(...await p.evaluate(()=>{ const bad=[], eq=(v,w)=>{ const g=childName({fields:{"ކުދިން":v}}); if(g!==w) bad.push(v+" -> "+g); };
+  eq("އައިޝަތު ލީން","އައިޝަތު ލީން"); eq("އައިޝަތު ލީން (12/03/2018)","އައިޝަތު ލީން"); eq("1. އަލީ، 2018-03-12","އަލީ"); eq("",""); eq("އަލީ\nލީން",""); eq("އަލީ، ލީން",""); eq("އަލީ އަދި ލީން",""); eq("އަލީ 2018، ލީން 2020","");
+  if(childName({})!=="") bad.push("no fields"); if(sayVars({fields:{}},{}).child!=="[ކުއްޖާގެ ނަން]") bad.push("blank");
+  if(/ކަލެ|ކަލޭ/.test(JSON.stringify(SCR_NEW)+JSON.stringify(SAY0))) bad.push("old address still there");
+  const cnt=k=>(JSON.stringify(SCR_NEW[k]).match(/\{child\}/g)||[]).length; if(cnt("custody")!==7) bad.push("custody "+cnt("custody")); if(cnt("sitwit")!==4) bad.push("witness "+cnt("sitwit")); return bad; }));
 out.types=L(...await p.evaluate(()=>Object.keys(TYPES).filter(k=>!SCR_PATH[k]||SCR_PATH[k].some(x=>!SAY0[x]))));
 await p.click('#top .qnav a[href="#scripts"]'); await p.waitForSelector('#view .scr-steps');
 out.fits=await p.evaluate(()=>{ const n=document.querySelector('#top .qnav').getBoundingClientRect(), s=document.querySelector('#top .qsearch').getBoundingClientRect(); return document.documentElement.scrollWidth<=innerWidth&&(n.right<=s.left+1||s.right<=n.left+1); });

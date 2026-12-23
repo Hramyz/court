@@ -46,7 +46,7 @@ function scrReplies(m,v,sit){
 const _sayForS=sayFor;
 sayFor=function(c,x,key,step){ const w=_sayForS(c,x,key,step); if(!w) return w; const m=(SCR_META[key]||[]).find(z=>z.t===step[0]); return h("div",{class:"scr-in"},w,scrReplies(m,sayVars(c,x))); };
 /* without a case the names stand as the role, in brackets */
-const SCR_BLANK={court:"ކޯޓު",judge:"ފަނޑިޔާރު",date:"ތާރީހު",day:"ދުވަސް",time:"ގަޑި",caseNo:"ގަޒިއްޔާ ނަންބަރު",accused:"ދައުވާލިބޭ މީހާ",applicant:"އެދޭ ފަރާތް",claimant:"ދައުވާކުރާ ފަރާތް",respondent:"ދައުވާލިބޭ ފަރާތް",hearing:"އަޑުއެހުމުގެ ބާވަތް",charges:"ދައުވާ",appealDays:"އިސްތިއުނާފުގެ މުއްދަތު"};
+const SCR_BLANK={court:"ކޯޓު",judge:"ފަނޑިޔާރު",date:"ތާރީހު",day:"ދުވަސް",time:"ގަޑި",caseNo:"ގަޒިއްޔާ ނަންބަރު",accused:"ދައުވާލިބޭ މީހާ",applicant:"އެދޭ ފަރާތް",claimant:"ދައުވާކުރާ ފަރާތް",respondent:"ދައުވާލިބޭ ފަރާތް",child:"ކުއްޖާގެ ނަން",hearing:"އަޑުއެހުމުގެ ބާވަތް",charges:"ދައުވާ",appealDays:"އިސްތިއުނާފުގެ މުއްދަތު"};
 function scrVars(c){ if(c) return sayVars(c,(c.hearings||[]).find(x=>x.status==="sched")||{}); const S=Store.settings, o={}; Object.entries(SCR_BLANK).forEach(([k,v])=>o[k]="["+v+"]"); if(S.court) o.court=S.court; if(S.judge) o.judge=S.judge; return o; }
 
 /* one script, step by step; opts.edit adds the wording editor, opts.only a list of step titles to show */

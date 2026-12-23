@@ -25,6 +25,7 @@ def run(p,t,size=None,bold=False,color=None,ital=False,ltr=False,font='Faruma'):
     if not ltr: pr.append(OE('w:rtl'))
     r.append(pr)
     x=OE('w:t'); x.text=t; x.set(qn('xml:space'),'preserve'); r.append(x); p._p.append(r); return r
+CASE=re.compile(r'(\d{4}/[A-Z][A-Za-z0-9-]*/\d+)')
 def rich(p,t,law=False,**k):
     t=clean(t if law else u(t))
     if '[' in t:
@@ -34,9 +35,10 @@ def rich(p,t,law=False,**k):
         return
     for i,seg in enumerate(re.split(r'\*\*',t)):
         b=k.get('bold',False) or i%2==1; kk={**k,'bold':b}
-        for tk in TOK.split(seg):
+        for tk in [y for x in CASE.split(seg) for y in ([x] if CASE.fullmatch(x) else TOK.split(x))]:
             if not tk: continue
             if tk.startswith('بسم'): run(p,tk,font='Arial',**kk)
+            elif CASE.fullmatch(tk): run(p,'\u200e'+tk+'\u200e',ltr=True,**kk)
             elif TOK.fullmatch(tk) and re.search(r'[A-Za-z]|^[–+]|/',tk): run(p,'\u200e'+tk+'\u200e',ltr=True,**kk)
             else: run(p,tk,**kk)
 def shade(pr,fill):
@@ -223,7 +225,9 @@ def main(pages):
             l=L[i].strip(); i+=1
             if not l: continue
             if l.startswith('# '): H(1,(f'{f}. ' if f else '')+l[2:])
-            elif l.startswith('## '): H(2,l[3:])
+            elif l.startswith('## '):
+                H(2,l[3:])
+                if i<len(L) and '@offences' in ''.join(L[i:i+4]): D.paragraphs[-1].paragraph_format.page_break_before=True
             elif l.startswith('### '): H(3,l[4:])
             elif l.startswith('- '): li('•',l[2:])
             elif re.match(r'\d+\. ',l): a,b=l.split('. ',1); li(a+'.',b)

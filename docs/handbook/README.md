@@ -7,3 +7,6 @@ To rebuild: copy `src/` to a scratch folder with `app/fonts/Faruma.ttf`, then ru
 `python3 build.py` twice (the second run fills in the contents page numbers).
 
 Second edition, 23 December 2026: every citation re-checked against the law texts in `app/`.
+After building, run `python3 chk.py`: it fails if the PDF converter dropped table rows.
+23 December 2026, later: added checked points from judgments on remand, plea agreements,
+drugs, penalty clauses, custody and witness protection.

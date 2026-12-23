@@ -85,12 +85,18 @@ for x in cat['cases']:
     d = {key: x[key] for key in DET_KEYS if x.get(key) not in (None, '', [], {})}
     if summ.get(cid):
         d['sum'] = summ[cid]
+    # the text is still the user's copy: keep saying so, and keep a lower court put right until Saeed Lex changes it
+    was = dets[k].get(cid, {})
+    if was.get('up') or was.get('ut'):
+        d['ut'] = 1
+    if was.get('lcfix') and was['lcfix'][0] == (x.get('lc') or ''):
+        d['lcfix'] = was['lcfix']
     if dets[k].get(cid) != d:
         dets[k][cid] = d
         touched.add(k)
     row = [cid, x.get('cit') or '', x.get('c') or '', x.get('court') or '', x.get('d') or '',
            x.get('cat') or '', x.get('a') or '', x.get('r') or '', x.get('t') or '', x.get('s') or '',
-           x.get('o') or '', x.get('he') or '', x.get('i') or '', x.get('kw') or '', x.get('lc') or '',
+           x.get('o') or '', x.get('he') or '', x.get('i') or '', x.get('kw') or '', d['lcfix'][1] if 'lcfix' in d else x.get('lc') or '',
            k, held.get(cid, -1), x.get('u') or '', 1 if x.get('pending') else 0, len(x.get('tr') or [])]
     rows.append(row)
     if cid not in old_rows:

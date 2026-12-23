@@ -97,5 +97,12 @@ Text taken straight from the gazette PDFs with `tools/gazette_pypdf.py` (2023 an
 | 2023/R-116 (marriages of prisoners) | [page](https://gazette.gov.mv/gazette/6807) |
 
 `sources/gazette/pc-7th.txt` holds Penal Code 218, 310 and 616 as Law 33/2026 leaves them; the library keeps the earlier
-wording of 218 and 310 underneath, for offences committed before 23 Dec 2026. `act.json` (the judgment page's penal text)
-still has the earlier wording only.
+wording of 218 and 310 underneath, for offences committed before 23 Dec 2026. `act.json` (the judgment page's penal text) has the same three articles; see the end of this file.
+
+## The judgment page's Penal Code (app/act.json)
+
+`tools/add_pc7.py` puts articles 218, 310 and 616 as amended by Law 33/2026 into the copy the judgment page drafts from.
+For 218 and 310 the earlier wording stays below the new one, each under a line with its dates. The page gives a draft at
+most 9,000 characters of law per part and skips an article that does not fit, so 616's long definitions, (r)(3) to (10),
+stand in an entry of their own ("616-1", not a real article number). Known gap: 310 does not fit in the introduction and
+the charge summary; 246 (computer offences against children) has never fitted in any part.

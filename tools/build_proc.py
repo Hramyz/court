@@ -397,6 +397,7 @@ for k, t in TR.items():
             for c in t['checks']:
                 spec = add.get(c['id'])
                 if not spec: continue
+                if cite_dv(spec) in (c['cite'] or '').split('؛ '): continue   # a check object shared by several tracks is stamped once
                 for r in refs_of(spec):
                     if r not in c['refs']: c['refs'].append(r)
                 c['cite'] = (c['cite'] + '؛ ' if c['cite'] else '') + cite_dv(spec)

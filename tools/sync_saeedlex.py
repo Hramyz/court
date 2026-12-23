@@ -78,6 +78,10 @@ rows, touched, added, changed, published = [], set(), [], [], []
 for x in cat['cases']:
     cid = x['id']
     k = hsh(cid)
+    # a judgment added from the user's copy (add_judgment_texts.py) stays as it is until Saeed Lex has its own details
+    if x.get('pending') and cid in old_rows and dets[k].get(cid, {}).get('up'):
+        rows.append(old_rows[cid])
+        continue
     d = {key: x[key] for key in DET_KEYS if x.get(key) not in (None, '', [], {})}
     if summ.get(cid):
         d['sum'] = summ[cid]

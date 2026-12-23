@@ -110,7 +110,7 @@ function resNew(body){
     const allRead=h("button",{class:"btn sm",type:"button",onclick:async()=>{ const at=isoDT(new Date()); newRows(ix,NS.sync).forEach(x=>{ if(!NEWSEEN()[x.r[0]]) NEWSEEN()[x.r[0]]=at; }); await holdSave(saveSettings); draw(); }},I("check"),t("ހުރިހާ ހުކުމެއް ކިޔުނު","Mark all read"));
     R(body,
       h("div",{class:"card",style:"display:flex;flex-direction:column;gap:8px"},
-        h("p",{class:"sm",style:"margin:0"},t("Saeed Lex ން ކޮންމެ އިމްޕޯޓަކުން އައި އާ ހުކުމްތަކާއި، ކުރިން ނުޝާއިއުކުރެވި ހުރި ހުކުމްތައް. މެޖިސްޓްރޭޓް ކޯޓުތަކުން އިސްތިއުނާފުކުރެވި، ދަށު ކޯޓުގެ ނިންމުން ބަދަލުކުރި ހުކުމްތައް ކުރިން.","What each Saeed Lex import brought: new judgments, and earlier pending ones now published. Appeals from magistrate courts where the decision was changed come first.")),
+        h("p",{class:"sm",style:"margin:0"},t("ކޮންމެ އިމްޕޯޓަކުން އައި އާ ހުކުމްތަކާއި، ކުރިން ތަފްސީލު ނެތި، ފަހުން ތަފްސީލު އިތުރުކުރެވުނު ހުކުމްތައް. މެޖިސްޓްރޭޓް ކޯޓުތަކުން އިސްތިއުނާފުކުރެވި، ދަށު ކޯޓުގެ ނިންމުން ބަދަލުކުރި ހުކުމްތައް ކުރިން.","What each import brought: new judgments, and earlier ones whose details have now been added. Appeals from magistrate courts where the decision was changed come first.")),
         h("div",{class:"bar qfilters"},syncSel,grp,un,allRead),count),
       h("section",{class:"panel"},h("div",{class:"pb"},list)));
     draw();
@@ -120,7 +120,7 @@ function newRow(x,redraw){
   const r=x.r, seen=!!NEWSEEN()[r[0]];
   const flags=[isMagCourt(r)?h("span",{class:"pill due"},t("މެޖިސްޓްރޭޓް ކޯޓުން","From a magistrate court")):null,
     reversed(r)?h("span",{class:"pill over"},t("ދަށު ކޯޓުގެ ނިންމުން ބަދަލުކުރި","Lower court changed")):null,
-    x.k==="pub"?h("span",{class:"chip"},t("ކުރިން ނުޝާއިއުކުރެވި ހުރި","Was pending")):h("span",{class:"chip gr"},t("އާ","New"))];
+    x.k==="pub"?h("span",{class:"chip"},t("ތަފްސީލު އިތުރުކުރެވުނު","Details added")):h("span",{class:"chip gr"},t("އާ","New"))];
   const c={id:r[0]};
   const box=h("div",{class:"newj"+(seen?" seen":"")});
   const draw=()=>{ const s=!!NEWSEEN()[r[0]]; box.className="newj"+(s?" seen":"");
@@ -145,8 +145,7 @@ viewToday=function(){
   _viewTodayL();
   const mark=V.lastElementChild;
   loadLibIndex().then(ix=>{ const n=newUnread(ix); if(!n||!mark||!V.contains(mark)||V.querySelector(".newnote")) return;
-    const s=ix.info.syncs[0];
-    V.prepend(h("div",{class:"note newnote",role:"status"},I("scale")," ",t("Saeed Lex ން ("+s.d+") އައި "+n+" ހުކުމެއް އަދި ނުކިޔާ.",n+" judgments from the Saeed Lex import of "+s.d+" are not read yet."),
+    V.prepend(h("div",{class:"note newnote",role:"status"},I("scale")," ",t("ލައިބްރަރީއަށް އިތުރުކުރެވުނު "+n+" ހުކުމެއް އަދި ނުކިޔާ.",n+" judgments added to the library are not read yet."),
       " ",h("button",{class:"btn sm dk",type:"button",onclick:()=>{ RS.tab="new"; location.hash="#research"; if(location.hash==="#research") viewResearch(); }},t("ބެލުން","Open"))));
   }).catch(()=>{});
 };

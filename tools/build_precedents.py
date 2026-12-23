@@ -39,7 +39,7 @@ def _build(app, cats, dest, what):
                           outcome=row[10], t=[row[8], row[9], row[13]], hn=notes,
                           url="https://saeedlex.com/c/" + quote(cid, safe="") + "/",
                           pdf=row[17], status="unverified",
-                          later="Appeal pending" if row[18] else "Verify subsequent treatment"))
+                          later="Verify subsequent treatment"))
     if not cases:
         raise ValueError("No classified %s judgments in the source index" % what)
     dest.write_text(json.dumps(cases, ensure_ascii=False, separators=(",", ":")))

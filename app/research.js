@@ -61,7 +61,7 @@ function resJudg(body){
 }
 function judgRow(r){
   return h("div",{class:"bar",style:"justify-content:space-between;align-items:flex-start"},
-    h("div",{style:"flex:1"},h("div",{class:"bar",style:"gap:8px"},h("b",{class:"n"},r[2]||r[1]),h("span",{class:"sm mut"},courtName(r[3])+" · "+r[4]+(r[5]?" · "+DVU(r[5]):"")),r[16]>=0?h("span",{class:"chip gr"},t("ލަފުޒު","Text")):null,r[18]?h("span",{class:"pill due"},t("އިސްތިއުނާފުގައި","Pending")):null),
+    h("div",{style:"flex:1"},h("div",{class:"bar",style:"gap:8px"},h("b",{class:"n"},r[2]||r[1]),h("span",{class:"sm mut"},courtName(r[3])+" · "+r[4]+(r[5]?" · "+DVU(r[5]):"")),r[16]>=0?h("span",{class:"chip gr"},t("ލަފުޒު","Text")):null,r[18]?h("span",{class:"chip"},t("ތަފްސީލު އަދި ނެތް","Details not added yet")):null),
       h("div",null,DVU([r[6],r[7]].filter(Boolean).join(" ވ. "))),r[9]?h("div",{class:"sm"},DVU(r[9])):null,r[12]?h("div",{class:"sm mut"},DVU(r[12]).slice(0,240)):null),
     h("button",{class:"btn sm",type:"button",onclick:()=>openJudg(r)},t("ކިޔުން","Read")));
 }
@@ -76,7 +76,7 @@ function attachJudgment(r){
     if(!c){ toast(t("ފުރަތަމަ މައްސަލައެއް ހޮއްވަވާ.","Choose a case first.")); select.focus(); return; }
     c.prec=c.prec||[];
     if(!c.prec.some(p=>p.id===r[0])){
-      c.prec.push({id:r[0],label:[r[1],r[2]].filter(Boolean).join(" · "),court:r[3],date:r[4],prop:"",fit:"",url:"https://saeedlex.com/c/"+encodeURIComponent(r[0])+"/",later:r[18]?t("އިސްތިއުނާފުގައި","Appeal pending"):""});
+      c.prec.push({id:r[0],label:[r[1],r[2]].filter(Boolean).join(" · "),court:r[3],date:r[4],prop:"",fit:"",url:"https://saeedlex.com/c/"+encodeURIComponent(r[0])+"/",later:""});
       await saveCase(c);
     }
     closeModal(); toast(t("ގަޒިއްޔާއަށް އިތުރުކުރެވިއްޖެ","Saved to the case."));
@@ -94,6 +94,7 @@ async function openJudg(r){
     r[14]? h("div",{class:"sm mut"},t("ތިރީ ކޯޓު: ","Lower court: ")+DVU(r[14])):null,
     h("div",{class:"card"},sec(t("ސުވާލު","Issue"),r[12]),sec(t("ނަތީޖާ","Outcome"),r[10]),sec(t("ހެޑްނޯޓު","Headnote"),r[11]),sec(t("ހާދިސާ","Facts"),sum.facts),sec(t("ސަބަބު","Reasons"),sum.reasons),
       (d.l||[]).length? h("div",null,h("b",null,t("ބަލާފައިވާ ގާނޫނު","Laws cited")),h("ul",{style:"margin:4px 0;padding-inline-start:20px"},d.l.slice(0,30).map(x=>h("li",null,DVU(x))))):null),
+    d.up? h("div",{class:"note"},t("މި ލަފުޒަކީ ތިޔަބޭފުޅާ އަޕްލޯޑުކުރެއްވި ކޮޕީއިން ކޮމްޕިއުޓަރުން ކިޔާފައިވާ ލަފުޒެކެވެ. ހުލާސާއާއި އުސޫލުތައް އެކުލަވާލާފައިވަނީ އޭއައި އިންނެވެ. އެއީ އަދި މީހަކު ޗެކުކޮށްފައިވާ އެއްޗެއް ނޫނެވެ. ނިންމުމެއްގައި ހަވާލާދެއްވުމުގެ ކުރިން އަސްލު ލިޔުމާ އަޅާކިޔުއްވާށެވެ. އައިޑީ ނަންބަރާއި ގޭގެ ނަން […] ގެ ގޮތުގައި ފޮރުވާފައިވެއެވެ.","This text was read by computer from the copy you uploaded. The summary and principles were prepared with AI and nobody has checked them yet. Compare with the original judgment before citing it. ID numbers and house names are hidden as […].")):null,
     attachJudgment(r),
     blocks.length? h("div",{class:"card",style:"max-height:55vh;overflow:auto"},blocks): h("div",{class:"note"},t("މި ހުކުމުގެ ފުރިހަމަ ލަފުޒު ލައިބްރަރީގައި ނެތް.","No full text for this judgment in the library.")),
     h("div",{class:"bar"},h("a",{class:"btn",href:"https://saeedlex.com/c/"+encodeURIComponent(r[0])+"/",target:"_blank",rel:"noopener"},"Saeed Lex ↗"),/^https?:\/\//i.test(r[17])?h("a",{class:"btn",href:r[17],target:"_blank",rel:"noopener"},t("އަސްލު ލިޔުން","Original judgment")):null));

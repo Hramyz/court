@@ -69,3 +69,33 @@ These were not read from PDFs: they were already in the library, and their lates
 | 18/2019 | Juvenile Justice Act | [page](https://mvlaw.gov.mv/dv/legislations/140/consolidations/977) | [PDF](https://mvlaw.gov.mv/dv/legislations/140/consolidations/977/pdf) |
 | 19/2019 | Child Rights Protection Act | [page](https://mvlaw.gov.mv/dv/legislations/141/consolidations/169) | [PDF](https://mvlaw.gov.mv/dv/legislations/141/consolidations/169/pdf) |
 | 12/2009 | Act 12/2009 (child sex offenders) | [page](https://mvlaw.gov.mv/dv/legislations/190/consolidations/226) | [PDF](https://mvlaw.gov.mv/dv/legislations/190/consolidations/226/pdf) |
+
+## Added 23 Dec 2026 (shard l-21.json)
+
+Text taken straight from the gazette PDFs with `tools/gazette_pypdf.py` (2023 and later PDFs hold real text), kept in
+`sources/gazette/`, and written into the library by `tools/add_law_texts.py`. They carry the "check against the gazette" note.
+
+| No. | Page |
+|---|---|
+| Law 34/2026 (defamation) | [page](https://gazette.gov.mv/gazette/7629) |
+| Law 33/2026 (Penal Code, 7th amendment) | [page](https://gazette.gov.mv/gazette/7628) |
+| Law 32/2026 (death penalty enforcement) | [page](https://gazette.gov.mv/gazette/7626) |
+| Law 31/2026 (personal data) | [page](https://gazette.gov.mv/gazette/7627) |
+| Law 30/2026 (digital identity) | [page](https://gazette.gov.mv/gazette/7625) |
+| Law 29/2026 (digital transformation) | [page](https://gazette.gov.mv/gazette/7624) |
+| Law 26/2026 (Land Transport Act, 1st amendment) | [page](https://gazette.gov.mv/gazette/7621) |
+| Law 24/2026 (real estate business) | [page](https://gazette.gov.mv/gazette/7619) |
+| Law 23/2026 (national service) | [page](https://gazette.gov.mv/gazette/7618) |
+| Law 22/2026 (immigration) | [page](https://gazette.gov.mv/gazette/7617) |
+| 2026/R-34 (judges' financial statements) | [page](https://gazette.gov.mv/gazette/7491) |
+| 2026/R-44 (evaluating judges) | [page](https://gazette.gov.mv/gazette/7503) |
+| 2026/R-32 (temporary assignment) | [page](https://gazette.gov.mv/gazette/7487) |
+| 2024/G-2 (attendance and leave) | [page](https://gazette.gov.mv/gazette/6938) |
+| 2026/G-31 (its amendment) | [page](https://gazette.gov.mv/gazette/7608) |
+| 2024/G-3 (release for training) | [page](https://gazette.gov.mv/gazette/6939) |
+| 2023/R-135 (legal aid, domestic violence) | [page](https://gazette.gov.mv/gazette/6833) |
+| 2023/R-116 (marriages of prisoners) | [page](https://gazette.gov.mv/gazette/6807) |
+
+`sources/gazette/pc-7th.txt` holds Penal Code 218, 310 and 616 as Law 33/2026 leaves them; the library keeps the earlier
+wording of 218 and 310 underneath, for offences committed before 23 Dec 2026. `act.json` (the judgment page's penal text)
+still has the earlier wording only.

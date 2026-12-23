@@ -27,7 +27,11 @@ const r=await p.evaluate(async()=>{
   RS.law="2022-R-102"; viewResearch(); await w(1500); out.readerNote=!!document.querySelector('.gaznote');
   RS.law=null; RS.lawQ="R-60"; viewResearch(); await w(1000);
   out.chip=[...document.querySelectorAll('.chip')].some(c=>/Gazette/.test(c.textContent));
+  const d33=await lawArticle("34-2026","33"); out.defam33=!!d33&&!!d33.gaz&&d33.paras.length>3;
+  const p218=await lawArticle("9-2014","218"), p218t=p218?p218.paras.map(x=>typeof x==="string"?x:JSON.stringify(x)).join(" "):"";
+  out.pc218=/33\/2026/.test(p218t)&&/އެއް ދަރަޖަ މަތިވާނެއެވެ/.test(p218t)&&/އެއް ދަރަޖަ ތިރިވާނެއެވެ/.test(p218t);   /* new wording, with the old kept for older offences */
+  RS.lawQ=""; for(const k of ["34-2026","2026-R-34","2024-G-2","22-2026"]){ RS.law=k; viewResearch(); await w(900); if(document.querySelectorAll('.art').length<8) out.badReader=k; }
   return out; });
 console.log(JSON.stringify(r));
-const ok=r.mcr20&&r.machineNote&&r.readerNote&&r.freg51&&r.named&&r.mfrCards>1&&r.outline&&r.notice&&r.mcrSteps>0&&r.artNote&&r.reader&&r.chip;
+const ok=r.mcr20&&r.machineNote&&r.readerNote&&r.freg51&&r.named&&r.mfrCards>1&&r.outline&&r.notice&&r.mcrSteps>0&&r.artNote&&r.reader&&r.chip&&r.defam33&&r.pc218&&!r.badReader;
 console.log("errors:",JSON.stringify(errs)); await b.close(); process.exit(!ok||errs.length?1:0);})();

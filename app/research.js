@@ -215,8 +215,6 @@ function viewSettings(){
 
 }
 
-/* ---------- start ---------- */
-Promise.all([loadRules().catch(()=>null),loadProc().catch(()=>null)]).finally(()=>{ initStore(); route(); });
 
 /* ======================= Procedures: every case type's steps, stage by stage, by case type or by procedure law ======================= */
 const PROC_LAWS=[["crpc","ޖިނާއީ އިޖުރާއަތުގެ ގާނޫނު (12/2016)","Criminal Procedure Act (12/2016)"],["reg","ޝަރީއަތްކުރުމާބެހޭ ޖިނާއީ އިޖުރާއަތުގެ ގަވާއިދު (2021-SC-REG-01)","Criminal Trial Procedure Regulation (2021-SC-REG-01)"],["cpa","މަދަނީ އިޖުރާއަތުގެ ގާނޫނު (32/2021)","Civil Procedure Act (32/2021)"],["4-2000","ދިވެހިރާއްޖޭގެ އާއިލާ ގާނޫނު (4/2000)","Family Act (4/2000)"],["19-2019","ކުޑަކުދިންގެ ހައްގުތައް ހިމާޔަތްކުރުމުގެ ގާނޫނު (19/2019)","Child Rights Protection Act (19/2019)"],["ja","ކޯޓުތަކުގެ ގާނޫނު (22/2010)","Judicature Act (22/2010)"],

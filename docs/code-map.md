@@ -21,7 +21,8 @@ The app is plain HTML, CSS and JavaScript in `app/`, with no build step except t
 | `journey.js` | The case page, stage by stage |
 | `protect.js` | Backup, restore, checked marks |
 | `leading.js`, `precs.js`, `lookout.js`, `bylaw.js` | Precedents |
-| `guard.js` | The question about unsaved typing; loaded last |
+| `guard.js` | The question about unsaved typing; wraps functions of the files before it |
+| `start.js` | Starts the app; must stay last |
 
 `app/embed/*.js` are made from `app/src-pages/` by `tools/build_embed.py`. Do not edit them by hand.
 

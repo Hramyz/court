@@ -72,6 +72,16 @@ await p.click('#top .qnav a[href="#scripts"]'); await p.waitForSelector('#view .
 out.fits=await p.evaluate(()=>{ const n=document.querySelector('#top .qnav').getBoundingClientRect(), s=document.querySelector('#top .qsearch').getBoundingClientRect(); return document.documentElement.scrollWidth<=innerWidth&&(n.right<=s.left+1||s.right<=n.left+1); });
 out.page=await p.evaluate(()=>/Hearing scripts/.test(view.innerText)&&/Take the plea/.test(view.innerText)&&/If they answer/.test(view.innerText)&&document.querySelectorAll('#view .prail .psub').length===SAY_KEYS.length&&/[\u0780-\u07BF]/.test(document.querySelector('#view .scr .say').innerText));
 out.reply=await p.evaluate(()=>{ const d=[...document.querySelectorAll('#view .scr-r')].find(x=>/I did it, but/.test(x.innerText)); d.open=true; return d.querySelector('.say p').innerText.length>30; });
+/* an answer's words can be changed, stay open and marked after saving, show in the hearing words and the search, and go back to the draft */
+out.replyIds=L(...await p.evaluate(()=>{ const bad=[]; for(const k in SCR_META){ const ids=SCR_META[k].flatMap(m=>[m.t].concat(m.r.map(r=>scrRid(m,r)))); if(new Set(ids).size!==ids.length) bad.push(k); } return bad; }));
+{ const id=await p.evaluate(()=>[...document.querySelectorAll('#view .scr-r')].find(x=>/I did it, but/.test(x.innerText)).dataset.r), box=()=>p.locator('#view .scr-r').filter({has:p.locator('summary',{hasText:'I did it, but'})}).first();
+  const W='ތިޔަބޭފުޅާގެ ބަސް މިހެން ރެކޯޑުކުރަމެވެ.', draft=await box().locator('.say').innerText();
+  await box().getByRole('button',{name:'Change the wording'}).click(); await box().locator('textarea').fill(W); await box().getByRole('button',{name:'Save'}).click(); await p.waitForTimeout(400);
+  const a=await box().evaluate(d=>[d.open,d.querySelector('.say').innerText.trim(),/Your wording/.test(d.innerText)]);
+  const saved=await p.evaluate(([id,W])=>{ const k=SCR.key,m=SCR_META[k].find(z=>id.startsWith(z.t+" ▸ ")), hs=scrReplies(k,m,{}).innerText||scrReplies(k,m,{}).textContent; return [Store.settings.say[k][id]===W,hs.includes(W),!/Change the wording/.test(hs),scrHay(k,m).includes(DVN(W))]; },[id,W]);
+  await box().getByRole('button',{name:'Change the wording'}).click(); await box().getByRole('button',{name:'Restore the draft'}).click(); await p.waitForTimeout(400);
+  const back=await box().locator('.say').innerText(), gone=await p.evaluate(id=>!((Store.settings.say||{})[SCR.key]||{})[id],id);
+  out.replyEdit=a[0]&&a[1]===W&&a[2]&&saved.every(Boolean)&&back===draft&&gone||JSON.stringify([a,saved,back===draft,gone]); }
 await p.selectOption('#view .fgrid select >> nth=0','custody'); await p.waitForTimeout(200);
 out.type=await p.evaluate(()=>{ const r=[...document.querySelectorAll('#view .prail .psub')].map(x=>x.innerText.trim()); return r.length===7&&/custody/i.test(r[1])||r.join(); });
 await p.evaluate(()=>{ SCR.type=""; viewScripts(); });
@@ -80,7 +90,7 @@ out.search=await p.evaluate(()=>{ const n=document.querySelectorAll('#view .scr-
 await p.fill('#view input[type=search]','');
 out.names=await p.evaluate(async()=>{ const c=Store.cases.find(c=>c.type==="trial"&&c.status!=="closed"); const s=document.querySelectorAll('#view .fgrid select')[1]; s.value=c.id; s.dispatchEvent(new Event('change')); await new Promise(r=>setTimeout(r,200)); const ok=view.innerText.includes(c.no)&&!/\[ދައުވާލިބޭ މީހާ\]/.test(view.innerText); SCR.caseId=""; viewScripts(); return ok; });
 /* own wording from the tab */
-await p.evaluate(()=>{ SCR.key="khul"; viewScripts(); }); await p.click('#view .scr-foot button >> nth=0'); await p.fill('#view .scr-steps textarea','މިއީ ޓެސްޓެކެވެ.'); await p.click('#view .scr-steps .btn.dk'); await p.waitForTimeout(300);
+await p.evaluate(()=>{ SCR.key="khul"; viewScripts(); }); await p.click('#view .scr-steps>li>.scr-foot button >> nth=0'); await p.fill('#view .scr-steps textarea','މިއީ ޓެސްޓެކެވެ.'); await p.click('#view .scr-steps .btn.dk'); await p.waitForTimeout(300);
 out.own=await p.evaluate(async()=>{ const ok=/Your wording/.test(view.innerText)&&/މިއީ ޓެސްޓެކެވެ/.test(view.innerText); delete Store.settings.say.khul; await saveSettings(); return ok&&!/Your wording/.test(view.innerText); });
 /* the hearing screen, for each kind of case with a script of its own */
 out.hear=L(...await p.evaluate(async()=>{ const bad=[], w=ms=>new Promise(r=>setTimeout(r,ms));

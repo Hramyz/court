@@ -7,7 +7,7 @@ const loadLibIndex=()=>LIBIX? Promise.resolve(LIBIX): fetch("lib-data/index.json
   j.cases.forEach(r=>{ if(!r[3]) r[3]=/\/SC\/|SC-/.test(r[2])?"SC":/HC/.test(r[2])?"HC":""; r._h=DVN([r[1],r[2],r[5],r[6],r[7],r[8],r[9],r[10],r[11],r[12],r[13],r[14]].join(" ")); });
   return LIBIX=j; });
 const shard=(pre,i,M)=>M[i]? Promise.resolve(M[i]): fetch("lib-data/"+pre+"-"+String(i).padStart(2,"0")+".json").then(r=>r.json()).then(j=>M[i]=j);
-const courtName=k=>k==="SC"?t("ސުޕްރީމް ކޯޓު","Supreme Court"):k==="HC"?t("ހައިކޯޓު","High Court"):t("ކޯޓު","Court");
+const courtName=k=>k==="SC"?t("ސުޕްރީމް ކޯޓު","Supreme Court"):k==="HC"?t("ހައިކޯޓު","High Court"):k==="CC"?t("ކްރިމިނަލް ކޯޓު","Criminal Court"):k==="CV"?t("ސިވިލް ކޯޓު","Civil Court"):t("ކޯޓު","Court");
 const terms=q=>DVN(q).split(/\s+/).filter(x=>x.length>1);
 
 /* the snapshot line, filled from the library index (tools/sync_saeedlex.py keeps its date and counts) */
@@ -52,7 +52,7 @@ function resJudg(body){
       // rows whose index fields match count too
       ix.cases.forEach(r=>{ if(w.every(x=>r._h.includes(x))) hit.add(r[0]); });
       if(query===RS.q){ RS.full=hit; RS.fullQ=query; RS.page=0; draw(); } }catch(error){ toast(t("ހޯދުން ނުކުރެވުނު","Search failed. Try again.")); }finally{ prog.textContent=""; full.disabled=false; } };
-    R(body,h("div",{class:"card",style:"display:flex;flex-direction:column;gap:10px"},q,h("div",{class:"bar qfilters"},S("court",[["SC",courtName("SC")],["HC",courtName("HC")]],t("ހުރިހާ ކޯޓެއް","Every court")),S("year",years.map(y=>[y,y]),t("ހުރިހާ އަހަރެއް","Every year")),S("cat",cats.map(c=>[c,DVU(c)]),t("ހުރިހާ މައުޒޫއެއް","Every subject")))),
+    R(body,h("div",{class:"card",style:"display:flex;flex-direction:column;gap:10px"},q,h("div",{class:"bar qfilters"},S("court",[["SC",courtName("SC")],["HC",courtName("HC")],["CC",courtName("CC")],["CV",courtName("CV")]],t("ހުރިހާ ކޯޓެއް","Every court")),S("year",years.map(y=>[y,y]),t("ހުރިހާ އަހަރެއް","Every year")),S("cat",cats.map(c=>[c,DVU(c)]),t("ހުރިހާ މައުޒޫއެއް","Every subject")))),
       h("div",{class:"bar",style:"justify-content:space-between"},info,h("div",{class:"bar"},prog,full,clear)),
       h("section",{class:"panel"},h("div",{class:"pb"},list,more)),
       h("p",{class:"sm mut"},t("ފުރިހަމަ ލަފުޒު ހުރީ "+ix.info.texts+" ހުކުމެއްގެ. ބާކީ ހުކުމްތަކުގެ ހުލާސާ ހުރީ.","Full texts are available for "+ix.info.texts+" judgments; the rest show their summary.")));
@@ -76,7 +76,7 @@ function attachJudgment(r){
     if(!c){ toast(t("ފުރަތަމަ މައްސަލައެއް ހޮއްވަވާ.","Choose a case first.")); select.focus(); return; }
     c.prec=c.prec||[];
     if(!c.prec.some(p=>p.id===r[0])){
-      c.prec.push({id:r[0],label:[r[1],r[2]].filter(Boolean).join(" · "),court:r[3],date:r[4],prop:"",fit:"",url:"https://saeedlex.com/c/"+encodeURIComponent(r[0])+"/",later:""});
+      c.prec.push({id:r[0],label:[r[1],r[2]].filter(Boolean).join(" · "),court:r[3],date:r[4],prop:"",fit:"",url:/^user-/.test(r[0])?"":"https://saeedlex.com/c/"+encodeURIComponent(r[0])+"/",later:""});
       await saveCase(c);
     }
     closeModal(); toast(t("ގަޒިއްޔާއަށް އިތުރުކުރެވިއްޖެ","Saved to the case."));
@@ -96,9 +96,10 @@ async function openJudg(r){
       (d.l||[]).length? h("div",null,h("b",null,t("ބަލާފައިވާ ގާނޫނު","Laws cited")),h("ul",{style:"margin:4px 0;padding-inline-start:20px"},d.l.slice(0,30).map(x=>h("li",null,DVU(x))))):null),
     d.up? h("div",{class:"note"},t("މި ލަފުޒަކީ ތިޔަބޭފުޅާ އަޕްލޯޑުކުރެއްވި ކޮޕީއިން ކޮމްޕިއުޓަރުން ކިޔާފައިވާ ލަފުޒެކެވެ. ހުލާސާއާއި އުސޫލުތައް އެކުލަވާލާފައިވަނީ އޭއައި އިންނެވެ. އެއީ އަދި މީހަކު ޗެކުކޮށްފައިވާ އެއްޗެއް ނޫނެވެ. ނިންމުމެއްގައި ހަވާލާދެއްވުމުގެ ކުރިން އަސްލު ލިޔުމާ އަޅާކިޔުއްވާށެވެ. އައިޑީ ނަންބަރާއި ގޭގެ ނަން […] ގެ ގޮތުގައި ފޮރުވާފައިވެއެވެ.","This text was read by computer from the copy you uploaded. The summary and principles were prepared with AI and nobody has checked them yet. Compare with the original judgment before citing it. ID numbers and house names are hidden as […].")):null,
     d.ut? h("div",{class:"note"},t("ތިރީގައިވާ ލަފުޒަކީ ތިޔަބޭފުޅާ އަޕްލޯޑުކުރެއްވި ކޮޕީއިން ކޮމްޕިއުޓަރުން ކިޔާފައިވާ ލަފުޒެކެވެ. އެއީ އަދި މީހަކު ޗެކުކޮށްފައިވާ އެއްޗެއް ނޫނެވެ. ނިންމުމެއްގައި ހަވާލާދެއްވުމުގެ ކުރިން އަސްލު ލިޔުމާ އަޅާކިޔުއްވާށެވެ. އައިޑީ ނަންބަރާއި، ގޭގެ ނަމާއި، ކުޑަކުއްޖަކު ދެނެގަނެވޭ މައުލޫމާތު […] ގެ ގޮތުގައި ފޮރުވާފައިވެއެވެ.","The text below was read by computer from the copy you uploaded, and nobody has checked it yet. Compare with the original judgment before citing it. ID numbers, house names and anything that could identify a child are hidden as […].")):null,
+    r[3]==="CC"||r[3]==="CV"? h("div",{class:"note"},t("މިއީ ޝަރީއަތްކުރާ ކޯޓެއްގެ ހުކުމެކެވެ. މިސާލެއްގެ ގޮތުގައި ކިޔުއްވާށެވެ. މެޖިސްޓްރޭޓް ކޯޓު މިއަކުން މަޖުބޫރެއް ނުވެއެވެ.","This is a trial court's judgment. Read it as an example: it does not bind a magistrate court.")):null,
     attachJudgment(r),
     blocks.length? h("div",{class:"card",style:"max-height:55vh;overflow:auto"},blocks): h("div",{class:"note"},t("މި ހުކުމުގެ ފުރިހަމަ ލަފުޒު ލައިބްރަރީގައި ނެތް.","No full text for this judgment in the library.")),
-    h("div",{class:"bar"},h("a",{class:"btn",href:"https://saeedlex.com/c/"+encodeURIComponent(r[0])+"/",target:"_blank",rel:"noopener"},"Saeed Lex ↗"),/^https?:\/\//i.test(r[17])?h("a",{class:"btn",href:r[17],target:"_blank",rel:"noopener"},t("އަސްލު ލިޔުން","Original judgment")):null));
+    h("div",{class:"bar"},d.own?null:h("a",{class:"btn",href:"https://saeedlex.com/c/"+encodeURIComponent(r[0])+"/",target:"_blank",rel:"noopener"},"Saeed Lex ↗"),/^https?:\/\//i.test(r[17])?h("a",{class:"btn",href:r[17],target:"_blank",rel:"noopener"},t("އަސްލު ލިޔުން","Original judgment")):null));
 }
 /* ---- laws ---- */
 function resLaws(body){

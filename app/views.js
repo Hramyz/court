@@ -99,7 +99,7 @@ function drawShell(r){
     h("nav",{class:"qnav","aria-label":t("މެނޫ","Menu")},NAV_MAIN.map(x=>link(x,"qn")),moreLink("qn")),
     search,
     h("div",{class:"qacts"},lang,h("a",{class:"btn dk qnew",href:"#new"},I("plus"),h("span",null,t("އައު މައްސަލަ","New case")))));
-  R($("side"),h("nav",{class:"qtabs","aria-label":t("މެނޫ","Menu")},NAV_MAIN.filter(x=>!["procs","prec","scripts"].includes(x[0])).map(x=>link(x,"qt")),moreLink("qt")));
+  R($("side"),h("nav",{class:"qtabs","aria-label":t("މެނޫ","Menu")},NAV_MAIN.map(x=>link(x,"qt")),moreLink("qt")));
 }
 /* More: the pages that are not every day, as a page of their own */
 function viewMore(){

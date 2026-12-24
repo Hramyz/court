@@ -1,5 +1,5 @@
 /* The top bar keeps seven places and a More page for the rest (marked as current on one of its pages;
-   red count of overdue items); the phone tab bar has five tabs; the case register is grouped by what each case needs next, or a plain list. */
+   red count of overdue items); the phone tab bar has the same eight, in two rows of four when the phone is held upright; the case register is grouped by what each case needs next, or a plain list. */
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1366,height:900}});
 const errs=[];p.on('pageerror',e=>errs.push('PE '+e.message));
@@ -18,5 +18,5 @@ const r=await p.evaluate(async()=>{ const go=async h0=>{ location.hash=h0; route
   await go("#stats"); const openOnPage=document.querySelector('#top .qnav a[href="#more"]').classList.contains("on");
   return {top,tabs,moreOpen,moreLinks,red,groups,rows,open,flat,flatRows,openOnPage}; });
 console.log(JSON.stringify(r));
-const ok=r.top.join()==="#today,#cases,#cal,#research,#prec,#procs,#scripts,#more"&&r.tabs===5&&!r.moreOpen&&r.moreLinks===14&&+r.red>0&&r.groups[0]==="today"&&r.groups.includes("judg")&&r.rows===r.open&&r.flat===0&&r.flatRows===r.open&&r.openOnPage;
+const ok=r.top.join()==="#today,#cases,#cal,#research,#prec,#procs,#scripts,#more"&&r.tabs===8&&!r.moreOpen&&r.moreLinks===14&&+r.red>0&&r.groups[0]==="today"&&r.groups.includes("judg")&&r.rows===r.open&&r.flat===0&&r.flatRows===r.open&&r.openOnPage;
 console.log("errors:",JSON.stringify(errs)); await b.close(); process.exit(ok&&!errs.length?0:1);})();

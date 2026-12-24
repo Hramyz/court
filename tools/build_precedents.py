@@ -37,7 +37,7 @@ def _build(app, cats, dest, what):
         cases.append(dict(id=cid, cite=cite, no=number, court=court, date=date,
                           parties=" ވ. ".join(filter(None, row[6:8])), question=row[12],
                           outcome=row[10], t=[row[8], row[9], row[13]], hn=notes,
-                          url="https://saeedlex.com/c/" + quote(cid, safe="") + "/",
+                          url="" if details.get("own") else "https://saeedlex.com/c/" + quote(cid, safe="") + "/",
                           pdf=row[17], status="unverified",
                           later="Verify subsequent treatment"))
     if not cases:

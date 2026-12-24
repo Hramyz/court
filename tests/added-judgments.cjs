@@ -39,6 +39,13 @@ await p.screenshot({path:S+'/added-dv.png'});
 await p.evaluate(async()=>{ closeModal(); Store.settings.lang="en"; await saveSettings(); RS.tab="new"; location.hash="#research"; }); await p.waitForTimeout(1200);
 out.newList=await p.evaluate(()=>{ RS.tab="new"; viewResearch(); return new Promise(r=>setTimeout(()=>{ const s=document.querySelector('#view').innerText; r(/2018\/HC-N-A\/07/.test(s)&&/Details added/.test(s)); },900)); });
 await p.screenshot({path:S+'/added-new.png'});
+/* four more the library never listed (24 Dec 2026): the user's own copies. The High Court one joins the precedent list; the two trial courts' stay in the library, and say they do not bind */
+const OWN={"user-2012-hc-a-91":"HC","user-1429-cr-c-2017":"CC","user-514-cr-c-2019":"CC","user-931-cv-c-2020":"CV"};
+out.own=Object.keys(OWN).every(i=>{ const r=rows.get(i), d=J('d-'+pad(r[15])+'.json')[i]; return r[3]===OWN[i]&&d.own===1&&d.up===1&&d.p.length>=3&&T(i).length>40&&!/A\s?\d{6}|ގޯބިލިމާގެ|ސެންޓްހެލީނާ|އަރާކުރި|ކުދެހިގެ|ރިއަލީ/.test(JSON.stringify([r,d,T(i)])); });
+await p.evaluate(()=>{ location.hash="#research"; });
+{ const bad=[]; for(const i in OWN){ const x=await read(i), link=await p.locator('#mbox a[href*="saeedlex"]').count(); if(link||!/read by computer/.test(x)||/does not bind a magistrate court/.test(x)!==(OWN[i]!=="HC")||!(OWN[i]==="HC"?/High Court/:OWN[i]==="CC"?/Criminal Court/:/Civil Court/).test(x)) bad.push(i); } out.ownReader=bad.length?bad:true; }
+await p.evaluate(()=>closeModal());
+out.ownNote=await p.evaluate(async()=>{ await loadPrecNotes(); const c=(await loadCaselaw("crim")).find(x=>x.id==="user-2012-hc-a-91"), all=(await loadCaselaw("crim")).concat(await loadCaselaw("civ")); return !!c&&!c.url&&!!noteOf(c)&&!all.some(x=>/^user-(1429|514|931)/.test(x.id)); });
 /* the explanations show in the Precedents tab */
 await p.evaluate(()=>{ location.hash="#prec"; }); await p.waitForSelector('#view .plist2 .pcase',{timeout:15000});
 out.notesShown=await p.evaluate(async ids=>{ const c=(await loadCaselaw("crim")).concat(await loadCaselaw("civ")); return ids.every(i=>c.some(x=>x.id===i&&noteOf(x))); },Object.values(TEXTNOTE));

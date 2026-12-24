@@ -10,9 +10,12 @@ For judgments whose text the user supplied because Saeed Lex has not summarised 
 so the reader says where they came from and sync_saeedlex.py keeps them until Saeed Lex has its own.
 Where Saeed Lex has the details and only the text is missing, leave "det" out: its details stay and get "ut": 1
 (the text is the user's copy). A lower court put right in "row" ("14") is kept in "lcfix" for later syncs.
+A judgment the library does not list at all: give "new" instead of "row": the 14 columns after the id, up to the lower court
+(HC and SC judgments then join the precedent lists; "CC"/"CV", Criminal and Civil Court, stay in the library only), with "det"
+carrying "own": 1 (no Saeed Lex page to link to). "_notes" adds explanations to prec-notes.json: {note id: {r, d, c}}.
 Afterwards the generated precedent lists are rebuilt.
 """
-import json, re, runpy, sys
+import hashlib, json, runpy, sys
 from pathlib import Path
 
 app, src = Path(sys.argv[1]), Path(sys.argv[2])
@@ -24,7 +27,15 @@ ix, new, notes = load(lib / 'index.json'), load(src), load(app / 'prec-notes.jso
 info, rows = ix['info'], {r[0]: r for r in ix['cases']}
 ti = info['tshards'] - 1
 ts = load(lib / ('t-%02d.json' % ti))
+notes['notes'].update(new.pop('_notes', {}))
 for cid, x in new.items():
+    if 'new' in x and cid not in rows:
+        assert len(x['new']) == 14 and x['det'].get('own') == 1, cid
+        # same detail shard as build_library.py gives
+        rows[cid] = [cid] + x['new'] + [int(hashlib.md5(cid.encode()).hexdigest()[:6], 16) % info['dshards'], -1, '', 0, 0]
+        ix['cases'].append(rows[cid])
+        info['cases'] += 1
+        info['syncs'][0]['added'].append(cid)
     row, det = rows[cid], x.get('det')
     dp = lib / ('d-%02d.json' % row[15])
     ds = load(dp)

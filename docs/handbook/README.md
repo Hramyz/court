@@ -21,3 +21,5 @@ Third edition, 24 December 2026: dotted Thaana letters throughout (`dots.py`, wo
 24 December 2026 (later): custody, added the assessment point from 2020/HC-S-A/01 (minority opinion, marked as such).
 
 24 December 2026 (later): corrected the note on confessions denied in court (it may count as supporting evidence when other strong evidence backs it, 2020/SC-A/42). Added withdrawing a confession, tests for ss.45, 52 and 55, expert, forensic and electronic evidence checks, joinder and third parties (Civil Procedure Act ss.52, 53, 81, 82), negligence points, enforcement against State bodies, and three quiz questions.
+
+24 December 2026 (third update): added tests for ss.46 and 31/54, island examples for each defence, third-party claims (Civil Procedure Act ss.154-162), working out compensation, evidence by video, and a note that s.389 does not protect State property from seizure. New short bench version, `Magistrate-Bench-Book-Dhivehi`: `bench.py` makes its chapters from the handbook's, then `BOOK=bench python3 build.py` (run twice) builds it.

@@ -22,6 +22,7 @@ Each check prints its results and a list of browser errors at the end; `[]` mean
 |---|---|
 | `pages.cjs` | Every page and every case tab opens with the samples loaded; the authority panel loads statute sections |
 | `numbers.cjs` | Case numbers (2026-F10C-CRI-1 style) and the merge of the checked and generated precedent lists. |
+| `land-owner.cjs` | A civil land case reminds the magistrate to check the registered owner; other cases do not |
 | `form-email.cjs` | All 129 forms carry the court's email and none the old one |
 | `forms-fill.cjs`, `forms-fill-civil.cjs` | Every form fills from case data without errors |
 | `civil-flow.cjs` | A civil case from service to judgment, the enforcement case, tharika steps, hearing buttons, Settings targets, and the Today screen |

@@ -8,8 +8,6 @@ from dots import dot
 from pypdf import PdfReader
 A=os.path.abspath(os.environ.get('COURT','/home/user/court'))+'/app/'; J=lambda p:json.load(open(p))
 RULES=J(A+'rules.json')['SCRIPTS']; PROC=J(A+'proc.json')['tracks']; BG=J(A+'bench-guide.json')['sections']; LN=J(A+'law-notes.json')['laws']
-# BOOK=bench builds the short bench version from ch_bench/ (made by bench.py)
-BENCH=os.environ.get('BOOK')=='bench'; CH='ch_bench' if BENCH else 'ch'; OUT='magistrate-bench' if BENCH else 'magistrate-handbook'; PG='pages_bench.json' if BENCH else 'pages.json'; TITLE='މެޖިސްޓްރޭޓުގެ ގޮނޑީގެ ފޮތް' if BENCH else 'މެޖިސްޓްރޭޓުގެ އަތްމަތީ ފޮތް'
 SC=J('scripts.json'); ME=J('meta.json'); OFF=J('off.json')
 INK='1F2A37'; ACC='0B5A5A'; SOFT='E6F0EF'; WARN='FBF3E0'; GREY='F4F5F6'
 STG=dict(filed='ހުށަހެޅުން',served='ރައްދުކުރުން',reply='ޖަވާބު',prelim='އިބްތިދާއީ އަޑުއެހުން',disc='ހެކި ހިއްސާކުރުން',ptm='ޝަރީއަތުގެ ކުރިން',recon='ސުލްހަކުރުވުން',app='އެދި ހުށަހެޅުން',hear='އަޑުއެހުން',evid='ހެކި',trial='ޝަރީއަތް',judg='ހުކުމް',decided='ނިންމުން',appeal='އިސްތިއުނާފު')
@@ -225,17 +223,18 @@ def main(pages):
     # cover
     for _ in range(7): para()
     def c(t,sz,**k): p=para(after=10); p.alignment=1; rich(p,t,size=sz,**k)
-    c(TITLE,32,bold=True,color=ACC); c('ގޮނޑީގައި އަވަހަށް ބަލާލުމަށް: ސުވާލުތަކާއި، ޗެކްލިސްޓުތަކާއި، މުއްދަތުތައް' if BENCH else 'މެޖިސްޓްރޭޓް ކޯޓުގެ އިހްތިސާސާއި، ޝަރީއަތް ހިންގުމާއި، ހުކުމްކުރުން',15); para(); c('އަތްމަތީ ފޮތުގެ ކުރުކޮށްފައިވާ ބައި، ޑިސެމްބަރު 2026' if BENCH else 'ތިންވަނަ ޗާޕު، ޑިސެމްބަރު 2026',13); c('ކޯޓުތަކުގެ ގާނޫނަށް ގާނޫނު ނަންބަރު 27/2026 އިން، އަދި ގާނޫނުލްއުގޫބާތަށް 33/2026 އިން ގެނައި އިސްލާހުތަކާއެކު',11,color='6B7280')
+    c('މެޖިސްޓްރޭޓުގެ އަތްމަތީ ފޮތް',32,bold=True,color=ACC); c('މެޖިސްޓްރޭޓް ކޯޓުގެ އިހްތިސާސާއި، ޝަރީއަތް ހިންގުމާއި، ހުކުމްކުރުން',15); para(); c('ހަތަރުވަނަ ޗާޕު، ޑިސެމްބަރު 2026',13); c('ކޯޓުތަކުގެ ގާނޫނަށް ގާނޫނު ނަންބަރު 27/2026 އިން، އަދި ގާނޫނުލްއުގޫބާތަށް 33/2026 އިން ގެނައި އިސްލާހުތަކާއެކު',11,color='6B7280')
     for _ in range(5): para()
     c('ކިޔެވުމުގެ އެހީއެއްގެ ގޮތުގައި އޭއައި އެހީތެރިއަކު ތައްޔާރުކޮށްފައިވާ ފޮތެކެވެ. މާއްދާއަކަށް ހަވާލާދިނުމުގެ ކުރިން ގެޒެޓުގެ އަސްލު ކިޔުއްވާށެވެ.',11,color='B7791F')
     p=para(); p.paragraph_format.page_break_before=True; rich(p,'ފިހުރިސްތު',size=20,bold=True,color=ACC); toc_at=p
     n=0
-    for f in range(8 if BENCH else 15):
-        L=open(f'{CH}/{f:02d}.txt').read().split('\n'); i=0
+    for f in [0,'quick']+list(range(1,15)):
+        # quick.txt: the pages for use during a hearing, made by bench.py from the other chapters
+        q=f=='quick'; L=open('ch/quick.txt' if q else f'ch/{f:02d}.txt').read().split('\n'); i=0
         while i<len(L):
             l=L[i].strip(); i+=1
             if not l: continue
-            if l.startswith('# '): H(1,(f'{f}. ' if f else '')+l[2:])
+            if l.startswith('# '): H(1,(f'{f}. ' if f and not q else '')+l[2:])
             elif l.startswith('## '):
                 H(2,l[3:])
                 if i<len(L) and '@offences' in ''.join(L[i:i+4]): D.paragraphs[-1].paragraph_format.page_break_before=True
@@ -264,8 +263,8 @@ def main(pages):
     for pp in D.element.body.iter(qn('w:pPr')):
         c2=sorted(list(pp),key=lambda e:O.index(e.tag.split('}')[1])); [pp.remove(x) for x in c2]; [pp.append(x) for x in c2]
     f=S.footer.paragraphs[0]; f.style=st['Normal']; f.alignment=1; fld(f,'PAGE','1'); S.different_first_page_header_footer=True
-    D.core_properties.title=TITLE; D.core_properties.author=''; D.core_properties.comments=''
-    T=f'tmp_{OUT}.docx'; D.save(T); embed(T,OUT+'.docx')
+    D.core_properties.title='މެޖިސްޓްރޭޓުގެ އަތްމަތީ ފޮތް'; D.core_properties.author=''; D.core_properties.comments=''
+    D.save('tmp.docx'); embed('tmp.docx','magistrate-handbook.docx')
 def embed(a,b):
     g=str(uuid.uuid4()).upper(); key=bytes.fromhex(g.replace('-',''))[::-1]; d=bytearray(open('Faruma.ttf','rb').read())
     for i in range(32): d[i]^=key[i%16]
@@ -282,9 +281,9 @@ def embed(a,b):
     assert seen and 'word/_rels/fontTable.xml.rels' not in zi.namelist()
     zo.writestr('word/_rels/fontTable.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdF1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/font" Target="fonts/font1.odttf"/></Relationships>')
     zo.writestr('word/fonts/font1.odttf',bytes(d)); zo.close()
-main(json.load(open(PG)) if os.path.exists(PG) else {})
-subprocess.run(['soffice','--headless','--convert-to','pdf',OUT+'.docx'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=280)
-R=PdfReader(OUT+'.pdf'); L=[]; ids={pg.indirect_reference.idnum:n for n,pg in enumerate(R.pages,1)}
+main(json.load(open('pages.json')) if os.path.exists('pages.json') else {})
+subprocess.run(['soffice','--headless','--convert-to','pdf','magistrate-handbook.docx'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=280)
+R=PdfReader('magistrate-handbook.pdf'); L=[]; ids={pg.indirect_reference.idnum:n for n,pg in enumerate(R.pages,1)}
 for pg in R.pages:
     for a in pg.get('/Annots') or []:
         a=a.get_object(); d=a.get('/Dest') or (a.get('/A') or {}).get('/D')
@@ -294,4 +293,4 @@ E=[h for h in HEADS if h[0]<=2]; Q=[]
 for x in sorted(L):
     if not Q or abs(Q[-1][1]-x[1])>4 or Q[-1][0]!=x[0]: Q.append(x)
 print('pages',len(R.pages),'links',len(L),len(Q),'heads',len(E))
-if len(Q)==len(E): json.dump({h[2]:q[2] for h,q in zip(E,Q)},open(PG,'w'))
+if len(Q)==len(E): json.dump({h[2]:q[2] for h,q in zip(E,Q)},open('pages.json','w'))

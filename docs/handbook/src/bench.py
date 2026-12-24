@@ -1,4 +1,4 @@
-"""Makes ch_bench/ (the short bench version) from the handbook chapters in ch/. Only the pages marked as new here are written by hand."""
+"""Makes ch/quick.txt, the quick pages at the front of the handbook, from the chapters in ch/. The confession checklist and the sample application are written here."""
 import os,re
 C={f'{i:02d}':open(f'ch/{i:02d}.txt').read().strip('\n').split('\n') for i in range(15)}
 def sec(ch,start,to=None,lift=0):
@@ -9,9 +9,6 @@ def sec(ch,start,to=None,lift=0):
     if lift: out=[('#'*max(2,len(l)-len(l.lstrip('#'))-lift)+l.lstrip('#')) if l.startswith('#') else l for l in out]
     return '\n'.join(out)
 B={}
-B['00']="""# މި ފޮތް ބޭނުންކުރާނެ ގޮތް
-މިއީ އަޑުއެހުމުގެ ތެރޭގައި އަވަހަށް ބަލާލުމަށް އެކުލަވާލާފައިވާ ކުރު ފޮތެކެވެ. ކިޔަވައިގަންނަން އޮތީ އަތްމަތީ ފޮތެވެ. މިއީ އޭއައި އެހީތެރިއަކު ތައްޔާރުކޮށްފައިވާ އެއްޗެކެވެ. މާއްދާއަކަށް ހަވާލާދިނުމުގެ ކުރިން ގެޒެޓުގެ އަސްލު ކިޔުއްވާށެވެ.
-"""+sec('00','ކޮންމެ މައްސަލައެއްގައި އަމިއްލަ')
 B['01']='# އަޑުއެހުން ހިންގުން\n'+sec('03','އަޑުއެހުމެއްގެ އޮނިގަނޑު')+'\n'+sec('03','މަޖިލީހުގައި ހިނގައްޖެނަމަ',lift=1)+'\n'+sec('08','އިއުތިރާޒަކަށް ޖަވާބުދޭ ގޮތް')
 B['02']='# ބަންދު\n'+sec('04','ބަންދުގެ އަމުރު ހޮވުން',lift=1)+'\n'+sec('04','ބަންދުގެ ނިންމުމުގައި',lift=1)+'\n## ބަންދުގެ އަޑުއެހުމުގައި ބުނާނެ ބަސްތައް\n@say remand'
 B['03']="""# އިއުތިރާފުން ރުޖޫއަވުން
@@ -49,5 +46,8 @@ B['07']="""# މައްސަލައަށް ވަނުމަށް އެދޭ ހުށަހެޅު
 3. އެ ފަރާތާނުލައި މުޅި މައްސަލަ ނިންމޭނެތޯ؟
 4. ނިންމި ގޮތާއި ސަބަބު.
 5. ހުއްދަދީފިނަމަ: އެ ފަރާތުން ޖަވާބު ހުށަހަޅަންޖެހޭ ތާރީޚާއި، ދެން އޮންނަ އަޑުއެހުން."""
-os.makedirs('ch_bench',exist_ok=True)
-for k,v in B.items(): open(f'ch_bench/{k}.txt','w').write(v+'\n')
+down=lambda v: '\n'.join('###'+l[2:] if re.match('## ',l) else '#'+l if re.match('# ',l) else l for l in v.split('\n'))
+INTRO="""# ގޮނޑީގެ ސަފްހާތައް
+މިއީ އަޑުއެހުމުގެ ތެރޭގައި އަވަހަށް ބަލާލުމަށް އެކުލަވާލާފައިވާ ސަފްހާތަކެކެވެ. ތަފްސީލު އެވަނީ މީގެ ފަހުން އަންނަ ބައިތަކުގައެވެ. އަޑުއެހުމުގެ ކުރިން މި ބައި ހުޅުވާފައި ބައިންދަވާށެވެ.
+"""
+open('ch/quick.txt','w').write(INTRO+'\n'.join(down(v) for v in B.values())+'\n')

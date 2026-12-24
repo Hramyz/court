@@ -19,3 +19,5 @@ Third edition, 24 December 2026: dotted Thaana letters throughout (`dots.py`, wo
 24 December 2026 (later): drugs checklist, added 2016/HC-A/451 (bag found on the road; broken chain of custody).
 
 24 December 2026 (later): custody, added the assessment point from 2020/HC-S-A/01 (minority opinion, marked as such).
+
+24 December 2026 (later): corrected the note on confessions denied in court (it may count as supporting evidence when other strong evidence backs it, 2020/SC-A/42). Added withdrawing a confession, tests for ss.45, 52 and 55, expert, forensic and electronic evidence checks, joinder and third parties (Civil Procedure Act ss.52, 53, 81, 82), negligence points, enforcement against State bodies, and three quiz questions.

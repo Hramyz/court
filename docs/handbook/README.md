@@ -10,3 +10,4 @@ Second edition, 23 December 2026: every citation re-checked against the law text
 After building, run `python3 chk.py`: it fails if the PDF converter dropped table rows.
 23 December 2026, later: added checked points from judgments on remand, plea agreements,
 drugs, penalty clauses, custody and witness protection.
+24 December 2026: detention order table, arrest orders, chain of custody, agreed damages, disputed ownership in inheritance.

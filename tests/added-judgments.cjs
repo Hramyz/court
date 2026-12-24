@@ -1,14 +1,14 @@
 /* Judgments added from the user's own copies (tools/add_judgment_texts.py, 23 Dec 2026): seven High Court appeals from the
    Eydhafushi court have their text, outcome and principles; the reader says the text was read by computer and the summary is
    unchecked; names the court withheld, ID numbers and house names are not in it; judgments Saeed Lex has not summarised are
-   no longer called "appeal pending". Ten more had everything but their text (TEXT): Saeed Lex's details stay, only the text is
+   no longer called "appeal pending". Eleven more had everything but their text (TEXT): Saeed Lex's details stay, only the text is
    marked as the user's copy, and nothing that identifies a child is left. Both languages. */
 const fs=require('fs');
 const {chromium}=require('playwright');
 const S=process.argv[2]||'.';
 const IDS=["2018-hcna-02","2018-hcna-03","2018-hcna-04","2018-hcna-07","2019-02","2019hcna21_ali_waheed_v_nisah_-_web","2020HCNA13_21032022070608"];
 /* library id -> id its explanation is under (the checked list has nine of them under its own id) */
-const TEXTNOTE={"2022HCA273_21032023154914": "sl-13149fcf64", "2023HCA21_26022023084259": "2023HCA21_26022023084259", "2021-142": "sl-bef3911efd", "ibrahim_zaif_mohd_v_pg_2020_248": "sl-8663edc5d0", "ibrahim_zaif_mohd_v_pg_2020_188": "sl-1163db560b", "2020-97_mohamed_ansam_vs_pg": "sl-0b37c41333", "2020-100mohamed_ansam_vs_pg": "sl-69e51bc553", "2019-_hc-n-a-22": "hc2019-na-22", "2019-hc-n-a-06_pg_limitation-1": "sl-138fb55901", "2015.hc-a.230_gassaan_shakir_vs_pg_": "sl-3505879abd"}, TEXT=Object.keys(TEXTNOTE);
+const TEXTNOTE={"2022HCA273_21032023154914": "sl-13149fcf64", "2023HCA21_26022023084259": "2023HCA21_26022023084259", "2021-142": "sl-bef3911efd", "ibrahim_zaif_mohd_v_pg_2020_248": "sl-8663edc5d0", "ibrahim_zaif_mohd_v_pg_2020_188": "sl-1163db560b", "2020-97_mohamed_ansam_vs_pg": "sl-0b37c41333", "2020-100mohamed_ansam_vs_pg": "sl-69e51bc553", "2019-_hc-n-a-22": "hc2019-na-22", "2019-hc-n-a-06_pg_limitation-1": "sl-138fb55901", "2015.hc-a.230_gassaan_shakir_vs_pg_": "sl-3505879abd", "2016.hc-a.451._ahzam_vs._pg._masthu": "sl-d372a1d887"}, TEXT=Object.keys(TEXTNOTE);
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1366,height:900}});
 const errs=[];p.on('pageerror',e=>errs.push('PE '+e.message));p.on('console',m=>{if(m.type()==='error')errs.push('CE '+m.text())});
 await p.goto('http://127.0.0.1:8765/');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForFunction(()=>Store.ready);

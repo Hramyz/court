@@ -31,14 +31,14 @@ out.caseLead=await p.evaluate(async()=>{ procUI.q=""; const c=Store.cases.find(c
   const d=document.querySelector('#view details.lead:not([hidden])'); if(!d) return false; d.open=true; await new Promise(r=>setTimeout(r,1000));
   return d.querySelectorAll('.prec').length===5&&document.querySelectorAll('#view details.pprec:not(.lead):not([hidden])').length>0; });
 /* Today line, then the New judgments tab */
-out.todayLine=await p.evaluate(async()=>{ location.hash="#today"; await new Promise(r=>setTimeout(r,1200)); const n=document.querySelector('#view .newnote'); return !!n&&/83 judgments added to the library are not read yet/.test(n.innerText); });
+out.todayLine=await p.evaluate(async()=>{ location.hash="#today"; await new Promise(r=>setTimeout(r,1200)); const n=document.querySelector('#view .newnote'); return !!n&&/84 judgments added to the library are not read yet/.test(n.innerText); });
 const nw=await p.evaluate(async()=>{ document.querySelector('#view .newnote button').click(); await new Promise(r=>setTimeout(r,1500));
   const rows=[...document.querySelectorAll('#view .newj')]; const tab=[...document.querySelectorAll('#view .tabs button')].find(x=>/New judgments/.test(x.innerText));
   return {rows:rows.length,first:rows[0]&&rows[0].innerText,count:document.querySelector('#view .qfilters')?.parentNode.innerText||"",badge:tab&&tab.innerText}; });
-out.newList=nw.rows===83&&/From a magistrate court/.test(nw.first)&&/Lower court changed/.test(nw.first)&&/83 unread/.test(nw.count)&&/83/.test(nw.badge||"");
+out.newList=nw.rows===84&&/From a magistrate court/.test(nw.first)&&/Lower court changed/.test(nw.first)&&/84 unread/.test(nw.count)&&/84/.test(nw.badge||"");
 out.filter=await p.evaluate(async()=>{ const s=document.querySelectorAll('#view .qfilters select')[1]; s.value="crim"; s.dispatchEvent(new Event('change')); await new Promise(r=>setTimeout(r,300));
   const n=document.querySelectorAll('#view .newj').length; s.value=""; s.dispatchEvent(new Event('change')); await new Promise(r=>setTimeout(r,300)); return n>=7&&n<78; });
-out.readOne=await p.evaluate(async()=>{ const b=[...document.querySelector('#view .newj').querySelectorAll('button')].find(x=>/Mark read/.test(x.innerText)); b.click(); await new Promise(r=>setTimeout(r,400)); return Object.keys(Store.settings.newSeen||{}).length===1&&/82 unread/.test(document.querySelector('#view .qfilters').parentNode.innerText); });
+out.readOne=await p.evaluate(async()=>{ const b=[...document.querySelector('#view .newj').querySelectorAll('button')].find(x=>/Mark read/.test(x.innerText)); b.click(); await new Promise(r=>setTimeout(r,400)); return Object.keys(Store.settings.newSeen||{}).length===1&&/83 unread/.test(document.querySelector('#view .qfilters').parentNode.innerText); });
 out.allRead=await p.evaluate(async()=>{ [...document.querySelectorAll('#view .qfilters button')].find(x=>/Mark all read/.test(x.innerText)).click(); await new Promise(r=>setTimeout(r,400));
   const ok=/0 unread/.test(document.querySelector('#view .qfilters').parentNode.innerText); location.hash="#today"; await new Promise(r=>setTimeout(r,1200)); return ok&&!document.querySelector('#view .newnote'); });
 /* Dhivehi */

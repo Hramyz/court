@@ -17,3 +17,5 @@ drugs, penalty clauses, custody and witness protection.
 Third edition, 24 December 2026: dotted Thaana letters throughout (`dots.py`, word list `dotfix.json`; the chapter files stay undotted and the build adds the dots). Added 2012/HC-A/91, 514/Cr-C/2019, 1429/Cr-C/2017, 931/Cv-C/2020 and 2018/HC-A/359, the magistrate's answers (s.60(ށ) case by case, defamation claims under MVR 10 million, under-18 cases to the Juvenile Court), and a study plan to 15 March 2027.
 
 24 December 2026 (later): drugs checklist, added 2016/HC-A/451 (bag found on the road; broken chain of custody).
+
+24 December 2026 (later): custody, added the assessment point from 2020/HC-S-A/01 (minority opinion, marked as such).

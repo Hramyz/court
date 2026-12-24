@@ -4,6 +4,7 @@ from docx.shared import Pt,Cm,RGBColor
 from docx.oxml import OxmlElement as OE
 from docx.oxml.ns import qn
 from lawlib import u,arts
+from dots import dot
 from pypdf import PdfReader
 A=os.path.abspath(os.environ.get('COURT','/home/user/court'))+'/app/'; J=lambda p:json.load(open(p))
 RULES=J(A+'rules.json')['SCRIPTS']; PROC=J(A+'proc.json')['tracks']; BG=J(A+'bench-guide.json')['sections']; LN=J(A+'law-notes.json')['laws']
@@ -25,9 +26,9 @@ def run(p,t,size=None,bold=False,color=None,ital=False,ltr=False,font='Faruma'):
     if not ltr: pr.append(OE('w:rtl'))
     r.append(pr)
     x=OE('w:t'); x.text=t; x.set(qn('xml:space'),'preserve'); r.append(x); p._p.append(r); return r
-CASE=re.compile(r'(\d{4}/[A-Z][A-Za-z0-9-]*/\d+)')
+CASE=re.compile(r'(\d{1,4}/[A-Z][A-Za-z0-9-]*/\d+)')
 def rich(p,t,law=False,**k):
-    t=clean(t if law else u(t))
+    t=dot(clean(t if law else u(t)))
     if '[' in t:
         for part in re.split(r'(\[[^\]]+\])',t):
             if part.startswith('['): run(p,part[1:-1],**{**k,'color':'1D5FA8','bold':True})
@@ -77,7 +78,7 @@ def H(l,t,brk=True):
     bm[0]+=1; n='h%d'%bm[0]
     a=OE('w:bookmarkStart'); a.set(qn('w:id'),str(bm[0])); a.set(qn('w:name'),n); p._p.append(a)
     rich(p,t); e=OE('w:bookmarkEnd'); e.set(qn('w:id'),str(bm[0])); p._p.append(e)
-    HEADS.append((l,clean(u(t)),n))
+    HEADS.append((l,dot(clean(u(t))),n))
 def li(mark,t,lv=0,**k):
     p=para(ind=420+lv*380,hang=420,after=2.5); run(p,mark,color=ACC,bold=True); tb=OE('w:r'); tb.append(OE('w:tab')); p._p.append(tb); rich(p,t,**k); return p
 def box(t,fill=WARN,color='B7791F',law=False,size=11):
@@ -214,7 +215,7 @@ def main(pages):
     # cover
     for _ in range(7): para()
     def c(t,sz,**k): p=para(after=10); p.alignment=1; rich(p,t,size=sz,**k)
-    c('މެޖިސްޓްރޭޓުގެ އަތްމަތީ ފޮތް',32,bold=True,color=ACC); c('މެޖިސްޓްރޭޓް ކޯޓުގެ އިހްތިސާސާއި، ޝަރީއަތް ހިންގުމާއި، ހުކުމްކުރުން',15); para(); c('ދެވަނަ ޗާޕު، ޑިސެމްބަރު 2026',13); c('ކޯޓުތަކުގެ ގާނޫނަށް ގާނޫނު ނަންބަރު 27/2026 އިން، އަދި ގާނޫނުލްއުގޫބާތަށް 33/2026 އިން ގެނައި އިސްލާހުތަކާއެކު',11,color='6B7280')
+    c('މެޖިސްޓްރޭޓުގެ އަތްމަތީ ފޮތް',32,bold=True,color=ACC); c('މެޖިސްޓްރޭޓް ކޯޓުގެ އިހްތިސާސާއި، ޝަރީއަތް ހިންގުމާއި، ހުކުމްކުރުން',15); para(); c('ތިންވަނަ ޗާޕު، ޑިސެމްބަރު 2026',13); c('ކޯޓުތަކުގެ ގާނޫނަށް ގާނޫނު ނަންބަރު 27/2026 އިން، އަދި ގާނޫނުލްއުގޫބާތަށް 33/2026 އިން ގެނައި އިސްލާހުތަކާއެކު',11,color='6B7280')
     for _ in range(5): para()
     c('ކިޔެވުމުގެ އެހީއެއްގެ ގޮތުގައި އޭއައި އެހީތެރިއަކު ތައްޔާރުކޮށްފައިވާ ފޮތެކެވެ. މާއްދާއަކަށް ހަވާލާދިނުމުގެ ކުރިން ގެޒެޓުގެ އަސްލު ކިޔުއްވާށެވެ.',11,color='B7791F')
     p=para(); p.paragraph_format.page_break_before=True; rich(p,'ފިހުރިސްތު',size=20,bold=True,color=ACC); toc_at=p

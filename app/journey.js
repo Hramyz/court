@@ -9,12 +9,12 @@
 const JH_STAGE={
   crim:{prelim:"prelim",exp:"prelim",s115:"disc",status:"disc",ptm:"ptm",trial:"trial",closing:"trial",judg:"judg",sent:"judg"},
   civ:{civfirst:"hear",civev:"evid",civjudg:"judg"},
-  fam:{famfirst:"served",famrecon:"recon",famjudg:"judg"},
+  fam:{famfirst:"served",famrecon:"recon",famjudg:"judg",famprot:"hear"},
   ord:{remand:"hear",ordh:"hear",review:"hear",enf:"hear"}
 };
 /* when each stage began, from the stage changes logged, the dates kept and the hearings held */
 function jStarts(c){
-  const st=STAGES[c.group]||[], S={}, idx=k=>st.findIndex(s=>s[0]===k);
+  const st=stagesOf(c)||[], S={}, idx=k=>st.findIndex(s=>s[0]===k);
   const set=(k,d)=>{ if(k&&d&&!isNaN(d)&&idx(k)>=0&&(!S[k]||d<S[k])) S[k]=d; };
   if(st[0]) set(st[0][0],D((c.dates&&(c.dates.filedOn||c.dates.appliedAt||c.dates.courtAt))||c.created));
   (c.timeline||[]).forEach(x=>{ const m=/^(?:މަރުހަލާ|Stage): (.+)$/.exec(String(x.text||"").trim()); if(!m) return;
@@ -33,7 +33,7 @@ function jStarts(c){
 }
 /* the stage a dated thing falls in: the latest stage begun by then, never past the current one */
 function jStageAt(c,when,S){
-  const st=STAGES[c.group]||[], d=D(when), ci=Math.max(0,stageIdx(c,c.stage));
+  const st=stagesOf(c)||[], d=D(when), ci=Math.max(0,stageIdx(c,c.stage));
   if(!d||isNaN(d)) return c.stage;
   let best=null,bi=-1;
   st.forEach((s,i)=>{ const a=S[s[0]]; if(a&&a<=d&&i<=ci&&(!best||a>best||(+a===+best&&i>bi))){ best=a; bi=i; } });
@@ -73,7 +73,7 @@ function viewCase(id){
   const path=caseRoute();
   if(path?.[1]===id&&!path[3]&&path[2]!==UI.caseTab){ const href="#c-"+id+"/"+UI.caseTab; if(path[2]) history.pushState(null,"",href); else history.replaceState(null,"",href); }
   if(UI.jCase!==c.id||!UI.jStage||stageIdx(c,UI.jStage)<0){ UI.jCase=c.id; UI.jStage=c.stage; }
-  const st=STAGES[c.group], si=Math.max(0,stageIdx(c,c.stage));
+  const st=stagesOf(c), si=Math.max(0,stageIdx(c,c.stage));
   const go=(tab,stage)=>{ UI.caseTab=tab; if(stage) UI.jStage=stage; viewCase(id); window.scrollTo({top:0}); };
   const S=jStarts(c);
   const stages=h("ol",{class:"stages jrail","aria-label":t("މަރުހަލާތައް","Stages")},st.map((s,i)=>{ const p=stageProgress(c,s[0]), n=(c.hearings||[]).filter(x=>jHearingStage(c,x,S)===s[0]).length;
@@ -369,6 +369,7 @@ function jCustodyBox(c){
 
 /* ---------- family: reconciliation, children and the grounds ---------- */
 function jFamPanel(c,body){
+  if(c.type==="childprot") return childPanel(c);
   const x=c.dates||{}, R0=c.ready, rec=(c.hearings||[]).filter(y=>y.kind==="famrecon"&&y.status!=="sched");
   c.fields=c.fields||{};
   return panel("users",t("ސުލްހައާއި ކުދިން","Reconciliation and children"),null,

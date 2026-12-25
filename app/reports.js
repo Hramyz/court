@@ -117,7 +117,7 @@ async function makeDailySheet(day){
   L.slice(0,198).forEach(({c,y},i)=>{ const r=4+i, A=accused(c);
     const V={A:i+1,B:fT(y.at),C:c.no||"",D:A.map(p=>[p.name,p.address].filter(Boolean).join("، ")).join("\n"),E:c.offence||typeName(c),F:y.room||"",G:"ހާޒިރުވެގެން",H:c.group==="civ"||c.group==="fam"?"ބަދަލުލިބޭ":"ދަޢުވާލިބޭ",I:DVU((HK[y.kind]||[y.kind])[0])};
     Object.entries(V).forEach(([k,v])=>xSet(S,k+r,v));
-    if(N){ const W={A:fT(y.at),B:y.room||"",C:A.map(p=>p.address||"").join("\n"),D:A.map(p=>p.name).join("\n"),E:DVU((HK[y.kind]||[y.kind])[0]),F:c.offence||typeName(c),G:dots(filedOn(c)),H:c.no||"",I:i+1};
+    if(N){ const priv=c.type==="childprot"; /* the notice is put up for everyone: no family named in a child protection case */ const W={A:fT(y.at),B:y.room||"",C:priv?"":A.map(p=>p.address||"").join("\n"),D:priv?publicNames(c):A.map(p=>p.name).join("\n"),E:DVU((HK[y.kind]||[y.kind])[0]),F:c.offence||typeName(c),G:dots(filedOn(c)),H:c.no||"",I:i+1};
       Object.entries(W).forEach(([k,v])=>xSet(N,k+(3+i),v)); } });
   return xSave(X,"Daily sheet "+isoD(d0)+".xlsx");
 }

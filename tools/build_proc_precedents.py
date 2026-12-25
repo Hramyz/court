@@ -49,6 +49,9 @@ TRACK_CONST = {
     "ord-habeas": ["45", "46", "48"], "ord-order": ["46", "47"], "ord-property": ["47"],
     "civ": ["42"], "fam": ["42"],
 }
+# chosen by hand: no judgment in the lists is on these orders themselves, and a search by section finds only
+# judgments on appeal time limits. [2026] SC 06 is on the child's best interests (Act 19/2019 s.8) in a custody case.
+TRACK_PICKED = {"fam-childprot": [["SC_3229c11c-4878-4326-b42c-f262ab250452", 0]]}
 # the subjects each kind of case turns on: topics of the checked lists, or words in a family judgment
 TRACK_TOPICS = {
     "crim-trial": ["Charge and fair trial", "Proof and evidence"], "crim-adm": ["Confessions", "Sentencing"],
@@ -173,6 +176,9 @@ def build(app):
     out["tracks"] = {}
     pools = {lib: sorted(load(app, lib), key=rank) for lib in ("crim", "civ")}
     for k, tr in proc["tracks"].items():
+        if k in TRACK_PICKED:
+            out["tracks"][k] = {"civ": [x for x in TRACK_PICKED[k]]}
+            continue
         lib = "civ" if tr["g"] in ("civ", "fam") or k == "ord-civorder" else "crim"
         S = out[lib]
         keys = ["const:" + a for a in TRACK_CONST.get(k, TRACK_CONST.get(tr["g"], []))]

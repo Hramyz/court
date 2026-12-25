@@ -99,7 +99,7 @@ function migrate(c){
   c.group=TYPES[c.type].g;
   ["hearings","docs","timeline","manualDl","prec","chat","files"].forEach(k=>{ if(!Array.isArray(c[k])) c[k]=[]; });
   ["dates","fields","findings","doneDl"].forEach(k=>{ if(!c[k]||typeof c[k]!=="object") c[k]={}; });
-  const st=STAGES[c.group]; if(!st.some(s=>s[0]===c.stage)) c.stage=st[0][0];
+  const st=stagesOf(c); if(!st.some(s=>s[0]===c.stage)) c.stage=st[0][0];
   if(!c.proc){ /* a case from before the checklists: stages already passed are not gated */
     c.proc={track:null,from:c.stage,recs:{}}; c._migrated=true; }
   c.proc.recs=c.proc.recs||{};

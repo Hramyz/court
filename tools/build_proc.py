@@ -307,6 +307,28 @@ FAM = {
         F('g4', 'judg', 'ހާކިމުގެ ވަލީ ދިނުމާމެދު ނިންމުން', 'The decision on the hakim\'s wali', 'fam 9'),
         *FAM_APPEAL,
     ],
+    'fam-childprot': [
+        F('y1', 'filed', 'ކޮން އަމުރަކަށް، ކޮން ފަރާތަކުން އެދޭކަން ބެލުން (އެސެސްމަންޓު އަމުރަކަށް އެދެވޭނީ ޗައިލްޑް އެންޑް ފެމިލީ ޕްރޮޓެކްޝަން ސަރވިސް ނުވަތަ ފުލުހުންނަށް؛ ދައުލަތުގެ ބެލުމުގެ ދަށަށް ގެނެސްފައިވާ ކުއްޖެއްގެ މައްސަލަ ހުށަހަޅަނީ ދައުލަތުން)', 'Which order is asked for, and by whom (assessment order: the Child and Family Protection Service or the police; a child taken into State care: the State)', 'crp 80, 89'),
+        F('y2', 'filed', 'މި ކޯޓަށް މައްސަލަ ބެލޭތޯ ބެލުން (ކުއްޖާގެ މައްޗަށް އުފުލޭ ކުށުގެ ދައުވާއެއް ނޫންކަން ކަށަވަރުކުރުން)', 'This court can hear the case, and it is not a charge against the child', 'crp 133'),
+        F('y3', 'filed', 'ކުއްޖާގެ ނަމާއި އުމުރާއި، މިހާރު ހުރި ތަނާއި، ކުއްޖާ ބަލަހައްޓަމުންދާ ފަރާތް', 'The child\'s name and age, where the child is now, and who is caring for the child', 'crp 80, 88'),
+        F('y4', 'filed', 'މުއްދަތު ބެލުން: ކުއްޖާ ގެނައިތާ 5 ދުވަހުގެ ތެރޭގައި ހުށަހަޅަންވާނެ؛ ހުށަހެޅިތާ 7 ދުވަހުގެ ތެރޭގައި ކޯޓުން ނިންމަންވާނެ', 'Time limits checked: application within 5 days of taking the child, and the court\'s decision within 7 days of the application', 'crp 89'),
+        F('y5', 'filed', 'ކުއްޖާގެ ވެލްފެއަރ ރިޕޯޓެއް ހުށަހެޅުމަށް އެންގުން', 'Child welfare report asked for', 'crp 127'),
+        F('y6', 'served', 'މައިންބަފައިންނަށް ނުވަތަ ބެލެނިވެރިންނަށް އެންގުން. ނާންގައި ބެލޭނީ އެސެސްމަންޓު އަމުރެއް އެކަންޏެވެ؛ އޭގެ ސަބަބު ލިޔުން', 'Parents or guardians told. Only an assessment order can be heard without telling them, and the reason is recorded', 'crp 78, 81, 94'),
+        F('y7', 'hear', 'މައިންބަފައިންނަށް ނުވަތަ ބެލެނިވެރިންނަށް ޖަވާބުދާރީވުމުގެ ފުރުސަތު ދިނުން', 'Parents or guardians given a chance to answer', 'crp 94'),
+        F('y8', 'hear', 'ކުއްޖާގެ ރައުޔު އެހުން (ރައުޔު އުފައްދާ އުމުރެއްގައިނަމަ)', 'The child\'s views heard, where able to form them', 'crp 9'),
+        F('y9', 'hear', 'ކުއްޖާގެ މަސްލަހަތު ވަޒަންކުރުން', 'The best-interest factors weighed', 'crp 8'),
+        F('y10', 'hear', 'އެސެސްމަންޓު އަމުރެއްނަމަ: އަމުރަކާ ނުލައި ތަހުގީގު އެދެވޭ ގޮތެއްގައި ކުރިއަށް ނުގެންދެވޭނެކަން ސާބިތުވޭތޯ ބެލުން', 'For an assessment order: whether it is shown that the inquiry cannot properly go ahead without one', 'crp 79, 81'),
+        F('y11', 'hear', 'ރައްކާތެރިކުރުމުގެ އަމުރެއްނަމަ: ކުއްޖާއަކީ އަޅާލުމާއި ރައްކާތެރިކަން ބޭނުންވާ ކުއްޖެއްތޯއާއި، އުޅެމުންދިޔަ ތަނުގައި ބަހައްޓައިފިނަމަ އިތުރު ގެއްލުމެއް ލިބިދާނެތޯ ބެލުން', 'For a protection order: whether the child needs care and protection, and whether further harm is likely if the child stays where they were living', 'crp 89, 90'),
+        F('y12', 'hear', 'ކުއްޖާ ގޭގައި ބަހައްޓައިގެން، ސުޕަވިޒަން އަމުރަކުން ފުދޭތޯ ބެލުން', 'Whether a supervision order, with the child staying at home, is enough', 'crp 93, 97'),
+        F('y13', 'hear', 'ވެލްފެއަރ ރިޕޯޓަށް ރިއާޔަތްކުރުން', 'The welfare report considered', 'crp 127'),
+        F('y14', 'hear', 'ކުއްޖާ ވަކިކުރާނަމަ: ފުރަތަމަ އާއިލާގެ އެހެން ފަރާތެއް، ދެން ފޮސްޓަރ ފަރާތެއް، އެންމެ ފަހުން އެހެން މަރުކަޒެއް', 'If the child is placed away: another family member first, then a foster carer, a care facility last', 'crp 97'),
+        F('y15', 'hear', 'މައިންބަފައިންނާ ބައްދަލުކުރުމުގެ އިންތިޒާމު ބަލައި، ދެފަރާތުގެ ހިޔާލު ހޯދުން', 'Arrangements for contact with the parents looked at, and the parties\' views heard', 'crp 92'),
+        F('y16', 'judg', 'އަމުރުގައި ސަބަބާއި، ކުރެވޭނެ ކަންކަމާއި، މުއްދަތު ބަޔާންކުރުން (އެސެސްމަންޓު އަމުރެއްގެ މުއްދަތު 5 ދުވަހަށްވުރެ ދިގެއް ނުވާނެ)', 'The order gives its reasons, what may be done and how long it lasts (an assessment order: no more than 5 days)', 'crp 82, 83, 90, 93'),
+        F('y17', 'judg', 'އަމުރުގެ ކޮޕީ މައިންބަފައިންނަށް ދީ، އަމުރުގެ މާނައާއި އިސްތިއުނާފުގެ ހައްގު ކިޔައިދިނުން', 'Parents given a copy, and told what the order means and that they may appeal', 'crp 86, 94'),
+        F('y18', 'appeal', 'އެސެސްމަންޓު އަމުރެއްނަމަ: ހަމަވާ ދުވަސް ބެލުން. އިތުރުކުރެވޭނީ އެންމެ ގިނަވެގެން 5 ދުވަހަށް', 'For an assessment order: watch the day it ends. It can be extended by no more than 5 days', 'crp 83, 84'),
+        F('y19', 'appeal', 'ސުޕަވިޒަން އަމުރެއްނަމަ: މޮނިޓަރކުރާ ފަރާތުން ކޯޓަށް ރިޕޯޓުކުރޭތޯ ބެލުން', 'For a supervision order: check that the supervising service reports to the court', 'crp 93'),
+        *FAM_APPEAL,
+    ],
     'fam-paternity': [
         F('q1', 'filed', 'ނަސަބު ސާބިތުކުރަން ނުވަތަ ނަފީކުރަން އެދޭ ސަބަބާއި މައުލޫމާތު', 'What is sought (to prove or deny paternity) and why', 'fam 54'),
         F('q2', 'served', 'މައިންބަފައިން ހާޒިރުކުރުން', 'The parents summoned', 'fam 54'),
@@ -359,7 +381,8 @@ FAMDV = {'fam-talaq': ('ވަރިކުރުން · ފިރިމީހާ ހުށަހަޅ�
          'fam-custody': ('ހަޟާނަތާއި ބައްދަލުކުރުން', 'Custody and access'),
          'fam-maint': ('ޚަރަދު (ނަފަގާ)', 'Maintenance (nafaqa)'),
          'fam-marriage': ('ކާވެނި · ހާކިމުގެ ވަލީ (9)', 'Marriage · hakim\'s wali (s.9)'),
-         'fam-paternity': ('ނަސަބު', 'Paternity')}
+         'fam-paternity': ('ނަސަބު', 'Paternity'),
+         'fam-childprot': ('ކުޑަކުދިން ރައްކާތެރިކުރުމުގެ އަމުރު', 'Child protection order')}
 for k, checks in FAM.items():
     TR[k] = {'g': 'fam', 'dv': FAMDV[k][0], 'en': FAMDV[k][1], 'unrev': True, 'checks': checks}
 
@@ -415,6 +438,7 @@ TYPE_TRACKS = {
     'inherit': ['civ-fast', 'civ-small', 'civ-multi', 'civ-default', 'civ-admit', 'civ-summary'],
     'divorce': ['fam-talaq', 'fam-wife', 'fam-khul', 'fam-fasakh'],
     'custody': ['fam-custody'], 'maint': ['fam-maint'], 'marriage': ['fam-marriage'], 'paternity': ['fam-paternity'],
+    'childprot': ['fam-childprot'],
 }
 out = {'version': 1, 'tracks': TR, 'types': TYPE_TRACKS}
 with open(os.path.join(app, 'proc.json'), 'w', encoding='utf-8') as f:

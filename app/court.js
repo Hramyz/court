@@ -23,7 +23,7 @@ const ROLE={
   civ:{a:["ދައުވާކުރާ ފަރާތް","Claimant"],b:["ދައުވާލިބޭ ފަރާތް","Respondent"]},
   fam:{a:["މައްސަލަ ހުށަހެޅި ފަރާތް","Applicant"],b:["ދައުވާލިބޭ ފަރާތް","Respondent"]}
 };
-const roleName=(c,r)=>r==="o"?t("އެހެން ފަރާތް","Other party"):t(...(ROLE[c.group]||ROLE.crim)[r]);
+const roleName=(c,r)=>c.type==="childprot"&&r!=="a"? (r==="b"?t("މައިންބަފައިން / ބެލެނިވެރިން","Parents or guardians"):t("ކުއްޖާއާއި އެހެން ފަރާތްތައް","The child and others")): r==="o"?t("އެހެން ފަރާތް","Other party"):t(...(ROLE[c.group]||ROLE.crim)[r]);
 const partiesOf=(c,r)=>(c.parties||[]).filter(p=>!r||p.role===r);
 /* the short fields the judgment pages and the AI read stay in step with the parties and charges */
 function syncAB(c){
@@ -84,9 +84,10 @@ function officeTasks(c){
   if(c.status==="closed") return [];
   const out=[], x=c.dates||{}, done=c.doneDl||{}, created=D(c.created)||new Date();
   const A=(key,title,due,cite)=>{ if(due&&!isNaN(due)) out.push({key,title,due:isoDT(due),cite:cite||"",done:!!done[key],office:true}); };
-  if(!(c.hearings||[]).length) A("t_first",t("ފުރަތަމަ އަޑުއެހުން ތާވަލުކުރުން","Schedule the first hearing"),addWD(created,5));
+  if(!(c.hearings||[]).length) A("t_first",t("ފުރަތަމަ އަޑުއެހުން ތާވަލުކުރުން","Schedule the first hearing"),addWD(created,c.type==="childprot"?1:5));
   if(c.type==="trial"&&!x.papersServed) A("t_serve",t("މައްސަލައިގެ ހުރިހާ ލިޔެކިޔުމުގެ ކޮޕީ ދައުވާ ލިބޭ ފަރާތަށް ފޮނުވުން","Send copies of all the papers to the accused"),addWD(D(x.acceptedAt)||created,5),"ގަވާއިދު 108(ހ)");
-  if((c.group==="civ"||c.group==="fam")&&c.type!=="marriage"&&!(c.type==="inherit"&&!partiesOf(c,"b").length)&&!x.servedOn) A("t_serve",t("ދައުވާ ދައުވާލިބޭ ފަރާތަށް ރައްދުކުރުން","Serve the claim on the respondent"),addWD(created,5));
+  if((c.group==="civ"||c.group==="fam")&&c.type!=="marriage"&&c.type!=="childprot"&&!(c.type==="inherit"&&!partiesOf(c,"b").length)&&!x.servedOn) A("t_serve",t("ދައުވާ ދައުވާލިބޭ ފަރާތަށް ރައްދުކުރުން","Serve the claim on the respondent"),addWD(created,5));
+  if(c.type==="childprot"&&!x.servedOn&&!+x.untold&&!x.judgedAt) A("t_serve",t("މައިންބަފައިންނަށް ނުވަތަ ބެލެނިވެރިންނަށް އެންގުން","Tell the parents or guardians"),addWD(created,1),"ކުޑަކުދިންގެ ހައްގު 94");
   (c.hearings||[]).filter(y=>y.status==="held"&&!y.recordDoc&&!y.noRecord).forEach(y=>A("t_min_"+y.id,t("ކާތިބުގެ ފުރިހަމަ މަހުޒަރު ހަވާލުކުރުން: ","File the clerk's full record: ")+fD(y.at),addWD(D(y.at),2)));
   (c.apps||[]).filter(a=>a.status==="pend").forEach(a=>A("t_app_"+a.id,t("ހުށަހެޅުމާމެދު ގޮތެއް ނިންމުން: ","Decide the application: ")+kName(AKIND,a.kind),addWD(D(a.filedAt)||created,5)));
   if(c.group==="crim"&&x.judgedAt&&!(c.docs||[]).some(d=>d.sec==="judg"&&d.status==="final")) A("t_copy",t("ހުކުމުގެ ކޮޕީ ފަރާތްތަކަށް ދިނުން","Give the parties a copy of the judgment"),addWD(D(x.judgedAt),2));
@@ -116,8 +117,8 @@ function logEv(c,text){ c.timeline=c.timeline||[]; c.timeline.push({at:isoDT(new
 const daysSince=v=>{ const d=D(v); return d? dayDiff(new Date(),d):null; };
 const lastHeld=c=>(c.hearings||[]).filter(x=>x.status!=="sched"&&D(x.at)<=new Date()).sort((a,b)=>D(b.at)-D(a.at))[0];
 const nextSched=c=>(c.hearings||[]).filter(x=>x.status==="sched"&&D(x.at)>=today0()).sort((a,b)=>D(a.at)-D(b.at))[0];
-function vsLine(c){ const A=partiesOf(c,"a"), B=partiesOf(c,"b"); const r=ROLE[c.group]||ROLE.crim;
-  return h("div",{class:"vs"},h("span",{class:"lb"},t(r.a[0],r.a[1]).toUpperCase()),h("b",null,A.map(p=>p.name).join("، ")||c.partyA||"—"),h("span",{class:"vsx"},"vs"),h("span",{class:"lb"},t(r.b[0],r.b[1]).toUpperCase()),h("b",null,B.map(p=>p.name).join("، ")||c.partyB||"—")); }
+function vsLine(c){ const A=partiesOf(c,"a"), B=partiesOf(c,"b"); const lb=k=>roleName(c,k).toUpperCase();
+  return h("div",{class:"vs"},h("span",{class:"lb"},lb("a")),h("b",null,A.map(p=>p.name).join("، ")||c.partyA||"—"),h("span",{class:"vsx"},"vs"),h("span",{class:"lb"},lb("b")),h("b",null,B.map(p=>p.name).join("، ")||c.partyB||"—")); }
 async function saveSync(c){ syncAB(c); await saveCase(c); }
 function tbl(head,rows,minW){ return h("div",{class:"scroll"},h("table",{class:"grid",style:minW?"min-width:"+minW+"px":""},h("thead",null,h("tr",null,head.map(x=>h("th",{scope:"col"},x)))),h("tbody",null,rows))); }
 
@@ -265,7 +266,7 @@ function caseTasks(c,body){
 /* the key dates the limits are worked out from */
 function datesPanel(c){
   const dd=datesFor(c); c.dates=c.dates||{};
-  const grid=h("div",{class:"fgrid"},dd.map(([k,l,ty])=>dateField(c.dates,k,l,ty,async v=>{ c.dates[k]=v; logEv(c,l+": "+(v||"—")); await saveCase(c); })));
+  const grid=h("div",{class:"fgrid"},dd.map(([k,l,ty,en])=>dateField(c.dates,k,en?t(l,en):l,ty,async v=>{ c.dates[k]=v; logEv(c,l+": "+(v||"—")); await saveCase(c); })));
   if(c.type==="trial") grid.appendChild(fld("އިބްތިދާއީ އަޑުއެހުމުގައި އިއުތިރާފުވި",sel(c.dates.prelimConfessed?"1":"",[["","ނޫން / ނޭނގޭ"],["1","އާނ"]],async v=>{ c.dates.prelimConfessed=!!v; await saveCase(c); })));
   return panel("cal",t("ތާރީހުތައް","Key dates"),null,grid);
 }
@@ -364,6 +365,8 @@ const ORDER_TPL={
   annul:{dv:"ކޯޓުން ނެރެފައިވާ އަމުރެއް ބާތިލުކުރުމުގެ އަމުރު",en:"Order setting aside an order",to:true,f:[["refOrder","ބާތިލުކުރާ އަމުރުގެ ނަންބަރު","text",""],["refDate","އެ އަމުރު ނެރުނު ތާރީހު","d"],["reason","ސަބަބު","area",""]],
     body:"މި ކޯޓުން {{refDate}} ގައި ނެރުނު {{refOrder}} ނަންބަރުގެ އަމުރު، މި އަމުރު ނެރުނު ތާރީހުން ފެށިގެން ބާތިލުކުރަމެވެ. މި އަމުރު ތަންފީޒުކުރުމަށް {{to}} އަށް އަންގަމެވެ.\n{{reason}}"}
 };
+/* the forms that fit the case: the child protection orders are for that kind of case only */
+const orderKeys=c=>Object.keys(ORDER_TPL).filter(k=>c.type==="childprot"?ORDER_TPL[k].cp||k==="summons"||k==="annul":!ORDER_TPL[k].cp);
 const AUTH_DEFAULT="ދިވެހި ފުލުހުންގެ ހިދުމަތް";
 function tplOf(k){ const T=ORDER_TPL[k]; const o=(Store.settings.orderTpl||{})[k]; return o&&o.body?Object.assign({},T,{body:o.body,approved:o.approved}):T; }
 function orderFill(c,o){
@@ -403,7 +406,7 @@ function printHTML(html){
 }
 function caseOrders(c,body){
   R(body,h("div",{class:"card bar",style:"justify-content:space-between"},h("span",{class:"sm mut"},t("ކޯޓުގެ ފޯމު އަމުރުތައް ފުރެނީ މައްސަލައިގެ ރެކޯޑުންނެވެ. ސަބަބު ބަޔާންކުރަންޖެހޭ އަމުރުތައް ލިޔެވެނީ «ނިންމުން» ގައެވެ.","Standard court forms, filled from the record. Reasoned orders are written under Decision.")),
-      (c.group==="crim"||c.group==="ord")? h("button",{class:"btn dk",type:"button",onclick:()=>{ UI.caseTab="forms"; viewCase(c.id); }},I("doc"),t("ގަވާއިދުގެ ޖަދުވަލުތަކުގެ ފޯމުތައް","The regulation's official forms")): h("div",{class:"bar"},Object.keys(ORDER_TPL).map(k=>h("button",{class:"btn sm",type:"button",onclick:()=>orderForm(c,null,{tpl:k})},I("plus"),t(ORDER_TPL[k].dv,ORDER_TPL[k].en))))),
+      (c.group==="crim"||c.group==="ord")? h("button",{class:"btn dk",type:"button",onclick:()=>{ UI.caseTab="forms"; viewCase(c.id); }},I("doc"),t("ގަވާއިދުގެ ޖަދުވަލުތަކުގެ ފޯމުތައް","The regulation's official forms")): h("div",{class:"bar"},orderKeys(c).map(k=>h("button",{class:"btn sm",type:"button",onclick:()=>orderForm(c,null,{tpl:k})},I("plus"),t(ORDER_TPL[k].dv,ORDER_TPL[k].en))))),
     (c.orderDrafts||[]).map(d=>h("button",{class:"btn",type:"button",onclick:()=>orderForm(c,null,{draft:d})},I("pen"),t("ޑްރާފްޓު","Resume draft")+" · "+t(ORDER_TPL[d.tpl].dv,ORDER_TPL[d.tpl].en))),
     h("section",{class:"panel"},c.orders.length? tbl([t("ނަންބަރު","No."),t("އަމުރު","Order"),t("ފަރާތް","Party"),t("ނެރުނު","Issued"),""],
       c.orders.slice().reverse().map(o=>{ const p=(c.parties||[]).find(x=>x.id===o.party); return h("tr",null,h("td",{class:"n"},o.no||"—"),h("td",null,t(ORDER_TPL[o.tpl].dv,ORDER_TPL[o.tpl].en)),h("td",null,p?p.name:""),h("td",{class:"n"},fDT(o.issuedAt)),
@@ -412,7 +415,7 @@ function caseOrders(c,body){
 }
 function orderForm(c,o,pre){
   pre=pre||{}; const kindTpl={bail:"bailcond",travel:"passhold"}[pre.kind];
-  const isNew=!o; const q=pre.draft?clone(pre.draft):o?clone(o):{id:uid(),tpl:pre.tpl||kindTpl||"produce",no:"",party:(partiesOf(c,"b")[0]||{}).id||"",to:AUTH_DEFAULT,issuedAt:isoDT(new Date()),fields:{}};
+  const isNew=!o; const q=pre.draft?clone(pre.draft):o?clone(o):{id:uid(),tpl:pre.tpl||kindTpl||orderKeys(c)[0],no:"",party:(partiesOf(c,"b")[0]||{}).id||"",to:(ORDER_TPL[pre.tpl]||{}).toDef||AUTH_DEFAULT,issuedAt:isoDT(new Date()),fields:Object.assign({},pre.fields)};
   const T=()=>tplOf(q.tpl);
   const box=h("div",{style:"display:flex;flex-direction:column;gap:12px"});
   const prev=h("div",{class:"ordprev"});
@@ -422,14 +425,14 @@ function orderForm(c,o,pre){
   const draw=()=>{ const TT=T(); const ks=(TT.f||[]).map(f=>f[0]);
     if(nh&&ks.includes("appearAt")&&q.fields.appearAt==null) q.fields.appearAt=nh.at;
     if(nh&&ks.includes("hearing")&&q.fields.hearing==null) q.fields.hearing=DVU((HK[nh.kind]||[t("ޝަރީއަތުގެ މަޖިލިސް","Hearing")])[0]);
-    (TT.f||[]).forEach(([k,,,def])=>{ if(q.fields[k]==null&&def!=null) q.fields[k]=def; });
+    (TT.f||[]).forEach(([k,,,def])=>{ if(q.fields[k]==null&&def!=null) q.fields[k]=typeof def==="function"?def(c):def; });
     R(box,h("div",{class:"fgrid"},
-        fld(t("އަމުރު","Order"),sel(q.tpl,Object.keys(ORDER_TPL).map(k=>[k,t(ORDER_TPL[k].dv,ORDER_TPL[k].en)]),v=>{ q.tpl=v; draw(); })),
+        fld(t("އަމުރު","Order"),sel(q.tpl,[...new Set(orderKeys(c).concat(q.tpl))].map(k=>[k,t(ORDER_TPL[k].dv,ORDER_TPL[k].en)]),v=>{ q.tpl=v; draw(); })),
         fld(t("އަމުރު ނަންބަރު (ICMS)","Order no. (ICMS)"),inp(q.no,v=>{ q.no=v; redraw(); },{dir:"ltr",placeholder:"CO/…"})),
         fld(t("ފަރާތް","Party"),sel(q.party,(c.parties||[]).map(p=>[p.id,p.name+" · "+roleName(c,p.role)]),v=>{ q.party=v; redraw(); })),
         TT.to? fld(t("އަމުރު ތަންފީޒުކުރާނެ ފަރާތް","Directed to"),inp(q.to,v=>{ q.to=v; redraw(); })):null,
         fld(t("ނެރުނު ތާރީހާއި ގަޑި","Issued"),inp(q.issuedAt,v=>{ q.issuedAt=v; redraw(); },{type:"datetime-local"}))),
-      h("div",{class:"fgrid"},(TT.f||[]).map(([k,l,ty])=>fld(l,ty==="area"?area(q.fields[k],v=>{ q.fields[k]=v; redraw(); },3):inp(q.fields[k],v=>{ q.fields[k]=v; redraw(); },{type:ty==="dt"?"datetime-local":ty==="d"?"date":"text"}),ty==="area"))),
+      h("div",{class:"fgrid"},(TT.f||[]).map(([k,l,ty,,en])=>fld(en?t(l,en):l,ty==="area"?area(q.fields[k],v=>{ q.fields[k]=v; redraw(); },3):inp(q.fields[k],v=>{ q.fields[k]=v; redraw(); },{type:ty==="dt"?"datetime-local":ty==="d"?"date":"text"}),ty==="area"))),
       !TT.approved? h("div",{class:"note"},t("މި ފޯމުގެ ލަފުޒަކީ ޑްރާފްޓެކެވެ. ކޯޓުގެ ފޯމާ އެއްގޮތަށް «ސެޓިންގްސް» އިން ބަދަލުކޮށް ކަށަވަރުކުރުން ލާޒިމުވެއެވެ.","This form's wording is a draft. Match it to the court's form and approve it in Settings.")):null,
       prev); redraw(); };
   /* the inputs update the preview as they change, not only on leaving the box */

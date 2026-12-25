@@ -21,7 +21,7 @@ const SCR_GROUPS=[["crim","ޖިނާއީ","Criminal","scale",["prelim","exp","s11
  ["sit","ކަމެއް ދިމާވެއްޖެނަމަ","When something happens","alert",["sitatt","sitlaw","sitwit","sitcourt"]]];
 /* the scripts one kind of case goes through, in order */
 const SCR_PATH={trial:["prelim","exp","status","s115","ptm","trial","judg"],remand:["remand","review"],bail:["side"],review:["review"],order:["side"],habeas:["side"],property:["side"],nocase:["s115"],ptm:["ptm"],contempt:["contempt"],civorder:["civorder"],enforce:["enf"],
- civil:["civ","civpre","civdef","civadm","civj"],civenf:["civenf"],inherit:["inherit","civj"],divorce:["fam","talaq","wife","khul","fasakh","famr","civj"],custody:["fam","custody","civj","childprot"],maint:["fam","maint","civj"],marriage:["marriage","civj"],paternity:["fam","paternity","civj"]};
+ civil:["civ","civpre","civdef","civadm","civj"],civenf:["civenf"],inherit:["inherit","civj"],divorce:["fam","talaq","wife","khul","fasakh","famr","civj"],custody:["fam","custody","civj","childprot"],maint:["fam","maint","civj"],marriage:["marriage","civj"],paternity:["fam","paternity","civj"],childprot:["childprot"]};
 const SCR={key:"prelim",type:"",caseId:"",q:"",open:new Set()}; /* open: the replies left open, kept when the page is drawn again */
 const scrName=k=>{ const x=SAY_KEYS.find(z=>z[0]===k); return t(DV(SAY_KEY_DV[k]),x?x[1]:k); };
 

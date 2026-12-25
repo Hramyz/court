@@ -98,6 +98,10 @@ function sampleDefs(){
     parties:[P("a","ފާތުމަތު ސުހާ",{sex:"f"}),P("b","ވިސާމް ރަޝީދު",{sex:"m"})],
     evidence:[E("exp","ޑީއެންއޭ ޓެސްޓުގެ ރިޕޯޓު","","pend"),E("doc","ކާވެނީގެ ސެޓްފިކެޓު","3","heard")],
     dates:{filedOn:dD(-60),servedOn:dD(-52)},hearings:[H(dT(-14,10),"famfirst","held","ދައުވާލިބޭ ފަރާތުން ނަސަބަށް އިންކާރުކުރި. ޑީއެންއޭ ޓެސްޓު ހެދުމަށް އަމުރުކުރި.","")]});
+  S(20,"childprot","served",{created:dT(-2,9),title:"ކުއްޖެއްގެ ރައްކާތެރިކަން",
+    parties:[P("a","ޗައިލްޑް އެންޑް ފެމިލީ ޕްރޮޓެކްޝަން ސަރވިސް"),P("b","ޝިފާނާ މަހުމޫދު",{sex:"f"}),P("o","ކުއްޖާ (7 އަހަރު)",{dob:"2019-05-12"})],
+    evidence:[E("doc","އަވަށު ސިއްހީ މަރުކަޒުގެ ރިޕޯޓު","3","pend")],
+    dates:{askedKind:"protect",takenAt:dD(-5),filedOn:dD(-2),servedOn:dD(-1),reportAskedAt:dD(-1)},hearings:[H(dT(2,10),"famprot")]});
   return L;
 }
 
@@ -114,7 +118,7 @@ async function loadSamples(){
     if(o.track) c.proc.track=o.track;
     c.hearings.forEach(x=>c.timeline.push({at:x.at,text:(x.status==="held"?"އަޑުއެހުން ބޭއްވި: ":"އަޑުއެހުން ތާވަލުކުރި: ")+DVU((HK[x.kind]||[x.kind])[0])}));
     /* the stages before the one the case is at are done; their checklist is marked from the sample */
-    const st=STAGES[c.group], at=st.findIndex(s=>s[0]===o.stage);
+    const st=stagesOf(c), at=st.findIndex(s=>s[0]===o.stage);
     for(let i=0;i<at;i++) checksFor(c,st[i][0]).forEach(x=>markCheck(c,x,{at:o.created,note:"ނަމޫނާ"}));
     c.stage=o.stage; c.proc.from=st[0][0];
     syncAB(c);

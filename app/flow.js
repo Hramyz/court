@@ -182,14 +182,14 @@ function nextStep(c){
   }
   /* civil and family: to be gone through step by step next */
   const tk=tasksOf(c).filter(d=>!d.done)[0];
-  return R0(stageName(c),tk?tk.title+" · "+fD(tk.due)+(tk.cite?" · "+tk.cite:""):"",[n?openH(n):hearBtn(defaultHK(c)),nsBtn(t("ދެން މަރުހަލާއަށް","Next stage"),()=>{ const st=STAGES[c.group], i=stageIdx(c,c.stage); if(st[i+1]) moveStage(c,st[i+1][0]); })]);
+  return R0(stageName(c),tk?tk.title+" · "+fD(tk.due)+(tk.cite?" · "+tk.cite:""):"",[n?openH(n):hearBtn(defaultHK(c)),nsBtn(t("ދެން މަރުހަލާއަށް","Next stage"),()=>{ const st=stagesOf(c), i=stageIdx(c,c.stage); if(st[i+1]) moveStage(c,st[i+1][0]); })]);
 }
 function nextCard(c){
   const ns=nextStep(c); const adj=(c.hearings||[]).filter(y=>y.status==="adj").length;
   const tasks=(c.status==="closed"?juvenileReviews(c):tasksOf(c)).filter(task=>!task.done);
   const review=tasks.find(task=>task.key.startsWith("juvenileReview_"));
   const scheduled=review&&(c.hearings||[]).find(h=>h.status==="sched"&&h.reviewParty===review.partyId&&h.reviewDue===review.due);
-  const handover=tasks.find(task=>task.key==="appealReview");
+  const handover=c.type==="childprot"?null:tasks.find(task=>task.key==="appealReview"); /* there, the end of the order and the copy to the parents come first */
   const priority=review||handover||tasks[0];
   const warns=[];
   if(adj>=3) warns.push(t("މި މައްސަލަ "+adj+" ފަހަރު ފަސްކޮށްފައި","Adjourned "+adj+" times")+" ("+ADJ_BY.map(a=>{ const k=(c.hearings||[]).filter(y=>y.status==="adj"&&y.adjBy===a[0]).length; return k?t(a[1],a[2])+": "+k:null; }).filter(Boolean).join("، ")+")");
@@ -453,10 +453,12 @@ function causeList(day){
   const esc=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
   const pick=h("input",{class:"inp",type:"date",value:isoD(d)}); pick.onchange=()=>{ closeModal(); causeList(D(pick.value)); };
   const html='<div style="direction:rtl;font-family:Faruma,serif;padding:24px"><h2 style="text-align:center">'+esc(Store.settings.court)+'</h2><h3 style="text-align:center">ޝަރީއަތުގެ މަޖިލީހުގެ ތާވަލު · '+esc(DV_D[d.getDay()]+"، "+fD(d))+'</h3><table style="width:100%;border-collapse:collapse" border="1" cellpadding="6"><tr><th>ގަޑި</th><th>ގަޒިއްޔާ ނަންބަރު</th><th>ފަރާތްތައް</th><th>އަޑުއެހުން</th><th>ތަން</th></tr>'+
-    L.map(a=>'<tr><td>'+fT(a.x.at)+'</td><td>'+esc(a.c.no)+'</td><td>'+esc(vsPlain(a.c))+'</td><td>'+esc(DVU((HK[a.x.kind]||[a.x.kind])[0]))+'</td><td>'+esc(a.x.room||"")+'</td></tr>').join("")+'</table></div>';
+    L.map(a=>'<tr><td>'+fT(a.x.at)+'</td><td>'+esc(a.c.no)+'</td><td>'+esc(publicNames(a.c))+'</td><td>'+esc(DVU((HK[a.x.kind]||[a.x.kind])[0]))+'</td><td>'+esc(a.x.room||"")+'</td></tr>').join("")+'</table></div>';
   openModal(mhead(t("ކޯޓުގެ ތާވަލު","Cause list"),fD(d)),fld(t("ދުވަސް","Day"),pick),L.length? h("div",{class:"list"},L.map(a=>h("div",{class:"trow"},h("span",{class:"n"},fT(a.x.at)),h("span",null,a.c.no+" · "+vsPlain(a.c)),h("span",{class:"sm"},DVU((HK[a.x.kind]||[a.x.kind])[0]))))): h("div",{class:"empty"},t("މި ދުވަހަށް އަޑުއެހުމެއް ނެތް.","No hearings that day.")),
     h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:()=>printHTML(html)},t("ޗާޕުކުރުން","Print")),h("button",{class:"btn",type:"button",onclick:closeModal},t("ނިންމާލުން","Close"))));
 }
+/* a list that is put up for everyone never names the family in a child protection case */
+const publicNames=c=>c.type==="childprot"? "ނަން އާންމުނުކުރެވޭ (ކުޑަކުއްޖެއްގެ މައްސަލައެއް)": vsPlain(c);
 const vsPlain=c=>{ const A=partiesOf(c,"a").map(p=>p.name).join("، "), B=partiesOf(c,"b").map(p=>p.name).join("، "); return (A&&B)? A+" ވ. "+B: (c.title||B||A||""); };
 function moveDay(){
   const from=h("input",{class:"inp",type:"date",value:isoD(today0())}), to=h("input",{class:"inp",type:"date",value:isoD(addWD(today0(),1))}), why=inp("",null,{placeholder:t("ސަބަބު (މިސާލު: ފަނޑިޔާރު ބަލިވެގެން، ކަރަންޓު ކެނޑިގެން)","Why (e.g. illness, power cut, no ferry)")});

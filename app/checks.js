@@ -41,7 +41,7 @@ function judgmentChecks(c,text){
       if(needs&&!String(x.sentence||"").trim()) add(false,(crim?"އަދަބު ލިޔެފައެއް ނުވޭ: ":"ހުކުމްކުރި ގޮތް ލިޔެފައެއް ނުވޭ: ")+name,(crim?"No sentence: ":"No order made: ")+name,"charges");
       else add(true,"ނިންމުމާއި ނަތީޖާ: "+name,"Finding and outcome: "+name); } });
   /* 2. costs, in civil and family cases */
-  if(c.group==="civ"||c.group==="fam"){
+  if(c.group==="civ"||(c.group==="fam"&&c.type!=="childprot")){
     const inText=/ހަރަދ|ޚަރަދ/.test(T), done=!!(c.dates||{}).costsAt||!!c.noCosts;
     add(inText||done,"ޝަރީއަތުގެ ޚަރަދާމެދު ނިންމުން","Costs dealt with",inText||done?null:"costs");
   }
@@ -62,7 +62,7 @@ async function judgmentCheck(c,text){
   try{ await Promise.all([loadCaselaw("crim"),loadCaselaw("civ")]); }catch(e){}
   const L=judgmentChecks(c,text), bad=L.filter(x=>!x.ok);
   const why=h("textarea",{class:"inp",rows:2,placeholder:t("ސަބަބު (ލިޔުން ލާޒިމު)","Reason (required)")});
-  const noCosts=(c.group==="civ"||c.group==="fam")&&L.some(x=>x.fix==="costs")? h("label",{class:"bar",style:"gap:6px"},(()=>{ const cb=h("input",{type:"checkbox"}); cb.onchange=()=>{ c.noCosts=cb.checked?isoD(new Date()):""; }; return cb; })(),t("ޚަރަދާމެދު އަމުރެއް ނުކުރަން ނިންމީ","I decided to make no order on costs")):null;
+  const noCosts=(c.group==="civ"||(c.group==="fam"&&c.type!=="childprot"))&&L.some(x=>x.fix==="costs")? h("label",{class:"bar",style:"gap:6px"},(()=>{ const cb=h("input",{type:"checkbox"}); cb.onchange=()=>{ c.noCosts=cb.checked?isoD(new Date()):""; }; return cb; })(),t("ޚަރަދާމެދު އަމުރެއް ނުކުރަން ނިންމީ","I decided to make no order on costs")):null;
   const dialog=h("dialog",{class:"issue-check jcheck","aria-label":t("ހުކުމް ނިހާއީކުރުމުގެ ކުރިން","Before finalising the judgment")},
     h("h2",null,t("ހުކުމް ނިހާއީކުރުމުގެ ކުރިން","Before finalising the judgment")),
     h("ul",{class:"jlist"},L.map(x=>h("li",{class:x.ok?"ok":"bad"},h("span",{class:"jmark","aria-hidden":"true"},x.ok?"✓":"✗"),t(x.dv,x.en)))),

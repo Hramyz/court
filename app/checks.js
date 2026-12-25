@@ -4,8 +4,9 @@
    the magistrate goes back to fix it or finalises anyway with a reason, which is logged. */
 
 const isJudgDoc=d=>d&&(d.sec==="judg"||/judg/.test(d.kind||""));
-/* the appeal period the law gives for this case: criminal 60 days (12/2016 s.198-3), civil and family 30 (32/2021 s.283), orders 10 */
-function appealDays(c){ return c.type==="trial"?60:c.group==="ord"?10:30; }
+/* the appeal period the law gives for this case: criminal 60 days (12/2016 s.198-3), civil and family 30 (32/2021 s.283(ހ)),
+   an interim civil order or an enforcement ruling 7 (s.283(ބ)), orders in criminal matters 10 */
+function appealDays(c){ return c.type==="trial"?60:c.type==="civorder"?civOrdDays(c.dates):c.type==="civenf"?7:c.group==="ord"?10:30; }
 const DVNUM=s=>String(s||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
 
 /* a precedent's later treatment (same reading as the judgment pages): "bad" overruled or set aside, "part" partly varied,

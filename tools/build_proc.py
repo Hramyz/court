@@ -229,7 +229,7 @@ CIVORD = [
     C('c3', 'hear', 'އަޑުއެހުމަކާ ނުލައި ނިންމާނަމަ ނުވަތަ ގައިރު ހާޒިރުގައި ކުރިއަށް ގެންދާނަމަ، އެކަމުގެ ސަބަބު', 'If decided without a hearing or in absence: why', 'cpa 238, 239'),
     C('c4', 'hear', 'ވަގުތީ އަމުރަކަށް އެދޭނަމަ، އެދެވޭނެ ވަގުތާއި ގޮތް', 'Interim orders: when and how they are sought', 'cpa 242, 243, 244'),
     C('c5', 'decided', 'އަމުރާމެދު ނިންމުމާއި ސަބަބު (އަސާސެއް ނެތް ހުށަހެޅުމެއްނަމަ 241)', 'The decision and reasons (no basis: s.241)', 'cpa 240, 241'),
-    C('c6', 'appeal', 'އިސްތިއުނާފުގެ ހައްގާއި މުއްދަތު އެންގުން', 'Right of appeal and period told', 'cpa 268, 283'),
+    C('c6', 'appeal', 'އިސްތިއުނާފުގެ ހައްގާއި މުއްދަތު އެންގުން: ވަގުތީ އަމުރެއްނަމަ 7 ދުވަސް، އެހެން އަމުރެއްނަމަ 30 ދުވަސް', 'Right of appeal and period told: 7 days for an interim order, 30 for any other', 'cpa 268, 280, 283'),
 ]
 
 # ---------- family: Family Act 4/2000, Child Rights Protection Act 19/2019 (drafts) ----------

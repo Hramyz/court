@@ -162,7 +162,7 @@ const DATES={
   ptm:[["appliedAt","ހުށަހެޅި ދުވަސް","d"],["orderAt","ނިންމި ދުވަސް","d"]],
   contempt:[["appliedAt","ހާދިސާ ހިނގި ދުވަސް","d"],["orderAt","ނިންމި ދުވަސް","d"]],
   civil:null, inherit:null,
-  civorder:[["appliedAt","އެދުނު ދުވަސް","d"],["orderAt","ނިންމި ދުވަސް","d"]],
+  civorder:[["appliedAt","އެދުނު ދުވަސް","d"],["orderAt","ނިންމި ދުވަސް","d"],["notInterim","މިއީ ވަގުތީ އަމުރެއް ނޫން","yn","This is not an interim order"]],
   enforce:[["appliedAt","ހުށަހެޅި ދުވަސް","d"],["noticeAt","ކުށްވެރިޔާއަށް އެންގުން ފޮނުވި ދުވަސް","d"],["orderAt","ނިންމި ދުވަސް","d"]],
 };
 /* civil: the dates the Civil Procedure Act (32/2021) counts its time limits from, in the order they come */
@@ -225,6 +225,7 @@ function remandAgeGroup(c){
   return ages.length && ages.every(age=>age==="adult")?"adult":"unknown";
 }
 
+const civOrdDays=x=>+(x||{}).notInterim?30:7;
 function judgmentAppeal(c,A){
   const x=c.dates;
   if(!D(x.judgedAt)) return;
@@ -382,12 +383,13 @@ function deadlines(c){
     cpaEnforce(x,A,"މަދަނީ އިޖުރާއަތު ");
   } else if(type==="civorder"){
     if(x.appliedAt&&!x.orderAt) A("decide","އަމުރާމެދު ގޮތެއް ނިންމަންވީ (14 ދުވަސް)",cpaDue(x.appliedAt,14),"މަދަނީ އިޖުރާއަތު 240(ހ)");
-    if(x.orderAt) A("appeal","އަމުރާމެދު އިސްތިއުނާފު (30 ދުވަސް)",cpaDue(x.orderAt,30),"މަދަނީ އިޖުރާއަތު 283(ހ)");
+    /* an interim order: 7 days; any other civil order: 30 (s.280(ހ)(2), s.283(ބ)) */
+    if(x.orderAt){ const n=civOrdDays(x); A("appeal",n===7?t("ވަގުތީ އަމުރާމެދު އިސްތިއުނާފު (7 ދުވަސް)","Appeal of an interim order (7 days)"):t("އަމުރާމެދު އިސްތިއުނާފު (30 ދުވަސް)","Appeal of the order (30 days)"),cpaDue(x.orderAt,n),"މަދަނީ އިޖުރާއަތު 283"+(n===7?"(ބ)":"(ހ)")); }
   } else {
     if(type==="order"&&+x.travelBan===1&&x.appliedAt&&!x.orderAt) A("ban24","ފުރުން މަނާކުރުމާމެދު ނިންމަންވީ (24 ގަޑިއިރު)",addH(D(x.appliedAt),24),"ގާނޫނު 75(ޅ)");
     if(type==="order"&&+x.travelBan===1&&x.orderAt&&!x.banCopyAt) A("banCopy","ފުރުން މަނާކުރި އަމުރުގެ ކޮޕީ އެ މީހަކަށް ފޮނުވަންވީ (24 ގަޑިއިރު)",addH(D(x.orderAt),24),"ގާނޫނު 75(އ)");
     if(type==="order"&&+x.travelBan===1&&x.orderAt&&+x.banDays) A("banEnd","ފުރުން މަނާކުރި މުއްދަތު ހަމަވުން",addD(D(x.orderAt),+x.banDays),"ގާނޫނު 75(ރ)(4)");
-    if(x.orderAt) A("appeal","އަމުރާމެދު އިސްތިއުނާފު (10 ދުވަސް)",addD(D(x.orderAt),10),"ގާނޫނު 198-3");
+    if(x.orderAt) A("appeal","އަމުރާމެދު އިސްތިއުނާފު (10 ދުވަސް)",addD(D(x.orderAt),10),(type==="contempt"?"ކޯޓުތަކުގެ ގާނޫނު 88 · ":"")+"ގާނޫނު 198-3");
   }
   (c.manualDl||[]).forEach(m=>out.push({key:"m_"+m.id,title:m.title,due:m.due,cite:m.cite||"",manual:true,done:!!m.done}));
   return out.sort((a,b)=>D(a.due)-D(b.due));

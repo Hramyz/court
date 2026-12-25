@@ -238,8 +238,42 @@ def cases():
             p=li(f'{m}.',q['q'][1],bold=True); p.paragraph_format.keep_with_next=True; p.paragraph_format.space_before=Pt(5)
             for a,o in zip(mark,q['o']): li(f'({a})',o[1],1).paragraph_format.keep_with_next=True
             p=para(ind=420); rich(p,f"ޖަވާބު: ({mark[q['r']]}) ",color=ACC,bold=True); rich(p,q['w'][1])
+def refsOf(t): return [[a,m] for a,ns in (x.rsplit(':',1) for x in t.split()) for m in ns.split(',')]
+def sheets():
+    "ch/sheet.txt: the time limits and appeal period of each hearing, by script key"
+    out={}; cur=[]
+    for n,l in enumerate(open('ch/sheet.txt',encoding='utf-8').read().split('\n'),1):
+        if not l.strip() or l[0]=='#': continue
+        if l[0]=='=':
+            cur=l[1:].split()
+            for k in cur: assert k not in out,k; out[k]=dict(l=[],a=[])
+            continue
+        en,dv,ref=[x.strip() for x in l[2:].split(' | ')]; assert l[0] in 'LA' and ref,n
+        for k in cur: out[k][l[0].lower()].append(dict(t=[en,dv],refs=refsOf(ref)))
+    return out
+def asks():
+    "ch/ask.txt: the questions for the attachment and the things to read or decide"
+    out=[]
+    for l in open('ch/ask.txt',encoding='utf-8').read().split('\n'):
+        if not l.strip() or l[0]=='#': continue
+        v=[x.strip() for x in l.split('|')]; assert v[0] in 'ar' and len(v) in (4,5),l
+        out.append(dict(kind=v[0],s=v[1],t=[v[2],v[3]],refs=refsOf(v[4]) if len(v)>4 else []))
+    return out
+def sheetTable():
+    S=sheets(); names=[k for g in ME['GROUPS'] for k in g[4] if k in S]
+    rows=[['އަޑުއެހުން','މުއްދަތުތައް','އިސްތިއުނާފުގެ މުއްދަތު']]
+    rows+=[[KN[k],'. '.join(x['t'][1].rstrip('.') for x in S[k]['l']),'. '.join(x['t'][1].rstrip('.') for x in S[k]['a'])] for k in names]
+    table(rows,[22,50,28],9.5)
+ANS='…'*70   # room to write the answer in the printed book
+def askList():
+    A=asks()
+    for kind,head in (('a','ކޯޓުން އަހަންވީ ކަންކަން'),('r','އަމިއްލައަށް ކިޔަން ނުވަތަ ނިންމަންޖެހޭ ކަންކަން')):
+        H(3,head)
+        for n,q in enumerate([x for x in A if x['kind']==kind],1):
+            li(f'{n}.',q['t'][1]).paragraph_format.keep_with_next=kind=='a' and bool(ANS)
+            if kind=='a' and ANS: rich(para(ind=420),ANS)
 def gloss(): table([['ދިވެހި','English','މާނަ']]+[l.split('|') for l in open('ch/gloss.txt').read().strip().split('\n')],[26,32,42],10.5)
-DIR=dict(grid=lambda a:grid(),offences=lambda a:offences(),scripts=scripts,proc=proc,look=lambda a:look(),lawnotes=lambda a:lawnotes(),say=say,step=step,quiz=lambda a:quiz(),cases=lambda a:cases(),glossary=lambda a:gloss())
+DIR=dict(grid=lambda a:grid(),offences=lambda a:offences(),scripts=scripts,proc=proc,look=lambda a:look(),lawnotes=lambda a:lawnotes(),say=say,step=step,quiz=lambda a:quiz(),cases=lambda a:cases(),sheets=lambda a:sheetTable(),asks=lambda a:askList(),glossary=lambda a:gloss())
 def precnotes():
     "every explained judgment (prec.json, made by precnotes.cjs), once each, by subject"
     n=0

@@ -268,8 +268,8 @@ function viewProcs(){
     let n=0;
     const body=st.map(([s])=>{ const L=checks.filter(x=>x.stage===s); if(!L.length) return null;
       return h("div",{class:"pstage"},h("h4",null,stageLabel(tr.g,s)),h("ol",{class:"psteps",start:n+1},L.map(x=>{ n++; return h("li",null,h("div",null,checkText(x)),articleBox(x)); }))); });
-    const d=h("details",{class:"card pcard"},h("summary",null,h("b",null,t(DVU(tr.dv),tr.en)),h("span",{class:"sm mut"}," · "+checks.length+" "+t("އިޖުރާއަތު","steps")),tr.unrev?h("span",{class:"pill due",style:"margin-inline-start:6px"},t("ފަނޑިޔާރު ބަލަން","Not yet reviewed")):null,
-      typesOf(k).length?h("span",{class:"sm mut"}," · "+typesOf(k).map(ty=>t(DVU(TYPES[ty].dv),TYPES_EN[ty]||ty)).join("، ")):null),onlyLaw?null:leadBox(k),body);
+    const d=h("details",{class:"card pcard"},h("summary",null,h("b",null,t(DVU(tr.dv),tr.en)),h("span",{class:"sm mut"}," · "+checks.length+" "+t("އިޖުރާއަތު","steps")),tr.unrev&&!trackReviewed(k)?h("span",{class:"pill due",style:"margin-inline-start:6px"},t("ފަނޑިޔާރު ބަލަން","Not yet reviewed")):null,
+      typesOf(k).length?h("span",{class:"sm mut"}," · "+typesOf(k).map(ty=>t(DVU(TYPES[ty].dv),TYPES_EN[ty]||ty)).join("، ")):null),onlyLaw?null:leadBox(k),body,onlyLaw?null:h("div",{class:"bar"},tr.unrev&&!trackReviewed(k)?h("button",{class:"btn sm dk",type:"button",onclick:async()=>{ Store.settings.reviewedTracks[k]=isoD(new Date()); await saveSettings(); toast(t("ކަށަވަރުކުރެވިއްޖެ.","Approved.")); }},I("check")," ",t("ބަލައި ކަށަވަރުކުރީމެވެ","I have reviewed it")):null),onlyLaw?null:noteBox(TRACK_SCR[k]||"gen"));
     d.open=!!procUI.open[k]||!!procUI.q.trim(); d.ontoggle=()=>{ procUI.open[k]=d.open; };
     return d;
   }

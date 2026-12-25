@@ -1,0 +1,125 @@
+# The time limits and the appeal period of each hearing, for Qaziyya's one-page hearing sheet (sheet.json) and the table in chapter 10 (@sheets).
+# = script key(s)      L time limit : English | Dhivehi | articles      A appeal period : English | Dhivehi | articles
+# reg = Criminal Procedure Regulation; the others are library keys.
+
+= prelim
+L Case papers to the accused: 5 working days from acceptance | ލިޔެކިޔުން ދައުވާލިބޭ ފަރާތަށް ފޮނުވުން: މައްސަލަ ބަލައިގަތުމުން މަސައްކަތު 5 ދުވަސް | reg:108
+L Time to get a lawyer: 10 days at most | ވަކީލަކު ހަމަޖެއްސުމުގެ ފުރުސަތު: ގިނަވެގެން 10 ދުވަސް | 12-2016:114
+L If the charge is admitted, the expedited hearing: 5 working days from this hearing | އިއުތިރާފުވެއްޖެނަމަ، އަވަސްނިޔާގެ އަޑުއެހުން: މި އަޑުއެހުމުން މަސައްކަތު 5 ދުވަސް | 12-2016:139
+L If denied, the trial starts within 70 days (held) or 90 days (released) of receiving the papers | އިންކާރުކޮށްފިނަމަ، ޝަރީއަތް ފެށުން: ލިޔެކިޔުން ލިބޭތާ 70 ދުވަސް (ބަންދުގައިނަމަ)، 90 ދުވަސް (ދޫކޮށްލާފައިވާނަމަ) | 12-2016:140
+A An order: 10 days (the State: 10 working days) | އަމުރެއް: 10 ދުވަސް (ދައުލަތުން: މަސައްކަތު 10 ދުވަސް) | 12-2016:198-3
+
+= exp judg
+L Sentencing can be put off 10 working days at most after guilt is decided | އަދަބު ކަނޑައެޅުން ފަސްކުރެވޭނީ ކުށްވެރިކަން ކަނޑައެޅޭތާ ގިނަވެގެން މަސައްކަތު 10 ދުވަހަށް | reg:123
+L Judgment: 30 days from the end of the trial | ހުކުމްކުރުން: ޝަރީއަތް ނިމޭތާ 30 ދުވަސް | reg:137
+A A judgment: 60 days. If the report cannot be given in that time, it runs from the day the report is given | ހުކުމެއް: 60 ދުވަސް. ރިޕޯޓު އެ މުއްދަތުގައި ނުދެވޭނަމަ، ރިޕޯޓާ ހަވާލުކުރާ ދުވަހުން | 12-2016:198-3
+
+= s115
+L If there is a case to answer, the trial starts within 70 days (held) or 90 days (released) of receiving the papers | ދައުވާއަށް ޖަވާބުދާރީވާންޖެހޭނަމަ، ޝަރީއަތް ފެށުން: ލިޔެކިޔުން ލިބޭތާ 70 ދުވަސް (ބަންދުގައިނަމަ)، 90 ދުވަސް (ދޫކޮށްލާފައިވާނަމަ) | 12-2016:140
+A An order: 10 days (the State: 10 working days) | އަމުރެއް: 10 ދުވަސް (ދައުލަތުން: މަސައްކަތު 10 ދުވަސް) | 12-2016:198-3
+
+= status
+L The trial starts within 70 days (held) or 90 days (released) of receiving the papers | ޝަރީއަތް ފެށުން: ލިޔެކިޔުން ލިބޭތާ 70 ދުވަސް (ބަންދުގައިނަމަ)، 90 ދުވަސް (ދޫކޮށްލާފައިވާނަމަ) | 12-2016:140
+L If held until the trial ends, the detention is reviewed every 30 days | ޝަރީއަތް ނިމެންދެން ބަންދުގައިނަމަ، ބަންދު މުރާޖައާކުރުން: ކޮންމެ 30 ދުވަހަކުން | 12-2016:60
+A An order: 10 days (the State: 10 working days) | އަމުރެއް: 10 ދުވަސް (ދައުލަތުން: މަސައްކަތު 10 ދުވަސް) | 12-2016:198-3
+
+= ptm
+L Applications: within the time you set, 15 days at most | ހުށަހެޅުންތައް ހުށަހެޅުން: ކޯޓުން ކަނޑައަޅާ މުއްދަތުގައި، ގިނަވެގެން 15 ދުވަސް | reg:117
+L A copy to the other side within 2 working days, and 2 working days to reply | އަނެއް ފަރާތަށް ކޮޕީ: މަސައްކަތު 2 ދުވަސް. ޖަވާބުދިނުން: މަސައްކަތު 2 ދުވަސް | reg:117
+L Notice of the hearing: 5 days before it | އަޑުއެހުން އެންގުން: 5 ދުވަސް ކުރިން | reg:117
+A An order: 10 days (the State: 10 working days) | އަމުރެއް: 10 ދުވަސް (ދައުލަތުން: މަސައްކަތު 10 ދުވަސް) | 12-2016:198-3
+
+= trial
+L Judgment: 30 days from the end of the trial | ހުކުމްކުރުން: ޝަރީއަތް ނިމޭތާ 30 ދުވަސް | reg:137
+L If held until the trial ends, the detention is reviewed every 30 days | ޝަރީއަތް ނިމެންދެން ބަންދުގައިނަމަ، ބަންދު މުރާޖައާކުރުން: ކޮންމެ 30 ދުވަހަކުން | 12-2016:60
+A A judgment: 60 days. An order: 10 days | ހުކުމެއް: 60 ދުވަސް. އަމުރެއް: 10 ދުވަސް | 12-2016:198-3
+
+= remand
+L Brought before a judge: 24 hours from the arrest | ފަނޑިޔާރެއްގެ ކުރިމައްޗަށް ގެނައުން: ހައްޔަރުކުރިތާ 24 ގަޑިއިރު | 12-2016:58
+L Held while they get a lawyer: 5 days at most | ވަކީލަކު ހަމަޖެއްސުމަށް އެދޭއިރު ބަންދު: ގިނަވެގެން 5 ދުވަސް | reg:14
+L With only some evidence: 15 days at most | ކޮންމެވެސް މިންވަރެއްގެ ހެއްކެއް އެކަނި އޮންނަ ހާލަތުގައި: ގިނަވެގެން 15 ދުވަސް | 12-2016:60
+L While held: the investigation 30 days, then the charge 15 days | ބަންދުގައި ހުއްޓައި: ތަހުގީގު ނިންމުން 30 ދުވަސް، އެއަށްފަހު ދައުވާކުރުން 15 ދުވަސް | 12-2016:94
+A The order: 10 days (the State: 10 working days) | އަމުރު: 10 ދުވަސް (ދައުލަތުން: މަސައްކަތު 10 ދުވަސް) | 12-2016:198-3
+
+= review
+L The review: every 30 days | މުރާޖައާކުރުން: ކޮންމެ 30 ދުވަހަކުން | 12-2016:60
+L The PG applies 7 days before that | ޕީޖީ ހުށަހަޅަންވާނީ: އެއަށް 7 ދުވަސް ކުރިން | reg:144
+A The order: 10 days (the State: 10 working days) | އަމުރު: 10 ދުވަސް (ދައުލަތުން: މަސައްކަތު 10 ދުވަސް) | 12-2016:198-3
+
+= side
+L A travel ban request: decided in 24 hours, and a copy to the person in 24 hours | ފުރުން މަނާކުރުމަށް އެދުން: 24 ގަޑިއިރުގެ ތެރޭގައި ނިންމައި، އެ މީހަކަށް ކޮޕީ 24 ގަޑިއިރުގެ ތެރޭގައި | 12-2016:75
+L Urgent return of property: heard within 5 days | މުދަލެއް ކުއްލިގޮތަކަށް އެދުން: 5 ދުވަހުގެ ތެރޭގައި އަޑުއެހުން | reg:61
+L A habeas corpus request can be filed at any time | ހޭބިއަސް ކޯޕަސްއަށް އެދި ކޮންމެ ވަގުތެއްގައިވެސް ހުށަހެޅިދާނެ | 2026-R-60:17
+A The order: 10 days (the State: 10 working days) | އަމުރު: 10 ދުވަސް (ދައުލަތުން: މަސައްކަތު 10 ދުވަސް) | 12-2016:198-3
+
+= enf
+A An order: 10 days (the State: 10 working days) | އަމުރެއް: 10 ދުވަސް (ދައުލަތުން: މަސައްކަތު 10 ދުވަސް) | 12-2016:198-3
+
+= contempt
+L For an act in the hearing: at once, or within 24 hours. Otherwise 6 months | މަޖިލީހުގައި ހިނގި ކަމަކަށް: އެވަގުތު، ނުވަތަ 24 ގަޑިއިރުގެ ތެރޭގައި. އެހެން ހާލަތެއްގައި 6 މަސް | 22-2010:86
+A The Act sets no period of its own. Qaziyya counts the shortest: 10 days | ގާނޫނުގައި ވަކި މުއްދަތެއް ނެތް. ގަޒިއްޔާގައި ގުނަނީ އެންމެ ކުރު މުއްދަތު: 10 ދުވަސް | 22-2010:88 12-2016:198-3
+
+= civorder
+L The request: decided within 14 days | އެދުން ނިންމުން: 14 ދުވަހުގެ ތެރޭގައި | 32-2021:240
+A An interim order: 7 days. Any other: 30 days | ވަގުތީ އަމުރެއް: 7 ދުވަސް. އެހެން އަމުރެއް: 30 ދުވަސް | 32-2021:283
+
+= civ
+L The defence: 14 days, or 28 days if receipt was acknowledged | ދިފާއު ހުށަހެޅުން: 14 ދުވަސް. ފޯމާ ހަވާލުވިކަން އަންގާފައިވާނަމަ 28 ދުވަސް | 32-2021:142
+L Notice of the final hearing: 21 days before it. The parties exchange papers 14 days before it | ފަހު އަޑުއެހުމުގެ ނޯޓިސް: 21 ދުވަސް ކުރިން. ލިޔެކިޔުން ބަދަލުކުރުން: 14 ދުވަސް ކުރިން | 32-2021:208
+L Judgment: 30 days from the final hearing | ހުކުމްކުރުން: ފަހު އަޑުއެހުމުން 30 ދުވަސް | 32-2021:259
+L A party who missed the hearing asks to set the judgment aside: 14 days from receiving it | އަޑުއެހުމަށް ހާޒިރުނުވި ފަރާތަކުން ހުކުމް ބާތިލުކުރަން އެދުން: ހުކުމް ލިބޭތާ 14 ދުވަސް | 32-2021:213
+A A judgment: 30 days. If the report cannot be given in that time, it runs from the day the report is given | ހުކުމެއް: 30 ދުވަސް. ރިޕޯޓު އެ މުއްދަތުގައި ނުދެވޭނަމަ، ރިޕޯޓާ ހަވާލުކުރާ ދުވަހުން | 32-2021:283
+
+= civj
+L Say the judgment date at the last hearing, or within 3 days. Judgment: 30 days from that hearing | ހުކުމްކުރާނެ ތާރީޚު އެންގުން: އެންމެ ފަހު އަޑުއެހުމުގައި، ނުވަތަ 3 ދުވަހުގެ ތެރޭގައި. ހުކުމްކުރުން: އެ އަޑުއެހުމުން 30 ދުވަސް | 32-2021:259
+L Correcting a slip in the text: 7 days | ލިޔުމުގެ ކުށެއް އިސްލާހުކުރުން: 7 ދުވަސް | 32-2021:266
+L The report: 15 days | ޝަރީއަތް ނިމުނުގޮތުގެ ރިޕޯޓު: 15 ދުވަސް | 32-2021:269
+L Paying a sum of money: 14 days, if the judgment gives no other date | ފައިސާގެ ހުކުމެއްގައި ދެއްކުން: 14 ދުވަސް، ހުކުމުގައި އެހެން ތާރީޚެއް ނެތްނަމަ | 32-2021:264
+A A judgment: 30 days. If the report cannot be given in that time, it runs from the day the report is given | ހުކުމެއް: 30 ދުވަސް. ރިޕޯޓު އެ މުއްދަތުގައި ނުދެވޭނަމަ، ރިޕޯޓާ ހަވާލުކުރާ ދުވަހުން | 32-2021:283
+
+= civpre
+L Settling out of court: 30 days | ކޯޓުން ބޭރުގައި ހައްލުކުރުން: 30 ދުވަސް | 32-2021:186
+L First settlement meeting: 7 days from the decision to refer | ހައްލުކުރުމުގެ ފުރަތަމަ ބައްދަލުވުން: ފޮނުވަން ނިންމާތާ 7 ދުވަސް | 32-2021:190
+L Fast track: the hearing within 8 weeks of the directions | އަވަސްނިޔާގެ ޓްރެކް: އިރުޝާދު ދޭތާ 8 ހަފްތާގެ ތެރޭގައި އަޑުއެހުން | 32-2021:216
+
+= civdef
+L The defence: 14 days, or 28 days if receipt was acknowledged | ދިފާއު ހުށަހެޅުން: 14 ދުވަސް. ފޯމާ ހަވާލުވިކަން އަންގާފައިވާނަމަ 28 ދުވަސް | 32-2021:142
+L Nothing done for 6 months after the time for the defence: the claim cannot go on as before | ދިފާއުގެ މުއްދަތު ފާއިތުވިތާ 6 މަސް ވަންދެން އެއްވެސް ކަމެއް ނުކުރެވިއްޖެނަމަ، ދައުވާ ކުރިއަކަށް ނުގެންދެވޭނެ | 32-2021:150
+A A judgment: 30 days | ހުކުމެއް: 30 ދުވަސް | 32-2021:283
+
+= civadm
+L The claimant answers an offer to pay: 14 days from the notice | ފައިސާ ދައްކަން އެއްބަސްވުމަށް ދައުވާކުރާ ފަރާތުން ޖަވާބުދިނުން: ނޯޓިސް ލިބޭތާ 14 ދުވަސް | 32-2021:131
+A A judgment: 30 days | ހުކުމެއް: 30 ދުވަސް | 32-2021:283
+
+= civenf
+L Paying the judgment sum: 14 days, if the judgment gives no other date | ހުކުމުގައިވާ ފައިސާ ދެއްކުން: 14 ދުވަސް، ހުކުމުގައި އެހެން ތާރީޚެއް ނެތްނަމަ | 32-2021:264
+A A decision of the enforcing court: 7 days | ހުކުމް ތަންފީޒުކުރާ ކޯޓުގެ ނިންމުން: 7 ދުވަސް | 32-2021:283
+
+= inherit
+L Where someone disputes it, receipt of the form is acknowledged in 14 days | ދެބަސްވާ ފަރާތެއް އޮތްނަމަ، ފޯމާ ހަވާލުވިކަން އެންގުން: 14 ދުވަސް | 32-2021:170
+A A judgment: 30 days | ހުކުމެއް: 30 ދުވަސް | 32-2021:283
+
+= talaq wife fam
+L Reconciliation: finished within 3 months | ސުލްހަކުރުވުން: 3 މަހުގެ ތެރޭގައި ނިންމުން | 4-2000:25
+L A divorce outside the court: reported within 3 days | ކޯޓުގެ ބޭރުގައި ކުރި ވަރި އެންގުން: 3 ދުވަސް | 2022-R-99:38
+A A family decision: 30 days | އާއިލީ ނިންމުމެއް: 30 ދުވަސް | 32-2021:283
+
+= famr
+L Reconciliation: finished within 3 months | ސުލްހަކުރުވުން: 3 މަހުގެ ތެރޭގައި ނިންމުން | 4-2000:25
+
+= khul fasakh custody maint marriage paternity
+A A family decision: 30 days | އާއިލީ ނިންމުމެއް: 30 ދުވަސް | 32-2021:283
+
+= childprot
+L The State files: 5 days from taking the child into its care | ދައުލަތުން ކޯޓަށް ހުށަހެޅުން: ކުއްޖާ ބެލުމުގެ ދަށަށް ގެންނަތާ 5 ދުވަސް | 19-2019:89
+L The court decides: 7 days from the filing | ކޯޓުން ނިންމުން: ހުށަހަޅާތާ 7 ދުވަސް | 19-2019:89
+L An assessment order: 5 days, and an extension of 5 days at most | އެސެސްމަންޓް އަމުރު: 5 ދުވަސް. އިތުރުކުރެވޭނީވެސް ގިނަވެގެން 5 ދުވަހަށް | 19-2019:83,84
+A The Act sets no period of its own. The general family period is 30 days | މި ގާނޫނުގައި ވަކި މުއްދަތެއް ނެތް. އާއިލީ އާންމު މުއްދަތަކީ 30 ދުވަސް | 32-2021:283
+
+= domviol
+L An emergency order: 3 months at most | އަވަސް އަމުރު: ގިނަވެގެން 3 މަސް | 3-2012:38
+L A first ordinary order: 1 year at most. An extension is asked for 7 days before it ends | އާންމު އަމުރު ފުރަތަމަ ފަހަރު: ގިނަވެގެން 1 އަހަރު. އިތުރުކުރަން އެދުން: ހަމަވުމުގެ 7 ދުވަސް ކުރިން | 3-2012:32
+A The Act sets no period of its own. Qaziyya counts 7 days for an emergency order and 30 days for any other decision | މި ގާނޫނުގައި ވަކި މުއްދަތެއް ނެތް. ގަޒިއްޔާގައި ގުނަނީ: އަވަސް އަމުރަށް 7 ދުވަސް، އެހެން ނިންމުމަކަށް 30 ދުވަސް | 3-2012:45 32-2021:283
+
+= sitatt
+L Someone too ill to come tells the court 1 hour before the hearing, and sends the medical form within 48 hours after it | ބަލިވެގެން ހާޒިރުނުވެވޭކަން އެންގުން: 1 ގަޑިއިރު ކުރިން. މެޑިކަލް ފޯމު: އަޑުއެހުމުގެ ގަޑިއަށްފަހު 48 ގަޑިއިރު | 2026-R-60:39

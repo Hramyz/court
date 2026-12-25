@@ -102,9 +102,9 @@ function viewScripts(){
     const k=SCR.key, rev=(S.sayReviewed||{})[k], i=all.indexOf(k);
     const nav=(j,dv,en)=>all[j]?h("button",{class:"btn ghost",type:"button",onclick:()=>go(all[j])},t(dv,en)+": "+scrName(all[j])):h("span");
     R(body,h("section",{class:"card scr"},h("div",{class:"bar",style:"justify-content:space-between"},h("h2",null,scrName(k)),
-        h("div",{class:"bar",style:"gap:6px"},rev?h("span",{class:"pill done"},t("ބެލީ ","Reviewed ")+fD(rev)):h("span",{class:"pill due"},t("ޑްރާފްޓު · ނުބަލާ","Draft · not yet reviewed")),
+        h("div",{class:"bar",style:"gap:6px"},h("button",{class:"btn sm",type:"button",onclick:()=>sheetGo(k,SCR.caseId)},I("doc")," ",t("އެއް ސަފްހާގެ ޝީޓު","One-page sheet")),rev?h("span",{class:"pill done"},t("ބެލީ ","Reviewed ")+fD(rev)):h("span",{class:"pill due"},t("ޑްރާފްޓު · ނުބަލާ","Draft · not yet reviewed")),
           h("button",{class:"btn sm "+(rev?"ghost":"dk"),type:"button",onclick:async()=>{ S.sayReviewed=S.sayReviewed||{}; if(rev) delete S.sayReviewed[k]; else S.sayReviewed[k]=isoD(new Date()); await saveSettings(); }},rev?t("ބެލިކަން ފުހެލުން","Mark as not reviewed"):t("ބަލައި ފާސްކުރީ","I have reviewed this script")))),
-      scrSteps(k,v,{edit:true})),h("div",{class:"bar",style:"justify-content:space-between"},nav(i-1,"ކުރީގެ","Before"),nav(i+1,"ދެން","Next")));
+      scrSteps(k,v,{edit:true})),noteBox(k),h("div",{class:"bar",style:"justify-content:space-between"},nav(i-1,"ކުރީގެ","Before"),nav(i+1,"ދެން","Next")));
   }
   draw();
   R(V,page(t("އަޑުއެހުމުގެ ސްކްރިޕްޓް","Hearing scripts"),t("ކޮންމެ ބާވަތެއްގެ މައްސަލައެއްގައި ބުނާނެ ބަސްތަކާއި، ލިބޭ ޖަވާބަކަށް ދެން ބުނާނެ ބަސް.","What to say in each kind of hearing, and what to say next to each likely answer.")),

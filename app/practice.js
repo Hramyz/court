@@ -49,7 +49,7 @@ function prCases(J,draw){
     c.steps.slice(0,PRS.at+1).map(step),
     done?h("section",{class:"card pr-end",role:"status"},h("h3",null,t("ނަތީޖާ: ","Result: "),h("span",{dir:"ltr"},right+" / "+c.steps.length)),
       h("div",{class:"bar"},c.track?h("button",{type:"button",class:"btn",onclick:()=>hbGo("procs",c.track)},I("list")," ",t("ޗެކްލިސްޓު ހުޅުވުން","Open the checklist")):null,c.script?h("button",{type:"button",class:"btn",onclick:()=>hbGo("scripts",c.script)},I("chat")," ",t("ސްކްރިޕްޓް ހުޅުވުން","Open the script")):null),
-      h("div",{class:"bar"},nx?h("button",{type:"button",class:"btn dk",onclick:()=>open(nx.k)},t("ދެން އޮތް މައްސަލަ","Next case")):null,h("button",{type:"button",class:"btn",onclick:()=>open(c.k)},t("އަލުން ކުރުން","Do it again")))):null);
+      h("div",{class:"bar"},nx?h("button",{type:"button",class:"btn dk",onclick:()=>open(nx.k)},t("ދެން އޮތް މައްސަލަ","Next case")):null,h("button",{type:"button",class:"btn",onclick:()=>open(c.k)},t("އަލުން ކުރުން","Do it again")),h("button",{type:"button",class:"btn ghost",onclick:async()=>{ await holdSave(()=>setChecked("case:"+c.k,!checkedOn("case:"+c.k))); draw(); }},checkedOn("case:"+c.k)?[I("check")," ",t("ޖަވާބުތައް ބަލައިފިން","You checked the answers")]:t("މި ޖަވާބުތައް ރަނގަޅު","These answers are right")))):null);
 }
 function viewPractice(){
   R(V,h("div",{class:"empty"},h("span",{class:"spin"})));

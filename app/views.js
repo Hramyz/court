@@ -75,8 +75,9 @@ const NAV_MAIN=[["today","home","މިއަދު","Today"],["cases","folder","މަ�
 const NAV_MORE=[
   [["ކޮންމެ ދުވަހެއްގެ މަސައްކަތް","Daily work"],[["remand","users","ބަންދުގައި ތިބޭ މީހުން","Custody board","ބަންދުގެ މުއްދަތު ހަމަވާ ތާރީޚާއެކު","Who is held, and until when"],["deadlines","clock","މުއްދަތުތަކާއި މަސައްކަތްތައް","Time limits","ހަމަވާ ތާރީޚުގެ ތަރުތީބުން","Every time limit, soonest first"],["orders","pen","އަމުރުތަކާއި ހުށަހެޅުންތައް","Orders and applications","ނިންމަން ބާކީ ހުށަހެޅުންތައް","Applications waiting for a decision"],["inbox","spark","ކަށަވަރުކުރަން ހުށަހެޅުނު ލިޔުން","AI inbox","AI ލިޔުނު ލިޔުން، ކަށަވަރުކުރަން","What the AI drafted, to check"]]],
   [["ރެކޯޑު","Records"],[["people","users","މީހުން","People","ކޮންމެ މީހެއްގެ ފައިލު","Everyone in the court's cases"],["reg","doc","ރަޖިސްޓަރީކުރާ ލިޔުންތައް","Registrations","ކައިވެނި، ވަރި، އަދި އެހެނިހެން","Marriages, divorces and other records"],["docs","doc","ލިޔެކިޔުން","Documents","ހުރިހާ ލިޔުމެއް އެއްތަނެއްގައި","Every paper in one place"],["intake","upload","ލިޔުމެއް އަޕްލޯޑުކުރުން","Upload a file","PDF ނުވަތަ ފޮޓޯ، މައްސަލައަކަށް","A PDF or photo, into a case"]]],
+  [["ދަސްކުރުމާއި ތައްޔާރުވުން","Learn and prepare"],[["handbook","book","އަތްމަތީ ފޮތް","Handbook","މުޅި ފޮތް، ސާޗުކުރެވޭ ގޮތަށް","The whole book, searchable"],["practice","check","ފަރިތަކުރުން","Practice","ސުވާލުތަކާއި އުފައްދާފައިވާ މައްސަލަތައް","Questions and made-up cases"],["sheet","doc","އަޑުއެހުމުގެ ޝީޓު","Hearing sheet","އެއް އަޑުއެހުން އެއް ސަފްހާގައި","One hearing on one page, to print"],["notes","pen","އަމިއްލަ ނޯޓު","My notes","އަހަންވީ ކަންކަމާއި ދަސްކުރެވޭ ކަންކަން","What to ask, and what you learn"],["check","list","ބަލަން ބާކީ ކަންކަން","Still to check","ތިޔަބޭފުޅާގެ ރުހުމަށް ހުރި ކަންކަން","Everything waiting for your approval"]]],
   [["ރިޕޯޓު","Reports"],[["stats","list","ތަފްސީލީ ހިސާބު","Statistics","މަހުގެ ރިޕޯޓާއި ޖަދުވަލުތައް","Monthly report and tables"],["dash","home","ކޯޓުގެ ހާލަތު","Court overview","ހުރިހާ މައްސަލައެއްގެ ހާލަތު","Where every case stands"]]],
-  [["އެހެނިހެން","Tools"],[["prec","scale","ސާބިގާ","Precedents","މައުޒޫއުން، މާނައާއެކު","By subject, with what each means"],["scripts","chat","އަޑުއެހުމުގެ ސްކްރިޕްޓް","Hearing scripts","ބުނާނެ ބަސްތަކާއި ޖަވާބު","What to say, and to each answer"],["handbook","book","އަތްމަތީ ފޮތް","Handbook","މުޅި ފޮތް، ސާޗުކުރެވޭ ގޮތަށް","The whole book, searchable"],["practice","check","ފަރިތަކުރުން","Practice","ސުވާލުތަކާއި އުފައްދާފައިވާ މައްސަލަތައް","Questions and made-up cases"],["tharika","calc","ތަރިކަ ބެހުން","Inheritance","ވާރިސުންނަށް ބެހޭ މިންވަރު","Shares of an estate"],["settings","gear","ސެޓިންގްސް","Settings","ކޯޓު، ފަނޑިޔާރު، ބެކަޕް","Court, magistrate, backups"]]]
+  [["އެހެނިހެން","Tools"],[["prec","scale","ސާބިގާ","Precedents","މައުޒޫއުން، މާނައާއެކު","By subject, with what each means"],["scripts","chat","އަޑުއެހުމުގެ ސްކްރިޕްޓް","Hearing scripts","ބުނާނެ ބަސްތަކާއި ޖަވާބު","What to say, and to each answer"],["tharika","calc","ތަރިކަ ބެހުން","Inheritance","ވާރިސުންނަށް ބެހޭ މިންވަރު","Shares of an estate"],["settings","gear","ސެޓިންގްސް","Settings","ކޯޓު، ފަނޑިޔާރު، ބެކަޕް","Court, magistrate, backups"]]]
 ];
 const NAV=[[null,NAV_MAIN],[["އިތުރު","More"],NAV_MORE.flatMap(g=>g[1])]];
 function navCounts(){
@@ -127,7 +128,7 @@ function route(){
     }
     if(r==="tharika") return viewTharika();
     if(r.startsWith("p-")) return viewPerson(decodeURIComponent(r.slice(2)));
-    ({more:viewMore,today:viewToday,people:viewPeople,reg:viewReg,stats:viewStats,dash:viewDash,cases:viewCases,cal:viewCal,deadlines:viewLimits,remand:viewRemand,orders:viewOrders,inbox:viewInbox,docs:viewDocs,research:viewResearch,prec:viewPrec,procs:viewProcs,scripts:()=>viewScripts(),handbook:()=>viewHandbook(),practice:()=>viewPractice(),intake:viewIntake,settings:viewSettings,new:viewNew}[r]||viewToday)();
+    ({more:viewMore,today:viewToday,people:viewPeople,reg:viewReg,stats:viewStats,dash:viewDash,cases:viewCases,cal:viewCal,deadlines:viewLimits,remand:viewRemand,orders:viewOrders,inbox:viewInbox,docs:viewDocs,research:viewResearch,prec:viewPrec,procs:viewProcs,scripts:()=>viewScripts(),handbook:()=>viewHandbook(),practice:()=>viewPractice(),sheet:()=>viewSheet(),notes:()=>viewNotes(),check:()=>viewCheck(),intake:viewIntake,settings:viewSettings,new:viewNew}[r]||viewToday)();
   }catch(e){ console.error(e); R(V,h("div",{class:"card"},t("ސަފްހާ ދައްކާއިރު މައްސަލައެއް ދިމާވެއްޖެ.","Something went wrong showing this page."))); }
   window.scrollTo(0,r==="cases"?registerScroll:0);
 }
@@ -379,12 +380,12 @@ function caseProc(c,body){
   const can=nextK? canMoveTo(c,nextK):null;
   R(body,
     h("section",{class:"card bar",style:"justify-content:space-between"},h("div",{class:"bar"},h("span",{class:"mut"},t("ޓްރެކް:","Track:")),tsel),
-      nextK? h("button",{class:"btn "+(can.ok?"dk":""),type:"button",onclick:()=>moveStage(c,nextK)},t("ދެން މަރުހަލާ: ","Next stage: ")+stageLabel(c.group,nextK),can.ok?null:h("span",{class:"pill due"},can.missing.length)):null),
+      nextK? h("button",{class:"btn "+(can.ok?"dk":""),type:"button",onclick:()=>moveStage(c,nextK)},t("ދެން މަރުހަލާ: ","Next stage: ")+stageLabel(c.group,nextK),can.ok?null:h("span",{class:"pill due"},can.missing.length)):null,h("button",{class:"btn sm",type:"button",onclick:()=>sheetGo(sheetKey(c),c.id)},I("doc")," ",t("އަޑުއެހުމުގެ ޝީޓު","Hearing sheet"))),
     !rev? h("div",{class:"note ai bar",style:"justify-content:space-between"},h("span",null,I("info")," ",t("މި ލިސްޓަކީ ގާނޫނާއި ގަވާއިދުން ތައްޔާރުކުރި ޑްރާފްޓެކެވެ. ފަނޑިޔާރު ބައްލަވައި ކަށަވަރުކުރައްވަންދެން، މަރުހަލާ ބަދަލުކުރުމަށް ހުރަހެއް ނާޅާނެއެވެ.","This checklist is a draft made from the Act. Until you approve it, it informs but does not block.")),
       h("button",{class:"btn sm",type:"button",onclick:async()=>{ Store.settings.reviewedTracks[key]=isoD(new Date()); await saveSettings(); toast(t("ކަށަވަރުކުރެވިއްޖެ.","Approved.")); }},I("check"),t("ބަލައި ކަށަވަރުކުރީމެވެ","I have reviewed it"))):null,
     c.proc.from!==st[0][0]? h("div",{class:"note blue"},t("މި މައްސަލަ ކޯޓު ޑެސްކުން އައިސްފައިވާތީ، «"+stageLabel(c.group,c.proc.from)+"» ގެ ކުރީގެ މަރުހަލާތައް ހުއްޓުވާކަށް ނުބެލޭ.","This case came from Court Desk: stages before «"+stageLabel(c.group,c.proc.from)+"» are not gated.")):null,
     leadBox(key),
-    h("section",{class:"panel"},blocks));
+    h("section",{class:"panel"},blocks),noteBox(TRACK_SCR[key]||"gen"));
   UI.openStage=null;
 }
 function caseOverview(c,body){

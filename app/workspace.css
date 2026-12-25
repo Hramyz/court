@@ -395,3 +395,24 @@ html[lang=en] :is(.hb-go,.hb-go .btn,.hb-nav,.hb-nav .btn){font-family:Inter,sys
 .pr-opt:disabled{cursor:default;opacity:1}.pr-opt:not(:disabled):hover{border-color:var(--blue2)}
 .pr-opt.ok{border:2px solid #1f7a4d;background:#eef8f2}.pr-opt.no{border:2px solid #b3402f;background:#fdf1ef}
 .pr-tag{flex:none;font-size:.86em;font-weight:700}
+/* my notes, still to check */
+.nt-page{display:flex;flex-direction:column;gap:12px;max-width:900px}.nt-h{font-size:1.15rem;margin:0 0 8px}
+.nt-n{padding:12px 0;border-top:1px solid var(--line);line-height:1.7;display:flex;flex-direction:column;gap:6px}.nt-n .nt-n{border:0;padding:8px 12px;background:var(--bls);border-radius:8px}
+.nt-q{display:flex;gap:8px;align-items:flex-start}.nt-n.ok .nt-q b{font-weight:500}.nt-n.ok .nt-q svg{flex:none;color:#1f7a4d;margin-top:5px}
+.nt-t{white-space:pre-wrap}.nt-ed{display:flex;flex-direction:column;gap:8px;margin:8px 0}.nt-chk{display:inline-flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}
+.nt-box>summary{cursor:pointer;min-height:28px}
+.ck{margin-top:10px;line-height:1.7}.ck summary{cursor:pointer}.ck-top{display:flex;flex-direction:column;gap:10px}.ck-n{font-size:2rem;color:var(--focus)}
+.ck-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:4px;margin-top:6px}
+/* the hearing sheet: on the screen it reads as a page; in print its letters are sized to fit one A4 page */
+.hs{font-family:Faruma,system-ui,sans-serif;line-height:1.55;color:#111}.hs small{color:#555;font-size:.82em}
+.hs[lang=en],.hs[lang=en] .say-dir{font-family:Inter,Faruma,system-ui,sans-serif}
+.hs-h{display:flex;justify-content:space-between;gap:1em;align-items:baseline;border-bottom:2px solid #0b1f4b;padding-bottom:.3em;margin-bottom:.5em}.hs-h>b{font-size:1.35em}
+.hs-lim{display:grid;grid-template-columns:3fr 2fr;gap:.4em 1.4em;background:#eef2fb;border-radius:.5em;padding:.5em .8em;margin-bottom:.6em}
+.hs-s{margin-bottom:.6em}.hs-st{display:flex;gap:.5em;align-items:baseline;break-after:avoid}.hs-box{flex:none;width:.85em;height:.85em;border:1.5px solid #333;border-radius:2px;transform:translateY(.1em)}
+.hs-w{padding-inline-start:1.4em}.hs-w p{margin:0 0 .15em}.hs-w .say-dir{color:#555;font-size:.88em;margin:0;padding:0;background:none;border:0}.hs-n{border-top:1px solid #999;margin-top:.4em;padding-top:.3em}
+.hs-view{margin-top:12px;max-width:1000px}
+.hs-measure{position:absolute;top:0;inset-inline-start:0;width:194mm;visibility:hidden;pointer-events:none;height:0;overflow:hidden}
+.hs-measure .hs-steps,#print .hs-steps{column-count:2;column-gap:1.6em}
+@media(max-width:600px){.hs-view .hs-lim{grid-template-columns:1fr}.hs-view .hs-h{flex-direction:column}}
+@page hs{size:A4;margin:8mm}
+@media print{html:has(#print .hs),body:has(#print .hs){background:#fff}#print .hs{page:hs;print-color-adjust:exact;-webkit-print-color-adjust:exact}}

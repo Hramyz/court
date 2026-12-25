@@ -71,7 +71,8 @@ function viewPrec(){
     function filtered(){
       const w=terms(PS.q);
       let L=ALL.filter(c=>(!PS.subj||c._subj.includes(PS.subj))&&(!PS.court||c.court===PS.court));
-      if(PS.show==="noted") L=L.filter(c=>noteOf(c));
+      if(PS.show==="tocheck") L=L.filter(c=>noteOf(c)&&!checkedOn("prec:"+c.id));
+      else if(PS.show==="noted") L=L.filter(c=>noteOf(c));
       else if(PS.show==="mine") L=L.filter(c=>checkedOn("prec:"+c.id));
       else if(PS.show==="list") L=L.filter(c=>c.status==="ok");
       else if(PS.show==="later") L=L.filter(c=>{ const k=laterKind(c); return k&&k!=="pending"; });
@@ -98,7 +99,7 @@ function viewPrec(){
           h("div",{class:"card",style:"display:flex;flex-direction:column;gap:8px"},q,
             h("div",{class:"bar qfilters"},subjSel,
               S("court",[["",t("ހުރިހާ ކޯޓެއް","Every court")],["SC",courtName("SC")],["HC",courtName("HC")]]),
-              S("show",[["",t("ހުރިހާ ސާބިގާއެއް","Everything")],["noted",t("މާނަ ލިޔެފައިވާ","With an explanation")],["mine",t("ތިޔަ ބެލި","Checked by you")],["list",t("ތައްޔާރުކުރި ލިސްޓުގައިވާ","In the prepared lists")],["later",t("ފަހުން ބަދަލުވި","Later overruled or changed")]]),
+              S("show",[["",t("ހުރިހާ ސާބިގާއެއް","Everything")],["noted",t("މާނަ ލިޔެފައިވާ","With an explanation")],["tocheck",t("މާނަ އެބައޮތް، އަދި ނުބަލާ","Explained, not yet checked by you")],["mine",t("ތިޔަ ބެލި","Checked by you")],["list",t("ތައްޔާރުކުރި ލިސްޓުގައިވާ","In the prepared lists")],["later",t("ފަހުން ބަދަލުވި","Later overruled or changed")]]),
               S("sort",[["lead",t("ސުޕްރީމް ކޯޓު ކުރިން","Supreme Court first")],["new",t("އެންމެ އާ ކުރިން","Newest first")],["old",t("އެންމެ ކުރީގެ ކުރިން","Oldest first")]])),info),
           h("p",{class:"sm mut",style:"margin:2px 4px"},t("މާނަ ލިޔެފައިވަނީ ސައީދު ލެކްސްގެ ހުލާސާއާއި ހެޑްނޯޓުތަކުން. ބަރޯސާވުމުގެ ކުރިން ހުކުމް ކިޔުއްވައި «ބެލީމް» ފާހަގަކުރައްވާ.","Explanations are written from the Saeed Lex headnotes and summaries. Read the judgment and mark it checked before relying on it.")),
           list,more)));

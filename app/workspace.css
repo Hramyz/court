@@ -380,3 +380,18 @@ html[lang=en] :is(.hb-go,.hb-go .btn,.hb-nav,.hb-nav .btn){font-family:Inter,sys
 .hb-toc{margin:2px 10px 8px;border-inline-start:2px solid var(--line)}.hb-toc .psub{font-size:14px;padding:5px 10px;text-align:right}
 .hb-sec select{width:100%}
 @media (max-width:640px){.hb-tw table:not(.hb-wide){font-size:14.5px}.hb-tw th,.hb-tw td{padding:6px}}
+/* the practice page */
+.pr-card,.pr-step,.pr-facts,.pr-end{line-height:1.75}
+.pr-q,.pr-t{font-size:1.3rem;line-height:1.6;margin:6px 0 10px}.pr-step h3{font-size:1.1rem;line-height:1.65;margin:4px 0 10px}
+.pr-a,.pr-why{padding:10px 14px;margin:10px 0;background:var(--bls);border-inline-start:4px solid var(--blue2);border-radius:8px}
+.pr-a{font-size:1.08rem}.pr-q:focus,.pr-t:focus,.pr-a:focus,.pr-why:focus,.pr-step h3:focus{outline:none}
+.pr-bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden}.pr-bar i{display:block;height:100%;background:var(--blue2)}
+.pr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:10px;margin-top:12px}
+.pr-item{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:start;font:inherit;color:inherit;cursor:pointer;line-height:1.6}
+.pr-item:hover{border-color:var(--blue2)}
+.pr-case{display:flex;flex-direction:column;gap:12px;max-width:860px}.pr-case>.btn{align-self:flex-start}
+.pr-opts{display:grid;gap:8px}
+.pr-opt{display:flex;justify-content:space-between;align-items:center;gap:12px;font:inherit;line-height:1.6;color:inherit;text-align:start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:48px;cursor:pointer}
+.pr-opt:disabled{cursor:default;opacity:1}.pr-opt:not(:disabled):hover{border-color:var(--blue2)}
+.pr-opt.ok{border:2px solid #1f7a4d;background:#eef8f2}.pr-opt.no{border:2px solid #b3402f;background:#fdf1ef}
+.pr-tag{flex:none;font-size:.86em;font-weight:700}

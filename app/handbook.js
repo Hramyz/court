@@ -3,7 +3,7 @@
    and article notes printed in the book are live pages here, so those places are links. The text is Dhivehi in both languages. */
 "use strict";
 let HBOOK=null;
-const loadHandbook=()=>HBOOK? Promise.resolve(HBOOK): fetch("handbook.json").then(r=>{ if(!r.ok) throw new Error("handbook"); return r.json(); }).then(j=>{
+const loadHandbook=()=>HBOOK? Promise.resolve(HBOOK): getJSON("handbook.json").then(j=>{
   j.ch.forEach(c=>{ let hd=""; c.b.forEach(b=>{ if(b[0]==="h") hd=b[2]; b._hd=hd; b._hay=DVN(hbText(b)); }); }); return HBOOK=j; });
 const HBS={ch:1,q:"",at:-1}; /* at: the block to come back to */
 const hbPlain=s=>String(s).replace(/\*\*/g,"").replace(/[\[\]]/g,"");
@@ -21,7 +21,7 @@ function hbNums(c){
 const hbKey=n=>n.toUpperCase().replace(/\/0*(\d+)$/,"/$1");
 /* the judgment for a number: one with an explanation first */
 function hbCase(no){
-  const k=hbKey(no), L=[...(LIBS.crim||[]),...(LIBS.civ||[])].filter(c=>hbNums(c).includes(k));
+  const k=hbKey(no), L=[...caseList("crim"),...caseList("civ")].filter(c=>hbNums(c).includes(k));
   return L.find(noteOf)||L[0]||null;
 }
 /* **bold**, [blank to fill], numbers of judgments (they open the explanation under the text), and signed numbers kept left to right */
@@ -38,13 +38,14 @@ function hbOpenCase(btn,no){
   const blk=btn.closest(".hb-blk"), old=blk.querySelector(":scope > .hb-prec"), same=old&&old.dataset.no===no;
   if(old) old.remove(); if(same) return;
   const box=h("div",{class:"hb-prec",dir:document.documentElement.dir,"data-no":no},h("span",{class:"spin"})); blk.appendChild(box);
-  Promise.all([loadCaselaw("crim"),loadCaselaw("civ"),loadPrecNotes()]).then(()=>{
+  Promise.all([loadCaseIndex(),loadPrecNotes()]).then(()=>{
     const c=hbCase(no); if(!c){ R(box,h("div",{class:"note"},t("މި ހުކުމެއް ލައިބްރަރީއަކު ނެތް.","This judgment is not in the library."))); return; }
     subjOf(c); const d=precCard2(c); d.open=true; R(box,h("div",{class:"sm mut n"},no),d);
   }).catch(()=>R(box,h("div",{class:"note"},t("ލޯޑެއް ނުވި.","Could not load."))));
 }
 /* the live page behind a link: its state is set first, then the page opened */
 function hbGo(page,key){
+  if(page==="practice"){ PRS.tab="c"; PRS.k=""; location.hash="#practice"; return; }
   if(page==="scripts"){ SCR.key=key; SCR.q=""; SCR.type=""; SCR.caseId=""; }
   else if(page==="procs") Object.assign(procUI,{mode:"type",group:PROC.tracks[key].g,q:"",open:{[key]:true}});
   else if(page==="look"){ PS.mode="guide"; LKS.sec=""; LKS.q=""; }
@@ -59,6 +60,7 @@ function hbLinks(b,i){
   const body=b[1]==="scripts"? many(t("ސްކްރިޕްޓް ހުޅުވުން:","Open the script:"),"chat",scrName)
     : b[1]==="procs"? many(t("ޗެކްލިސްޓު ހުޅުވުން:","Open the checklist:"),"list",k=>t(DVU(PROC.tracks[k].dv),PROC.tracks[k].en))
     : b[1]==="look"? one("check","ބަލަންޖެހޭ ކަންކަން ހުޅުވުން","Open what to look out for")
+    : b[1]==="practice"? one("check","ފަރިތަކުރުމުގެ ސަފްހާގައި މި މައްސަލަތައް ކުރުން","Do these cases on the Practice page")
     : b[1]==="law"? one("book","މާއްދާތަކުގެ ނޯޓު ހުޅުވުން","Open the article notes")
     : one("scale","މާނަ ލިޔެފައިވާ ހުކުމްތައް ހުޅުވުން","Open the explained judgments");
   return h("div",{class:"hb-go",dir:document.documentElement.dir},body);

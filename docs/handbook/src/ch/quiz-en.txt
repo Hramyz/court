@@ -1,0 +1,52 @@
+run|At which court is a money claim normally filed?|The court for the place where the respondent usually lives. Section 47(ރ) of the Civil Procedure Act lists the exceptions.
+run|Can this court hear a civil case worth MVR 12,000,000?|No. Cases of MVR 10,000,000 or more are excluded (Schedule 5).
+run|A criminal charge of embezzling MVR 1,200,000?|No. The limit for those offences is MVR 1,000,000 (Schedule 5).
+run|A criminal charge against a child is filed at this court. What do you do first?|Check jurisdiction. Under section 21 of Law 18/2019 the Juvenile Court has it at first instance. Contact that court and the PG's Office.
+rem|Within how many hours must an arrested person be brought before a judge?|24 hours. The exceptions are in CrPC s.58, and an official document must prove them.
+rem|What are the grounds for holding a person?|Enough evidence to suspect them of the offence, together with one of these: interfering with evidence, not coming to court, absconding, or a danger to the public (CrPC s.60(ށ), Constitution art. 49).
+crim|The accused stays silent when asked to answer the charge. What is the answer?|It is treated as a denial (CrPC s.107).
+evid|On what conditions is a confession accepted?|In court, in a sound state of mind and of the person's own free will (Constitution art. 52, Evidence Act s.76).
+crim|How much is the sentence lowered for a confession after the charge but before the trial?|By 1 degree (Penal Code s.1106(ށ)). Before the charge, by 2 degrees (s.1106(ހ)).
+crim|What must you do if you move the sentence more than 2 levels from the table?|Write the reason in the report. It can be appealed (Penal Code s.1003).
+evid|What is the difference between the criminal and the civil standard of proof?|Criminal: no reasonable doubt (Evidence Act s.138). Civil: more likely than not (Evidence Act s.137).
+evid|Can you take the evidence of a 14-year-old child?|Yes, if there is no other sufficient evidence. The child cannot be made to take an oath, and it is second-degree evidence (Evidence Act s.50).
+evid|Must the wife of the accused give evidence?|She can excuse herself, and must be told of that right. For some offences the court can require it (Evidence Act ss.54, 56).
+evid|What about evidence found by an unlawful search?|It cannot be admitted (Constitution art. 52). Decide that question separately, first.
+run|Someone interrupts the hearing. What is the first step?|A spoken warning (Courts Act s.84). Before any penalty, a chance to answer.
+run|What is the greatest penalty for contempt in the hearing?|A fine of MVR 25,000 and/or 7 to 14 days in jail (Courts Act s.85). Jail is only for the kinds in s.86(ށ).
+civ|A debt of MVR 200,000: which track?|The small claims track (Civil Procedure Act s.12).
+civ|The respondent does not answer. Does judgment follow by itself?|No. Check service, the time limit, jurisdiction and what is asked for (Civil Procedure Act s.115).
+civ|What is the general time limit for a civil claim?|6 years (Civil Procedure Act s.60).
+civ|Can a person be jailed for not paying a debt?|Not only because they did not meet a duty under a civil agreement (Constitution art. 55).
+fam|How long does an emergency domestic violence order last?|At most 3 months. If it is not concluded in that time, or the other side files no case about it, it becomes a permanent order (Law 3/2012 s.38).
+fam|A husband divorces "three times" at once. What is the result?|One divorce (Family Act s.29).
+fam|What is the least monthly maintenance for two children?|MVR 3,000 (Family Regulation s.53).
+fam|Can child maintenance be ordered for a time before the claim?|Normally it runs from the day of the claim. For an earlier time, only if it is proved that maintenance was claimed then (Family Regulation s.52).
+fam|What is the wife's share when the deceased left a child?|1/8.
+fam|What is taken out before an estate is divided?|Funeral costs, debts, then the bequest.
+run|You are not sure whether you should step aside from a case. What do you do?|Say so at the start, hear both sides, put it in the record, and decide under Regulation 2026/R-35.
+app|What is the time limit to appeal a criminal judgment?|60 days. A criminal order: 10 days. Civil and family: 30 days.
+civ|Must a notice be sent before a defamation claim?|No, a notice is a choice. But if one was sent, no claim can be filed before the time in it (at least 7 days) has passed (Law 34/2026 s.27).
+civ|What is the most that can be awarded for non-material harm in a defamation case?|MVR 500,000. Material loss need not be proved (Law 34/2026).
+crim|Which wording applies to an offence under s.218 committed in November 2026?|The old wording. The new wording applies to offences from 23 December 2026 (Constitution art. 59).
+app|When must a newly appointed judge file a financial statement?|Within 90 days of taking office, not counting public holidays (2026/R-34).
+app|A person wants to be released until the appeal is decided. Which court do they apply to?|The court that hears the appeal, not the court that gave the judgment (CrPC s.201-1).
+crim|A drug is mixed with something else. Which weight counts?|The total weight of everything mixed together, not the weight of the pure substance (Law 17/2011 s.141(ށ)).
+evid|Can an accused with no lawyer question a child witness directly?|No. Questions go through a lawyer or the judge, so you ask them (Evidence Act s.101(ރ)).
+fam|The couple do not agree on the amount for khul'. Can the court fix it?|No. Khul' is a divorce by agreement. The other routes are Family Act s.24 or s.28 (Family Act s.27, Family Regulation ss.45, 46).
+run|What two things must a person do who is too ill to come to court?|Tell the court at least 1 hour before the hearing, and send the medical form within 48 hours after the hearing time (Magistrate Court Regulation s.39).
+crim|After you accept a plea agreement, can you change the sentence in it?|No. If the agreement is not suitable, ask for it to be reconsidered or refuse it. If you accept it, sentence as agreed (CrPC s.108, 2022/HC-A/383).
+civ|A contract sets a penalty of 5% a day. No loss was proved. Will it be ordered?|No. The purpose is to make good the loss (2018/SC-A/43). But if the sum is a fair estimate of the loss, it can be ordered without separate proof (2020/SC-A/28).
+rem|There is enough evidence to suspect, and you accept the person may abscond. Must you hold them until the trial ends?|No, it is a choice. You may hold them for a set time or until the trial ends. Weigh the matters in s.59 and write the reasons (CrPC ss.59, 60(ށ), 2020/SC-A/61).
+rem|There is a ground to detain. Can you still release on conditions? Four earlier orders held the person.|Yes, if conditions would control the risk well enough. An earlier order does not decide today's question. Take the reason from the case record (2026/HC-B12/34).
+civ|Can a magistrate court hear a civil defamation claim?|Yes, if it is worth less than MVR 10,000,000 (Schedule 5).
+rem|A person confesses on their own at a remand hearing. What do you do?|Remind them of the right to silence and to a lawyer, make sure the person understands, and put what was said in the record word for word. It may later be evidence (514/Cr-C/2019).
+evid|A person who confessed in the investigation denies it in court. Can that confession prove the offence?|Not on its own. If it was given freely and other strong evidence supports it, it can count as circumstantial evidence (2020/SC-A/42).
+crim|Who must prove that the accused was not of sound mind at the time?|The accused, on the civil standard (2022/HC-A/273). A specialist doctor's report and that doctor's evidence are needed (2021/SC-A/84).
+civ|The plot in dispute is registered to a person who is not in the case. What do you do?|Tell that person, and give them a chance to join as a party (Civil Procedure Act s.81, 2022/HC-A/347).
+rem|In a habeas corpus case, who must prove that the detention is lawful?|The party holding the person, on the civil standard. If it is not proved, you must order release (CrPC s.209).
+civ|Within what time can review of a council's decision be sought?|3 months from the date of the action (Civil Procedure Act s.64). Check jurisdiction first (2023/HC-A/215).
+fam|Does the law set a smallest size when a State plot is divided among heirs?|No. The 600 square foot condition was removed from Law 25/2015 (2016/HC-A/38).
+fam|An heir dies before the estate is divided. What do you do?|First divide the first estate in full, then divide that heir's share among their own heirs (munasakha).
+app|What is the State's time limit to appeal a court order?|10 working days (CrPC s.198-3(ކ)). The 48-hour limit was removed.
+fam|A child was taken into State care and the case is filed here. Within what time must you decide?|Within 7 days, by a protection order or a supervision order (Law 19/2019 s.89).

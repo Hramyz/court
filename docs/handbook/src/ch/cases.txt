@@ -1,0 +1,314 @@
+# Made-up practice cases, printed in the Word book (@cases) and played on the Practice page of Qaziyya (practice.json).
+# = key ; checklist track ; hearing script ; subject      T title   F facts   Q question   + right answer   - wrong answer   W why   L law:article ...
+# Every line that is read: English | Dhivehi. Names and facts are invented.
+
+= remand1 ; ord-remand ; remand ; rem
+T Remand: some evidence | ބަންދު: ކޮންމެވެސް މިންވަރެއްގެ ހެކި
+F Ali, 24, was arrested at 10:00 on Tuesday, suspected of stealing a boat engine. The police bring him to you at 09:00 on Wednesday. One person saw him near the engine that night; there is no other evidence yet. The police show that he telephoned that person twice and told them to keep quiet. He has no record. The police ask for 30 days. | އަލީ (24 އ) އަކީ ދޯނީގެ އިންޖީނެއް ވަގަށް ނެގިކަމުގެ ތުހުމަތުގައި އަންގާރަ ދުވަހުގެ 10:00 ގައި ހައްޔަރުކުރެވުނު މީހެކެވެ. ފުލުހުން އޭނާ ކޯޓަށް ގެންނަނީ ބުދަ ދުވަހުގެ 09:00 ގައެވެ. އެރޭ އޭނާ އެ އިންޖީނު ކައިރީގައި އުޅެނިކޮށް އެއް މީހަކު ދެކެފައިވެއެވެ. އަދި އެހެން ހެއްކެއް ނެތެވެ. އޭނާ އެ މީހާއަށް ދެފަހަރު ފޯނުކޮށް، ހަނުހުންނަން ބުނެފައިވާކަން ފުލުހުން ދައްކައެވެ. ކުށުގެ ރެކޯޑެއް ނެތެވެ. ފުލުހުން އެދެނީ 30 ދުވަހުގެ ބަންދެކެވެ.
+Q What do you check first? | ފުރަތަމަ ބަލަންޖެހެނީ ކޮން ކަމެއްތޯ؟
+- Whether he stole the engine | އެ އިންޖީނު ނެގީ އޭނާކަން
++ Whether he was brought to court in time and the arrest was lawful | ވަގުތުން ކޯޓަށް ގެނެސްފައިވޭތޯއާއި، ހައްޔަރުކުރުން ގާނޫނީތޯ
+- What sentence he would get | އޭނާއަށް ލިބޭނެ އަދަބު
+W A remand hearing decides whether the detention is lawful, not guilt. He must be brought to a judge within 24 hours; 23 hours have passed, so that is in time. | މި އަޑުއެހުމުގައި ނިންމަނީ ބަންދު ގާނޫނީތޯއެވެ. ކުށް ކުރިތޯއެއް ނޫނެވެ. ފަނޑިޔާރެއްގެ ކުރިމައްޗަށް 24 ގަޑިއިރުގެ ތެރޭގައި ހާޒިރުކުރަންޖެހެއެވެ. މި މައްސަލައިގައި ވޭތުވެފައިވަނީ 23 ގަޑިއިރެވެ. އެހެންކަމުން އެއީ މުއްދަތުގެ ތެރެއެވެ.
+L 12-2016:58
+Q You accept that he may influence a witness, but the evidence is not yet enough to suspect him of the offence. What is the longest you may order? | ހެކިންނަށް ނުފޫޒު ފޯރުވުމަށް މަސައްކަތްކޮށްފާނެކަން ތިޔަބޭފުޅާ ގަބޫލުކުރައްވައެވެ. އެކަމަކު އަދި ތުހުމަތުކުރެވޭ މިންވަރަށް ހެކި ނެތެވެ. އެންމެ ގިނަވެގެން އަމުރުކުރެވޭނީ ކިހާ ދުވަހަކަށްތޯ؟
+- 30 days, as asked | 30 ދުވަސް، އެދިފައިވާ ގޮތަށް
+- Until the trial ends | ޝަރީއަތް ނިމެންދެން
++ 15 days | 15 ދުވަސް
+W With only some evidence and one of the four grounds, the order cannot be longer than 15 days. | ކޮންމެވެސް މިންވަރެއްގެ ހެއްކަކާއި، ހަތަރު ސަބަބުން ސަބަބެއް އޮންނަ ހާލަތުގައި، ބަންދުގެ އަމުރު 15 ދުވަހަށްވުރެ ދިގުކޮށްގެން ނުވާނެއެވެ.
+L 12-2016:60
+Q Must you order the detention? | ބަންދުކުރަން އަމުރުކުރުން މަޖުބޫރުތޯ؟
+- Yes, there is a ground | އާނ، ސަބަބެއް އެބައޮތް
++ No. You weigh the matters in s.59, and you may release on conditions | ނޫން. 59 ގައިވާ ކަންކަން ވަޒަންކުރަންޖެހެއެވެ. ޝަރުތުތަކާއެކު ދޫކުރެވިދާނެއެވެ
+- No. Detention is never allowed without full evidence | ނޫން. ފުރިހަމަ ހެކި ނެތި ބަންދެއް ނުކުރެވޭނެއެވެ
+W The article says you "may" order it. Ask whether a condition, such as no contact with the witness, would control the risk well enough (2026/HC-B12/34). | މާއްދާގައި އޮންނަނީ "އަމުރުކުރެވިދާނެއެވެ" މިހެންނެވެ. ހެކިވެރިޔާއާ މުއާމަލާތްނުކުރުން ފަދަ ޝަރުތަކުން، އެ ނުރައްކާ ފުދޭވަރަކަށް ކޮންޓްރޯލްކުރެވޭނެތޯ ބައްލަވާށެވެ (2026/HC-B12/34).
+L 12-2016:59,60
+Q He asks until when he can appeal your order. | އަމުރު އިސްތިއުނާފުކުރެވޭނެ މުއްދަތު އޭނާ އަހައެވެ.
++ Within 10 days of the order | އަމުރު ނެރޭ ތާރީޚުން 10 ދުވަހުގެ ތެރޭގައި
+- Within 60 days | 60 ދުވަހުގެ ތެރޭގައި
+- There is no appeal from a remand order | ބަންދުގެ އަމުރެއް އިސްތިއުނާފެއް ނުކުރެވޭނެ
+W The 60 days are for a judgment. For an order it is 10 days. Tell him at the hearing and write it in the record. | 60 ދުވަހަކީ ހުކުމެއްގެ މުއްދަތެވެ. އަމުރެއްގެ މުއްދަތަކީ 10 ދުވަހެވެ. އެކަން މަޖިލީހުގައި އަންގަވައި، މަހުޒަރުގައި ޖައްސަވާށެވެ.
+L 12-2016:198-3
+
+= remand2 ; ord-remand ; remand ; rem
+T Remand: evidence, but no ground | ބަންދު: ހެކި އެބަހުރި، ސަބަބެއް ނެތް
+F Hawwa is suspected of a fraud. Bank papers and two witnesses give enough evidence to suspect her. The police already hold every document. She came each time the police called her, and has handed in her passport. Two earlier orders held her. The police ask to hold her until the trial ends, because the offence is serious. | ހައްވާއަކީ މަކަރުހަދައިގެން ފައިސާ ނެގިކަމުގެ ތުހުމަތުކުރެވޭ މީހެކެވެ. ބޭންކުގެ ލިޔެކިޔުމާއި ދެ ހެކިވެރިއަކުން، ތުހުމަތުކުރެވޭ މިންވަރަށް ހެކި ލިބިފައިވެއެވެ. ހުރިހާ ލިޔުމެއް މިހާރުވެސް އޮތީ ފުލުހުންގެ އަތުގައެވެ. ފުލުހުން ގޮވި ކޮންމެ ފަހަރަކު އޭނާ ހާޒިރުވެއެވެ. ޕާސްޕޯޓުވެސް ފުލުހުންނާ ހަވާލުކޮށްފައިވެއެވެ. ކުރީގެ ދެ އަމުރެއްގައި އޭނާ ބަންދުކޮށްފައިވެއެވެ. ކުށުގެ ބޮޑުކަމުން، ޝަރީއަތް ނިމެންދެން ބަންދުކުރަން ފުލުހުން އެދެއެވެ.
+Q Is the seriousness of the offence enough, on its own? | ކުށުގެ ބޮޑުކަން އެކަނި، ބަންދުކުރުމަށް ފުދޭތޯ؟
+- Yes | އާނ
+- Yes, if she has been held before | އާނ، ކުރިން ބަންދުކޮށްފައިވާނަމަ
++ No. One of the four grounds is needed | ނޫން. ހަތަރު ސަބަބުން ސަބަބެއް އޮންނަންޖެހެއެވެ
+W The grounds are interfering with evidence, not coming to court, absconding, and danger to the public (Constitution art. 49, 2020/SC-A/61). Nothing in these facts shows one. | އެއީ ހެއްކަށް އުނދަގޫކުރުމާއި، ކޯޓަށް ހާޒިރުނުވުމާއި، ފިލުމާއި، މުޖުތަމައަށް ނުރައްކަލެއް ވުމެވެ (2020/SC-A/61، ގ.އ. 49). މި ހާލަތުގައި އެއިން ކަމެއް ދައްކައެއް ނުދެއެވެ.
+L 12-2016:60 constitution:49
+Q What do the two earlier orders mean for you today? | ކުރީގެ ދެ އަމުރުން މިއަދު އެނގެނީ ކީކޭތޯ؟
+- You must follow them | އެއަށް ތަބާވާންޖެހެއެވެ
++ They do not decide today's question; look at the case as it stands now | އެއިން މިއަދުގެ ސުވާލެއް ނުނިންމެއެވެ. މިހާރު މައްސަލަ ހުރިގޮތަށް ބަލަންޖެހެއެވެ
+- She must be released, because she was held before | ކުރިން ބަންދުކޮށްފައިވާތީ، ދޫކުރަންޖެހެއެވެ
+W Each time, the judge asks again whether there is evidence and a ground (2026/HC-B12/34). | ކޮންމެ ފަހަރަކުވެސް، ހެއްކާއި ސަބަބެއް އޮތްތޯ އަލުން ބަލަންޖެހެއެވެ (2026/HC-B12/34).
+Q Which order fits? | ގުޅެނީ ކޮން އަމުރެއްތޯ؟
++ Release on bail or on conditions, with written reasons | ކަފާލާތުގެ ދަށުން ނުވަތަ ޝަރުތުތަކާއެކު ދޫކުރުން، ސަބަބު ލިޔުމާއެކު
+- Detention until the trial ends | ޝަރީއަތް ނިމެންދެން ބަންދުކުރުން
+- 15 days of detention | 15 ދުވަހުގެ ބަންދު
+W There is enough evidence but no ground, so s.60(ރ) applies. Release with no conditions, under s.60(ނ), is for a case with neither. The reasons must be in the order (s.60(އ)). | ހެކި ފުދޭއިރު ސަބަބެއް ނެތުމުން، ހިނގަނީ 60(ރ) އެވެ. އެއްވެސް ޝަރުތަކާ ނުލައި ދޫކުރުމަކީ (60(ނ))، ހެއްކާއި ސަބަބު ދެކަންވެސް ނެތް މައްސަލައެއްގައި ކުރާ ކަމެކެވެ. އަމުރުގައި ސަބަބު ލިޔަންޖެހެއެވެ (60(އ)).
+L 12-2016:60
+
+= admit ; crim-adm ; prelim ; crim
+T First hearing: the accused admits | އިބްތިދާއީ އަޑުއެހުން: އިއުތިރާފުވުން
+F Ahmed is charged with assault. He is an adult and comes to the preliminary hearing without a lawyer. Before you finish, he says: "I did it. Can we end this today?" | އަހުމަދުގެ މައްޗަށް ކޮށްފައިވަނީ މީހަކަށް އަނިޔާކުރުމުގެ ދައުވާއެކެވެ. އޭނާއަކީ ބޮޑު މީހެކެވެ. އިބްތިދާއީ އަޑުއެހުމަށް އައީ ވަކީލަކާ ނުލައެވެ. ވާހަކަ ނިމުމުގެ ކުރިން އޭނާ ބުނެއެވެ. "އެކަން ކުރީ އަހަންނެވެ. މިކަން މިއަދު ނިންމިދާނެތޯއެވެ؟"
+Q What must you do before he is asked to answer the charge? | ދައުވާއަށް ޖަވާބުދާރީވާން އެންގުމުގެ ކުރިން ކުރަންޖެހެނީ ކީކޭތޯ؟
+- Ask the injured person what happened | އަނިޔާ ލިބުނު މީހާގެ ކިބައިން އޮޅުންފިލުވުން
++ Make sure he has the papers and understands the charge, and tell him his rights | ލިޔެކިޔުން ލިބިފައިވާކަމާއި، ދައުވާ އެނގޭކަން ކަށަވަރުކޮށް، އޭނާގެ ހައްގުތައް އެންގުން
+- Read him the sentence for the offence, then ask | އެ ކުށުގެ އަދަބު ކިޔައިދީފައި އެހުން
+W Section 107(ނ) lists what the judge does first: the papers, whether the charge is clear, and the rights to deny, to time, to a lawyer and to stay silent. | ފަނޑިޔާރު ފުރަތަމަ ކުރަންޖެހޭ ކަންކަން 107(ނ) ގައި ބަޔާންކޮށްފައިވެއެވެ. އެއީ ލިޔެކިޔުމާއި، ދައުވާ ސާފުކޮށްދިނުމާއި، އިންކާރުކުރުމުގެ ހައްގާއި، ވަގުތުގެ ހައްގާއި، ވަކީލެއްގެ ހައްގާއި، އަމިއްލަ ނަފްސާ ދެކޮޅަށް ބަޔާން ނުދިނުމުގެ ހައްގެވެ.
+L 12-2016:107
+Q After hearing his rights he says he wants a lawyer. What now? | ހައްގުތައް އެންގުމުން، އޭނާ ބުނަނީ ވަކީލަކު ބޭނުންކަމަށެވެ. ދެން ކުރާނީ ކީކޭތޯ؟
+- Record the admission now; the lawyer can come later | އިއުތިރާފު މިހާރު ނޯޓުކުރުން. ވަކީލު ފަހުން އާދެވިދާނެއެވެ
+- Choose a lawyer for him today and go on | މިއަދު އޭނާއަށް ވަކީލަކު ހޮވައި، ކުރިއަށްގެންދިޔުން
++ Give up to 10 days, and take his answer with the lawyer present | ގިނަވެގެން 10 ދުވަސް ދީ، ޖަވާބު ނެގުން ވަކީލުގެ ހާޒިރުގައި
+W He is asked to answer once the lawyer is appointed, in the lawyer's presence. The most time that can be given is 10 days. | ދައުވާއަށް ޖަވާބުދާރީވާން އަންގާނީ، ވަކީލު އައްޔަންކުރެވުމުން، އެ ވަކީލުގެ ހާޒިރުގައެވެ. ދެވޭނެ އެންމެ ގިނަ މުއްދަތަކީ 10 ދުވަހެވެ.
+L 12-2016:114
+Q He returns with a lawyer and admits the offence. What do you do before you accept it? | އޭނާ ވަކީލަކާއެކު އައިސް، ކުށަށް އިއުތިރާފުވެއެވެ. ބަލައިގަތުމުގެ ކުރިން ކުރަންޖެހެނީ ކީކޭތޯ؟
++ Question him in court: his own free will, a sound mind, no force or threat, and that it is true | މަޖިލީހުގައި އޭނާއާ ސުވާލުކުރުން: އަމިއްލަ އިޚްތިޔާރު، ބުއްދި ސަލާމަތުން ހުރުން، މަޖުބޫރުކުރުމެއް ނެތުން، އަދި އެއީ ހަގީގަތްކަން
+- Nothing more; the lawyer is there | އިތުރު ކަމެއް ނެތް. ވަކީލު އެބަހުރި
+- Order a full trial with witnesses | ހެކިންނާއެކު ފުރިހަމަ ޝަރީއަތެއް އެންގުން
+W The judge must ask these questions in the hearing itself, and must also be sure the admission rests on what really happened. | މި ސުވާލުތައް ކުރަންޖެހެނީ އެ މަޖިލީހުގައި، ފަނޑިޔާރެވެ. އިއުތިރާފަކީ ހަގީގަތެއްގެ މައްޗަށް ބިނާވެގެންވާ އެއްޗެއްކަންވެސް ކަށަވަރުކުރަންޖެހެއެވެ.
+L 12-2016:108
+
+= retract ; crim-trial ; sitlaw ; evid
+T A confession is taken back | އިއުތިރާފުން ރުޖޫއަވުން
+F Hassan is charged with stealing a phone. The only evidence is a video of his police interview, where he says he took it. No lawyer was there, and nothing shows he was told he could have one. In court he denies it: "The officer said I would go home if I said yes." | ހަސަންގެ މައްޗަށް ކޮށްފައިވަނީ ފޯނެއް ވަގަށް ނެގުމުގެ ދައުވާއެކެވެ. ހަމައެކަނި ހެއްކަކީ ފުލުހުންގެ އިންޓަރވިއުގެ ވީޑިއޯއެކެވެ. އޭގައި އޭނާ ބުނަނީ ފޯނު ނެގީ އޭނާކަމަށެވެ. އެތާ ވަކީލަކު ނެތެވެ. ވަކީލެއްގެ އެހީ ލިބިދާނެކަން އޭނާއަށް އަންގާފައިވާކަމެއްވެސް ނުދައްކައެވެ. ކޯޓުގައި އޭނާ އިންކާރުކުރެއެވެ. "އާއެކޭ ބުނެފިއްޔާ ގެއަށް ދެވޭނެކަމަށް އޮފިސަރު ބުންޏެވެ."
+Q What do you do first? | ފުރަތަމަ ކުރާނީ ކީކޭތޯ؟
+- Ignore the denial; he already confessed | އިންކާރުކުރުން ނުބަލާ ދޫކޮށްލުން. އޭނާ މިހާރުވެސް އިއުތިރާފުވެފައި އެބަހުރި
++ Ask why he takes it back, record his words, and let the State answer | ރުޖޫއަވި ސަބަބު އަހައި، އޭނާގެ ބަހުން ލިޔެ، ދައުލަތަށް ޖަވާބުދާރީވާން ފުރުސަތުދިނުން
+- End the case at once | މައްސަލަ ވަގުތުން ނިންމާލުން
+W When a confession is withdrawn in court, the reasons must be heard and weighed (2020/SC-A/42, 2019/HC-A/481). | ކޯޓުގައި އިއުތިރާފުން ރުޖޫއަވެއްޖެނަމަ، އެ ސަބަބު އަޑުއަހައި، ވަޒަންކުރަންޖެހެއެވެ (2020/SC-A/42، 2019/HC-A/481).
+Q Can the interview video be accepted as evidence, as things stand? | މިހާރު ކަންކަން ހުރިގޮތުން، އެ ވީޑިއޯ ހެއްކެއްގެ ގޮތުގައި ބަލައިގަނެވޭނެތޯ؟
++ No. He must have had a lawyer, or the chance to have one, and have spoken freely | ނޫން. ވަކީލަކު ހުންނަންޖެހެއެވެ، ނުވަތަ ވަކީލެއްގެ އެހީ ހޯދުމުގެ ފުރުސަތު ދީފައި އޮންނަންޖެހެއެވެ. އަދި އަމިއްލަ އިޚްތިޔާރުގައި ވާންޖެހެއެވެ
+- Yes. A video is always accepted | އާނ. ވީޑިއޯއެއް އަބަދުވެސް ބަލައިގަނެވެއެވެ
+- Yes, if he signed a written copy | އާނ، ލިޔެފައިވާ ކޮޕީއެއްގައި އޭނާ ސޮއިކޮށްފައިވާނަމަ
+W Those are the conditions in Evidence Act s.88. A signed copy is not needed, and does not replace them. A promise of a benefit is also a reason to refuse a confession (s.81). | އެއީ ހެކީގެ ގާނޫނުގެ 88 ގައިވާ ޝަރުތުތަކެވެ. ސޮއިކުރި ކޮޕީއަކީ ލާޒިމު އެއްޗެއް ނޫނެވެ. އެއިން އެ ޝަރުތުތައް ފުރިހަމައެއް ނުވެއެވެ. ފައިދާއެއްގެ ވައުދަކުން ވާ އިއުތިރާފެއްވެސް ހެކީގެ ގޮތުގައި ހުށަނޭޅޭނެއެވެ (81).
+L 11-2022:81,88
+Q You find that the confession was not given freely, and there is no other evidence. What is the result? | އިއުތިރާފުވެފައިވަނީ އަމިއްލަ އިޚްތިޔާރެއްގައި ނޫންކަން ތިޔަބޭފުޅާ ގަބޫލުކުރައްވައެވެ. އެހެން ހެއްކެއް ނެތެވެ. ނަތީޖާއަކީ ކޮބާތޯ؟
+- Guilty, with a lower sentence | ކުށް ސާބިތުވޭ. އަދަބު ދަށްކުރެވޭނެ
+- Give the confession half its weight | އިއުތިރާފަށް ދެބައިކުޅަ އެއްބައިގެ ބުރަދަން ދިނުން
++ The charge is not proved | ދައުވާ ސާބިތެއް ނުވެއެވެ
+W A confession that was not free gets no weight at all, and even a free one given in the investigation does not prove guilt on its own. Write those reasons in the judgment. | އަމިއްލަ އިޚްތިޔާރުގައި ނުވާ އިއުތިރާފަކަށް އެއްވެސް ބުރަދަނެއް ނުދެވޭނެއެވެ. އަމިއްލަ އިޚްތިޔާރުގައި ވިޔަސް، ތަހުގީގުގައި ވާ އިއުތިރާފަކުން އެކަނި ކުށެއް ސާބިތެއް ނުކުރެވެއެވެ. އެ ސަބަބުތައް ހުކުމުގައި ލިޔުއްވާށެވެ.
+
+= child ; crim-trial ; sitwit ; crim
+T A child accused, and a child witness | ކުޑަކުއްޖަކާ ގުޅޭ ދެ ސުވާލު
+F Two files are on your table. In the first, a 16-year-old is charged with theft. In the second, an adult is charged with assault; he has no lawyer, and the only person who saw it is a 14-year-old. | މޭޒުމަތީގައި ދެ ފައިލު އެބައޮތެވެ. އެއް ފައިލުގައި، 16 އަހަރުގެ ކުއްޖެއްގެ މައްޗަށް ވައްކަމުގެ ދައުވާއެއް ކޮށްފައިވެއެވެ. އަނެއް ފައިލުގައި، ބޮޑު މީހެއްގެ މައްޗަށް އަނިޔާކުރުމުގެ ދައުވާއެއް ކޮށްފައިވެއެވެ. އޭނާގެ ވަކީލަކު ނެތެވެ. އެކަން ފެނުނު ހަމައެކަނި މީހަކީ 14 އަހަރުގެ ކުއްޖެކެވެ.
+Q Can you hear the charge against the 16-year-old? | 16 އަހަރުގެ ކުއްޖާގެ މައްޗަށް ކޮށްފައިވާ ދައުވާ ބެލިދާނެތޯ؟
+- Yes, the theft is small | އާނ، އެއީ ކުޑަ ވައްކަމެކެވެ
+- Yes, if the parents agree | އާނ، މައިންބަފައިން އެއްބަސްވާނަމަ
++ No. The Juvenile Court has jurisdiction at first instance | ނޫން. ފުރަތަމަ މަރުހަލާގެ އިހްތިސާސް އޮންނަނީ ޖުވެނައިލް ކޯޓުގައެވެ
+W Check jurisdiction before anything else. Contact the Juvenile Court and the PG's Office, and record it. | އެންމެ ފުރަތަމަ އިހްތިސާސް ބައްލަވާށެވެ. ޖުވެނައިލް ކޯޓާއި ޕީޖީ އޮފީހާ ގުޅުއްވައި، އެކަން ރެކޯޑުކުރައްވާށެވެ.
+L 18-2019:21
+Q Can you take the evidence of the 14-year-old? | 14 އަހަރުގެ ކުއްޖާގެ ހެކިބަސް ނެގިދާނެތޯ؟
++ Yes, because no one else can give enough evidence; no oath can be required | އާނ. އެހެން މީހެއްގެ ކާފީ ހެކިބަހެއް ނެތުމުން. ހުވާއެއް ލާޒިމެއް ނުކުރެވޭނެއެވެ
+- No, a child's evidence is never accepted | ނޫން، ކުޑަކުއްޖެއްގެ ހެކިބަހެއް އެއްގޮތަކަށްވެސް ނުބަލައިގަނެވޭނެއެވެ
+- Yes, after the child takes the oath | އާނ، ކުއްޖާ ހުވާކުރުމުން
+W The child must still meet the other conditions for a witness (ss.46, 47). The evidence is not first-degree evidence. | އެކަމަކު ހެކިވެރިއެއްގެ އެހެން ޝަރުތުތައް (46، 47) އެ ކުއްޖާގެ ކިބައިގައި ފުރިހަމަވާންޖެހެއެވެ. އެއީ ފުރަތަމަ ދަރަޖައިގެ ހެއްކެއް ނޫނެވެ.
+L 11-2022:50
+Q The accused stands up to question the child. What do you do? | ދައުވާލިބޭ މީހާ ތެދުވެގެން ކުއްޖާއާ ސުވާލުކުރަން އުޅެއެވެ. ކުރާނީ ކީކޭތޯ؟
+- Let him; it is his right | ހުއްދަދިނުން. އެއީ އޭނާގެ ހައްގެކެވެ
++ Stop him kindly; he gives you the questions and you ask them | މަޑުމައިތިރިކަމާއެކު ހުއްޓުވައި، ސުވާލުތައް ފަނޑިޔާރަށް އަންގަން ބުނެ، އެ ސުވާލުތައް ފަނޑިޔާރު ކުރުން
+- Refuse any questions to the child | ކުއްޖާއާ އެއްވެސް ސުވާލެއް ކުރުން މަނާކުރުން
+W In criminal cases children are questioned through the accused's lawyer or the judge. The right to question is kept; only the way changes. | ޖިނާއީ މައްސަލަތަކުގައި، ކުޑަކުދިންނާ ސުވާލުކުރާނީ ދައުވާލިބޭ ފަރާތުގެ ވަކީލު ނުވަތަ ފަނޑިޔާރު މެދުވެރިކޮށެވެ. ސުވާލުކުރުމުގެ ހައްގެއް ނުގެއްލެއެވެ. ބަދަލުވަނީ އެކަން ކުރާ ގޮތެވެ.
+L 11-2022:101
+
+= debt ; civ-default ; civdef ; civ
+T A debt, and no answer | ދަރަންޏެއްގެ ދައުވާއެއް، ޖަވާބެއް ނެތި
+F Ibrahim claims MVR 200,000 that he lent. The agreement does not name a place of payment. The respondent, Yoosuf, lives on your island; Ibrahim lives on another atoll. The claim was served, and the time to file a defence has passed with nothing filed. Ibrahim asks for judgment. | އިބްރާހީމް ދައުވާކުރަނީ އޭނާ ދަރަންޏަށް ދިން 200,000 ރުފިޔާ ހޯދުމަށެވެ. ފައިސާ ދައްކަންވީ ތަނެއް އެއްބަސްވުމުގައި ބަޔާނެއް ނުކުރެއެވެ. ދައުވާލިބޭ ޔޫސުފް ދިރިއުޅެނީ މި ރަށުގައެވެ. އިބްރާހީމް ދިރިއުޅެނީ އެހެން އަތޮޅެއްގައެވެ. ދައުވާ ރައްދުކުރެވިފައިވެއެވެ. ދިފާއު ހުށަހަޅަން އޮތް މުއްދަތު ހަމަވެއްޖެއެވެ. އެއްޗެއް ހުށަހަޅާފައެއް ނުވެއެވެ. އިބްރާހީމް ހުކުމަކަށް އެދެއެވެ.
+Q Which court has territorial jurisdiction? | ސަރަހައްދީ އިހްތިސާސް އޮންނަނީ ކޮން ކޯޓެއްގައިތޯ؟
+- The court where Ibrahim lives | އިބްރާހީމް ދިރިއުޅޭ ތަނުގެ ކޯޓުގައި
++ Your court, where the respondent usually lives | މި ކޯޓުގައި. އެއީ ދައުވާލިބޭ ފަރާތް އާންމުގޮތެއްގައި ދިރިއުޅޭ ތަން
+- Only the court in Malé | ހަމައެކަނި މާލޭގެ ކޯޓެއްގައި
+W That is the general rule in s.47(ހ). If the parties had agreed on payment somewhere else, that place's court could also hear it (s.47(ރ)(2)). | އެއީ 47(ހ) ގެ އާންމު އުސޫލެވެ. އެހެން ތަނެއްގައި ފައިސާ ދައްކަން އެއްބަސްވެފައިވާނަމަ، އެ ތަނުގެ ކޯޓަކަށްވެސް ހުށަހެޅިދާނެއެވެ (47(ރ)(2)).
+L 32-2021:47
+Q Which track is it? | މިއީ ކޮން ޓްރެކެއްގެ މައްސަލައެއްތޯ؟
++ Small claims | ކުދި މައްސަލަތަކުގެ ޓްރެކް
+- Fast track | އަވަސް ޓްރެކް
+- Multi-track | މަލްޓި ޓްރެކް
+W It is under MVR 300,000 and has no large legal questions. | އެއީ 300,000 ރުފިޔާއަށްވުރެ ދަށުގެ، ބޮޑެތި ގާނޫނީ ނުކުތާ ނުހިމެނޭ މައްސަލައެކެވެ.
+L 32-2021:12
+Q Do you give judgment for Ibrahim at once? | ވަގުތުން އިބްރާހީމަށް ހުކުމްކޮށްދެވިދާނެތޯ؟
+- Yes, silence means he agrees | އާނ. ޖަވާބު ނުދިނުމަކީ އެއްބަސްވުން
+- No, wait until Yoosuf comes | ނޫން. ޔޫސުފް އަންނަންދެން މަޑުކުރުން
++ First check service, the time, jurisdiction and what is asked for | ފުރަތަމަ ރައްދުކުރެވިފައިވާކަމާއި، މުއްދަތާއި، އިހްތިސާސާއި، އެދިފައިވާ ކަންކަން ބަލަންޖެހެއެވެ
+W Judgment in default needs a request, service, and no defence in the time allowed. Yoosuf's silence does not admit the debt. | ޣައިރު ހާޒިރުގައި ހުކުމްކުރެވެނީ، ދައުވާކުރާ ފަރާތުން އެދިގެން، ދައުވާ ރައްދުކުރެވިފައިވާއިރު، މުއްދަތުގެ ތެރޭގައި ދިފާއެއް ހުށަހަޅާފައި ނުވާނަމައެވެ. ޔޫސުފް ހަނުހުރުމަކީ ދަރަންޏަށް އެއްބަސްވުމެއް ނޫނެވެ.
+L 32-2021:115
+Q You find that Yoosuf had asked the court to strike out the claim, and no one decided it. What now? | ދައުވާ ބާތިލުކޮށްދޭން ޔޫސުފް އެދިފައިވާކަން އެނގެއެވެ. އެކަމާމެދު ގޮތެއް ނިންމާފައެއް ނުވެއެވެ. ދެން ކުރާނީ ކީކޭތޯ؟
+- Give the judgment; he filed no defence | ހުކުމްކުރުން. އޭނާ ދިފާއެއް ހުށަނާޅައެވެ
++ Decide his request first; there can be no default judgment before that | ފުރަތަމަ އެ އެދުމާމެދު ގޮތެއް ނިންމުން. އޭގެ ކުރިން ޣައިރު ހާޒިރުގައި ހުކުމެއް ނުކުރެވޭނެއެވެ
+- Dismiss the claim | ދައުވާ ބާތިލުކުރުން
+W Section 116(ހ) says so: a pending request to strike out stops a judgment in default. | 116(ހ) ގައިވާ ގޮތުން، ދައުވާ ބާތިލުކުރަން އެދިފައިވާ ހުށަހެޅުމެއް ނިންމުމުގެ ކުރިން، ޣައިރު ހާޒިރުގައި ހުކުމްކޮށްގެން ނުވާނެއެވެ.
+L 32-2021:116
+
+= penalty ; civ-small ; civ ; civ
+T A late boat repair | ދޯންޏެއްގެ މަރާމާތު ލަސްވުން
+F A repair contract is for MVR 100,000 and says the repairer pays 5% for each day it is late. The repairer finished 20 days late. The owner asks for MVR 100,000 and shows no loss. | މަރާމާތުގެ އެއްބަސްވުމެއްގެ އަގަކީ 100,000 ރުފިޔާއެވެ. އެއްބަސްވުމުގައި، ލަސްވާ ކޮންމެ ދުވަހަކަށް 5% ދައްކަން މަރާމާތުކުރާ މީހާގެ މައްޗަށް ލާޒިމުކުރެއެވެ. މަރާމާތު ނިމުނީ 20 ދުވަސް ފަހުންނެވެ. ދޯނީގެ ވެރިމީހާ 100,000 ރުފިޔާއަށް އެދެއެވެ. އެއްވެސް ގެއްލުމެއް ލިބުނުކަމެއް ނުދައްކައެވެ.
+Q Do you order the whole sum because both signed the contract? | ދެފަރާތުން ސޮއިކޮށްފައިވާތީ، މުޅި އަދަދު ނަގައިދެވިދާނެތޯ؟
+- Yes, a contract is a contract | އާނ. އެއްބަސްވުމަކީ އެއްބަސްވުމެކެވެ
+- No, a penalty is never allowed | ނޫން. ޖޫރިމަނާއެއް އެއްގޮތަކަށްވެސް ނުޖެހޭނެއެވެ
++ Not by itself. Money makes good a loss; check what this sum is | އެކަނި އެ ސަބަބަކުން ނުދެވޭނެއެވެ. ބަދަލަކީ ގެއްލުން ފޫބެއްދުމެވެ. މި އަދަދަކީ ކޮން އެއްޗެއްތޯ ބަލަންޖެހެއެވެ
+W 5% a day was refused where no loss was proved (2018/SC-A/43). | ގެއްލުމެއް ސާބިތުނުކުރާ ހާލަތުގައި، ދުވާލަކަށް 5% ގެ އަދަދު ނަގައިދީފައެއް ނުވެއެވެ (2018/SC-A/43).
+Q What could the owner show so that the agreed sum is ordered without proving the exact loss? | ލިބުނު ގެއްލުން ވަކިން ސާބިތުނުކޮށް، އެއްބަސްވެފައިވާ އަދަދު ލިބިދާނީ ކޮންކަމެއް ދައްކައިގެންތޯ؟
++ That it was a fair estimate, made in advance, of the likely loss | އެއީ ލިބިދާނެ ގެއްލުމުގެ، ކުރިން ހަދާފައިވާ، އެކަށީގެންވާ އަންދާޒާއެއްކަން
+- That the repairer can afford it | މަރާމާތުކުރި މީހާއަށް އެ ފައިސާ ދެއްކޭނެކަން
+- That it was meant to punish delay | އެއީ ލަސްވުމުން އަދަބުދިނުމަށް ކޮށްފައިވާ އެއްޗެއްކަން
+W A fair estimate can be claimed. A sum out of proportion to any likely loss is a penalty clause and is not enforced (2020/SC-A/28). | އެކަށީގެންވާ އަންދާޒާއެއްގެ މައްޗަށް ދައުވާކުރެވިދާނެއެވެ. ލިބިދާނެ ގެއްލުމާ ތަނާސުބު ނުވާ އަދަދަކީ އަދަބެކެވެ. އެއަކަށް ކޯޓަކުން އަމަލެއް ނުކުރެއެވެ (2020/SC-A/28).
+Q By what standard must the owner prove the claim? | ދައުވާ ސާބިތުކޮށްދޭންޖެހެނީ ކޮން މިންގަނޑަކުންތޯ؟
+- No reasonable doubt | އެއްވެސް މާގޫލު ޝައްކެއް ނެތް މިންވަރަށް
++ More likely than not | ނުވާކަމަށްވުރެ ވާކަމަށް ގާތްވާ މިންވަރަށް
+- Whatever the judge feels | ފަނޑިޔާރަށް ހީވާ ގޮތަކަށް
+W That is the civil standard. | އެއީ މަދަނީ މިންގަނޑެވެ.
+L 11-2022:137
+
+= disorder ; ord-contempt ; contempt ; run
+T Shouting in the courtroom | މަޖިލީހުގައި އަޑުގަދަކުރުން
+F A witness is giving evidence. A man in the public seats shouts at her: "Liar!" | ހެކިވެރިއަކު ހެކިބަސްދެނިކޮށް، އާންމުން ތިބޭ ގޮނޑިތަކުގައި އިން މީހަކު އެކަނބުލޭގެއަށް ގޮވާލައެވެ. "ދޮގެއް!"
+Q What do you do first? | ފުރަތަމަ ކުރާނީ ކީކޭތޯ؟
++ Tell him to stop, and warn him | ހުއްޓުމަށް އަންގައި، އަނގަބަހުން އިންޒާރުދިނުން
+- Send him to jail for 7 days | 7 ދުވަހަށް ޖަލަށްލުން
+- End the hearing for the day | މިއަދުގެ އަޑުއެހުން ނިންމާލުން
+W A spoken warning is the first of the steps in Courts Act s.84(ހ), and it is usually enough. | އަނގަބަހުން އިންޒާރުދިނުމަކީ ކޯޓުތަކުގެ ގާނޫނުގެ 84(ހ) ގެ އެންމެ ފުރަތަމަ ފިޔަވަޅެވެ. ގިނަ ފަހަރު އެއިން ފުދެއެވެ.
+L 22-2010:84
+Q He does it again, and the witness is too frightened to go on. May you have him taken out? | އޭނާ އެކަން އަލުންވެސް ކުރެއެވެ. އެކަމުން ހެކިވެރިޔާ ބިރުގަނެ، ހެކިބަސް ކުރިއަށެއް ނުގެންދެވެއެވެ. އޭނާ ބޭރުކުރެވިދާނެތޯ؟
+- No, hearings are open to everyone | ނޫން. އަޑުއެހުންތަކަކީ އާންމުންނަށް ހުޅުވިފައިވާ އެއްޗެކެވެ
+- Only the police can decide that | އެކަން ނިންމޭނީ ހަމައެކަނި ފުލުހުންނަށެވެ
++ Yes, it is needed for people's safety or a fair hearing | އާނ. މީހުންގެ ރައްކާތެރިކަމަށް ނުވަތަ އިންސާފުވެރި ޝަރީއަތަކަށް އެކަން ބޭނުންވެއެވެ
+W Section 84(ށ) allows it only for those reasons, so say the reason aloud and have it recorded. | 84(ށ) ގެ ދަށުން އެކަން ކުރެވެނީ ހަމައެކަނި އެ ސަބަބުތަކާ ހުރެއެވެ. އެހެންކަމުން، ސަބަބު މަޖިލީހުގައި ވިދާޅުވެ، މަހުޒަރުގައި ޖައްސަވާށެވެ.
+L 22-2010:84
+Q You think he should be punished. What must come before the penalty? | އޭނާއަށް އަދަބެއް ދޭންޖެހޭކަމަށް ފެނެއެވެ. އަދަބުގެ ކުރިން ކުރަންޖެހެނީ ކޮންކަމެއްތޯ؟
+- Nothing; you saw it yourself | އެއްވެސް ކަމެއް ނޫން. އެކަން ފެނުނީ އަމިއްލަ ލޮލަށް
++ Tell him what he did, and give him a fair chance to defend himself or apologise | ކުރި އަމަލު އަންގައި، ދިފާއުވުމަށް ނުވަތަ މައާފަށް އެދުމަށް އެކަށީގެންވާ ފުރުސަތެއް ދިނުން
+- Permission from the High Court | ހައިކޯޓުގެ ހުއްދަ
+W The penalty for something done in the hearing is decided then, or within 24 hours. The fine can be up to MVR 25,000; jail is only for the kinds listed in s.86(ށ). | މަޖިލީހުގައި ހިންގި އަމަލަކަށް އަދަބު ކަނޑައަޅަންޖެހެނީ އެ ވަގުތު، ނުވަތަ 24 ގަޑިއިރުގެ ތެރޭގައެވެ. ޖޫރިމަނާއަކީ 25,000 ރުފިޔާއަށްވުރެ ބޮޑުނޫން އަދަދެކެވެ. ޖަލު އަދަބު ދެވެނީ ހަމައެކަނި 86(ށ) ގައިވާ ބާވަތްތަކަށެވެ.
+L 22-2010:84,85,86
+
+= recuse ;  ; status ; run
+T Someone you are related to | އާއިލީ ގުޅުމެއް އޮތް މީހެއްގެ މައްސަލައެއް
+F You open a new file. The claimant is your brother-in-law. Both sides tell the registry that they do not mind, and that they trust you. | އައު ފައިލެއް ހުޅުއްވާއިރު، ދައުވާކުރާ މީހަކީ ތިޔަބޭފުޅާގެ ޅިޔަނެކެވެ. ދެފަރާތުންވެސް ރަޖިސްޓްރީއަށް ބުނަނީ، އެކަމާ މައްސަލައެއް ނެތްކަމަށާއި، ތިޔަބޭފުޅާއަށް އިތުބާރުކުރާކަމަށެވެ.
+Q Can you hear it because both sides agree? | ދެފަރާތް އެއްބަސްވާތީ، އެ މައްސަލަ ބެލިދާނެތޯ؟
+- Yes, their agreement is enough | އާނ. އެ އެއްބަސްވުން ފުދެއެވެ
++ No. The regulation lists this relation; you must step aside | ނޫން. އެއީ ގަވާއިދުގެ ލިސްޓުގައިވާ ގުޅުމެކެވެ. ތަނާޒުލުވާންޖެހެއެވެ
+- Yes, if you feel you can be fair | އާނ، އިންސާފުވެރިކަމާއެކު ބެލޭނެކަމަށް ގަބޫލުކުރެވޭނަމަ
+W Brothers-in-law and sisters-in-law are in Regulation 2026/R-35 s.3(ނ). For those relations it says the judge must step aside. | ޅިޔަން ފަހަރިންނަކީ 2026/R-35 ގެ 3(ނ) ގައި ހިމެނޭ މީހުންނެވެ. އެ މީހުން ހިމެނޭ މައްސަލަތަކުން ފަނޑިޔާރު ތަނާޒުލުވާންޖެހޭކަމަށް އެ މާއްދާގައި ބުނެއެވެ.
+L 2026-R-35:3
+Q How do you do it? | އެކަން ކުރާނީ ކިހިނެއްތޯ؟
+- Tell the parties at the first hearing, and leave | ފުރަތަމަ އަޑުއެހުމުގައި ދެފަރާތަށް އަންގައި، ދިޔުން
+- Give the file to a colleague yourself | އަމިއްލައަށް ފައިލު އެހެން މެޖިސްޓްރޭޓަކާ ހަވާލުކުރުން
++ Ask in writing: the senior magistrate of the judicial circle | ޝަރުއީ ދާއިރާގެ އިސް މެޖިސްޓްރޭޓަށް ލިޔުމުން ހުށަހެޅުން
+W The request goes to the senior magistrate, who also gives the case to another magistrate (ss.4, 5). If you are the senior magistrate yourself, the request goes to the JSC. | އެދި ހުށަހަޅާނީ އިސް މެޖިސްޓްރޭޓަށެވެ. މައްސަލަ އެހެން މެޖިސްޓްރޭޓަކާ ހަވާލުކުރާނީވެސް އެ ފަރާތުންނެވެ (4، 5). އިސް މެޖިސްޓްރޭޓަކީ ތިޔަބޭފުޅާނަމަ، ހުށަހަޅާނީ ޖޭއެސްސީއަށެވެ.
+L 2026-R-35:4,5
+Q From when are you free of the case? | އެ މައްސަލައިން ވަކިވެވެނީ ކޮންއިރަކުންތޯ؟
++ When written permission is received | އެކަމުގެ ހުއްދަ ލިޔުމުން ލިބުމުން
+- As soon as you send the request | ހުށަހެޅުން ފޮނުވުމާއެކު
+- After the first hearing | ފުރަތަމަ އަޑުއެހުމަށްފަހު
+W Section 4(ށ) says you step aside when the written permission arrives. Keep it in the file. | 4(ށ) ގައިވާ ގޮތުން، ތަނާޒުލުވާންވާނީ ހުއްދަ ލިޔުމުން ލިބުމުންނެވެ. އެ ލިޔުން ފައިލުގައި ބަހައްޓަވާށެވެ.
+L 2026-R-35:4
+
+= talaq ; fam-talaq ; talaq ; fam
+T A husband asks to divorce | ފިރިމީހާ ވަރިކުރުމަށް އެދުން
+F A husband applies to divorce his wife. At the hearing she says she wants to stay married. Your island's court has no family conciliation section. | ފިރިމީހަކު އަނބިމީހާ ވަރިކުރުމަށް އެދި ހުށަހަޅައެވެ. އަޑުއެހުމުގައި އަނބިމީހާ ބުނަނީ ކައިވެނީގައި ދެމިހުންނަން ބޭނުންކަމަށެވެ. މި ރަށުގެ ކޯޓުގައި އާއިލީ މައްސަލަތައް ހައްލުކުރުމާބެހޭ ބަޔެއް ނެތެވެ.
+Q What is the next step? | ދެން އަޅަންޖެހޭ ފިޔަވަޅަކީ ކޮބާތޯ؟
+- Give permission; it is his choice | ހުއްދަދިނުން. އެއީ އޭނާގެ އިޚްތިޔާރު
++ Try to reconcile them yourself, with people close to them who know the matter | ދެމަފިރިން ސުލްހަކުރުމަށް މަސައްކަތްކުރުން. ކަން އެނގޭ ގާތް މީހުން ހާޒިރުކޮށްގެން
+- Refuse the application | ހުށަހެޅުން ބާތިލުކުރުން
+W Where the court has no such section, the magistrate does this work (Family Act s.23(ނ), s.25). It must finish within three months. | އެފަދަ ބަޔެއް ނެތް ރަށެއްގައި އެ މަސައްކަތްކުރަންޖެހެނީ މެޖިސްޓްރޭޓެވެ (އާ.ގ. 23(ނ)، 25). އެކަން ތިން މަސްދުވަހުގެ ތެރޭގައި ނިންމަންޖެހެއެވެ.
+L 4-2000:23,25
+Q Reconciliation fails, and you see that they cannot live together in peace. What then? | ސުލްހައެއް ނުވެއެވެ. ސުލްހަވެރިކަމާއެކު ކައިވެނީގައި ދެމި ނުތިބެވޭނެކަން ފެނެއެވެ. ދެން ކުރާނީ ކީކޭތޯ؟
++ Give the husband permission to divorce | ވަރިކުރުމުގެ ހުއްދަ ފިރިމީހާއަށް ދިނުން
+- Keep them married, because she does not agree | އަނބިމީހާ އެއްބަސްނުވާތީ، ކައިވެނި ދެމެހެއްޓުން
+- Start reconciliation again for a year | އެއް އަހަރަށް އަލުން ސުލްހައިގެ މަސައްކަތް ފެށުން
+W Section 23(ރ): when reconciliation has failed and you accept that they cannot continue in peace, permission is given. | 23(ރ): ސުލްހަނުކުރެވި، ސުލްހަވެރިކަމާއެކު ދެމި ނުތިބެވޭނެކަން ގާޒީއަށް ފެނިއްޖެނަމަ، ހުއްދަދޭންޖެހެއެވެ.
+L 4-2000:23
+Q He then says, "I divorce you three times." How many divorces is that? | އެއަށްފަހު އޭނާ ބުނެއެވެ. "ތިންފަށް ވަރިން ވަރިކޮށްފީމެވެ." އެއީ ކިތައް ވަރިތޯ؟
+- Three | ތިނެއް
+- None; it does not count | އެއްވެސް ވަރިއެއް ނުވޭ
++ One | އެއް
+W Whatever words are used, a divorce counts as one. | ކޮންމެ އިބާރާތަކުން ވަރިކުރިޔަސް، ވަރިވަނީ އެއްފަށް ވަރިއަކުންނެވެ.
+L 4-2000:29
+
+= domviol ; fam-domviol ; domviol ; fam
+T Danger tonight | މިރޭގެ ނުރައްކާ
+F In the afternoon a woman comes to the court. Her husband hit her yesterday and has threatened to come tonight. She has not told the police. She asks for protection now. | މެންދުރުފަހު އަންހެނަކު ކޯޓަށް އަންނައެވެ. އިއްޔެ ފިރިމީހާ އެކަނބުލޭގެގެ ގައިގައި ޖެހިކަމަށާއި، މިރޭ އަންނާނެކަމަށް ބިރުދެއްކިކަމަށް ބުނެއެވެ. ފުލުހުންނަށް އަންގާފައެއް ނުވެއެވެ. މިހާރުން މިހާރަށް ރައްކާތެރިކަން އެދެއެވެ.
+Q Can you make an order before the husband is heard? | ފިރިމީހާގެ ބަސް އެހުމުގެ ކުރިން އަމުރެއް ނެރެވިދާނެތޯ؟
+- No, both must always be heard first | ނޫން. އަބަދުވެސް ފުރަތަމަ ދެފަރާތުގެ ބަސްއަހަންޖެހެއެވެ
++ Yes. An emergency order can rest on her account alone, without notice to him | އާނ. އަވަސް އަމުރެއް އެކަނބުލޭގެގެ ވާހަކައަށް އެކަނި ބިނާކޮށް، އޭނާއަށް އެންގުމަކާ ނުލައި ނެރެވިދާނެއެވެ
+- Only after she reports to the police | އެކަން ކުރެވޭނީ ފުލުހުންނަށް އެންގުމުންނެވެ
+W That is what an emergency order is (Law 3/2012 s.37). Not having gone to the police is no reason to refuse (2022/HC-A/169). Check that it is one of the special situations in s.39. | އަވަސް އަމުރަކީ އެއީއެވެ (3/2012 ގެ 37). ފުލުހުންނަށް އަންގާފައި ނެތުމަކީ އެކަމަށް އިންކާރުކުރެވޭނެ ސަބަބެއް ނޫނެވެ (2022/HC-A/169). އެއީ 39 ގައިވާ ޚާއްސަ ހާލަތެއްތޯ ބައްލަވާށެވެ.
+L 3-2012:37,39
+Q How strong must the proof be at this moment? | މި ވަގުތު ކިހާވަރަކަށް ސާބިތުވާންޖެހޭތޯ؟
+- No reasonable doubt | އެއްވެސް މާގޫލު ޝައްކެއް ނެތް މިންވަރަށް
+- A doctor's report is required | ޑޮކްޓަރެއްގެ ރިޕޯޓެއް ލާޒިމެވެ
++ Reasonable suspicion, or more likely than not, is enough | އެކަށީގެންވާ ޝައްކެއް، ނުވަތަ ނުހިނގާކަމަށްވުރެ ހިނގާކަމަށް ގާތްވުން ފުދެއެވެ
+W The evidence is not weighed deeply at this stage (2022/HC-A/169). | މި މަރުހަލާގައި ހެކި ފުންކޮށް ވަޒަންކުރާކަށް ނުޖެހެއެވެ (2022/HC-A/169).
+Q How long can the emergency order last? | އަވަސް އަމުރުގެ މުއްދަތަކީ ކޮބާތޯ؟
++ At most 3 months | ގިނަވެގެން 3 މަސް
+- 1 year | 1 އަހަރު
+- 7 days | 7 ދުވަސް
+W One year is the longest a first ordinary protection order can last (s.32). If the emergency order is not concluded in 3 months, or the husband files no case about it, it becomes permanent (s.38). | އެއް އަހަރަކީ އާންމު ރައްކާތެރިކުރުމުގެ އަމުރެއް ފުރަތަމަ ފަހަރަށް ނެރޭއިރު އެންމެ ގިނަ މުއްދަތެވެ (32). އަވަސް އަމުރު 3 މަހުގެ ތެރޭގައި ނިމުމަކަށް ނުގެންނަނަމަ، ނުވަތަ އެއާ ގުޅޭގޮތުން ފިރިމީހާ މައްސަލައެއް ހުށަނާޅާނަމަ، އެއީ ދާއިމީ އަމުރަކަށްވެއެވެ (38).
+L 3-2012:32,38
+
+= childprot ; fam-childprot ; childprot ; fam
+T A child in State care | ދައުލަތުގެ ބެލުމުގެ ދަށަށް ގެނެސްފައިވާ ކުއްޖެއް
+F The State took Aisha, aged 6, into its care on Sunday because she was left alone for days. On Wednesday it files the matter at your court. | އާއިޝާއަކީ 6 އަހަރުގެ ކުއްޖެކެވެ. ދުވަސްތަކަކަށް އެކަނި ދޫކޮށްލުމުން، ދައުލަތުން އާދީއްތަ ދުވަހު އާއިޝާ ދައުލަތުގެ ބެލުމުގެ ދަށަށް ގެނެސްފައިވެއެވެ. ބުދަ ދުވަހު އެކަން މި ކޯޓަށް ހުށަހަޅައެވެ.
+Q Did the State come to court in time? | ދައުލަތުން ހުށަހެޅީ މުއްދަތުގެ ތެރޭގައިތޯ؟
+- No, the limit is 24 hours | ނޫން. މުއްދަތަކީ 24 ގަޑިއިރެވެ
++ Yes, the limit is 5 days | އާނ. މުއްދަތަކީ 5 ދުވަހެވެ
+- There is no limit | އެކަމަކަށް މުއްދަތެއް ނެތެވެ
+W As soon as possible, and at the latest within 5 days of taking the child into care. | އެއީ ވީއެންމެ އަވަހަކަށް، އަދި ލަސްވެގެން 5 ދުވަހުގެ ތެރެއެވެ.
+L 19-2019:89
+Q By when must you decide? | ކޯޓުން ގޮތެއް ނިންމަންޖެހެނީ ކޮންއިރަކުންތޯ؟
+- Within 30 days | 30 ދުވަހުގެ ތެރޭގައި
+- Within 3 months | 3 މަހުގެ ތެރޭގައި
++ Within 7 days at the latest | އެންމެ ލަސްވެގެން 7 ދުވަހުގެ ތެރޭގައި
+W Set the hearing date the day the file arrives, and ask for the State's report early. | ފައިލު އަންނަ ދުވަހުން އަޑުއެހުމުގެ ތާރީޚު ކަނޑައަޅުއްވާށެވެ. ދައުލަތުގެ ރިޕޯޓަށް ކުރިއާލާ އެދިލައްވާށެވެ.
+L 19-2019:89
+Q Which orders can you make, and what comes first? | ނެރެވެނީ ކޮން އަމުރެއްތޯ؟ އިސްކަންދެނީ ކޮންކަމަކަށްތޯ؟
++ A protection order or a supervision order; the child's best interest comes first | ރައްކާތެރިކުރުމުގެ އަމުރެއް ނުވަތަ ސުޕަވިޜަން އަމުރެއް. އިސްކަންދެނީ ކުއްޖާގެ މަސްލަހަތަށެވެ
+- A custody order; the parents' wishes come first | ބެލެނިވެރިކަމުގެ އަމުރެއް. އިސްކަންދެނީ މައިންބަފައިންގެ އެދުމަށެވެ
+- An adoption order; the State's request comes first | އެޑޮޕްޝަންގެ އަމުރެއް. އިސްކަންދެނީ ދައުލަތުގެ އެދުމަށެވެ
+W Section 89(ށ) gives these two orders, after looking at all the circumstances in a way that puts the child's interest first. | 89(ށ) ގައި ބަޔާންކުރަނީ މި ދެ އަމުރެވެ. އެއީ ހުރިހާ ހާލަތަކަށް، ކުއްޖާގެ މަސްލަހަތަށް އިސްކަންދެވޭނެ ގޮތަކަށް ރިއާޔަތްކުރުމަށްފަހުއެވެ.
+L 19-2019:89
+
+= habeas ; ord-habeas ;  ; rem
+T "My brother is being held" | "އަހަންނަކީ ބަންދުގައި ހުރި މީހެއްގެ ބޭބެއެކެވެ"
+F Moosa comes to the court. He says his younger brother has been held for three days, and no judge has seen him. The brother cannot make a statement, because no one is allowed to meet him. | މޫސާ ކޯޓަށް އަންނައެވެ. އޭނާ ބުނަނީ، އޭނާގެ ކޮއްކޮ ބަންދުކޮށްގެން ހުންނަތާ ތިން ދުވަސްވެއްޖެކަމަށާއި، އެއްވެސް ފަނޑިޔާރަކަށް އަދި ދައްކާފައެއް ނުވާކަމަށެވެ. އެއްވެސް މީހަކަށް ބައްދަލުކުރުމުގެ ހުއްދަ ނުލިބޭތީ، ކޮއްކޮއަށް ބަޔާނެއް ނުދެވެއެވެ.
+Q Can Moosa apply for him? | އޭނާގެ ނަމުގައި މޫސާއަށް ހުށަހެޅިދާނެތޯ؟
++ Yes, if he proves that his brother cannot give the statement himself because he is held | އާނ. ބަންދުގައި ހުރުމުގެ ސަބަބުން ކޮއްކޮއަށް އަމިއްލައަށް ބަޔާން ނުދެވޭކަން ސާބިތުކޮށްދެވޭނަމަ
+- No, only the person held can apply | ނޫން. ހުށަހެޅޭނީ ހަމައެކަނި ބަންދުގައި ހުރި މީހާއަށެވެ
+- Only a lawyer can apply | ހުށަހެޅޭނީ ހަމައެކަނި ވަކީލަކަށެވެ
+W Section 207(ހ) lets another person apply. The statement should be the held person's own, but s.207(ރ) allows another's when that is not possible. | 207(ހ) ގެ ދަށުން އެހެން މީހަކަށްވެސް ހުށަހެޅިދާނެއެވެ. ބަޔާން ދޭންޖެހެނީ ބަންދުގައި ހުރި މީހާ އަމިއްލައަށެވެ. އެކަމަކު އެކަން ނުވާނަމަ، 207(ރ) ގެ ދަށުން އެހެން މީހެއްގެ ބަޔާނެއްވެސް ބަލައިގަނެވެއެވެ.
+L 12-2016:207
+Q What do you order next? | ދެން ނެރޭނީ ކޮން އަމުރެއްތޯ؟
+- That Moosa brings proof that the detention is unlawful | ބަންދަކީ ގާނޫނާ ޚިލާފު އެއްޗެއްކަން ސާބިތުކުރުމަށް މޫސާއަށް އެންގުން
++ That those holding him bring him to court | ބަންދުކުރި ފަރާތުން އޭނާ ކޯޓަށް ހާޒިރުކުރުން
+- His release, before hearing anyone | އެއްވެސް ބަޔެއްގެ ބަސްއެހުމުގެ ކުރިން އޭނާ ދޫކުރުން
+W The court orders the person to be brought (s.208). Not obeying is contempt. | އެ މީހާ ހާޒިރުކުރަން ކޯޓުން އަމުރުކުރަންޖެހެއެވެ (208). އެއަށް ނުކިޔަމަންވުމަކީ ކޯޓުގެ ހުރުމަތާ ޚިލާފުވުމެކެވެ.
+L 12-2016:208
+Q At the hearing the police cannot show any lawful basis. What do you do? | އަޑުއެހުމުގައި، ބަންދުގެ ގާނޫނީ އަސާސެއް ފުލުހުންނަކަށް ނުދެއްކެއެވެ. ކުރާނީ ކީކޭތޯ؟
+- Give the police 15 more days to find one | އެއްޗެއް ހޯދުމަށް ފުލުހުންނަށް އިތުރު 15 ދުވަސް ދިނުން
+- Dismiss the application | ހުށަހެޅުން ބާތިލުކުރުން
++ Order his release | އޭނާ ދޫކުރުމަށް އަމުރުކުރުން
+W Those who hold a person must prove that it is lawful. If they do not, release must be ordered. | ބަންދު ގާނޫނީކަން ސާބިތުކޮށްދޭންޖެހެނީ ބަންދުކުރި ފަރާތުންނެވެ. އެކަން ނުކޮށްދެވިއްޖެނަމަ، ދޫކުރުމަށް އަމުރުކުރަންޖެހެއެވެ.
+L 12-2016:209
+
+= estate ;  ; inherit ; fam
+T Dividing an estate | ތަރިކައެއް ބެހުން
+F A man dies and leaves a wife, one son and one daughter. He leaves MVR 100,000. The funeral cost MVR 4,000 and he owed MVR 12,000. There is no bequest. | މީހަކު މަރުވެ، އޭނާގެ އަނބިމީހާއާއި، އެއް ފިރިހެން ދަރިއަކާއި، އެއް އަންހެން ދަރިއެއް ދެމިތިއްބެވެ. ތަރިކައަކީ 100,000 ރުފިޔާއެވެ. ކަފުންކޮށް ވަޅުލުމަށް ހޭދަވީ 4,000 ރުފިޔާއެވެ. ދަރަނީގެ ގޮތުގައި 12,000 ރުފިޔާ އެބައޮތެވެ. ވަސިއްޔަތެއް ނެތެވެ.
+Q How much is there to divide? | ބަހަންޖެހެނީ ކިހާވަރެއްތޯ؟
+- MVR 100,000 | 100,000 ރުފިޔާ
++ MVR 84,000 | 84,000 ރުފިޔާ
+- MVR 88,000 | 88,000 ރުފިޔާ
+W The funeral costs and the debts come out first: 100,000 − 4,000 − 12,000. | ފުރަތަމަ ކަފުންކޮށް ވަޅުލުމުގެ ޚަރަދާއި ދަރަނި އުނިކުރަންޖެހެއެވެ. އެއީ 100,000 އިން 4,000 އާއި 12,000 އުނިކުރުމުންނެވެ.
+Q What is the wife's share? | އަނބިމީހާގެ ބައަކީ ކޮބާތޯ؟
++ 1/8: MVR 10,500 | 1/8: 10,500 ރުފިޔާ
+- 1/4: MVR 21,000 | 1/4: 21,000 ރުފިޔާ
+- 1/3: MVR 28,000 | 1/3: 28,000 ރުފިޔާ
+W 1/8, because he left children. Without children it would be 1/4. | އޭނާގެ ދަރިން ތިބުމުން، އެއީ 1/8 އެވެ. ދަރިން ނެތްނަމަ 1/4 އެވެ.
+Q How is the rest, MVR 73,500, divided? | ބާކީ 73,500 ރުފިޔާ ބަހާނީ ކިހިނެއްތޯ؟
+- Half each | ދެކުދިންނަށް އެއްވަރަކަށް
+- All to the son | ހުރިހާ ފައިސާއެއް ފިރިހެން ދަރިއަށް
++ Son MVR 49,000, daughter MVR 24,500 | ފިރިހެން ދަރިއަށް 49,000 ރުފިޔާ، އަންހެން ދަރިއަށް 24,500 ރުފިޔާ
+W A son takes twice the share of a daughter. Check the total: 10,500 + 49,000 + 24,500 = 84,000. | ފިރިހެން ދަރިއަކަށް، އަންހެން ދަރިއެއްގެ ދެބައި ލިބެއެވެ. ޖުމްލަ ޔަގީންކުރައްވާށެވެ. 10,500 އާއި 49,000 އާއި 24,500 އެއްކުރުމުން، 84,000 އެވެ.

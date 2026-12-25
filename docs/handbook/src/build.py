@@ -210,8 +210,36 @@ def quiz():
     for n,l in enumerate(open('ch/quiz.txt').read().strip().split('\n'),1):
         q,a=l.split('|'); p=li(f'{n}.',q,bold=True); p.paragraph_format.keep_with_next=True; p.paragraph_format.space_before=Pt(5)
         p=para(ind=420); rich(p,'ޖަވާބު: ',color=ACC,bold=True); rich(p,a)
+def practice():
+    "the made-up practice cases of ch/cases.txt"
+    out=[]; two=lambda t: [x.strip() for x in t.split(' | ')]
+    for n,l in enumerate(open('ch/cases.txt',encoding='utf-8').read().split('\n'),1):
+        if not l.strip() or l[0]=='#': continue
+        k,t=l[0],l[2:].strip(); c=out[-1] if out else None; q=c['steps'][-1] if c and c['steps'] else None
+        if k=='=': key,track,script,sub=[x.strip() for x in t.split(';')]; out.append(dict(k=key,track=track,script=script,s=sub,steps=[])); continue
+        if k=='L': q['refs']=[x.split(':') for x in t.split()]; q['refs']=[[a,m] for a,ns in q['refs'] for m in ns.split(',')]; continue
+        v=two(t); assert len(v)==2,(n,l)
+        if k=='T': c['t']=v
+        elif k=='F': c['f']=v
+        elif k=='Q': c['steps'].append(dict(q=v,o=[],r=-1,w=None,refs=[]))
+        elif k in '+-':
+            if k=='+': assert q['r']<0,n; q['r']=len(q['o'])
+            q['o'].append(v)
+        elif k=='W': q['w']=v
+        else: raise SystemExit('cases.txt line %d'%n)
+    for c in out:
+        assert c['steps'] and all(len(q['o'])==3 and q['r']>=0 and q['w'] for q in c['steps']),c['k']
+    return out
+def cases():
+    mark=['ހ','ށ','ނ']
+    for n,c in enumerate(practice(),1):
+        H(3,f"{n}. {c['t'][1]}"); rich(para(),c["f"][1])
+        for m,q in enumerate(c['steps'],1):
+            p=li(f'{m}.',q['q'][1],bold=True); p.paragraph_format.keep_with_next=True; p.paragraph_format.space_before=Pt(5)
+            for a,o in zip(mark,q['o']): li(f'({a})',o[1],1).paragraph_format.keep_with_next=True
+            p=para(ind=420); rich(p,f"ޖަވާބު: ({mark[q['r']]}) ",color=ACC,bold=True); rich(p,q['w'][1])
 def gloss(): table([['ދިވެހި','English','މާނަ']]+[l.split('|') for l in open('ch/gloss.txt').read().strip().split('\n')],[26,32,42],10.5)
-DIR=dict(grid=lambda a:grid(),offences=lambda a:offences(),scripts=scripts,proc=proc,look=lambda a:look(),lawnotes=lambda a:lawnotes(),say=say,step=step,quiz=lambda a:quiz(),glossary=lambda a:gloss())
+DIR=dict(grid=lambda a:grid(),offences=lambda a:offences(),scripts=scripts,proc=proc,look=lambda a:look(),lawnotes=lambda a:lawnotes(),say=say,step=step,quiz=lambda a:quiz(),cases=lambda a:cases(),glossary=lambda a:gloss())
 def precnotes():
     "every explained judgment (prec.json, made by precnotes.cjs), once each, by subject"
     n=0

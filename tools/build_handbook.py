@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Writes app/handbook.json, the handbook inside Qaziyya, from the same chapter files and the same code as the Word book
+"""Writes app/handbook.json, the handbook inside Qaziyya, and app/practice.json, the questions and made-up cases of its
+Practice page, from the same chapter files and the same code as the Word book
 (docs/handbook/src/build.py). Run it after changing a chapter or the data the book pulls in:
     python3 tools/build_handbook.py            write app/handbook.json
     python3 tools/build_handbook.py --check    fail if app/handbook.json is not what the chapters give now
 Parts the app already shows live (checklists, hearing scripts, explained judgments, article notes, what to look out for)
 are links to those pages here; in the Word book the same data is printed.
 Blocks: ["h",level,text] ["l",mark,text] ["b",text] ["t",rows] ["p",text] ["go",page,keys]."""
-import json,os,sys
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SRC=ROOT+'/docs/handbook/src'; OUT=ROOT+'/app/handbook.json'
+import hashlib,json,os,sys
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SRC=ROOT+'/docs/handbook/src'; OUT=ROOT+'/app/handbook.json'; PRACT=ROOT+'/app/practice.json'
 os.environ['COURT']=ROOT; os.chdir(SRC); sys.path.insert(0,SRC); sys.dont_write_bytecode=True
 code=open('build.py',encoding='utf-8').read(); cut=code.index('# ---- tools/build_handbook.py runs')
 G={'__name__':'book','__file__':SRC+'/build.py'}; exec(compile(code[:cut],'build.py','exec'),G)
@@ -37,7 +38,7 @@ def precs():
 G.update(H=H,li=li,table=table,para=lambda *a,**k:Line(),new_page=lambda:None,
   rich=lambda p,t,law=False,bold=False,**k:p.put(tx(t,law),bold),
   box=lambda t,*a,law=False,**k:add('b',tx(t,law)))
-G['DIR'].update(quiz=lambda a:quiz(),say=lambda a:say(a),step=lambda a:add('go','scripts',[a[0]]),proc=lambda a:add('go','procs',list(a)),
+G['DIR'].update(quiz=lambda a:quiz(),cases=lambda a:add('go','practice',[]),say=lambda a:say(a),step=lambda a:add('go','scripts',[a[0]]),proc=lambda a:add('go','procs',list(a)),
   look=lambda a:add('go','look',[]),lawnotes=lambda a:add('go','law',[]),precnotes=lambda a:precs())
 for d in ('grid','offences','scripts','glossary'): assert d in G['DIR']
 G['chapters']()
@@ -46,6 +47,14 @@ EN=['How to use this book','Bench pages','1. The office of magistrate','2. Juris
 assert len(EN)==len(CH),len(CH)
 for c,e in zip(CH,EN): c['en']=e
 out=json.dumps({'ed':'ހަވަނަ ޗާޕު، 25 ޑިސެމްބަރު 2026','en':'Sixth edition, 25 December 2026','ch':CH},ensure_ascii=False,separators=(',',':'))
+# the Practice page: the self-test questions (quiz.txt, with their English in quiz-en.txt, line by line) and the made-up cases
+Q=[l.split('|') for l in open('ch/quiz.txt',encoding='utf-8').read().strip().split('\n')]; E=[l.split('|') for l in open('ch/quiz-en.txt',encoding='utf-8').read().strip().split('\n')]
+assert len(Q)==len(E) and all(len(x)==2 for x in Q) and all(len(x)==3 for x in E),(len(Q),len(E))
+two=lambda v:[v[0],tx(v[1])]
+quizL=[{'k':hashlib.sha1(d[0].encode()).hexdigest()[:8],'s':e[0],'q':[e[1],tx(d[0])],'a':[e[2],tx(d[1])]} for d,e in zip(Q,E)]
+caseL=[{**c,'t':two(c['t']),'f':two(c['f']),'steps':[{**q,'q':two(q['q']),'o':[two(o) for o in q['o']],'w':two(q['w'])} for q in c['steps']]} for c in G['practice']()]
+SUB={'run','rem','crim','evid','civ','fam','app'}; assert {x['s'] for x in quizL+caseL}<=SUB and len({x['k'] for x in quizL})==len(quizL)
+pract=json.dumps({'quiz':quizL,'cases':caseL},ensure_ascii=False,separators=(',',':'))
 if '--check' in sys.argv:
-    ok=open(OUT,encoding='utf-8').read()==out; print('handbook.json','matches the chapters' if ok else 'is OUT OF DATE: run tools/build_handbook.py'); sys.exit(0 if ok else 1)
-open(OUT,'w',encoding='utf-8').write(out); print('chapters',len(CH),'blocks',sum(len(c['b']) for c in CH),'KB',len(out.encode())//1024)
+    ok=open(OUT,encoding='utf-8').read()==out and open(PRACT,encoding='utf-8').read()==pract; print('handbook.json and practice.json','match the chapters' if ok else 'OUT OF DATE: run tools/build_handbook.py'); sys.exit(0 if ok else 1)
+open(OUT,'w',encoding='utf-8').write(out); open(PRACT,'w',encoding='utf-8').write(pract); print('chapters',len(CH),'blocks',sum(len(c['b']) for c in CH),'KB',len(out.encode())//1024)

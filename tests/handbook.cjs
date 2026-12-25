@@ -15,6 +15,8 @@ Object.entries(N).forEach(([id,n])=>{ if(!by[id]) return bad.push('no judgment f
 Object.entries(J('proc.json').tracks).forEach(([k,T])=>T.checks.forEach(c=>need('checklist '+k,c.dv)));
 J('bench-guide.json').sections.forEach(s=>s.p.forEach(p=>need('look out '+s.k,p.r[1])));
 Object.entries(J('law-notes.json').laws).forEach(([k,L])=>Object.entries(L).forEach(([a,x])=>x.forEach(y=>need('note '+k+' '+a,y.r[1]))));
+const P=J('practice.json'); P.quiz.forEach(x=>{ need('practice question',x.q[1]); need('practice answer',x.a[1]); });
+P.cases.forEach(c=>[c.t,c.f].concat(c.steps.flatMap(s=>[s.q,s.w,...s.o])).forEach(v=>need('practice case '+c.k,v[1])));
 const b=await chromium.launch();const p=await b.newPage({viewport:{width:1366,height:900}});
 const errs=[];p.on('pageerror',e=>errs.push('PE '+e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
 await p.goto('http://127.0.0.1:8765/');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForFunction(()=>Store.ready);

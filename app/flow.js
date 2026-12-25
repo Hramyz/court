@@ -189,7 +189,7 @@ function nextCard(c){
   const tasks=(c.status==="closed"?juvenileReviews(c):tasksOf(c)).filter(task=>!task.done);
   const review=tasks.find(task=>task.key.startsWith("juvenileReview_"));
   const scheduled=review&&(c.hearings||[]).find(h=>h.status==="sched"&&h.reviewParty===review.partyId&&h.reviewDue===review.due);
-  const handover=c.type==="childprot"?null:tasks.find(task=>task.key==="appealReview"); /* there, the end of the order and the copy to the parents come first */
+  const handover=protCase(c)?null:tasks.find(task=>task.key==="appealReview"); /* there, the end of the order and handing it over come first */
   const priority=review||handover||tasks[0];
   const warns=[];
   if(adj>=3) warns.push(t("މި މައްސަލަ "+adj+" ފަހަރު ފަސްކޮށްފައި","Adjourned "+adj+" times")+" ("+ADJ_BY.map(a=>{ const k=(c.hearings||[]).filter(y=>y.status==="adj"&&y.adjBy===a[0]).length; return k?t(a[1],a[2])+": "+k:null; }).filter(Boolean).join("، ")+")");
@@ -457,8 +457,8 @@ function causeList(day){
   openModal(mhead(t("ކޯޓުގެ ތާވަލު","Cause list"),fD(d)),fld(t("ދުވަސް","Day"),pick),L.length? h("div",{class:"list"},L.map(a=>h("div",{class:"trow"},h("span",{class:"n"},fT(a.x.at)),h("span",null,a.c.no+" · "+vsPlain(a.c)),h("span",{class:"sm"},DVU((HK[a.x.kind]||[a.x.kind])[0]))))): h("div",{class:"empty"},t("މި ދުވަހަށް އަޑުއެހުމެއް ނެތް.","No hearings that day.")),
     h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:()=>printHTML(html)},t("ޗާޕުކުރުން","Print")),h("button",{class:"btn",type:"button",onclick:closeModal},t("ނިންމާލުން","Close"))));
 }
-/* a list that is put up for everyone never names the family in a child protection case */
-const publicNames=c=>c.type==="childprot"? "ނަން އާންމުނުކުރެވޭ (ކުޑަކުއްޖެއްގެ މައްސަލައެއް)": vsPlain(c);
+/* a list that is put up for everyone never names the family in a child protection or domestic violence case (Act 3/2012 s.56) */
+const publicNames=c=>c.type==="childprot"? "ނަން އާންމުނުކުރެވޭ (ކުޑަކުއްޖެއްގެ މައްސަލައެއް)": c.type==="domviol"? "ނަން އާންމުނުކުރެވޭ (އާއިލީ މައްސަލައެއް)": vsPlain(c);
 const vsPlain=c=>{ const A=partiesOf(c,"a").map(p=>p.name).join("، "), B=partiesOf(c,"b").map(p=>p.name).join("، "); return (A&&B)? A+" ވ. "+B: (c.title||B||A||""); };
 function moveDay(){
   const from=h("input",{class:"inp",type:"date",value:isoD(today0())}), to=h("input",{class:"inp",type:"date",value:isoD(addWD(today0(),1))}), why=inp("",null,{placeholder:t("ސަބަބު (މިސާލު: ފަނޑިޔާރު ބަލިވެގެން، ކަރަންޓު ކެނޑިގެން)","Why (e.g. illness, power cut, no ferry)")});

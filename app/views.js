@@ -311,7 +311,7 @@ function viewNew(){
 /* ---------- case workspace ---------- */
 /* five tabs; the parts of each show only where they apply to the case */
 function caseMenu(c){
-  const ord=c.group==="ord", heirs=c.type==="inherit"||(c.group==="fam"&&c.type!=="childprot"), crim=c.group==="crim"||ord;
+  const ord=c.group==="ord", heirs=c.type==="inherit"||(c.group==="fam"&&!protCase(c)), crim=c.group==="crim"||ord;
   return [
     ["over","home","ހުލާސާ","Overview",[["over","ދެން ކުރަންވީ ކަމާއި ހުލާސާ","Next step and summary"],["parties","ފަރާތްތައް","Parties"],["charges",crim?"ދައުވާތައް":"ދައުވާއާއި އެދޭ ގޮތް",crim?"Charges":"Claims"],heirs?["heirs","ވާރިސުންނާއި ތަރިކަ","Heirs and estate"]:null,["tasks","މުއްދަތުތަކާއި ތާރީހުތައް","Time limits and dates"],["life","އިޖުރާއަތު","Procedure"],["events","ހިނގި ކަންތައްތައް","Events"],["recus","ފަނޑިޔާރު ތަނާޒުލުވުން","Recusals"]]],
     ["hear","cal","އަޑުއެހުންތައް","Hearings",[["hear","އަޑުއެހުންތައް","Hearings"],["apps","ހުށަހެޅުންތައް","Applications and motions"],["prog","ކުރިއަށް ދިޔަ ގޮތް","Progress table"]]],
@@ -427,8 +427,8 @@ function caseHearings(c,body){
     L.length? h("div",{class:"list"},L.map(x=>h("div",{class:"hrow"},h("div",{class:"tp"},fT(x.at)),h("div",{class:"main"},h("b",null,DVU((HK[x.kind]||[x.kind])[0]))," ",h("span",{class:"pill "+(x.status==="held"?"done":x.status==="adj"?"due":"ok")},{sched:t("ތާވަލުކޮށްފައި","Scheduled"),held:t("ބޭއްވި","Held"),adj:t("ފަސްކޮށްފައި","Adjourned")}[x.status]),h("div",{class:"sm mut"},fD(x.at)),x.minutes?h("div",{class:"sm mut",style:"white-space:pre-wrap"},x.minutes.slice(0,240)+(x.minutes.length>240?"…":"")):null),h("div",{class:"bar"},inkBtn(c,x),h("button",{class:"btn sm dk",type:"button",onclick:()=>runHearing(c.id,x.id)},x.status==="held"?t("ބެލުން","View"):t("ފެށުން","Start"))))))
       : h("div",{class:"empty"},t("އަޑުއެހުމެއް ނެތް.","No hearings."))));
 }
-function hkOpts(c){ return Object.entries(HK).filter(([k,v])=>c.group==="civ"? v[2]==="civ": c.group==="fam"? v[2]==="fam"&&(k==="famprot")===(c.type==="childprot"): v[2]!=="civ"&&v[2]!=="fam").map(([k,v])=>[k,DVU(v[0])]); }
-function defaultHK(c){ return c.type==="childprot"?"famprot":c.type==="remand"?"remand":c.type==="enforce"?"enf":c.group==="ord"?(c.type==="review"?"review":"ordh"):c.group==="civ"?"civfirst":c.group==="fam"?(c.stage==="recon"?"famrecon":c.stage==="judg"?"famjudg":"famfirst"):({filed:"prelim",prelim:"prelim",disc:"s115",ptm:"ptm",trial:"trial",judg:"judg"}[c.stage]||"trial"); }
+function hkOpts(c){ return Object.entries(HK).filter(([k,v])=>c.group==="civ"? v[2]==="civ": c.group==="fam"? v[2]==="fam"&&(k==="famprot")===(c.type==="childprot")&&(k==="famdv")===(c.type==="domviol"): v[2]!=="civ"&&v[2]!=="fam").map(([k,v])=>[k,DVU(v[0])]); }
+function defaultHK(c){ return c.type==="childprot"?"famprot":c.type==="domviol"?"famdv":c.type==="remand"?"remand":c.type==="enforce"?"enf":c.group==="ord"?(c.type==="review"?"review":"ordh"):c.group==="civ"?"civfirst":c.group==="fam"?(c.stage==="recon"?"famrecon":c.stage==="judg"?"famjudg":"famfirst"):({filed:"prelim",prelim:"prelim",disc:"s115",ptm:"ptm",trial:"trial",judg:"judg"}[c.stage]||"trial"); }
 function addHearing(c,preset){
   const x={id:uid(),at:preset&&preset.at||isoD(addWD(new Date(),1))+"T10:00",kind:preset&&preset.kind||defaultHK(c),status:"sched",minutes:"",outcome:"",checks:{}};
   if(preset?.reviewParty){x.reviewParty=preset.reviewParty;x.reviewDue=preset.reviewDue;}
@@ -478,6 +478,7 @@ async function runHearing(caseId,hid){
   if(c.group==="fam"&&x.kind==="famrecon") Q(t("ސުލްހައިގެ ނަތީޖާ ލިބުނީ","Conciliation result received"),()=>{ c.dates.reconAt=isoD(D(x.at)); c.timeline.push({at:x.at,text:"ސުލްހައިގެ ނަތީޖާ ލިބުނީ"}); });
   if(c.group==="civ") civilHearingQuick(c,x,Q,f=>after=f);
   if(c.type==="childprot") childHearingQuick(c,x,Q,f=>after=f);
+  if(c.type==="domviol") dvHearingQuick(c,x,Q,f=>after=f);
   if((c.group==="fam"||c.group==="civ")&&/judg/.test(x.kind)) Q(t("ނިންމީ","Decided"),()=>{ c.dates.judgedAt=isoD(D(x.at)); c.timeline.push({at:x.at,text:"ހުކުމް / ނިންމުން އިއްވީ"}); },"appeal");
   const autoNote=h("span",{class:"sm mut hsave"});
   const save=async(status)=>{ x.outcome=outcome.value; x.adjWhy=adjWhy.value; x.adjBy=adjBy.value; if(status) x.status=status; const i=c.hearings.findIndex(y=>y.id===x.id); if(i<0) c.hearings.push(x); else c.hearings[i]=x; if(status==="held") c.timeline.push({at:x.at,text:DVU((HK[x.kind]||[x.kind])[0])+" ބޭއްވީ"+(x.outcome?": "+x.outcome:"")}); if(status==="held") onHearingHeld(c,x); if(status==="adj") c.timeline.push({at:x.at,text:DVU((HK[x.kind]||[x.kind])[0])+" ފަސްކުރީ"+(x.adjWhy?": "+x.adjWhy:"")}); await saveCase(c); };

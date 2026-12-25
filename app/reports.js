@@ -78,7 +78,7 @@ function t5Row(doc,r,n,c,b,done){ const e=new Date(Math.min(+b-1,Date.now()));
   const held=H.filter(y=>y.status==="held").length, adjO=H.filter(y=>adjBy(y)==="other").length, adjC=H.filter(y=>adjBy(y)==="court").length, last=H.slice(-1)[0];
   const cust=A.find(p=>p.custody), rFrom=cust?(x.detainFrom||x.detainOrderAt||x.arrestedAt||""):"";
   const V={A:n,B:dots(filedOn(c)),C:dots(filedOn(c)),D:c.no||"",E:c.regNo||"",F:c.refNo||"",G:c.policeRef||"",H:law,I:arts,J:c.offence||typeName(c),
-    N:flagRE.traf.test(hay)?TICK:"",O:flagRE.dv.test(hay)?TICK:"",P:flagRE.child.test(hay)?TICK:"",
+    N:flagRE.traf.test(hay)?TICK:"",O:flagRE.dv.test(hay)||c.type==="domviol"?TICK:"",P:flagRE.child.test(hay)?TICK:"",
     R:A.map(p=>[p.name,p.address].filter(Boolean).join("، ")).join("\n"),S:A.map(p=>p.address2||"").filter(Boolean).join("\n"),T:A.map(p=>p.idNo||"").join("\n"),
     U:A.some(p=>p.sex==="f")?TICK:"",V:A.some(p=>p.sex==="m")?TICK:"",W:A.map(p=>p.dob?dots(p.dob):"").join("\n"),X:A.map(p=>p.dob?String(ageOf(p.dob)):"").join("\n"),
     Y:Store.settings.judge||"",Z:dots(filedOn(c)),AA:dots(rFrom),AB:cust?(cust.custodyWhere||""):"",AC:rFrom?dayDiff(done?D(doneOn(c)):e,D(rFrom)):"",
@@ -117,7 +117,7 @@ async function makeDailySheet(day){
   L.slice(0,198).forEach(({c,y},i)=>{ const r=4+i, A=accused(c);
     const V={A:i+1,B:fT(y.at),C:c.no||"",D:A.map(p=>[p.name,p.address].filter(Boolean).join("، ")).join("\n"),E:c.offence||typeName(c),F:y.room||"",G:"ހާޒިރުވެގެން",H:c.group==="civ"||c.group==="fam"?"ބަދަލުލިބޭ":"ދަޢުވާލިބޭ",I:DVU((HK[y.kind]||[y.kind])[0])};
     Object.entries(V).forEach(([k,v])=>xSet(S,k+r,v));
-    if(N){ const priv=c.type==="childprot"; /* the notice is put up for everyone: no family named in a child protection case */ const W={A:fT(y.at),B:y.room||"",C:priv?"":A.map(p=>p.address||"").join("\n"),D:priv?publicNames(c):A.map(p=>p.name).join("\n"),E:DVU((HK[y.kind]||[y.kind])[0]),F:c.offence||typeName(c),G:dots(filedOn(c)),H:c.no||"",I:i+1};
+    if(N){ const priv=protCase(c); /* the notice is put up for everyone: no family named in a protection order case */ const W={A:fT(y.at),B:y.room||"",C:priv?"":A.map(p=>p.address||"").join("\n"),D:priv?publicNames(c):A.map(p=>p.name).join("\n"),E:DVU((HK[y.kind]||[y.kind])[0]),F:c.offence||typeName(c),G:dots(filedOn(c)),H:c.no||"",I:i+1};
       Object.entries(W).forEach(([k,v])=>xSet(N,k+(3+i),v)); } });
   return xSave(X,"Daily sheet "+isoD(d0)+".xlsx");
 }

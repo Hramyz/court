@@ -93,9 +93,10 @@ const TYPES={
   maint:{g:"fam",dv:"ނަފަގާ",pre:"F"},
   marriage:{g:"fam",dv:"ކާވެނި (ހާކިމުގެ ވަލީ)",pre:"F"},
   paternity:{g:"fam",dv:"ނަސަބު",pre:"F"},
-  childprot:{g:"fam",dv:"ކުޑަކުދިން ރައްކާތެރިކުރުމުގެ އަމުރު",pre:"F"}
+  childprot:{g:"fam",dv:"ކުޑަކުދިން ރައްކާތެރިކުރުމުގެ އަމުރު",pre:"F"},
+  domviol:{g:"fam",dv:"ގެވެށި އަނިޔާއިން ރައްކާތެރިކުރުމުގެ އަމުރު",pre:"F"}
 };
-const TYPES_EN={trial:"Criminal charge (trial)",remand:"Remand: deciding on detention",bail:"Bail",review:"Review of detention during trial",order:"Court order on application",habeas:"Habeas corpus",property:"Return of property held by law enforcement",nocase:"No case to answer: civil standard",ptm:"Pre-trial submission",contempt:"Contempt of court",civorder:"Civil court order",enforce:"Sentence enforcement (review of sentence)",civil:"Civil claim",inherit:"Inheritance (tharika)",divorce:"Divorce (talaq, khul', fasakh)",custody:"Custody and access",maint:"Maintenance (nafaqa)",marriage:"Marriage · hakim's wali",paternity:"Paternity",childprot:"Child protection order"};
+const TYPES_EN={trial:"Criminal charge (trial)",remand:"Remand: deciding on detention",bail:"Bail",review:"Review of detention during trial",order:"Court order on application",habeas:"Habeas corpus",property:"Return of property held by law enforcement",nocase:"No case to answer: civil standard",ptm:"Pre-trial submission",contempt:"Contempt of court",civorder:"Civil court order",enforce:"Sentence enforcement (review of sentence)",civil:"Civil claim",inherit:"Inheritance (tharika)",divorce:"Divorce (talaq, khul', fasakh)",custody:"Custody and access",maint:"Maintenance (nafaqa)",marriage:"Marriage · hakim's wali",paternity:"Paternity",childprot:"Child protection order",domviol:"Domestic violence protection order"};
 const STAGES={
   crim:[["filed","މައްސަލަ ބަލައިގަތުން"],["prelim","އިބްތިދާއީ އަޑުއެހުން"],["disc","ހެކި ހާމަކުރުން"],["ptm","ޝަރީއަތުގެ ކުރިން ހުށަހަޅާ ހުށަހެޅުން"],["trial","ޝަރީއަތް ހިންގުން"],["judg","ހުކުމްކުރުން"],["appeal","އިސްތިއުނާފުކުރުމުގެ މުއްދަތު"],["closed","މައްސަލަ ނިމިފައި"]],
   civ:[["filed","ދައުވާ ބަލައިގަތުން"],["served","ދައުވާލިބޭ ފަރާތަށް ރައްދުކުރުން"],["reply","ދައުވާއަށް ރައްދުދިނުން"],["hear","އިބްތިދާއީ އަޑުއެހުން"],["evid","ހެކި ހުށަހެޅުމާއި ޝަރީއަތް ހިންގުން"],["judg","ހުކުމްކުރުން"],["appeal","އިސްތިއުނާފުކުރުމުގެ މުއްދަތު"],["closed","މައްސަލަ ނިމިފައި"]],
@@ -105,7 +106,8 @@ const STAGES={
 const STAGES_EN={filed:"Filed",prelim:"Preliminary hearing",disc:"Disclosure · s.115",ptm:"Pre-trial submissions",trial:"Trial",judg:"Judgment",appeal:"Appeal period",closed:"Closed",served:"Served",reply:"Reply",hear:"Hearing",evid:"Evidence",app:"Application",decided:"Decided",recon:"Reconciliation"};
 /* the stages a case goes through: a child protection case is never sent to reconciliation */
 const FAM_CP=STAGES.fam.filter(s=>s[0]!=="recon");
-const stagesOf=c=>c.type==="childprot"?FAM_CP:STAGES[c.group];
+const protCase=c=>c.type==="childprot"||c.type==="domviol";   /* family cases that end in a protection order: no reconciliation, no heirs, no costs, no names on public lists */
+const stagesOf=c=>protCase(c)?FAM_CP:STAGES[c.group];
 /* hearing kinds: script key from the procedure map */
 const HK={
   enf:["އަދަބު މުރާޖައާކުރުމުގެ އަޑުއެހުން","enf","ord"],
@@ -113,7 +115,7 @@ const HK={
   prelim:["އިބްތިދާއީ އަޑުއެހުން","prelim","crim"], exp:["އަވަސްނިޔާގެ ޝަރީއަތް","exp","crim"], s115:["ދައުވާ ކުރިއަށް ގެންދާނެ ތަނެއް އޮތްތޯ ބެލުމުގެ އަޑުއެހުން (115)","s115","crim"], status:["މައްސަލައިގެ ހާލަތު ބެލުމުގެ ބައްދަލުވުން","status","crim"], sent:["އަދަބު ކަނޑައަޅާ މަޖިލިސް","judg","crim"],
   ptm:["ޝަރީއަތުގެ ކުރިން ހުށަހަޅާ ހުށަހެޅުން","ptm","crim"], trial:["ޝަރީއަތުގެ މަޖިލިސް (ހެކިބަސް ނެގުން)","trial","crim"], closing:["ހުލާސާ ބަޔާން ހުށަހެޅުން","trial","crim"],
   judg:["ހުކުމް އިއްވުން","judg","crim"], civfirst:["މަދަނީ · އިބްތިދާއީ އަޑުއެހުން","civ","civ"], civev:["މަދަނީ · ހެކި ހުށަހެޅުން","civ","civ"], civjudg:["މަދަނީ · ހުކުމް އިއްވުން","civj","civ"],
-  famfirst:["އާއިލީ · ފުރަތަމަ އަޑުއެހުން","fam","fam"], famrecon:["އާއިލީ · ސުލްހަކުރުވުން","famr","fam"], famjudg:["އާއިލީ · ހުކުމް އިއްވުން","civj","fam"], famprot:["އާއިލީ · ކުޑަކުދިން ރައްކާތެރިކުރުމުގެ އަޑުއެހުން","childprot","fam"]
+  famfirst:["އާއިލީ · ފުރަތަމަ އަޑުއެހުން","fam","fam"], famrecon:["އާއިލީ · ސުލްހަކުރުވުން","famr","fam"], famjudg:["އާއިލީ · ހުކުމް އިއްވުން","civj","fam"], famprot:["އާއިލީ · ކުޑަކުދިން ރައްކާތެރިކުރުމުގެ އަޑުއެހުން","childprot","fam"], famdv:["އާއިލީ · ގެވެށި އަނިޔާއިން ރައްކާތެރިކުރުމުގެ އަޑުއެހުން","domviol","fam"]
 };
 const CIV_SCRIPTS={
   enf:{t:"އަދަބު މުރާޖައާކުރުމުގެ އަޑުއެހުން",steps:[["ހާޒިރުވުން","ކުށްވެރިޔާ ހާޒިރުވެފައިވޭތޯ ބެލުން. ހާޒިރުނުވާނަމަ، އެންގުން ރައްދުވެފައިވޭތޯ ބަލައި، އަޑުއެހުން ފަސްކޮށް، އަލުން އެންގުން.",""],["ކުރިން ކަނޑައެޅުނު އަދަބު","ހުކުމްގައިވާ އަދަބާއި ތަންފީޒުކުރެވުނު މިންވަރު ސާފުކުރުން.",""],["ދައުލަތުގެ ވާހަކަ","އަދަބު ތަންފީޒުކުރަން އެދޭ ސަބަބާއި، އެގޮތަށް ނިންމުމުގެ ގާނޫނީ ބިންގާ ޕްރޮސިކިއުޝަނުން ބަޔާންކުރުން.","ގާނޫނު 188(ނ)، 189"],["ކުށްވެރިޔާގެ ޖަވާބު","ކުށްވެރިޔާއާއި ވަކީލުގެ ވާހަކަ. އެފިޑެވިޓެއް ހުށަހަޅާނަމަ އަޑުއެހުމުގެ 1 ގަޑިއިރު ކުރިން.",""],["ނިންމުން","އަދަބު މުރާޖައާކޮށް ނިންމި ގޮތް އިއްވައި، އިސްތިއުނާފުގެ ހައްގު އެންގުން.",""]]},
@@ -127,7 +129,7 @@ const DOCK={
   judg:{dv:"ހުކުމް (ޝަރީއަތް ނިމުނު ގޮތުގެ ރިޕޯޓު)",for:["trial"]},
   nocase:{dv:"ދައުވާއާއިގެން ކުރިއަށްދާނެ ތަނެއް އޮތްތޯ ނިންމި ގޮތް",for:["trial","nocase"],proc:"nocase"},
   ptm:{dv:"ޝަރީއަތުގެ ކުރިން ހުށަހެޅި ހުށަހެޅުމާމެދު ނިންމި ގޮތް",for:["trial","ptm"],proc:"ptm"},
-  contempt:{dv:"ކޯޓުގެ ހުރުމަތް ކެނޑުމުގެ ހުކުމް",for:["trial","civil","contempt","inherit","divorce","custody","maint","marriage","paternity","childprot"],proc:"contempt"},
+  contempt:{dv:"ކޯޓުގެ ހުރުމަތް ކެނޑުމުގެ ހުކުމް",for:["trial","civil","contempt","inherit","divorce","custody","maint","marriage","paternity","childprot","domviol"],proc:"contempt"},
   review:{dv:"ބަންދު މުރާޖައާކުރުމުގެ ނިންމުން",for:["trial","review"],proc:"review"},
   remand:{dv:"ބަންދާމެދު ގޮތެއް ނިންމާ އަމުރު",for:["remand"],proc:"remand"},
   bail:{dv:"ކަފާލަތުގެ ދަށުން ދޫކުރުމާމެދު ނިންމި ގޮތް",for:["bail","trial"],proc:"bail"},
@@ -137,7 +139,7 @@ const DOCK={
   civjudg:{dv:"މަދަނީ ހުކުމް",for:["civil","inherit"]},
   civord:{dv:"މަދަނީ ކޯޓު އަމުރު",for:["civorder"]},
   enforce:{dv:"އަދަބު މުރާޖައާކޮށް ނިންމި ގޮތް",for:["enforce"]},
-  famjudg:{dv:"އާއިލީ މައްސަލައިގެ ހުކުމް / ނިންމުން",for:["divorce","custody","maint","marriage","paternity","childprot"]},
+  famjudg:{dv:"އާއިލީ މައްސަލައިގެ ހުކުމް / ނިންމުން",for:["divorce","custody","maint","marriage","paternity","childprot","domviol"]},
   minutes:{dv:"މަހުޒަރު",for:Object.keys(TYPES)}
 };
 
@@ -190,8 +192,25 @@ DATES.childprot=[["#","ހުށަހެޅުން","","The application"],["askedKind",
 const cpBy=(v,n)=>{ const d=addD(D(v),n); d.setHours(23,59,0,0); return d; };   /* the end of the day n days on */
 const cpEnds=x=>x.orderKind==="assess"&&D(x.judgedAt)&&+x.assessDays>0?cpBy(x.judgedAt,+x.assessDays+(+x.extDays||0)):null;
 
+/* domestic violence protection orders (Act 3/2012): the urgent order, the ordinary order, and what comes after */
+const DV_ORDERS=[["urgent","އަވަސް އަމުރު: އެދޭ ފަރާތުގެ ވާހަކައަށް އެކަނި ބަލައިގެން (37–42)","Urgent order: on the applicant's word alone (ss.37–42)"],["ordinary","އާންމު އަމުރު: ދެފަރާތުގެ ވާހަކަ އެހުމަށްފަހު (18–34)","Ordinary order: after hearing both sides (ss.18–34)"]];
+const DV_RESULTS=[["urgent","ރައްކާތެރިކުރުމުގެ އަވަސް އަމުރު","Urgent protection order"],["ordinary","ރައްކާތެރިކުރުމުގެ އަމުރު","Protection order"],["refused","އަމުރެއް ނުނެރުން","No order made"]];
+const DV_VIA=[["self","އަނިޔާލިބޭ މީހާ އަމިއްލައަށް (19)","The victim (s.19)"],["child","ކުއްޖަކަށްޓަކައި މައިންބަފައިން، ބެލެނިވެރިޔާ ނުވަތަ އެހެން ފަރާތެއް (19)","For a child: a parent, guardian or other person (s.19)"],["third","ތިންވަނަ ފަރާތެއް މެދުވެރިކޮށް (23)","Through a third party (s.23)"]];
+const DV_ASKS=[["object","އަމުރަށް އިއުތިރާޒްކޮށް، އަޑުއެހުން (41)","Object and be heard (s.41)"],["change","އަމުރަށް ބަދަލުގެނައުން (33، 41)","Change the order (ss.33, 41)"],["end","އަމުރު ބާތިލުކުރުން ނުވަތަ ނިންމުން (34، 41)","Cancel or end the order (ss.34, 41)"],["extend","މުއްދަތު އިތުރުކުރުން (32(ށ))","Extend it (s.32(ށ))"]];
+const DV_REVIEW=[["kept","އަމުރު ހުރި ގޮތުގައި ދެމެހެއްޓުން","Order kept as it is"],["changed","އަމުރަށް ބަދަލުގެނައުން","Order changed"],["ended","އަމުރު ބާތިލުކުރުން","Order cancelled"],["extended","މުއްދަތު އިތުރުކުރުން","Order extended"]];
+DATES.domviol=[["#","ހުށަހެޅުން","","The application"],["askedKind","އެދޭ އަމުރު",DV_ORDERS,"Order asked for"],["via","ހުށަހެޅި ފަރާތް",DV_VIA,"Who is applying"],["thirdOk","ތިންވަނަ ފަރާތާ ގުޅޭ 5 ކަންތައް ކަށަވަރުކުރެވިއްޖެ (23(ރ))","yn","Five points on the third party confirmed (s.23(ރ))"],["filedOn","ކޯޓަށް ހުށަހެޅި ދުވަސް","d","Filed in court"],["servedOn","އަނެއް ފަރާތަށް އެންގި ދުވަސް (އަވަސް އަމުރެއްގެ ކުރިން ނާންގާނެ)","d","Other side told (not before an urgent order)"],
+  ["#","ނިންމުން","","The decision"],["judgedAt","ނިންމި ދުވަސް","d","Decided"],["orderKind","ނެރުނު އަމުރު",DV_RESULTS,"Order made"],["untilAt","އަމުރު ހަމަވާ ދުވަސް (އަވަސް: 3 މަސް، އާންމު: 1 އަހަރު، އެންމެ ގިނަވެގެން)","d","The order ends (at most: urgent 3 months, ordinary 1 year)"],["copyAt","ކޮޕީ ފުލުހުންނަށާއި އޮތޯރިޓީއަށް ފޮނުވި ދުވަސް (44)","d","Copy sent to the police and the Authority (s.44)"],["toldAt","އަމުރު ނިސްބަތްވާ ފަރާތަށް ދީ، ކިޔައިދިން ދުވަސް (41، 43)","d","Handed and explained to the person bound (ss.41, 43)"],
+  ["#","އަމުރަށްފަހު","","After the order"],["askedAt","އެދުމެއް ހުށަހެޅި ދުވަސް","d","Request filed"],["askedWhat","އެދެނީ",DV_ASKS,"Asks to"],["reviewAt","އެދުމާމެދު ނިންމި ދުވަސް","d","Request decided"],["reviewKind","ނިންމި ގޮތް",DV_REVIEW,"Decision on the request"]];
+/* n months on, at the end of that day; a month without that day ends on its last day */
+const monthsOn=(v,n)=>{ const d=D(v); if(!d) return null; const day=d.getDate(); d.setDate(1); d.setMonth(d.getMonth()+n); d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate())); d.setHours(23,59,0,0); return d; };
+const dvCap=(kind,on)=>kind==="urgent"?monthsOn(on,3):kind==="ordinary"?monthsOn(on,12):null;                       /* the longest the Act allows: ss.38(ހ), 32(ހ) */
+const dvEnds=x=>["urgent","ordinary"].includes(x.orderKind)&&D(x.untilAt)&&x.reviewKind!=="ended"?cpBy(x.untilAt,0):null;
+const dvAtCap=x=>{ const e=dvEnds(x), m=x.orderKind==="urgent"&&dvCap("urgent",x.judgedAt); return !!(e&&m&&dayDiff(e,m)>=0); };   /* an urgent order that runs its 3 months becomes permanent: s.38(ށ) */
+const dvExtBy=x=>{ const e=x.orderKind==="ordinary"&&dvEnds(x); return e?cpBy(e,-7):null; };                         /* an extension is asked for 7 days before the end: s.32(ށ) */
+const dvShort=x=>{ x=x||{}; return x.orderKind==="urgent"||((!x.orderKind||x.orderKind==="refused")&&x.askedKind==="urgent"); };   /* a temporary order: 7 days to appeal, s.283(ބ) of the Civil Procedure Act */
+
 // Service of a copy and confirmed handover to the appellant are separate events.
-for(const type of ["trial","civil","divorce","custody","maint","marriage","paternity","childprot"]){
+for(const type of ["trial","civil","divorce","custody","maint","marriage","paternity","childprot","domviol"]){
   DATES[type].push(["reportHandedAt","އިސްތިއުނާފުކުރާ ފަރާތާ ރިޕޯޓު ހަވާލުކުރި ދުވަސް","d","Report handed to the person appealing"]);
 }
 DATES.trial.push(
@@ -377,6 +396,21 @@ function deadlines(c){
       if(made&&x.nextReportAt) A("cpWatch_"+x.nextReportAt,t("މޮނިޓަރކުރުމުގެ ރިޕޯޓު ކޯޓަށް ލިބެންވީ","Monitoring report due to the court"),cpBy(x.nextReportAt,0),M+"93(ށ)");
     }
     judgmentAppeal(c,A);
+  } else if(type==="domviol"){
+    const M="ގެވެށި އަނިޔާ ", made=x.orderKind&&x.orderKind!=="refused", from=x.reviewAt||x.judgedAt;
+    if(!x.judgedAt){
+      if(x.filedOn&&x.askedKind==="urgent") A("dvNow",t("އަވަސް އަމުރާމެދު ނިންމުން (ލަސްނުކޮށް)","Decide the urgent order (without delay)"),cpBy(x.filedOn,0),M+"37");
+    } else {
+      if(made&&!x.copyAt) A("dvCopy",t("އަމުރުގެ ކޮޕީ ފުލުހުންނަށާއި ފެމިލީ ޕްރޮޓެކްޝަން އޮތޯރިޓީއަށް ފޮނުވުން","Send a copy to the police and the Family Protection Authority"),cpBy(from,0),M+"44");
+      if(made&&!x.toldAt) A("dvTell",t("އަމުރު ނިސްބަތްވާ ފަރާތާ އަމުރު ހަވާލުކޮށް، ނަތީޖާއާއި ހައްގުތައް ކިޔައިދިނުން","Hand the order to the person bound, and explain the consequences and their rights"),cpBy(from,0),M+"41، 43");
+      const end=dvEnds(x), last=dvExtBy(x);
+      if(end&&x.askedAt&&!x.reviewAt) A("dvReq",t("ހުށަހެޅި އެދުމާމެދު ނިންމުން (އަމުރު ހަމަވުމުގެ ކުރިން)","Decide the request (before the order ends)"),end,M+(x.orderKind==="urgent"?"41(ށ)":x.askedWhat==="extend"?"32(ށ)":"33، 34"));
+      if(last&&!(x.askedWhat==="extend"&&x.askedAt&&!x.reviewAt)) A("dvExt",t("މުއްދަތު އިތުރުކުރުމަށް އެދެވޭ ފަހު ދުވަސް (ހަމަވުމުގެ 7 ދުވަސްކުރިން)","Last day to ask for an extension (7 days before the end)"),last,M+"32(ށ)");
+      if(end) A("dvEnd",dvAtCap(x)?t("އަވަސް އަމުރުގެ 3 މަސް ހަމަވުން: ނިމުމަކަށް ނުގެންނަނަމަ ދާއިމީ އަމުރަކަށްވޭ","The urgent order's 3 months end: unless ended, it becomes permanent"):t("އަމުރުގެ މުއްދަތު ހަމަވުން","The order ends"),end,M+(dvAtCap(x)?"38(ށ)":x.orderKind==="urgent"?"38(ހ)":"32(ހ)"));
+    }
+    if(x.judgedAt&&dvShort(x)) A("appeal",t("އަވަސް އަމުރާމެދު އިސްތިއުނާފު (7 ދުވަސް)","Appeal on the urgent order (7 days)"),cpaDue(from,7),"މަދަނީ އިޖުރާއަތު 283(ބ)");
+    else if(x.reviewAt) A("appeal",t("އެދުމާމެދު ނިންމި ގޮތުގެ އިސްތިއުނާފު (30 ދުވަސް)","Appeal of the decision on the request (30 days)"),cpaDue(x.reviewAt,30),"މަދަނީ އިޖުރާއަތު 283(ހ)");
+    else judgmentAppeal(c,A);
   } else if(TYPES[type]&&TYPES[type].g==="fam"){
     if(x.reconFrom&&!x.reconAt) A("recon","ސުލްހަ ކުރުމުގެ މަސައްކަތް ނިންމަންވީ (3 މަސް)",(()=>{ const d=D(x.reconFrom); d.setMonth(d.getMonth()+3); return d; })(),"އާއިލާ 25(ހ)");
     cpaJudgment(c,x,A,"މަދަނީ އިޖުރާއަތު ");

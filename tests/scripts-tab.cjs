@@ -65,7 +65,7 @@ out.sit=L(...await p.evaluate(()=>{ const bad=[], full=k=>SCR_META[k].map(m=>[SA
 out.child=L(...await p.evaluate(()=>{ const bad=[], eq=(v,w)=>{ const g=childName({fields:{"ކުދިން":v}}); if(g!==w) bad.push(v+" -> "+g); };
   eq("އައިޝަތު ލީން","އައިޝަތު ލީން"); eq("އައިޝަތު ލީން (12/03/2018)","އައިޝަތު ލީން"); eq("1. އަލީ، 2018-03-12","އަލީ"); eq("",""); eq("އަލީ\nލީން",""); eq("އަލީ، ލީން",""); eq("އަލީ އަދި ލީން",""); eq("އަލީ 2018، ލީން 2020","");
   if(childName({})!=="") bad.push("no fields"); if(sayVars({fields:{}},{}).child!=="[ކުއްޖާގެ ނަން]") bad.push("blank");
-  if(/ކަލެ|ކަލޭ/.test(JSON.stringify(SCR_NEW)+JSON.stringify(SAY0))) bad.push("old address still there");
+  if(/(?<!ނުރައް)ކަލެ|ކަލޭ/.test(JSON.stringify(SCR_NEW)+JSON.stringify(SAY0))) bad.push("old address still there");
   const cnt=k=>(JSON.stringify(SCR_NEW[k]).match(/\{child\}/g)||[]).length; if(cnt("custody")!==7) bad.push("custody "+cnt("custody")); if(cnt("sitwit")!==4) bad.push("witness "+cnt("sitwit")); return bad; }));
 out.types=L(...await p.evaluate(()=>Object.keys(TYPES).filter(k=>!SCR_PATH[k]||SCR_PATH[k].some(x=>!SAY0[x]))));
 await p.click('#top .qnav a[href="#scripts"]'); await p.waitForSelector('#view .scr-steps');
@@ -83,7 +83,7 @@ out.replyIds=L(...await p.evaluate(()=>{ const bad=[]; for(const k in SCR_META){
   const back=await box().locator('.say').innerText(), gone=await p.evaluate(id=>!((Store.settings.say||{})[SCR.key]||{})[id],id);
   out.replyEdit=a[0]&&a[1]===W&&a[2]&&saved.every(Boolean)&&back===draft&&gone||JSON.stringify([a,saved,back===draft,gone]); }
 await p.selectOption('#view .fgrid select >> nth=0','custody'); await p.waitForTimeout(200);
-out.type=await p.evaluate(()=>{ const r=[...document.querySelectorAll('#view .prail .psub')].map(x=>x.innerText.trim()); return r.length===8&&/custody/i.test(r[1])||r.join(); });
+out.type=await p.evaluate(()=>{ const r=[...document.querySelectorAll('#view .prail .psub')].map(x=>x.innerText.trim()); return r.length===9&&/custody/i.test(r[1])||r.join(); });
 await p.evaluate(()=>{ SCR.type=""; viewScripts(); });
 await p.fill('#view input[type=search]','lawyer does not come'); await p.waitForTimeout(200);
 out.search=await p.evaluate(()=>{ const n=document.querySelectorAll('#view .scr-steps>li').length; return n===1||n; });

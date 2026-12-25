@@ -51,7 +51,11 @@ TRACK_CONST = {
 }
 # chosen by hand: no judgment in the lists is on these orders themselves, and a search by section finds only
 # judgments on appeal time limits. [2026] SC 06 is on the child's best interests (Act 19/2019 s.8) in a custody case.
-TRACK_PICKED = {"fam-childprot": [["SC_3229c11c-4878-4326-b42c-f262ab250452", 0]]}
+# fam-domviol: the High Court judgments on orders under Act 3/2012, each with the point that matters most here.
+TRACK_PICKED = {
+    "fam-childprot": [["SC_3229c11c-4878-4326-b42c-f262ab250452", 0]],
+    "fam-domviol": [["2022HCA169_05072022101017", 2], ["2024HCA205_22122025150548", 0], ["2024HCA35_21062026092717", 3], ["hc2023-b-48", 0], ["2026HCA60_10082026140454", 2], ["2017-_105", 2]],
+}
 # the subjects each kind of case turns on: topics of the checked lists, or words in a family judgment
 TRACK_TOPICS = {
     "crim-trial": ["Charge and fair trial", "Proof and evidence"], "crim-adm": ["Confessions", "Sentencing"],

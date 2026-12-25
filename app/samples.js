@@ -102,6 +102,9 @@ function sampleDefs(){
     parties:[P("a","ޗައިލްޑް އެންޑް ފެމިލީ ޕްރޮޓެކްޝަން ސަރވިސް"),P("b","ޝިފާނާ މަހުމޫދު",{sex:"f"}),P("o","ކުއްޖާ (7 އަހަރު)",{dob:"2019-05-12"})],
     evidence:[E("doc","އަވަށު ސިއްހީ މަރުކަޒުގެ ރިޕޯޓު","3","pend")],
     dates:{askedKind:"protect",takenAt:dD(-5),filedOn:dD(-2),servedOn:dD(-1),reportAskedAt:dD(-1)},hearings:[H(dT(2,10),"famprot")]});
+  S(21,"domviol","appeal",{created:dT(-20,9),title:"ރައްކާތެރިކުރުމުގެ އަވަސް އަމުރު",
+    parties:[P("a","ނަޝްވާ އިބްރާހީމް",{sex:"f"}),P("b","އާދިލް މޫސާ",{sex:"m"})],
+    dates:{askedKind:"urgent",via:"self",filedOn:dD(-20),judgedAt:dD(-20),orderKind:"urgent",untilAt:isoD(dvCap("urgent",dD(-20))),copyAt:dD(-20),toldAt:dD(-19),askedAt:dD(-3),askedWhat:"object"},hearings:[H(dT(-20,10),"famdv","held","އެދޭ ފަރާތުގެ ވާހަކަ އަޑުއެހި. އަވަސް އަމުރު ނެރުނީ.",""),H(dT(4,10),"famdv")]});
   return L;
 }
 

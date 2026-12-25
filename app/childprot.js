@@ -19,11 +19,11 @@ CIV_SCRIPTS.childprot={t:"ކުޑަކުދިން ރައްކާތެރިކުރުމު�
 /* ---------- the three orders: draft wording until the magistrate approves it in Settings ---------- */
 const CFPS="ޗައިލްޑް އެންޑް ފެމިލީ ޕްރޮޓެކްޝަން ސަރވިސް", BLANK="………";
 { const kid=["child","ކުއްޖާގެ ނަން","text",c=>childName(c)||BLANK,"The child's name"], why=["reason","ސަބަބު","area",BLANK,"Reasons"];
-  ORDER_TPL.cpassess={cp:1,dv:"ވަގުތީ އެސެސްމަންޓު އަމުރު",en:"Temporary assessment order",to:true,toDef:CFPS,f:[kid,["may","އަމުރުގެ ދަށުން ކުރެވޭނެ ކަންކަން (82)","area","1. ކުއްޖާއާ ގުޅުން ބެހެއްޓުން.\n2. ކުއްޖާއަށް ކޮންމެހެން ބޭނުންވާ މެޑިކަލް އެގްޒެމިނޭޝަން ހެއްދުމާއި ފަރުވާ ދިނުން.","What may be done under the order (s.82)"],["days","މުއްދަތު (ދުވަސް، އެންމެ ގިނަވެގެން 5)","text","5","Length (days, 5 at most)"],["until","އަމުރު ހަމަވާ ތާރީހު","d",null,"The day the order ends"],why],
+  ORDER_TPL.cpassess={only:"childprot",dv:"ވަގުތީ އެސެސްމަންޓު އަމުރު",en:"Temporary assessment order",to:true,toDef:CFPS,f:[kid,["may","އަމުރުގެ ދަށުން ކުރެވޭނެ ކަންކަން (82)","area","1. ކުއްޖާއާ ގުޅުން ބެހެއްޓުން.\n2. ކުއްޖާއަށް ކޮންމެހެން ބޭނުންވާ މެޑިކަލް އެގްޒެމިނޭޝަން ހެއްދުމާއި ފަރުވާ ދިނުން.","What may be done under the order (s.82)"],["days","މުއްދަތު (ދުވަސް، އެންމެ ގިނަވެގެން 5)","text","5","Length (days, 5 at most)"],["until","އަމުރު ހަމަވާ ތާރީހު","d",null,"The day the order ends"],why],
     body:"{{child}} އަކީ އަޅާލުމާއި ރައްކާތެރިކަން ބޭނުންވެފައިވާ ކުއްޖެއްތޯ ކަށަވަރުކުރުމުގެ ތަހުގީގެއް ކުރިއަށް ގެންދަންޖެހޭކަމާއި، އެކަން ވަގުތީ އެސެސްމަންޓު އަމުރަކާ ނުލައި އެދެވޭ ގޮތެއްގައި ކުރިއަށް ނުގެންދެވޭނެކަން މި ކޯޓަށް ގަބޫލުކުރެވޭތީ، ކުޑަކުދިންގެ ހައްގުތައް ހިމާޔަތްކުރުމުގެ ގާނޫނު (19/2019) ގެ 81 ވަނަ މާއްދާގެ ދަށުން، {{to}} އަށް ތިރީގައިވާ ކަންކަން ކުރުމުގެ ބާރު މި އަމުރުން ދެމެވެ.\n{{may}}\nމި އަމުރުގެ މުއްދަތަކީ، އަމުރު ނެރޭ ތާރީހުން ފެށިގެން {{days}} ދުވަހެވެ. މި އަމުރު ހަމަވާނީ {{until}} ގައެވެ.\n{{reason}}\nމި އަމުރު އިސްތިއުނާފުކުރުމުގެ ހައްގު ކުއްޖާގެ މައިންބަފައިންނަށް ނުވަތަ ބެލެނިވެރިޔާއަށް ލިބިގެންވެއެވެ."};
-  ORDER_TPL.cpprotect={cp:1,dv:"ރައްކާތެރިކުރުމުގެ އަމުރު",en:"Protection order",to:true,toDef:CFPS,f:[kid,["place","ކުއްޖާ ބަލަހައްޓާނެ ފަރާތް","text",BLANK,"Who will care for the child"],["contact","މައިންބަފައިންނާ ބައްދަލުކުރުމުގެ އިންތިޒާމު (92)","area",BLANK,"Contact with the parents (s.92)"],why],
+  ORDER_TPL.cpprotect={only:"childprot",dv:"ރައްކާތެރިކުރުމުގެ އަމުރު",en:"Protection order",to:true,toDef:CFPS,f:[kid,["place","ކުއްޖާ ބަލަހައްޓާނެ ފަރާތް","text",BLANK,"Who will care for the child"],["contact","މައިންބަފައިންނާ ބައްދަލުކުރުމުގެ އިންތިޒާމު (92)","area",BLANK,"Contact with the parents (s.92)"],why],
     body:"{{child}} އަކީ އަޅާލުމާއި ރައްކާތެރިކަން ބޭނުންވެފައިވާ ކުއްޖެއްކަމާއި، އުޅެމުންދިޔަ ތަނުގައި ބަހައްޓައިފިނަމަ އިތުރު ގެއްލުމެއް ލިބިދާނެކަން މި ކޯޓަށް ގަބޫލުކުރެވޭތީ، ކުޑަކުދިންގެ ހައްގުތައް ހިމާޔަތްކުރުމުގެ ގާނޫނު (19/2019) ގެ 90 ވަނަ މާއްދާގެ ދަށުން، މައިންބަފައިންނާ ނުވަތަ ބެލެނިވެރިޔާއާ އަނބުރާ ހަވާލުކުރެވެންދެން، ނުވަތަ ރައްކާތެރިކަން ފޯރުކޮށްދެވޭނެ ދާއިމީ އެހެން ގޮތެއް ހަމަޖެހެންދެން، އެ ކުއްޖާ {{place}} ގެ ބެލުމުގެ ދަށުގައި ބެހެއްޓުމަށް {{to}} އަށް އަމުރުކުރަމެވެ.\nމައިންބަފައިންނާ ބައްދަލުކުރުން: {{contact}}\n{{reason}}\nމި އަމުރު އިސްތިއުނާފުކުރުމުގެ ހައްގު ކުއްޖާގެ މައިންބަފައިންނަށް ނުވަތަ ބެލެނިވެރިންނަށް ލިބިގެންވެއެވެ."};
-  ORDER_TPL.cpsuper={cp:1,dv:"ސުޕަވިޒަން އަމުރު",en:"Supervision order",to:true,toDef:CFPS,f:[kid,["how","ބަލަހައްޓާނެ ގޮތް","area",BLANK,"How the child will be supervised"],["report","ކޯޓަށް ރިޕޯޓުކުރަންވީ ގޮތް","text",BLANK,"How to report to the court"],["term","މުއްދަތު","text",BLANK,"How long it lasts"],why],
+  ORDER_TPL.cpsuper={only:"childprot",dv:"ސުޕަވިޒަން އަމުރު",en:"Supervision order",to:true,toDef:CFPS,f:[kid,["how","ބަލަހައްޓާނެ ގޮތް","area",BLANK,"How the child will be supervised"],["report","ކޯޓަށް ރިޕޯޓުކުރަންވީ ގޮތް","text",BLANK,"How to report to the court"],["term","މުއްދަތު","text",BLANK,"How long it lasts"],why],
     body:"ކުޑަކުދިންގެ ހައްގުތައް ހިމާޔަތްކުރުމުގެ ގާނޫނު (19/2019) ގެ 93 ވަނަ މާއްދާގެ ދަށުން، {{child}} މައިންބަފައިންނާ ނުވަތަ ބެލެނިވެރިޔާއާ ވަކިނުކޮށް، އެ ކުއްޖާ އުޅޭނޫޅޭގޮތް ގާތުން ބަލައި މޮނިޓަރކުރުމަށް {{to}} އަށް އަމުރުކުރަމެވެ.\nބަލަހައްޓާނެ ގޮތް: {{how}}\nކޯޓަށް ރިޕޯޓުކުރުން: {{report}}\nމުއްދަތު: {{term}}\n{{reason}}\nމި އަމުރު އިސްތިއުނާފުކުރުމުގެ ހައްގު ކުއްޖާގެ މައިންބަފައިންނަށް ނުވަތަ ބެލެނިވެރިންނަށް ލިބިގެންވެއެވެ."};
 }
 const CP_FORM={assess:"cpassess",protect:"cpprotect",super:"cpsuper"};
@@ -125,17 +125,19 @@ nextStep=function(c){
     over?nsBtn(t("ނިންމާލުން","Close"),()=>moveStage(c,"closed")):null);
 };
 
+/* a time limit that only needs the day something was done */
+function taskDay(c,d,key,label){ const x=c.dates; const i=h("input",{class:"inp",type:"date",value:isoD(new Date())});
+    openModal(mhead(d.title,c.no),h("div",{class:"cite"},d.cite||""),fld(label,i),h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ if(!D(i.value)){ toast(t("ތާރީހު ލިޔުއްވާ.","Enter the date.")); return; } x[key]=i.value; logEv(c,label+": "+fD(i.value)); closeModal(); await saveCase(c); }},t("ރައްކާކުރުން","Save")),h("button",{class:"btn",type:"button",onclick:closeModal},t("ބާތިލުކުރުން","Cancel"))));  }
 /* a time limit opened from a list goes straight to what answers it */
 const _doTaskCP=doTask;
 doTask=function(c,d){
   if(c.type!=="childprot") return _doTaskCP(c,d);
-  const k=d.key||"", x=c.dates, day=(key,label)=>{ const i=h("input",{class:"inp",type:"date",value:isoD(new Date())});
-    openModal(mhead(d.title,c.no),h("div",{class:"cite"},d.cite||""),fld(label,i),h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ if(!D(i.value)){ toast(t("ތާރީހު ލިޔުއްވާ.","Enter the date.")); return; } x[key]=i.value; logEv(c,label+": "+fD(i.value)); closeModal(); await saveCase(c); }},t("ރައްކާކުރުން","Save")),h("button",{class:"btn",type:"button",onclick:closeModal},t("ބާތިލުކުރުން","Cancel")))); };
+  const k=d.key||"";
   if(k==="cpFile") return childDetails(c);
   if(k==="cpDecide") return recordChildOrder(c);
-  if(k==="cpReport") return day("reportAskedAt",t("ވެލްފެއަރ ރިޕޯޓަށް އެންގި ދުވަސް","Welfare report asked for on"));
-  if(k==="cpCopy") return day("copyAt",t("އަމުރުގެ ކޮޕީ މައިންބަފައިންނަށް ދިން ދުވަސް","Copy given to the parents on"));
-  if(k==="t_serve") return day("servedOn",t("މައިންބަފައިންނަށް އެންގި ދުވަސް","Parents told on"));
+  if(k==="cpReport") return taskDay(c,d,"reportAskedAt",t("ވެލްފެއަރ ރިޕޯޓަށް އެންގި ދުވަސް","Welfare report asked for on"));
+  if(k==="cpCopy") return taskDay(c,d,"copyAt",t("އަމުރުގެ ކޮޕީ މައިންބަފައިންނަށް ދިން ދުވަސް","Copy given to the parents on"));
+  if(k==="t_serve") return taskDay(c,d,"servedOn",t("މައިންބަފައިންނަށް އެންގި ދުވަސް","Parents told on"));
   if(k.startsWith("cpWatch_")) return childReportIn(c);
   return _doTaskCP(c,d);
 };

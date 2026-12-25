@@ -21,19 +21,19 @@ DV = json.load(open(os.path.join(app, 'dv.json'), encoding='utf-8'))['dict']
 
 # ---------- citations ----------
 LAWDV = {'2026-R-60': 'މެޖިސްޓްރޭޓް ކޯޓުތަކުގެ ގަވާއިދު', '2022-G-26': 'ޢާއިލީ އިޖުރާއަތުގެ އުސޫލު', '2022-R-99': 'ޢާއިލާއާބެހޭ ގަވާއިދު', 'crpc': 'ގާނޫނު', 'reg': 'ގަވާއިދު', 'ja': 'ކޯޓުތަކުގެ ގާނޫނު', 'con': 'ގާނޫނުއަސާސީ',
-         'cpa': 'މަދަނީ އިޖުރާއަތު', '4-2000': 'އާއިލާ', '19-2019': 'ކުޑަކުދިންގެ ހައްގު'}
+         'cpa': 'މަދަނީ އިޖުރާއަތު', '4-2000': 'އާއިލާ', '19-2019': 'ކުޑަކުދިންގެ ހައްގު', '3-2012': 'ގެވެށި އަނިޔާ'}
 LAWEN = {'2026-R-60': 'Magistrate Courts Reg.', '2022-G-26': 'Family Procedure Rules', '2022-R-99': 'Family Reg.', 'crpc': 'CrPC', 'reg': 'Reg.', 'ja': 'Judicature Act', 'con': 'Constitution',
-         'cpa': 'CPA', '4-2000': 'Family Act', '19-2019': 'Child Rights Act'}
+         'cpa': 'CPA', '4-2000': 'Family Act', '19-2019': 'Child Rights Act', '3-2012': 'Domestic Violence Act'}
 
 
 def refs_of(spec):
     """'crpc 58(ހ),(ނ); reg 9' -> [['crpc','58'],['reg','9']]"""
     out = []
     for part in re.split(r';\s*', spec or ''):
-        m = re.match(r'(crpc|reg|ja|con|cpa|fam|crp|mcr|mfr|freg)\s+(.*)$', part.strip())
+        m = re.match(r'(crpc|reg|ja|con|cpa|fam|crp|dva|mcr|mfr|freg)\s+(.*)$', part.strip())
         if not m:
             continue
-        law = {'fam': '4-2000', 'crp': '19-2019', 'mcr': '2026-R-60', 'mfr': '2022-G-26', 'freg': '2022-R-99'}.get(m.group(1), m.group(1))
+        law = {'fam': '4-2000', 'crp': '19-2019', 'dva': '3-2012', 'mcr': '2026-R-60', 'mfr': '2022-G-26', 'freg': '2022-R-99'}.get(m.group(1), m.group(1))
         for n in re.findall(r'(\d+)(?:-(\d+))?', m.group(2)):
             a, b = int(n[0]), int(n[1]) if n[1] else None
             if b and b > a and b - a <= 12:
@@ -52,9 +52,9 @@ def refs_of(spec):
 def cite_dv(spec):
     parts = []
     for part in re.split(r';\s*', spec or ''):
-        m = re.match(r'(crpc|reg|ja|con|cpa|fam|crp|mcr|mfr|freg)\s+(.*)$', part.strip())
+        m = re.match(r'(crpc|reg|ja|con|cpa|fam|crp|dva|mcr|mfr|freg)\s+(.*)$', part.strip())
         if m:
-            law = {'fam': '4-2000', 'crp': '19-2019', 'mcr': '2026-R-60', 'mfr': '2022-G-26', 'freg': '2022-R-99'}.get(m.group(1), m.group(1))
+            law = {'fam': '4-2000', 'crp': '19-2019', 'dva': '3-2012', 'mcr': '2026-R-60', 'mfr': '2022-G-26', 'freg': '2022-R-99'}.get(m.group(1), m.group(1))
             parts.append(LAWDV[law] + ' ' + m.group(2).replace(',', '،'))
         elif part.strip() == 'see the order\'s section':
             parts.append('އަމުރުގެ ބާވަތަށް ގުޅޭ މާއްދާ')
@@ -66,9 +66,9 @@ def cite_dv(spec):
 def cite_en(spec):
     parts = []
     for part in re.split(r';\s*', spec or ''):
-        m = re.match(r'(crpc|reg|ja|con|cpa|fam|crp|mcr|mfr|freg)\s+(.*)$', part.strip())
+        m = re.match(r'(crpc|reg|ja|con|cpa|fam|crp|dva|mcr|mfr|freg)\s+(.*)$', part.strip())
         if m:
-            law = {'fam': '4-2000', 'crp': '19-2019', 'mcr': '2026-R-60', 'mfr': '2022-G-26', 'freg': '2022-R-99'}.get(m.group(1), m.group(1))
+            law = {'fam': '4-2000', 'crp': '19-2019', 'dva': '3-2012', 'mcr': '2026-R-60', 'mfr': '2022-G-26', 'freg': '2022-R-99'}.get(m.group(1), m.group(1))
             parts.append(LAWEN[law] + ' ' + m.group(2))
         elif part.strip():
             parts.append(part.strip())
@@ -307,6 +307,28 @@ FAM = {
         F('g4', 'judg', 'ހާކިމުގެ ވަލީ ދިނުމާމެދު ނިންމުން', 'The decision on the hakim\'s wali', 'fam 9'),
         *FAM_APPEAL,
     ],
+    'fam-domviol': [
+        F('v1', 'filed', 'އެދެނީ އަވަސް އަމުރަކަށްތޯ، ނުވަތަ ދެފަރާތުގެ ވާހަކަ އެހުމަށްފަހު ނެރޭ އަމުރަކަށްތޯ ބެލުން', 'Whether an urgent order is asked for, or an order after hearing both sides', 'dva 18, 37'),
+        F('v2', 'filed', 'އެދޭ ފަރާތާއި އަނެއް ފަރާތާ ދެމެދުގައި ގެވެށި ގުޅުމެއް އޮތްކަން ބެލުން', 'There is a domestic relationship between the two sides', 'dva 3, 18'),
+        F('v3', 'filed', 'އެދެވޭނެ ފަރާތެއްތޯ ބެލުން (އަނިޔާލިބޭ މީހާ، ކުއްޖަކަށްޓަކައި މައިންބަފައިން ނުވަތަ ބެލެނިވެރިޔާ، ނުވަތަ ތިންވަނަ ފަރާތެއް)', 'The applicant is someone who can apply (the victim; for a child, a parent, guardian or other person; or a third party)', 'dva 19, 21, 22, 23'),
+        F('v4', 'filed', 'ތިންވަނަ ފަރާތެއްނަމަ: 23(ރ) ގައިވާ 5 ކަންތައް ކަށަވަރުކުރުން', 'If a third party applies: the five points in s.23(ރ) confirmed', 'dva 23'),
+        F('v5', 'filed', 'ނަންތަކާއި ކުދިންގެ މައުލޫމާތު ކަމާނުބެހޭ ފަރާތަކަށް ނޭނގޭނެ ގޮތް ހެދުން', 'Names and the children\'s details kept from anyone not involved', 'dva 56'),
+        F('v6', 'served', 'އަވަސް އަމުރެއްނަމަ: އަނެއް ފަރާތަކަށް ނާންގާނެ، އަދި ހާޒިރެއް ނުކުރާނެ. އާންމު އަމުރެއްނަމަ: އަނެއް ފަރާތަށް އަންގާނެ', 'Urgent order: the other side is not told or summoned. Ordinary order: the other side is told', 'dva 37'),
+        F('v7', 'hear', 'މަޖިލިސް އާންމުކޮށް ނުހުޅުވާ ބާއްވަންތޯ ނިންމުން', 'Decide whether the hearing is closed to the public', 'dva 24'),
+        F('v8', 'hear', 'އަނިޔާގެ އަމަލެއް ހިނގާފައިވޭތޯ، ހިނގަމުންދޭތޯ، ނުވަތަ ހިނގާފާނެތޯ ބެލުން (އެއް އަމަލުން ވެސް ފުދޭ)', 'Whether an act of violence happened, is happening or may happen (one act is enough)', 'dva 4, 17, 24'),
+        F('v9', 'hear', 'އެދޭ ފަރާތް، ކުއްޖާ ނުވަތަ އާއިލާގެ މީހަކު ރައްކާތެރިކުރުމަށް އަމުރު ކޮންމެހެން ބޭނުންތޯ ބެލުން', 'Whether the order is necessary to protect the applicant, a child or a family member', 'dva 24'),
+        F('v10', 'hear', 'އަވަސް އަމުރެއްނަމަ: 39 ގެ ހާލަތެއް އޮތްތޯ ބަލައި، 40 ގެ 3 ކަންތައް ވަޒަންކުރުން', 'For an urgent order: a situation in s.39 exists, and the three matters in s.40 are weighed', 'dva 39, 40'),
+        F('v11', 'hear', 'ކުއްޖެއްގެ ބަސް އަހާނަމަ: އިޖުތިމާއީ ހިދުމަތްދޭ މުވައްޒަފެއްގެ ހާޒިރުގައި', 'If a child is heard: only with a social service officer present', 'dva 20'),
+        F('v12', 'hear', 'އާންމު އަމުރެއްނަމަ، ނުވަތަ އަވަސް އަމުރެއް އަލުން ބަލާނަމަ: ދެފަރާތުގެ ވާހަކަ އެހުން', 'For an ordinary order, or when looking again at an urgent order: both sides heard', 'dva 37, 41, 42'),
+        F('v13', 'judg', 'ޝަރުތުތައް ކިޔައިގެން އެނގޭވަރަށް ސާފުކޮށް ލިޔުން: މުއާމަލާތްނުކުރުން، ތަންތަން، ކުދިން', 'The conditions written plainly: no contact, places, children', 'dva 26, 28, 29'),
+        F('v14', 'judg', 'ހަޒާނަތާއި ބައްދަލުކުރުމާއި ބަދަލު ހިމަނާނީ ދެފަރާތުގެ ވާހަކަ އެހުމަށްފަހު ނެރޭ އަމުރެއްގައި އެކަނި', 'Custody, visits and compensation only in an order made after hearing both sides', 'dva 31'),
+        F('v15', 'judg', 'މުއްދަތު: އަވަސް އަމުރު އެންމެ ގިނަވެގެން 3 މަސް؛ އާންމު އަމުރު ފުރަތަމަ ފަހަރު އެންމެ ގިނަވެގެން 1 އަހަރު', 'Length: urgent order 3 months at most; first ordinary order 1 year at most', 'dva 32, 38'),
+        F('v16', 'judg', 'އަމުރު ނިސްބަތްވާ ފަރާތަށް، ޚިލާފުވުމުގެ ނަތީޖާއާއި، ބަދަލުގެންނާނެ ގޮތާއި، އަވަސް އަމުރެއްނަމަ 41 ގެ ހައްގުތައް ކިޔައިދިނުން', 'The person bound told what follows a breach, how to have the order changed and, for an urgent order, their rights under s.41', 'dva 35, 41, 43'),
+        F('v17', 'judg', 'އަމުރުގެ ކޮޕީ ފުލުހުންނަށާއި ފެމިލީ ޕްރޮޓެކްޝަން އޮތޯރިޓީއަށް ފޮނުވުން', 'A copy sent to the police and the Family Protection Authority', 'dva 44'),
+        F('v18', 'appeal', 'އަވަސް އަމުރެއްނަމަ: 3 މަސް ހަމަވުމުގެ ކުރިން، އިއުތިރާޒެއް އޮތްތޯއާއި، ދެފަރާތުގެ ވާހަކަ އަހަންޖެހޭތޯ ބެލުން', 'For an urgent order: before the 3 months end, check for an objection and whether both sides should be heard', 'dva 38, 41, 42'),
+        F('v19', 'appeal', 'އާންމު އަމުރެއްނަމަ: މުއްދަތު އިތުރުކުރަން އެދެންޖެހެނީ ހަމަވުމުގެ 7 ދުވަސްކުރިން', 'For an ordinary order: an extension has to be asked for 7 days before the end', 'dva 32'),
+        F('v20', 'appeal', 'އިސްތިއުނާފުގެ ހައްގާއި މުއްދަތު އެންގުން (3/2012 ގައި ވަކި މުއްދަތެއް ނެތް: އަވަސް އަމުރަށް 7 ދުވަސް، އެހެން ނިންމުމަކަށް 30 ދުވަސް ގުނޭ)', 'Parties told of the right of appeal and its period (Act 3/2012 has none of its own: 7 days counted for an urgent order, 30 for other decisions)', 'dva 45; cpa 280, 283'),
+    ],
     'fam-childprot': [
         F('y1', 'filed', 'ކޮން އަމުރަކަށް، ކޮން ފަރާތަކުން އެދޭކަން ބެލުން (އެސެސްމަންޓު އަމުރަކަށް އެދެވޭނީ ޗައިލްޑް އެންޑް ފެމިލީ ޕްރޮޓެކްޝަން ސަރވިސް ނުވަތަ ފުލުހުންނަށް؛ ދައުލަތުގެ ބެލުމުގެ ދަށަށް ގެނެސްފައިވާ ކުއްޖެއްގެ މައްސަލަ ހުށަހަޅަނީ ދައުލަތުން)', 'Which order is asked for, and by whom (assessment order: the Child and Family Protection Service or the police; a child taken into State care: the State)', 'crp 80, 89'),
         F('y2', 'filed', 'މި ކޯޓަށް މައްސަލަ ބެލޭތޯ ބެލުން (ކުއްޖާގެ މައްޗަށް އުފުލޭ ކުށުގެ ދައުވާއެއް ނޫންކަން ކަށަވަރުކުރުން)', 'This court can hear the case, and it is not a charge against the child', 'crp 133'),
@@ -382,7 +404,8 @@ FAMDV = {'fam-talaq': ('ވަރިކުރުން · ފިރިމީހާ ހުށަހަޅ�
          'fam-maint': ('ޚަރަދު (ނަފަގާ)', 'Maintenance (nafaqa)'),
          'fam-marriage': ('ކާވެނި · ހާކިމުގެ ވަލީ (9)', 'Marriage · hakim\'s wali (s.9)'),
          'fam-paternity': ('ނަސަބު', 'Paternity'),
-         'fam-childprot': ('ކުޑަކުދިން ރައްކާތެރިކުރުމުގެ އަމުރު', 'Child protection order')}
+         'fam-childprot': ('ކުޑަކުދިން ރައްކާތެރިކުރުމުގެ އަމުރު', 'Child protection order'),
+         'fam-domviol': ('ގެވެށި އަނިޔާއިން ރައްކާތެރިކުރުމުގެ އަމުރު', 'Domestic violence protection order')}
 for k, checks in FAM.items():
     TR[k] = {'g': 'fam', 'dv': FAMDV[k][0], 'en': FAMDV[k][1], 'unrev': True, 'checks': checks}
 
@@ -438,7 +461,7 @@ TYPE_TRACKS = {
     'inherit': ['civ-fast', 'civ-small', 'civ-multi', 'civ-default', 'civ-admit', 'civ-summary'],
     'divorce': ['fam-talaq', 'fam-wife', 'fam-khul', 'fam-fasakh'],
     'custody': ['fam-custody'], 'maint': ['fam-maint'], 'marriage': ['fam-marriage'], 'paternity': ['fam-paternity'],
-    'childprot': ['fam-childprot'],
+    'childprot': ['fam-childprot'], 'domviol': ['fam-domviol'],
 }
 out = {'version': 1, 'tracks': TR, 'types': TYPE_TRACKS}
 with open(os.path.join(app, 'proc.json'), 'w', encoding='utf-8') as f:

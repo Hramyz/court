@@ -475,18 +475,31 @@ const kindOf=c=>TYPES[c.type]||TYPES.trial;
 
 /* ---------- reference data (loaded on demand) ---------- */
 let RULES=null, CASELAW=null, ACTS=null;
+/* one download per file: callers that ask while it is still coming share it; after a failure the next call tries again */
+const LOADING={};
+const once=(k,f)=>LOADING[k]||(LOADING[k]=f().catch(e=>{ delete LOADING[k]; throw e; }));
+const getJSON=f=>once(f,()=>fetch(f).then(r=>{ if(!r.ok) throw new Error(f); return r.json(); }));
 const loadRules=()=>RULES? Promise.resolve(RULES): fetch("rules.json").then(r=>r.json()).then(j=>RULES=j);
 const LIBS={};
 const hayOf=c=>DVN([c.cite,c.no,c.parties,(c.t||[]).join(" "),c.outcome,c.question,c.facts,(c.hn||[]).map(x=>Array.isArray(x)?x[1]:(x&&x.t)||"").join(" ")].join(" "));
 const normHn=c=>{ c.hn=(c.hn||[]).map(x=>Array.isArray(x)?x:[(x&&x.p)||"",(x&&x.t)||""]); return c; };
 /* two libraries: criminal (caselaw.json) and civil (civ/caselaw.json), each with its generated Saeed Lex list behind it
    (caselaw-more.json, civ/caselaw-more.json). g: "civ" or anything else for criminal */
-const loadCaselaw=g=>{ const k=g==="civ"?"civ":"crim"; if(LIBS[k]) return Promise.resolve(LIBS[k]);
+const caseKey=x=>String(x.no||x.cite||"").replace(/\s+/g,"").toUpperCase();
+const loadCaselaw=g=>{ const k=g==="civ"?"civ":"crim"; return once("caselaw:"+k,()=>{
   const more=fetch(k==="civ"?"civ/caselaw-more.json":"caselaw-more.json").then(r=>r.ok?r.json():[]).catch(()=>[]);
-  const key=x=>String(x.no||x.cite||"").replace(/\s+/g,"").toUpperCase();
   return Promise.all([fetch(k==="civ"?"civ/caselaw.json":"caselaw.json").then(r=>r.json()),more]).then(([j,extra])=>{
     /* the checked list first; generated judgments only where the checked list lacks them */
-    const have=new Set(j.map(key).filter(Boolean)); extra.forEach(x=>{ const q=key(x); if(q&&!have.has(q)){ have.add(q); j.push(x); } }); j.forEach(c=>{ normHn(c); c._hay=hayOf(c); c._lib=k; }); LIBS[k]=j; if(k==="crim") CASELAW=j; return j; }); };
+    const have=new Set(j.map(caseKey).filter(Boolean)); extra.forEach(x=>{ const q=caseKey(x); if(q&&!have.has(q)){ have.add(q); j.push(x); } }); j.forEach(c=>{ normHn(c); c._hay=hayOf(c); c._lib=k; }); LIBS[k]=j; if(k==="crim") CASELAW=j; return j; }); }); };
+/* the small list of the same judgments, in the same order (case-index.json, made by tools/build_case_index.cjs), for the pages that
+   list or look up judgments. fullCase(c) adds the headnotes and the rest to one of them (c.hn) when it is opened */
+let CIDX=null; const CMAP={crim:new Map(),civ:new Map()};
+const loadCaseIndex=()=>getJSON("case-index.json").then(j=>{ if(!CIDX){ ["crim","civ"].forEach(k=>j[k].forEach(c=>{ c._lib=k; CMAP[k].set(c.id,c); })); CIDX=j; } return CIDX; });
+const caseList=k=>(CIDX||LIBS)[k]||[];
+const precById=(lib,id)=>CIDX? CMAP[lib].get(id): caseList(lib).find(c=>c.id===id);
+const fullCase=c=>c.hn? Promise.resolve(c): getJSON("case-data/"+String(c._s).padStart(2,"0")+".json").then(j=>{ if(!j[c.id]) throw new Error("case-data "+c.id); return Object.assign(c,j[c.id]); });
+/* the words of every judgment, for a search inside them: _hay on the small list */
+const loadCaseWords=()=>once("casewords",()=>Promise.all([loadCaseIndex(),loadCaselaw("crim"),loadCaselaw("civ")]).then(([,...L])=>L.forEach(l=>l.forEach(c=>{ const x=CMAP[c._lib].get(c.id); if(x) x._hay=c._hay; }))));
 const libFor=c=>c&&(c.group==="civ"||c.group==="fam"||c.type==="civorder")?"civ":"crim";
 const loadActs=()=>ACTS? Promise.resolve(ACTS): Promise.all([fetch("act.json").then(r=>r.json()),fetch("civ/act.json").then(r=>r.json()).catch(()=>({laws:[]}))]).then(([a,b])=>{ const L=a.laws.slice(); (b.laws||[]).forEach(l=>{ const i=L.findIndex(x=>x.key===l.key); if(i<0) L.push(l); else if((l.sections||[]).length>(L[i].sections||[]).length) L[i]=l; }); return ACTS=L; });
 function libSearch(terms,limit,lib){

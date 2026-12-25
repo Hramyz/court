@@ -5,8 +5,7 @@
    - "New judgments" lists what the last imports added (lib-data/index.json info.syncs), magistrate court appeals first. */
 "use strict";
 let PPREC=null;
-const loadProcPrec=()=>PPREC? Promise.resolve(PPREC): fetch("proc-prec.json").then(r=>r.ok?r.json():{crim:{},civ:{},tracks:{}}).catch(()=>({crim:{},civ:{},tracks:{}})).then(j=>PPREC=j);
-const precById=(lib,id)=>(LIBS[lib]||[]).find(c=>c.id===id);
+const loadProcPrec=()=>PPREC? Promise.resolve(PPREC): getJSON("proc-prec.json").catch(()=>({crim:{},civ:{},tracks:{}})).then(j=>PPREC=j);
 /* save a mark without redrawing the page, so an open list stays open */
 async function holdSave(f){ UI.hold=true; try{ await f(); }finally{ UI.hold=false; } }
 function precMarkBtn(c,redraw){
@@ -27,6 +26,7 @@ function precRow(c,hi){
   const ruleEl=h("div",{class:"prule",dir:"auto"},short?rule.slice(0,260)+"…":rule);
   if(short){ ruleEl.style.cursor="pointer"; ruleEl.title=t("ފުރިހަމައަށް ކިޔުމަށް","Click to read it all"); ruleEl.onclick=()=>{ ruleEl.textContent=rule; ruleEl.style.cursor=""; ruleEl.onclick=null; }; }
   const row=h("div",{class:"prec"});
+  if(!c.hn){ R(ruleEl,h("span",{class:"spin"})); fullCase(c).then(()=>row.replaceWith(precRow(c,hi))).catch(()=>R(ruleEl,c.line||"")); }
   const draw=()=>R(row,
     h("div",{class:"bar",style:"gap:8px;flex-wrap:wrap"},h("b",{class:"n"},c.cite||c.no),h("span",{class:"sm mut"},courtName(c.court)+(c.date?" · "+c.date:"")),precPill(c),laterPill(c)),
     ruleEl,
@@ -38,7 +38,7 @@ function precRow(c,hi){
 /* a list of [lib,id,hn] shown five at a time */
 function precList(items){
   const box=h("div",{class:"plist"},h("span",{class:"spin"}));
-  Promise.all([...new Set(items.map(x=>x[0]))].map(loadCaselaw)).then(()=>{
+  loadCaseIndex().then(()=>{
     const L=items.map(([lib,id,hi])=>{ const c=precById(lib,id); return c&&[c,hi]; }).filter(Boolean);
     let n=5; const draw=()=>R(box,L.slice(0,n).map(([c,hi])=>precRow(c,hi)),
       L.length>n?h("button",{class:"btn sm ghost",type:"button",onclick:()=>{ n=L.length; draw(); }},t("ހުރިހާ "+L.length+" ދައްކާ","Show all "+L.length)):null,
@@ -89,7 +89,8 @@ function newRows(ix,si){
   const w=x=>(isMagCourt(x.r)?0:4)+(reversed(x.r)?0:2)+(x.r[3]==="SC"?0:1);
   return L.sort((a,b)=>w(a)-w(b)||String(b.r[4]).localeCompare(String(a.r[4])));
 }
-const newUnread=ix=>newRows(ix,0).filter(x=>!NEWSEEN()[x.r[0]]).length;
+/* how many judgments of the last import are not read yet (lib-info.json, made by tools/build_case_index.cjs) */
+const newUnread=()=>getJSON("lib-info.json").then(j=>j.latest.filter(id=>!NEWSEEN()[id]).length);
 const NS={sync:0,group:"",unread:false};
 function resNew(body){
   R(body,h("div",{class:"empty"},h("span",{class:"spin"})));
@@ -144,7 +145,7 @@ const _viewTodayL=viewToday;
 viewToday=function(){
   _viewTodayL();
   const mark=V.lastElementChild;
-  loadLibIndex().then(ix=>{ const n=newUnread(ix); if(!n||!mark||!V.contains(mark)||V.querySelector(".newnote")) return;
+  newUnread().then(n=>{ if(!n||!mark||!V.contains(mark)||V.querySelector(".newnote")) return;
     V.prepend(h("div",{class:"note newnote",role:"status"},I("scale")," ",t("ލައިބްރަރީއަށް އިތުރުކުރެވުނު "+n+" ހުކުމެއް އަދި ނުކިޔާ.",n+" judgments added to the library are not read yet."),
       " ",h("button",{class:"btn sm dk",type:"button",onclick:()=>{ RS.tab="new"; location.hash="#research"; if(location.hash==="#research") viewResearch(); }},t("ބެލުން","Open"))));
   }).catch(()=>{});

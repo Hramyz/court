@@ -25,7 +25,7 @@ function laterKind(x){
 /* precedents named in a judgment's text whose later treatment means they should not be relied on as they stand */
 function laterCited(text){
   const T=String(text||"").replace(/\s+/g,"").toUpperCase(), out=[], seen=new Set();
-  ["crim","civ"].forEach(k=>(LIBS[k]||[]).forEach(x=>{ const kind=laterKind(x); if(!kind||kind==="pending") return;
+  ["crim","civ"].forEach(k=>caseList(k).forEach(x=>{ const kind=laterKind(x); if(!kind||kind==="pending") return;
     const keys=[x.no,x.cite].map(v=>String(v||"").replace(/\s+/g,"").toUpperCase()).filter(v=>v.length>=6);
     keys.forEach(q=>{ if(!seen.has(q)&&T.includes(q)){ seen.add(q); out.push({x,kind,q}); } }); }));
   return out;
@@ -60,7 +60,7 @@ function judgmentChecks(c,text){
 
 /* shown when a judgment is finalised; resolves true to go ahead */
 async function judgmentCheck(c,text){
-  try{ await Promise.all([loadCaselaw("crim"),loadCaselaw("civ")]); }catch(e){}
+  try{ await loadCaseIndex(); }catch(e){}
   const L=judgmentChecks(c,text), bad=L.filter(x=>!x.ok);
   const why=h("textarea",{class:"inp",rows:2,placeholder:t("ސަބަބު (ލިޔުން ލާޒިމު)","Reason (required)")});
   const noCosts=(c.group==="civ"||(c.group==="fam"&&!protCase(c)))&&L.some(x=>x.fix==="costs")? h("label",{class:"bar",style:"gap:6px"},(()=>{ const cb=h("input",{type:"checkbox"}); cb.onchange=()=>{ c.noCosts=cb.checked?isoD(new Date()):""; }; return cb; })(),t("ޚަރަދާމެދު އަމުރެއް ނުކުރަން ނިންމީ","I decided to make no order on costs")):null;

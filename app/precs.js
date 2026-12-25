@@ -5,7 +5,7 @@
    Nothing is shown as settled until the magistrate has checked it against the judgment. */
 "use strict";
 let PNOTES=null;
-const loadPrecNotes=()=>PNOTES? Promise.resolve(PNOTES): fetch("prec-notes.json").then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>PNOTES=j.notes||j);
+const loadPrecNotes=()=>PNOTES? Promise.resolve(PNOTES): getJSON("prec-notes.json").catch(()=>({})).then(j=>PNOTES=j.notes||j);
 const myNotes=()=>(Store.settings.precNotes=Store.settings.precNotes||{});
 const noteOf=c=>myNotes()[c.id]||(PNOTES||{})[c.id]||null;
 
@@ -50,7 +50,7 @@ function viewPrec(){
   if(PS.mode==="guide") return viewLook();
   if(PS.mode==="law") return viewByLaw();
   R(V,h("div",{class:"empty"},h("span",{class:"spin"})," ",t("ސާބިގާތައް ލޯޑުކުރަނީ…","Loading the precedents…")));
-  Promise.all([loadCaselaw("crim"),loadCaselaw("civ"),loadPrecNotes()]).then(([A,B])=>{
+  Promise.all([loadCaseIndex(),loadPrecNotes()]).then(([{crim:A,civ:B}])=>{
     if((location.hash||"")!=="#prec"||(PS.mode&&PS.mode!=="list")) return;
     const ALL=A.concat(B).filter(c=>c.court==="SC"||c.court==="HC");
     ALL.forEach(subjOf);
@@ -75,15 +75,20 @@ function viewPrec(){
       else if(PS.show==="mine") L=L.filter(c=>checkedOn("prec:"+c.id));
       else if(PS.show==="list") L=L.filter(c=>c.status==="ok");
       else if(PS.show==="later") L=L.filter(c=>{ const k=laterKind(c); return k&&k!=="pending"; });
-      if(w.length) L=L.filter(c=>{ const n=noteOf(c); const hay=c._hay+" "+(n?DVN([n.r,n.d,n.c].flat().join(" ")):""); return w.every(x=>hay.includes(x)); });
+      if(w.length) L=L.filter(c=>{ const n=noteOf(c); const hay=(c._hay||(c._h1=c._h1||DVN([c.cite,c.no,c.parties,c.line].join(" "))))+" "+(n?DVN([n.r,n.d,n.c].flat().join(" ")):""); return w.every(x=>hay.includes(x)); });
       const st={mine:0,list:1,none:2};
       L.sort(PS.sort==="new"?(a,b)=>pdate(b.date)-pdate(a.date):PS.sort==="old"?(a,b)=>pdate(a.date)-pdate(b.date)
         :(a,b)=>(a.court===b.court?0:a.court==="SC"?-1:1)||(!!noteOf(b)-!!noteOf(a))||(st[precState(a)]-st[precState(b)])||pdate(b.date)-pdate(a.date));
       return L;
     }
-    function draw(){
-      const L=filtered();
-      info.textContent=L.length+" "+t("ސާބިގާ","precedents")+(PS.subj?" · "+subjName(PS.subj):"");
+    /* a search answers at once from the small list, and again when the words inside the judgments have come */
+    let words=!!(ALL[0]||{})._hay, wfail=false, asked=false;
+    const askWords=()=>{ if(words||asked) return; asked=true; wfail=false;
+      loadCaseWords().then(()=>{ words=true; },()=>{ wfail=true; asked=false; }).then(()=>{ if(V.contains(list)) draw(!words); }); };
+    function draw(quiet){
+      const L=filtered(), w=terms(PS.q).length; if(w&&quiet!==true) askWords();
+      R(info,L.length+" "+t("ސާބިގާ","precedents")+(PS.subj?" · "+subjName(PS.subj):""),
+        !w||words?null:wfail?h("span",null," · "+t("ހުކުމްތަކުގެ އެތެރެއިން ނުހޯދުނު.","Could not search inside the judgments.")):h("span",null," · ",h("span",{class:"spin"})," ",t("ހުކުމްތަކުގެ އެތެރެއިން ހޯދަނީ…","searching inside the judgments…")));
       R(list,L.length?L.slice(0,PS.n).map(c=>precCard2(c)):h("div",{class:"empty"},t("ނުފެނުނު.","Nothing found.")));
       R(more,L.length>PS.n?h("button",{class:"btn",type:"button",onclick:()=>{ PS.n+=40; draw(); }},t("އިތުރަށް ("+(L.length-PS.n)+")","More ("+(L.length-PS.n)+")")):null);
     }
@@ -104,14 +109,17 @@ function viewPrec(){
 function precCard2(c){
   const d=h("details",{class:"pcase"}); const n=noteOf(c);
   const pick=x=>Array.isArray(x)?t(x[1]||x[0],x[0]||x[1]):x||"";
-  const line=n?pick(n.r):String(((c.hn||[])[0]||[])[1]||c.outcome||"");
+  const line=n?pick(n.r):c.line||String(((c.hn||[])[0]||[])[1]||c.outcome||"");
   const sum=h("summary",null,
     h("div",{class:"bar",style:"gap:8px;flex-wrap:wrap"},h("b",{class:"n"},c.cite||c.no),h("span",{class:"chip "+(c.court==="SC"?"gr":"")},courtName(c.court)),h("span",{class:"sm mut"},c.date||""),
       precPill(c),laterPill(c),n?h("span",{class:"chip",title:t("މާނަ ލިޔެފައި","Explained")},I("book")," ",t("މާނަ","Explained")):null,
       h("span",{class:"sm mut"},c._subj.map(subjName).join(" · "))),
     h("div",{class:"pline",dir:"auto"},line.length>240?line.slice(0,230)+"…":line));
   d.appendChild(sum);
-  d.ontoggle=()=>{ if(d.open&&d.children.length===1) d.appendChild(precBody(c,()=>{ const nd=precCard2(c); nd.open=true; d.replaceWith(nd); })); };
+  const body=()=>d.replaceChildren(sum,precBody(c,()=>{ const nd=precCard2(c); nd.open=true; d.replaceWith(nd); }));
+  d.ontoggle=()=>{ if(!d.open||d.children.length>1) return; if(c.hn) return body();
+    const w=h("div",{class:"pbody"},h("span",{class:"spin"})); d.appendChild(w);
+    fullCase(c).then(body).catch(()=>{ R(w,h("div",{class:"note"},t("ލޯޑެއް ނުވި. ބަންދުކޮށް އަލުން ހުޅުއްވާ.","Could not load. Close it and open it again."))); d.addEventListener("toggle",()=>{ if(!d.open) w.remove(); },{once:true}); }); };
   return d;
 }
 function precBody(c,redraw){

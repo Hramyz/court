@@ -4,9 +4,9 @@
    The Precedents page has it as a third view, "By law"; the law reader and the articles under each procedure step open the same thing in place. */
 "use strict";
 let LCASES=null, LNOTES=null;
-const loadLawCases=()=>LCASES? Promise.resolve(LCASES): fetch("law-cases.json").then(r=>{ if(!r.ok) throw new Error("law-cases"); return r.json(); }).then(j=>LCASES=j);
-const loadLawNotes=()=>LNOTES? Promise.resolve(LNOTES): fetch("law-notes.json").then(r=>{ if(!r.ok) throw new Error("law-notes"); return r.json(); }).then(j=>LNOTES=j.laws);
-const lawReady=()=>Promise.all([loadLawCases(),loadLawNotes(),loadCaselaw("crim"),loadCaselaw("civ"),loadPrecNotes()]);
+const loadLawCases=()=>LCASES? Promise.resolve(LCASES): getJSON("law-cases.json").then(j=>LCASES=j);
+const loadLawNotes=()=>LNOTES? Promise.resolve(LNOTES): getJSON("law-notes.json").then(j=>LNOTES=j.laws);
+const lawReady=()=>Promise.all([loadLawCases(),loadLawNotes(),loadCaseIndex(),loadPrecNotes()]);
 const BL={law:"12-2016",art:"",q:"",sort:"most"};
 /* the laws a magistrate uses most, first; the English names */
 const BLMAIN=["12-2016","32-2021","22-2010","constitution","11-2022","9-2014","4-2000","13-2010"];
@@ -27,9 +27,10 @@ function blRow(j,row){
   d.appendChild(h("summary",null,h("div",{class:"bar",style:"gap:8px;flex-wrap:wrap"},h("b",{class:"n",dir:"ltr"},c?(c.cite||c.no):m[0]),h("span",{class:"chip "+(court==="SC"?"gr":"")},courtName(court)),h("span",{class:"sm mut"},(c?c.date:m[2])||""),
       c?precPill(c):null,c?laterPill(c):null,m&&m[3]?h("span",{class:"sm mut"},DVU(m[3])):null),
     n&&hi.length?h("div",{class:"pline",dir:"auto"},h("b",null,t(n.r[1]||n.r[0],n.r[0]||n.r[1]))):null, hi.length?txt:null));
-  if(hi.length){ if(c) says(hi.map(i=>((c.hn||[])[i]||[])[1]));
+  if(hi.length){ if(c){ const fill=()=>says(hi.map(i=>(c.hn[i]||[])[1])); if(c.hn) fill(); else { R(txt,h("span",{class:"mut"},"…")); d._load=()=>fullCase(c).then(fill).catch(()=>R(txt)); } }
     else { R(txt,h("span",{class:"mut"},"…")); d._load=()=>shard("d",m[4],DSH).then(s=>{ const p=((s[id]||{}).p||[]); says(hi.map(i=>Array.isArray(p[i])?p[i][1]:p[i])); if(!d._all) R(txt); }).catch(()=>R(txt)); } }
-  d.ontoggle=()=>{ if(!d.open||d.children.length>1) return;
+  d.ontoggle=async()=>{ if(!d.open||d.children.length>1||d._busy) return;
+    if(c&&!c.hn){ d._busy=true; const w=h("span",{class:"spin"}); d.appendChild(w); try{ await fullCase(c); }catch(e){ R(txt,t("ލޯޑެއް ނުވި.","Could not load.")); return; } finally{ w.remove(); d._busy=false; } if(!d.open) return; }
     const a=d._all||[], more=a.length>1||(a[0]&&a[0].length>420)? h("ul",{class:"blhn"},a.map(x=>h("li",{dir:"auto"},x))):null;
     const body=h("div",null,more); d.appendChild(body);
     if(c){ const fill=()=>{ const b=precBody(c,()=>{ const nb=fill(); body.replaceChild(nb,body.lastChild); }); return b; }; body.appendChild(fill()); }

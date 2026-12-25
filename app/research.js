@@ -3,7 +3,7 @@
 const RS={tab:"judg",q:"",court:"",year:"",cat:"",page:0,full:null,fullQ:"",lawQ:"",law:null,lawIn:"",upQ:"",curQ:"",curLib:"crim"};
 let LIBIX=null, LIBUP=null;
 const TSH={}, DSH={};
-const loadLibIndex=()=>LIBIX? Promise.resolve(LIBIX): fetch("lib-data/index.json").then(r=>r.json()).then(j=>{
+const loadLibIndex=()=>LIBIX? Promise.resolve(LIBIX): getJSON("lib-data/index.json").then(j=>{ if(LIBIX) return LIBIX;
   j.cases.forEach(r=>{ if(!r[3]) r[3]=/\/SC\/|SC-/.test(r[2])?"SC":/HC/.test(r[2])?"HC":""; r._h=DVN([r[1],r[2],r[5],r[6],r[7],r[8],r[9],r[10],r[11],r[12],r[13],r[14]].join(" ")); });
   return LIBIX=j; });
 const shard=(pre,i,M)=>M[i]? Promise.resolve(M[i]): fetch("lib-data/"+pre+"-"+String(i).padStart(2,"0")+".json").then(r=>r.json()).then(j=>M[i]=j);
@@ -13,12 +13,12 @@ const terms=q=>DVN(q).split(/\s+/).filter(x=>x.length>1);
 /* the snapshot line, filled from the library index (tools/sync_saeedlex.py keeps its date and counts) */
 function libSnap(full){
   const el=h("span",null,t("Saeed Lex ގެ ސްނެޕްޝޮޓް","Saeed Lex snapshot"));
-  loadLibIndex().then(j=>{ const i=j.info||{}, n=x=>Number(x||0).toLocaleString("en-US");
+  getJSON("lib-info.json").then(j=>{ const i=j.info||{}, n=x=>Number(x||0).toLocaleString("en-US");
     el.textContent=t("Saeed Lex ގެ ސްނެޕްޝޮޓް: ","Saeed Lex snapshot: ")+(i.updated||"")+(full?" · "+n(i.laws)+t(" ގާނޫނު"," laws")+" · "+n(i.cases)+t(" ހުކުމް"," judgments")+" · "+n(i.texts)+t(" ހުކުމުގެ ފުރިހަމަ ލަފުޒު"," full-text judgments"):""); }).catch(()=>{});
   return el; }
 function viewResearch(){
   const tabs=h("div",{class:"tabs"},[["judg",t("ހުކުމްތައް","Judgments")],["laws",t("ގާނޫނުތައް","Laws")],["up",t("އަޕްލޯޑުކުރި ގާނޫނު","Uploaded laws")],["cur",t("ހޮވާފައިވާ ސާބިގާ","Precedent library")],["new",t("އާ ހުކުމްތައް","New judgments")]].map(([k,tx])=>{ const b=h("button",{type:"button",class:RS.tab===k?"on":""},tx);
-    if(k==="new") loadLibIndex().then(ix=>{ const n=newUnread(ix); if(n) b.appendChild(h("span",{class:"ct red",style:"margin-inline-start:6px"},String(n))); }).catch(()=>{}); b.onclick=()=>{ RS.tab=k; viewResearch(); }; return b; }));
+    if(k==="new") newUnread().then(n=>{ if(n) b.appendChild(h("span",{class:"ct red",style:"margin-inline-start:6px"},String(n))); }).catch(()=>{}); b.onclick=()=>{ RS.tab=k; viewResearch(); }; return b; }));
   const body=h("div",{style:"display:flex;flex-direction:column;gap:16px"});
   R(V,page(t("ގާނޫނުތަކާއި ހުކުމްތައް","Laws and judgments"),libSnap(),tabs),body);
   ({judg:resJudg,laws:resLaws,up:resUp,cur:resCur,new:resNew}[RS.tab]||resJudg)(body);

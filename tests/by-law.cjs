@@ -8,7 +8,7 @@ p.on('response',r=>{ if(r.status()>=400) errs.push('HTTP '+r.status()+' '+r.url(
 await p.goto('http://127.0.0.1:8765/');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForFunction(()=>Store.ready);
 await p.evaluate(async()=>{ await loadSamples(); Store.note=null; Store.settings.lang="en"; await saveSettings(); });
 const out={}, tmp=require('os').tmpdir();
-out.index=await p.evaluate(async()=>{ const [j]=await lawReady(); const bad=[]; let n=0;
+out.index=await p.evaluate(async()=>{ const [j]=await lawReady(); const bad=[]; let n=0; await Promise.all(["crim","civ"].flatMap(k=>caseList(k)).map(fullCase));
   for(const k of Object.keys(j.laws)){ const L=await libLaw(k); if(!L){ bad.push(k); continue; } const S=new Set(L.s.filter(x=>x[0]===1).map(x=>String(x[1])));
     for(const [a,R] of Object.entries(j.laws[k])){ if(!S.has(a)) bad.push(k+":"+a); R.forEach(r=>{ n++; const c=precById("crim",r[0])||precById("civ",r[0]); if(!c&&!j.more[r[0]]) bad.push(r[0]); if(c&&(r[1]||[]).some(i=>!(c.hn||[])[i])) bad.push("hn "+r[0]); }); } }
   return !bad.length&&n>5000||bad.slice(0,8).join()+" n="+n; });
@@ -17,7 +17,7 @@ out.notes=await p.evaluate(async()=>{ const [j,N]=await lawReady(); const bad=[]
     if(!x.r[0]||!x.r[1]||/[\u0798-\u079C\u079E-\u07A5]/.test(x.r[1])||/[A-Za-z]{3}/.test(x.r[1])||!x.p.length||!x.p.some(i=>on.has(i))||x.p.some(i=>{ const c=precById("crim",i)||precById("civ",i); return c?laterKind(c)==="bad":!j.more[i]; })) bad.push(k+":"+a); });
   return !bad.length&&n>=110&&["12-2016","32-2021","22-2010","constitution","11-2022","9-2014","4-2000"].every(k=>N[k])||bad.join(); });
 /* a Regulation's article is not taken for the Act's */
-out.reg=await p.evaluate(async()=>{ const [j]=await lawReady(); const bad=[]; ((j.laws["12-2016"]||{})["49"]||[]).forEach(r=>{ const c=precById("crim",r[0]); (r[1]||[]).forEach(i=>{ if(/ގަވާއިދުގެ 49/.test(DVU(c.hn[i][1]))) bad.push(r[0]); }); }); return !bad.length||bad.join(); });
+out.reg=await p.evaluate(async()=>{ const [j]=await lawReady(); const bad=[]; await Promise.all(((j.laws["12-2016"]||{})["49"]||[]).map(r=>precById("crim",r[0])).filter(Boolean).map(fullCase)); ((j.laws["12-2016"]||{})["49"]||[]).forEach(r=>{ const c=precById("crim",r[0]); (r[1]||[]).forEach(i=>{ if(/ގަވާއިދުގެ 49/.test(DVU(c.hn[i][1]))) bad.push(r[0]); }); }); return !bad.length||bad.join(); });
 await p.evaluate(()=>{ location.hash="#prec"; }); await p.waitForSelector('#view .plist2 .pcase',{timeout:20000});
 await p.click('#view .lktab:nth-child(2)'); await p.waitForSelector('#view .blrow');
 out.page=await p.evaluate(()=>/By law/.test(document.querySelector('.lktab.on').innerText)&&/Criminal Procedure Act/.test(document.querySelector('.prail .on').innerText)&&document.querySelectorAll('#view .blrow .chip').length>20);

@@ -2,6 +2,7 @@
 caselaw-more.json (criminal, behind caselaw.json) and civ/caselaw-more.json (civil and family, behind civ/caselaw.json)."""
 import json
 import re
+import subprocess
 from pathlib import Path
 from urllib.parse import quote
 
@@ -32,6 +33,8 @@ def category(row):
 def build(app):
     _build(app, CRIMINAL, app / "caselaw-more.json", "criminal")
     _build(app, CIVIL, app / "civ" / "caselaw-more.json", "civil")
+    # the small list the pages load first, and the parts loaded when a judgment is opened
+    subprocess.run(["node", str(Path(__file__).with_name("build_case_index.cjs")), str(app)], check=True)
 
 
 def _build(app, cats, dest, what):

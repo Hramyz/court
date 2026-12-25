@@ -4,7 +4,7 @@
    It is a reading aid: it changes no checklist and decides nothing. */
 "use strict";
 let BGUIDE=null;
-const loadGuide=()=>BGUIDE? Promise.resolve(BGUIDE): fetch("bench-guide.json").then(r=>{ if(!r.ok) throw new Error("bench-guide"); return r.json(); }).then(j=>BGUIDE=j.sections);
+const loadGuide=()=>BGUIDE? Promise.resolve(BGUIDE): getJSON("bench-guide.json").then(j=>BGUIDE=j.sections);
 const LKS={sec:"",q:""};
 
 /* the judgments behind a point: chips; a chip opens that precedent's card under the point */
@@ -19,7 +19,7 @@ function lookChips(ids){
   return [h("div",{class:"bar lkchips"},chips),under];
 }
 const lookPoint=p=>h("li",{class:"lkp"},h("div",{class:"lkt",dir:"auto"},t(p.r[1],p.r[0])),lookChips(p.p));
-const lookReady=()=>Promise.all([loadGuide(),loadCaselaw("crim"),loadCaselaw("civ"),loadPrecNotes()]);
+const lookReady=()=>Promise.all([loadGuide(),loadCaseIndex(),loadPrecNotes()]);
 const lookNote=()=>h("p",{class:"sm mut",style:"margin:2px 4px"},t("މި ނުކުތާތައް ލިޔެފައިވަނީ ހުކުމްތަކުގެ ހެޑްނޯޓުންނެވެ. ހުކުމާ އަޅާކިޔައި އަދި ބަލާފައެއް ނެތެވެ. ބަރޯސާވުމުގެ ކުރިން ހުކުމް ކިޔުއްވާށެވެ.","These points are written from the headnotes and have not been checked against the judgments. Read the judgment before you rely on one."));
 
 /* the switch between the three views of the Precedents page */

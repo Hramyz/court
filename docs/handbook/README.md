@@ -27,3 +27,5 @@ Third edition, 24 December 2026: dotted Thaana letters throughout (`dots.py`, wo
 24 December 2026 (fourth update, 4th edition): the short bench version is now part of the handbook, as the quick pages at the front. `bench.py` makes `ch/quick.txt` from the other chapters: after editing a chapter, run `bench.py`, then `build.py` twice.
 
 24 December 2026 (fifth update, 5th edition): three repealed rules corrected: the 600 sq ft minimum for dividing a plot (removed by Law 25/2015), the State's 48-hour period to appeal an order (removed by Law 34/2024; now 10 working days, s.198-3) and the 4,000 rufiyaa violation class (removed by Law 6/2015). Added: habeas corpus with a sample release order, judicial review, claims under Constitution ss.58 and 65, boundary disputes, site visits, an heir who dies before the estate is divided, the financial examination and garnishee steps, urgent protection orders, registry checks, a list of official forms and five quiz questions.
+
+25 December 2026: two wording slips corrected (chapters 3 and 6).

@@ -151,4 +151,5 @@
 ## އިސްތިއުނާފު
 އާއިލީ ނިންމުމެއް 30 ދުވަހުގެ ތެރޭގައި ހައިކޯޓަށް އިސްތިއުނާފުކުރެވެއެވެ. ހަޒާނަތުގެ އަމުރެއް، އިސްތިއުނާފުކުރެވިފައި އޮތުމުން އެކަންޏެއް ހުއްޓުމަކަށް ނާދެއެވެ. އެކަން ހުއްޓުވަން އެދޭނަމަ ވަކިން އެދެންޖެހެއެވެ.
 ## ފިޔަވަހި ފިޔަވަޅިން
+@runsheet fam famr childprot domviol
 @proc fam-talaq fam-wife fam-khul fam-fasakh fam-custody fam-maint fam-marriage fam-paternity fam-childprot fam-domviol

@@ -212,6 +212,54 @@ def quiz():
         p=para(ind=420); rich(p,'ޖަވާބު: ',color=ACC,bold=True); rich(p,a)
 def gloss(): table([['ދިވެހި','English','މާނަ']]+[l.split('|') for l in open('ch/gloss.txt').read().strip().split('\n')],[26,32,42],10.5)
 DIR=dict(grid=lambda a:grid(),offences=lambda a:offences(),scripts=scripts,proc=proc,look=lambda a:look(),lawnotes=lambda a:lawnotes(),say=say,step=step,quiz=lambda a:quiz(),glossary=lambda a:gloss())
+def precnotes():
+    "every explained judgment (prec.json, made by precnotes.cjs), once each, by subject"
+    n=0
+    for g in J('prec.json'):
+        H(2,'ހުކުމްތަކުގެ މާނަ: '+g['t'])
+        for x in g['L']:
+            n+=1; p=para(after=1,keep=True); p.paragraph_format.space_before=Pt(6); p.paragraph_format.line_spacing=1.1
+            rich(p,x['no'],size=10.5,bold=True,color=ACC); rich(p,'  '+x['date'],size=8.5,color='6B7280')
+            if x['later']: rich(p,'  ('+x['later']+')',size=9,bold=True,color='B7791F')
+            for lab,k in (('','r'),('ކުރަންވީ ކަންތައް: ','d'),('އައި ބަދަލު: ','c')):
+                if not x[k]: continue
+                p=para(ind=200,after=1.5); p.paragraph_format.line_spacing=1.12
+                if lab: rich(p,lab,size=10,bold=True)
+                rich(p,x[k],size=10)
+    print('explained judgments',n)
+def runsheet(ids):
+    "the steps of a civil or family hearing, as the hearing screen shows them (appdata.json, made by appdata.cjs)"
+    for i in ids:
+        x=J('appdata.json')['steps'][i]; H(3,'އަޑުއެހުން: '+x['t'])
+        table([['#','މަރުހަލާ','ކުރަންވީ ކަންތައް','މާއްދާ']]+[[str(n),s[0],s[1],(s[2] if len(s)>2 else '') or ''] for n,s in enumerate(x['steps'],1)],[4,20,56,20],9.5)
+def forms():
+    F=J('appdata.json')['forms']; civ=lambda f:re.match(r'civ\d',f[0])
+    for t,L in (('ޖިނާއީ ފޯމުތަކުގެ ލިސްޓު',[f for f in F if not civ(f)]),('މަދަނީ ފޯމުތަކުގެ ލިސްޓު',[f for f in F if civ(f)])):
+        H(3,t); table([['ނަންބަރު','ފޯމު','ބާވަތް']]+[[f[1] or '–',f[2],f[3]] for f in L],[14,64,22],9.5)
+DIR.update(precnotes=lambda a:precnotes(),runsheet=runsheet,forms=lambda a:forms())
+def chapters():
+    for f in [0,'quick']+list(range(1,15)):
+        # quick.txt: the pages for use during a hearing, made by bench.py from the other chapters
+        q=f=='quick'; L=open('ch/quick.txt' if q else f'ch/{f:02d}.txt').read().split('\n'); i=0
+        while i<len(L):
+            l=L[i].strip(); i+=1
+            if not l: continue
+            if l.startswith('# '): H(1,(f'{f}. ' if f and not q else '')+l[2:])
+            elif l.startswith('## '):
+                H(2,l[3:])
+                if i<len(L) and '@offences' in ''.join(L[i:i+4]): new_page()
+            elif l.startswith('### '): H(3,l[4:])
+            elif l.startswith('- '): li('•',l[2:])
+            elif re.match(r'\d+\. ',l): a,b=l.split('. ',1); li(a+'.',b)
+            elif l.startswith('> '): box(l[2:])
+            elif l.startswith('@'): a=l[1:].split(); DIR[a[0]](a[1:])
+            elif l.startswith('|'):
+                R=[l]
+                while i<len(L) and L[i].strip().startswith('|'): R.append(L[i].strip()); i+=1
+                table([[x.strip() for x in r.strip('|').split('|')] for r in R])
+            else: rich(para(keep=i<len(L) and L[i].strip()[:1] in ('|','@')),l)
+def new_page(): D.paragraphs[-1].paragraph_format.page_break_before=True
+# ---- tools/build_handbook.py runs everything above this line with its own H, li, box, table and rich, to make app/handbook.json ----
 def fld(p,code,txt):
     for t in('begin',None,'separate','T','end'):
         if t=='T': run(p,txt); continue
@@ -223,31 +271,11 @@ def main(pages):
     # cover
     for _ in range(7): para()
     def c(t,sz,**k): p=para(after=10); p.alignment=1; rich(p,t,size=sz,**k)
-    c('މެޖިސްޓްރޭޓުގެ އަތްމަތީ ފޮތް',32,bold=True,color=ACC); c('މެޖިސްޓްރޭޓް ކޯޓުގެ އިހްތިސާސާއި، ޝަރީއަތް ހިންގުމާއި، ހުކުމްކުރުން',15); para(); c('ފަސްވަނަ ޗާޕު، 25 ޑިސެމްބަރު 2026',13); c('ކޯޓުތަކުގެ ގާނޫނަށް ގާނޫނު ނަންބަރު 27/2026 އިން، އަދި ގާނޫނުލްއުގޫބާތަށް 33/2026 އިން ގެނައި އިސްލާހުތަކާއެކު',11,color='6B7280')
+    c('މެޖިސްޓްރޭޓުގެ އަތްމަތީ ފޮތް',32,bold=True,color=ACC); c('މެޖިސްޓްރޭޓް ކޯޓުގެ އިހްތިސާސާއި، ޝަރީއަތް ހިންގުމާއި، ހުކުމްކުރުން',15); para(); c('ހަވަނަ ޗާޕު، 25 ޑިސެމްބަރު 2026',13); c('ކޯޓުތަކުގެ ގާނޫނަށް ގާނޫނު ނަންބަރު 27/2026 އިން، އަދި ގާނޫނުލްއުގޫބާތަށް 33/2026 އިން ގެނައި އިސްލާހުތަކާއެކު',11,color='6B7280')
     for _ in range(5): para()
     c('ކިޔެވުމުގެ އެހީއެއްގެ ގޮތުގައި އޭއައި އެހީތެރިއަކު ތައްޔާރުކޮށްފައިވާ ފޮތެކެވެ. މާއްދާއަކަށް ހަވާލާދިނުމުގެ ކުރިން ގެޒެޓުގެ އަސްލު ކިޔުއްވާށެވެ.',11,color='B7791F')
     p=para(); p.paragraph_format.page_break_before=True; rich(p,'ފިހުރިސްތު',size=20,bold=True,color=ACC); toc_at=p
-    n=0
-    for f in [0,'quick']+list(range(1,15)):
-        # quick.txt: the pages for use during a hearing, made by bench.py from the other chapters
-        q=f=='quick'; L=open('ch/quick.txt' if q else f'ch/{f:02d}.txt').read().split('\n'); i=0
-        while i<len(L):
-            l=L[i].strip(); i+=1
-            if not l: continue
-            if l.startswith('# '): H(1,(f'{f}. ' if f and not q else '')+l[2:])
-            elif l.startswith('## '):
-                H(2,l[3:])
-                if i<len(L) and '@offences' in ''.join(L[i:i+4]): D.paragraphs[-1].paragraph_format.page_break_before=True
-            elif l.startswith('### '): H(3,l[4:])
-            elif l.startswith('- '): li('•',l[2:])
-            elif re.match(r'\d+\. ',l): a,b=l.split('. ',1); li(a+'.',b)
-            elif l.startswith('> '): box(l[2:])
-            elif l.startswith('@'): a=l[1:].split(); DIR[a[0]](a[1:])
-            elif l.startswith('|'):
-                R=[l]
-                while i<len(L) and L[i].strip().startswith('|'): R.append(L[i].strip()); i+=1
-                table([[x.strip() for x in r.strip('|').split('|')] for r in R])
-            else: rich(para(keep=i<len(L) and L[i].strip()[:1] in ('|','@')),l)
+    chapters()
     # contents
     E=[h for h in HEADS if h[0]<=2]; prev=toc_at._p
     for k,(l,t,b) in enumerate(E):

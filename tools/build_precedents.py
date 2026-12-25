@@ -6,11 +6,31 @@ from pathlib import Path
 from urllib.parse import quote
 
 
+CRIMINAL = {"ޖިނާއީ"}
 CIVIL = {"މަދަނީ", "އާއިލީ", "ޢާއިލީ", "ފައިސާ ހޯދުން", "އާބިޓްރޭޝަން", "އިންޝުއަރެންސާ ބެހޭ", "ބެލެނިވެރިކަމުގެ އިހްތިޞާޞް"}
 
 
+# Rows the source left without a category, or under a court heading only, are sorted by their subject and lower court.
+# Employment, constitutional, election and tax cases are left out (no magistrate court jurisdiction), and so are the
+# reports of withdrawn appeals, which decide nothing.
+UNSORTED = {"", "އެހެނިހެން", "އިދާރީ", "އިސްތިއުނާފީ", "Appellate Matterއިސްތިއުނާފީ މައްސަލަ"}
+
+
+def category(row):
+    if row[5] not in UNSORTED:
+        return row[5]
+    subject, lower = row[9] or "", row[14] or ""
+    if re.match("ޖިނާއީ|ބަންދު", subject) or lower.startswith("ކްރިމިނަލް"):
+        kind = "ޖިނާއީ"
+    elif re.match("ވަޒީފާ|ޤާނޫނުއަސާސީ|އިންތިޚާބު|ޓެކްސް", subject) or "ޓްރައިބިއުނަލް" in lower:
+        return ""
+    else:
+        kind = "މަދަނީ"
+    return "" if subject.startswith("ދައުވާ ފޯމް ބާތިލުކުރުން") else kind
+
+
 def build(app):
-    _build(app, {"ޖިނާއީ"}, app / "caselaw-more.json", "criminal")
+    _build(app, CRIMINAL, app / "caselaw-more.json", "criminal")
     _build(app, CIVIL, app / "civ" / "caselaw-more.json", "civil")
 
 
@@ -19,9 +39,17 @@ def _build(app, cats, dest, what):
     rows = json.loads((library / "index.json").read_text())["cases"]
     shards = {}
     cases = []
+    # a row the source left unsorted is used only when no list has that judgment already (joined cases carry several numbers)
+    numbers = lambda text: set(re.findall(r"\d{4}/[HS]C-[A-Z0-9-]+/\d+", re.sub(r"\s", "", text)))
+    known = set().union(*(numbers(c["no"]) for name in ("caselaw.json", "civ/caselaw.json") for c in json.loads((app / name).read_text())),
+                        *(numbers(row[2]) for row in rows if row[5] in CRIMINAL | CIVIL))
     for row in rows:
-        if row[5] not in cats:
+        if category(row) not in cats:
             continue
+        if row[5] not in cats:
+            if numbers(row[2]) & known or not numbers(row[2]):
+                continue
+            known |= numbers(row[2])
         cid, cite, number, court, date = row[:5]
         if not court:
             court = "SC" if re.search(r"/SC[-/]|\bSC\b", number + " " + cite) else "HC" if "HC" in number + cite else ""

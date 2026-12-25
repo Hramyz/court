@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Writes app/handbook.json, the handbook inside Qaziyya, from the same chapter files and the same code as the Word book
+(docs/handbook/src/build.py). Run it after changing a chapter or the data the book pulls in:
+    python3 tools/build_handbook.py            write app/handbook.json
+    python3 tools/build_handbook.py --check    fail if app/handbook.json is not what the chapters give now
+Parts the app already shows live (checklists, hearing scripts, explained judgments, article notes, what to look out for)
+are links to those pages here; in the Word book the same data is printed.
+Blocks: ["h",level,text] ["l",mark,text] ["b",text] ["t",rows] ["p",text] ["go",page,keys]."""
+import json,os,sys
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SRC=ROOT+'/docs/handbook/src'; OUT=ROOT+'/app/handbook.json'
+os.environ['COURT']=ROOT; os.chdir(SRC); sys.path.insert(0,SRC); sys.dont_write_bytecode=True
+code=open('build.py',encoding='utf-8').read(); cut=code.index('# ---- tools/build_handbook.py runs')
+G={'__name__':'book','__file__':SRC+'/build.py'}; exec(compile(code[:cut],'build.py','exec'),G)
+u,clean=G['u'],G['clean']; CH=[]
+tx=lambda t,law=False: ' '.join((clean(t) if law else u(clean(t))).split())
+add=lambda *b: CH[-1]['b'].append(list(b))
+class Line:   # what para() gives: text added to it by rich() becomes one paragraph
+    def __init__(s): s.x=['p','']; s.on=False; s.paragraph_format=s
+    def put(s,t,bold):
+        if not s.on: CH[-1]['b'].append(s.x); s.on=True
+        s.x[1]+=('**'+t+'**' if bold else t)
+def H(l,t,brk=True):
+    if l==1: CH.append({'t':tx(t),'b':[]})
+    else: add('h',l,tx(t))
+def table(rows,widths=None,size=10,law_col=()):
+    n=max(len(r) for r in rows)
+    add('t',[[tx(str(r[c]),i>0 and c in law_col) if c<len(r) else '' for c in range(n)] for i,r in enumerate(rows)])
+def li(mark,t,lv=0,**k): add('l',mark,tx(t)); return Line()
+def quiz():
+    for n,l in enumerate(open('ch/quiz.txt',encoding='utf-8').read().strip().split('\n'),1):
+        q,a=l.split('|'); add('q',f'{n}.',tx(q),tx(a))
+def say(keys=()):
+    if keys: add('go','scripts',list(keys)); return
+    for g,dv,en,ic,ks in G['ME']['GROUPS']: add('h',2,tx(dv)); add('go','scripts',list(ks))
+def precs():
+    add('go','prec',[])
+G.update(H=H,li=li,table=table,para=lambda *a,**k:Line(),new_page=lambda:None,
+  rich=lambda p,t,law=False,bold=False,**k:p.put(tx(t,law),bold),
+  box=lambda t,*a,law=False,**k:add('b',tx(t,law)))
+G['DIR'].update(quiz=lambda a:quiz(),say=lambda a:say(a),step=lambda a:add('go','scripts',[a[0]]),proc=lambda a:add('go','procs',list(a)),
+  look=lambda a:add('go','look',[]),lawnotes=lambda a:add('go','law',[]),precnotes=lambda a:precs())
+for d in ('grid','offences','scripts','glossary'): assert d in G['DIR']
+G['chapters']()
+EN=['How to use this book','Bench pages','1. The office of magistrate','2. Jurisdiction','3. Running the court','4. Criminal cases','5. Civil cases','6. Inheritance','7. Family cases',
+  '8. Evidence','9. Writing judgments and orders','10. Appeals and time limits','11. Higher court rulings and article notes','12. What to say at hearings','13. Recent changes and personal duties','14. Self-test and study plan']
+assert len(EN)==len(CH),len(CH)
+for c,e in zip(CH,EN): c['en']=e
+out=json.dumps({'ed':'ހަވަނަ ޗާޕު، 25 ޑިސެމްބަރު 2026','en':'Sixth edition, 25 December 2026','ch':CH},ensure_ascii=False,separators=(',',':'))
+if '--check' in sys.argv:
+    ok=open(OUT,encoding='utf-8').read()==out; print('handbook.json','matches the chapters' if ok else 'is OUT OF DATE: run tools/build_handbook.py'); sys.exit(0 if ok else 1)
+open(OUT,'w',encoding='utf-8').write(out); print('chapters',len(CH),'blocks',sum(len(c['b']) for c in CH),'KB',len(out.encode())//1024)

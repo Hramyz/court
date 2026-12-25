@@ -18,5 +18,5 @@ const r=await p.evaluate(async()=>{ const go=async h0=>{ location.hash=h0; route
   await go("#stats"); const openOnPage=document.querySelector('#top .qnav a[href="#more"]').classList.contains("on");
   return {top,tabs,moreOpen,moreLinks,red,groups,rows,open,flat,flatRows,openOnPage}; });
 console.log(JSON.stringify(r));
-const ok=r.top.join()==="#today,#cases,#cal,#research,#prec,#procs,#scripts,#more"&&r.tabs===8&&!r.moreOpen&&r.moreLinks===14&&+r.red>0&&r.groups[0]==="today"&&r.groups.includes("judg")&&r.rows===r.open&&r.flat===0&&r.flatRows===r.open&&r.openOnPage;
+const ok=r.top.join()==="#today,#cases,#cal,#research,#prec,#procs,#scripts,#more"&&r.tabs===8&&!r.moreOpen&&r.moreLinks===15&&+r.red>0&&r.groups[0]==="today"&&r.groups.includes("judg")&&r.rows===r.open&&r.flat===0&&r.flatRows===r.open&&r.openOnPage;
 console.log("errors:",JSON.stringify(errs)); await b.close(); process.exit(ok&&!errs.length?0:1);})();

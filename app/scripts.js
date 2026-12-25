@@ -11,17 +11,17 @@ Object.entries(SCR_OLD).forEach(([k,S])=>{ SCR_META[k]=Object.keys(SAY0[k]).map(
 const SCR_KEYS=[["contempt","Orders: contempt of court","އަމުރު: ކޯޓުގެ ހުރުމަތް ކެނޑުން"],["civorder","Orders: civil and interim orders","އަމުރު: މަދަނީ އަދި ވަގުތީ އަމުރު"],
  ["civpre","Civil: settlement and track","މަދަނީ: އެއްބަސްވުމާއި ޓްރެކް"],["civdef","Civil: judgment without a defence","މަދަނީ: ގައިރު ހާޒިރުގައި ހުކުމްކުރުން"],["civadm","Civil: claim admitted","މަދަނީ: އެއްބަސްވެވޭ ދައުވާ"],["civenf","Civil: enforcing a judgment","މަދަނީ: ހުކުމް ތަންފީޒުކުރުން"],["inherit","Inheritance","މަދަނީ: ތަރިކަ ބެހުން"],
  ["talaq","Family: divorce asked by the husband","އާއިލީ: ފިރިމީހާ ވަރިކުރުމަށް އެދުން"],["wife","Family: divorce asked by the wife","އާއިލީ: އަނބިމީހާ ވަރިވުމަށް އެދުން"],["khul","Family: khul'","އާއިލީ: ހުލްއު ވަރި"],["fasakh","Family: annulment (fasakh)","އާއިލީ: ކާވެނި ފަސްހުކުރުން"],
- ["custody","Family: custody and access","އާއިލީ: ހަޒާނަތާއި ބައްދަލުކުރުން"],["maint","Family: maintenance","އާއިލީ: ހަރަދު"],["marriage","Family: marriage by the court's wali","އާއިލީ: ހާކިމުގެ ވަލީގައި ކާވެނިކުރުން"],["paternity","Family: paternity","އާއިލީ: ނަސަބު"],
+ ["custody","Family: custody and access","އާއިލީ: ހަޒާނަތާއި ބައްދަލުކުރުން"],["maint","Family: maintenance","އާއިލީ: ހަރަދު"],["marriage","Family: marriage by the court's wali","އާއިލީ: ހާކިމުގެ ވަލީގައި ކާވެނިކުރުން"],["paternity","Family: paternity","އާއިލީ: ނަސަބު"],["childprot","Family: child protection orders","އާއިލީ: ކުޑަކުދިން ރައްކާތެރިކުރުމުގެ އަމުރު"],
  ["sitatt","Someone does not come","ފަރާތެއް ހާޒިރުނުވުން"],["sitlaw","Lawyer, language, silence, confession","ވަކީލު، ބަސް، ހަނުހުރުން، އިއުތިރާފު"],["sitwit","Problems with a witness","ހެކިންނާ ގުޅޭ މައްސަލަތައް"],["sitcourt","In the courtroom","ޝަރީއަތުގެ މަޖިލީހުގައި ދިމާވާ ކަންކަން"]];
 SCR_KEYS.forEach(([k,en,dv])=>{ SAY_KEYS.push([k,en]); SAY_KEY_DV[k]=dv; });
 const SCR_GROUPS=[["crim","ޖިނާއީ","Criminal","scale",["prelim","exp","s115","ptm","status","trial","judg","enf"]],
  ["ord","ބަންދާއި އަމުރު","Detention and orders","pen",["remand","review","side","contempt","civorder"]],
  ["civ","މަދަނީ","Civil","folder",["civ","civpre","civdef","civadm","inherit","civj","civenf"]],
- ["fam","އާއިލީ","Family","users",["fam","talaq","wife","khul","fasakh","famr","custody","maint","marriage","paternity"]],
+ ["fam","އާއިލީ","Family","users",["fam","talaq","wife","khul","fasakh","famr","custody","maint","marriage","paternity","childprot"]],
  ["sit","ކަމެއް ދިމާވެއްޖެނަމަ","When something happens","alert",["sitatt","sitlaw","sitwit","sitcourt"]]];
 /* the scripts one kind of case goes through, in order */
 const SCR_PATH={trial:["prelim","exp","status","s115","ptm","trial","judg"],remand:["remand","review"],bail:["side"],review:["review"],order:["side"],habeas:["side"],property:["side"],nocase:["s115"],ptm:["ptm"],contempt:["contempt"],civorder:["civorder"],enforce:["enf"],
- civil:["civ","civpre","civdef","civadm","civj"],civenf:["civenf"],inherit:["inherit","civj"],divorce:["fam","talaq","wife","khul","fasakh","famr","civj"],custody:["fam","custody","civj"],maint:["fam","maint","civj"],marriage:["marriage","civj"],paternity:["fam","paternity","civj"]};
+ civil:["civ","civpre","civdef","civadm","civj"],civenf:["civenf"],inherit:["inherit","civj"],divorce:["fam","talaq","wife","khul","fasakh","famr","civj"],custody:["fam","custody","civj","childprot"],maint:["fam","maint","civj"],marriage:["marriage","civj"],paternity:["fam","paternity","civj"]};
 const SCR={key:"prelim",type:"",caseId:"",q:"",open:new Set()}; /* open: the replies left open, kept when the page is drawn again */
 const scrName=k=>{ const x=SAY_KEYS.find(z=>z[0]===k); return t(DV(SAY_KEY_DV[k]),x?x[1]:k); };
 
@@ -122,6 +122,7 @@ function scrBoxes(c,x){
   const v=sayVars(c,x), k=scrTypeKey(c), out=[];
   const box=(title,ic,fill)=>{ const d=h("details",{class:"card pprec scr-box"},h("summary",null,I(ic)," ",h("b",null,title))); let done=false; d.ontoggle=()=>{ if(d.open&&!done){ done=true; d.appendChild(fill()); } }; return d; };
   if(k) out.push(box(t("މި ބާވަތުގެ މައްސަލައިގެ ބަސްތައް","Words for this kind of case")+" · "+scrShort(k),"chat",()=>scrSteps(k,v)));
+  if(c.type==="custody") out.push(box(t("ކުއްޖާއަށް ރައްކާތެރިކަން ބޭނުންނަމަ","If the child needs protection")+" · "+scrShort("childprot"),"chat",()=>scrSteps("childprot",v)));
   out.push(box(t("ކަމެއް ދިމާވެއްޖެނަމަ","When something happens"),"alert",()=>{ const show=h("div");
     const s=h("select",{class:"inp","aria-label":t("ދިމާވި ކަމެއް ނަންގަވާ","Choose what happened"),onchange:e=>{ const [a,i]=e.target.value.split(":"); R(show,a?scrSteps(a,v,{only:[SCR_META[a][+i].t]}):null); }},h("option",{value:""},t("ދިމާވި ކަމެއް ނަންގަވާ","Choose what happened")),SCR_GROUPS[4][4].map(a=>h("optgroup",{label:scrName(a)},SCR_META[a].map((m,i)=>h("option",{value:a+":"+i},t(DV(m.t),m.en))))));
     return h("div",{style:"display:flex;flex-direction:column;gap:8px"},s,show); }));

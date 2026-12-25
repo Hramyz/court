@@ -83,7 +83,7 @@ out.replyIds=L(...await p.evaluate(()=>{ const bad=[]; for(const k in SCR_META){
   const back=await box().locator('.say').innerText(), gone=await p.evaluate(id=>!((Store.settings.say||{})[SCR.key]||{})[id],id);
   out.replyEdit=a[0]&&a[1]===W&&a[2]&&saved.every(Boolean)&&back===draft&&gone||JSON.stringify([a,saved,back===draft,gone]); }
 await p.selectOption('#view .fgrid select >> nth=0','custody'); await p.waitForTimeout(200);
-out.type=await p.evaluate(()=>{ const r=[...document.querySelectorAll('#view .prail .psub')].map(x=>x.innerText.trim()); return r.length===7&&/custody/i.test(r[1])||r.join(); });
+out.type=await p.evaluate(()=>{ const r=[...document.querySelectorAll('#view .prail .psub')].map(x=>x.innerText.trim()); return r.length===8&&/custody/i.test(r[1])||r.join(); });
 await p.evaluate(()=>{ SCR.type=""; viewScripts(); });
 await p.fill('#view input[type=search]','lawyer does not come'); await p.waitForTimeout(200);
 out.search=await p.evaluate(()=>{ const n=document.querySelectorAll('#view .scr-steps>li').length; return n===1||n; });

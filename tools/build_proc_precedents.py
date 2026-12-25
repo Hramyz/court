@@ -56,6 +56,8 @@ TRACK_PICKED = {
     "fam-childprot": [["SC_3229c11c-4878-4326-b42c-f262ab250452", 0]],
     "fam-domviol": [["2022HCA169_05072022101017", 2], ["2024HCA205_22122025150548", 0], ["2024HCA35_21062026092717", 3], ["hc2023-b-48", 0], ["2026HCA60_10082026140454", 2], ["2017-_105", 2]],
 }
+# put first, by hand: a new judgment that decides the step itself, which the ranking (checked list, then age) would leave out
+FIRST = {"id": "user-2026-hc-b12-34", "lib": "crim", "secs": {"crpc:60": 3, "crpc:66": 3}, "tracks": {"ord-remand": 1}}
 # the subjects each kind of case turns on: topics of the checked lists, or words in a family judgment
 TRACK_TOPICS = {
     "crim-trial": ["Charge and fair trial", "Proof and evidence"], "crim-adm": ["Confessions", "Sentencing"],
@@ -170,6 +172,15 @@ def index(cases):
     return sec
 
 
+def put_first(out):
+    for sec, hn in FIRST["secs"].items():
+        cur = out[FIRST["lib"]].get(sec, [])
+        out[FIRST["lib"]][sec] = [[FIRST["id"], hn]] + [x for x in cur if x[0] != FIRST["id"]][:29]
+    for tr, hn in FIRST["tracks"].items():
+        cur = out["tracks"][tr][FIRST["lib"]]
+        out["tracks"][tr][FIRST["lib"]] = [[FIRST["id"], hn]] + [x for x in cur if x[0] != FIRST["id"]][:14]
+
+
 def build(app):
     proc = json.loads((app / "proc.json").read_text())
     out = {"built": date.today().isoformat()}
@@ -209,6 +220,7 @@ def build(app):
     want = {r[0] + ":" + r[1] for tr in proc["tracks"].values() for x in tr["checks"] for r in x.get("refs", [])}
     for lib in ("crim", "civ"):
         out[lib] = {k: v[:30] for k, v in out[lib].items() if k in want}
+    put_first(out)
     (app / "proc-prec.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     return out
 

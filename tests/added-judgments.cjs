@@ -40,12 +40,18 @@ await p.evaluate(async()=>{ closeModal(); Store.settings.lang="en"; await saveSe
 out.newList=await p.evaluate(()=>{ RS.tab="new"; viewResearch(); return new Promise(r=>setTimeout(()=>{ const s=document.querySelector('#view').innerText; r(/2018\/HC-N-A\/07/.test(s)&&/Details added/.test(s)); },900)); });
 await p.screenshot({path:S+'/added-new.png'});
 /* four more the library never listed (24 Dec 2026): the user's own copies. The High Court one joins the precedent list; the two trial courts' stay in the library, and say they do not bind */
-const OWN={"user-2012-hc-a-91":"HC","user-1429-cr-c-2017":"CC","user-514-cr-c-2019":"CC","user-931-cv-c-2020":"CV"};
+const OWN={"user-2012-hc-a-91":"HC","user-1429-cr-c-2017":"CC","user-514-cr-c-2019":"CC","user-931-cv-c-2020":"CV","user-2026-hc-b12-34":"HC"};
 out.own=Object.keys(OWN).every(i=>{ const r=rows.get(i), d=J('d-'+pad(r[15])+'.json')[i]; return r[3]===OWN[i]&&d.own===1&&d.up===1&&d.p.length>=3&&T(i).length>40&&!/A\s?\d{6}|ގޯބިލިމާގެ|ސެންޓްހެލީނާ|އަރާކުރި|ކުދެހިގެ|ރިއަލީ/.test(JSON.stringify([r,d,T(i)])); });
 await p.evaluate(()=>{ location.hash="#research"; });
 { const bad=[]; for(const i in OWN){ const x=await read(i), link=await p.locator('#mbox a[href*="saeedlex"]').count(); if(link||!/read by computer/.test(x)||/does not bind a magistrate court/.test(x)!==(OWN[i]!=="HC")||!(OWN[i]==="HC"?/High Court/:OWN[i]==="CC"?/Criminal Court/:/Civil Court/).test(x)) bad.push(i); } out.ownReader=bad.length?bad:true; }
 await p.evaluate(()=>closeModal());
 out.ownNote=await p.evaluate(async()=>{ await loadPrecNotes(); const c=(await loadCaselaw("crim")).find(x=>x.id==="user-2012-hc-a-91"), all=(await loadCaselaw("crim")).concat(await loadCaselaw("civ")); return !!c&&!c.url&&!!noteOf(c)&&!all.some(x=>/^user-(1429|514|931)/.test(x.id)); });
+/* 2026/HC-B12/34 (25 Dec 2026), on detention during an investigation: from the court's own PDF, all 82 paragraphs and 24 notes; it leads the remand list, the script asks the third question, and the older judgments it differs from say so */
+out.b34=await p.evaluate(async()=>{ await loadPrecNotes(); const id="user-2026-hc-b12-34", bad=[]; const c=(await loadCaselaw("crim")).find(x=>x.id===id); if(!c||!noteOf(c)) bad.push("not listed");
+  const P=await (await fetch("proc-prec.json")).json(), T=await (await fetch("proc.json")).json();
+  if(P.tracks["ord-remand"].crim[0][0]!==id||P.crim["crpc:60"][0][0]!==id) bad.push("not first"); if(!T.tracks["ord-remand"].checks.some(x=>x.id==="o12"&&/61-1/.test(x.cite))) bad.push("no step");
+  if(!/ތިންވަނަ ސުވާލަކީ/.test(SAY0.remand["ވަޒަންކޮށް ނިންމުން"])) bad.push("no question"); const N=(await (await fetch("prec-notes.json")).json()).notes; for(const k of ["sl-b2b132b8fe","sl-77857d2755","sl-b10bb563dd"]) if(!N[k].c.every(x=>/2026\/HC-B12\/34/.test(x))) bad.push(k); return bad.length?bad:true; });
+{ const x=T("user-2026-hc-b12-34"); out.b34text=JSON.stringify(x.filter(b=>b[0]==="p"&&b[2]).map(b=>b[2]))===JSON.stringify([...Array(82)].map((_,i)=>i+1))&&x.filter(b=>b[0]==="fn").length===24; }
 /* the explanations show in the Precedents tab */
 await p.evaluate(()=>{ location.hash="#prec"; }); await p.waitForSelector('#view .plist2 .pcase',{timeout:15000});
 out.notesShown=await p.evaluate(async ids=>{ const c=(await loadCaselaw("crim")).concat(await loadCaselaw("civ")); return ids.every(i=>c.some(x=>x.id===i&&noteOf(x))); },Object.values(TEXTNOTE));

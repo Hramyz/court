@@ -137,6 +137,12 @@ ORDER_STAGES = {
 ORD_APPEAL = {'id': 'ap1', 'stage': 'appeal', 'dv': 'އަމުރާމެދު ނުވަތަ ނިންމުމާމެދު އިސްތިއުނާފުކުރުމުގެ ހައްގާއި 10 ދުވަހުގެ މުއްދަތު ފަރާތްތަކަށް އެންގުން',
               'en': 'The parties are told of the right of appeal and the 10-day period', 'cite': 'ގާނޫނު 198-3', 'refs': [['crpc', '198-3']]}
 
+# steps the court's own list does not have, from a later judgment: 2026/HC-B12/34 (paras 57-64) for remand
+ORDER_ADD = {'remand': [('o9', {'id': 'o12', 'stage': 'decided',
+    'dv': 'ނުރައްކާ، ޝަރުތުތަކަކުން ނުވަތަ ކަފާލަތުން ފުދޭވަރަކަށް ކޮންޓްރޯލްކުރެވިދާނެތޯ ބަލައި، ޖަވާބު އަމުރުގައި ލިޔެފައި (ބަންދަކީ އެންމެ ފަހު ފިޔަވަޅެވެ)',
+    'en': 'Whether conditions or bail would control the risk well enough was considered, and the answer is in the order (detention is the last resort)',
+    'cite': 'ގާނޫނު 60، 61-1، 66؛ 2026/HC-B12/34', 'cite_en': 'CrPC 60, 61-1, 66; 2026/HC-B12/34', 'refs': [['crpc', '60'], ['crpc', '61-1'], ['crpc', '66']]})]}
+
 
 def from_proc(key):
     P = rules['PROC'][key]
@@ -147,6 +153,8 @@ def from_proc(key):
             raise SystemExit('no Dhivehi for: ' + txt)
         out.append({'id': 'o%d' % (i + 1), 'stage': ORDER_STAGES[key][i], 'dv': dv, 'en': txt,
                     'cite': cite_dv(cite), 'cite_en': cite_en(cite), 'refs': refs_of(cite)})
+    for after, extra in ORDER_ADD.get(key, []):
+        out.insert(next(i for i, x in enumerate(out) if x['id'] == after) + 1, extra)
     return out + [ORD_APPEAL]
 
 

@@ -47,7 +47,6 @@ L The PG applies 7 days before that | ޕީޖީ ހުށަހަޅަންވާނީ: އ�
 A The order: 10 days (the State: 10 working days) | އަމުރު: 10 ދުވަސް (ދައުލަތުން: މަސައްކަތު 10 ދުވަސް) | 12-2016:198-3
 
 = side
-L A travel ban request: decided in 24 hours, and a copy to the person in 24 hours | ފުރުން މަނާކުރުމަށް އެދުން: 24 ގަޑިއިރުގެ ތެރޭގައި ނިންމައި، އެ މީހަކަށް ކޮޕީ 24 ގަޑިއިރުގެ ތެރޭގައި | 12-2016:75
 L Urgent return of property: heard within 5 days | މުދަލެއް ކުއްލިގޮތަކަށް އެދުން: 5 ދުވަހުގެ ތެރޭގައި އަޑުއެހުން | reg:61
 L A habeas corpus request can be filed at any time | ހޭބިއަސް ކޯޕަސްއަށް އެދި ކޮންމެ ވަގުތެއްގައިވެސް ހުށަހެޅިދާނެ | 2026-R-60:17
 A The order: 10 days (the State: 10 working days) | އަމުރު: 10 ދުވަސް (ދައުލަތުން: މަސައްކަތު 10 ދުވަސް) | 12-2016:198-3
@@ -59,9 +58,22 @@ A An order: 10 days (the State: 10 working days) | އަމުރެއް: 10 ދުވަ
 L For an act in the hearing: at once, or within 24 hours. Otherwise 6 months | މަޖިލީހުގައި ހިނގި ކަމަކަށް: އެވަގުތު، ނުވަތަ 24 ގަޑިއިރުގެ ތެރޭގައި. އެހެން ހާލަތެއްގައި 6 މަސް | 22-2010:86
 A The Act sets no period of its own. Qaziyya counts the shortest: 10 days | ގާނޫނުގައި ވަކި މުއްދަތެއް ނެތް. ގަޒިއްޔާގައި ގުނަނީ އެންމެ ކުރު މުއްދަތު: 10 ދުވަސް | 22-2010:88 12-2016:198-3
 
+= arrest search
+L The request: decided within 24 hours. If something beyond the court prevents it, within 48 hours, with the reason in writing | އެދުން ނިންމުން: 24 ގަޑިއިރުގެ ތެރޭގައި. ކޯޓުގެ އިޚްތިޔާރުން ބޭރުގެ ސަބަބަކާހުރެ ނުނިންމޭނަމަ، ސަބަބު ލިޔެ، 48 ގަޑިއިރުގެ ތެރޭގައި | 2026-R-60:18,19
+A An order: 10 days (the State: 10 working days) | އަމުރެއް: 10 ދުވަސް (ދައުލަތުން: މަސައްކަތު 10 ދުވަސް) | 12-2016:198-3
+
+= order
+L A travel ban request: decided in 24 hours, and a copy to the person in 24 hours | ފުރުން މަނާކުރުމަށް އެދުން: 24 ގަޑިއިރުގެ ތެރޭގައި ނިންމައި، އެ މީހަކަށް ކޮޕީ 24 ގަޑިއިރުގެ ތެރޭގައި | 12-2016:75
+L Any other order: decided within 24 hours, or 48 hours with the reason in writing | އެހެން އަމުރެއް ނިންމުން: 24 ގަޑިއިރުގެ ތެރޭގައި، ނުވަތަ ސަބަބު ލިޔެ 48 ގަޑިއިރުގެ ތެރޭގައި | 2026-R-60:18,19
+A An order: 10 days (the State: 10 working days) | އަމުރެއް: 10 ދުވަސް (ދައުލަތުން: މަސައްކަތު 10 ދުވަސް) | 12-2016:198-3
+
 = civorder
 L The request: decided within 14 days | އެދުން ނިންމުން: 14 ދުވަހުގެ ތެރޭގައި | 32-2021:240
-A An interim order: 7 days. Any other: 30 days | ވަގުތީ އަމުރެއް: 7 ދުވަސް. އެހެން އަމުރެއް: 30 ދުވަސް | 32-2021:283
+A The order: 30 days | އަމުރު: 30 ދުވަސް | 32-2021:283
+
+= civtemp
+L Once the claim is struck out for an unpaid fee, the order ends 14 days later, unless the claim is filed again in that time | ފީ ނުދެއްކިގެން ދައުވާ ބާތިލުކޮށްފިނަމަ، 14 ދުވަސް ހަމަވުމުން އަމުރުގެ ބާރު ކެނޑޭ، އެ މުއްދަތުގައި އަލުން ދައުވާ ހުށަނާޅައިފިނަމަ | 32-2021:250
+A An interim order: 7 days | ވަގުތީ އަމުރެއް: 7 ދުވަސް | 32-2021:283
 
 = civ
 L The defence: 14 days, or 28 days if receipt was acknowledged | ދިފާއު ހުށަހެޅުން: 14 ދުވަސް. ފޯމާ ހަވާލުވިކަން އަންގާފައިވާނަމަ 28 ދުވަސް | 32-2021:142
@@ -99,7 +111,7 @@ A A decision of the enforcing court: 7 days | ހުކުމް ތަންފީޒުކު�
 L Where someone disputes it, receipt of the form is acknowledged in 14 days | ދެބަސްވާ ފަރާތެއް އޮތްނަމަ، ފޯމާ ހަވާލުވިކަން އެންގުން: 14 ދުވަސް | 32-2021:170
 A A judgment: 30 days | ހުކުމެއް: 30 ދުވަސް | 32-2021:283
 
-= sale gift
+= sale gift will swap divide
 L The other side answers within 14 days of being served | އަނެއް ފަރާތުގެ ޖަވާބު: ފޯމު ލިބޭތާ 14 ދުވަސް | 32-2021:170
 L Public announcement: 7 working days (the Civil Court's rule, as a guide) | އާންމު އިއުލާން: މަސައްކަތު 7 ދުވަސް (ސިވިލް ކޯޓުގެ ގޮތް، އިރުޝާދެއްގެ ގޮތުގައި) | 2022-R-105:107
 L Report to both sides: as soon as the case ends | ދެފަރާތަށް ރިޕޯޓު: ޝަރީއަތް ނިމުމާއެކު | 9-68:3
@@ -107,13 +119,20 @@ A A judgment: 30 days | ހުކުމެއް: 30 ދުވަސް | 32-2021:283
 
 = talaq wife fam
 L Reconciliation: finished within 3 months | ސުލްހަކުރުވުން: 3 މަހުގެ ތެރޭގައި ނިންމުން | 4-2000:25
+A A family decision: 30 days | އާއިލީ ނިންމުމެއް: 30 ދުވަސް | 32-2021:283
+
+= proofdiv
 L A divorce outside the court: reported within 3 days | ކޯޓުގެ ބޭރުގައި ކުރި ވަރި އެންގުން: 3 ދުވަސް | 2022-R-99:38
 A A family decision: 30 days | އާއިލީ ނިންމުމެއް: 30 ދުވަސް | 32-2021:283
+
+= famtemp
+L The order ends with the judgment, if not before | އަމުރުގެ މުއްދަތު އެކުރިން ހަމަނުވާނަމަ، ހުކުމާއެކު އެ އަމުރު ނިމޭ | 2022-G-26:71,74
+A An interim order: 7 days | ވަގުތީ އަމުރެއް: 7 ދުވަސް | 32-2021:283
 
 = famr
 L Reconciliation: finished within 3 months | ސުލްހަކުރުވުން: 3 މަހުގެ ތެރޭގައި ނިންމުން | 4-2000:25
 
-= khul fasakh custody maint marriage paternity
+= khul fasakh custody maint marriage paternity doubtdiv ruju childchoice guardian
 A A family decision: 30 days | އާއިލީ ނިންމުމެއް: 30 ދުވަސް | 32-2021:283
 
 = childprot
@@ -124,8 +143,11 @@ A The Act sets no period of its own. The general family period is 30 days | މި
 
 = domviol
 L An emergency order: 3 months at most | އަވަސް އަމުރު: ގިނަވެގެން 3 މަސް | 3-2012:38
+A The Act sets no period of its own. Qaziyya counts 7 days for an emergency order | މި ގާނޫނުގައި ވަކި މުއްދަތެއް ނެތް. ގަޒިއްޔާގައި، އަވަސް އަމުރަށް ގުނަނީ 7 ދުވަސް | 3-2012:45 32-2021:283
+
+= dvperm
 L A first ordinary order: 1 year at most. An extension is asked for 7 days before it ends | އާންމު އަމުރު ފުރަތަމަ ފަހަރު: ގިނަވެގެން 1 އަހަރު. އިތުރުކުރަން އެދުން: ހަމަވުމުގެ 7 ދުވަސް ކުރިން | 3-2012:32
-A The Act sets no period of its own. Qaziyya counts 7 days for an emergency order and 30 days for any other decision | މި ގާނޫނުގައި ވަކި މުއްދަތެއް ނެތް. ގަޒިއްޔާގައި ގުނަނީ: އަވަސް އަމުރަށް 7 ދުވަސް، އެހެން ނިންމުމަކަށް 30 ދުވަސް | 3-2012:45 32-2021:283
+A The Act sets no period of its own. Qaziyya counts 30 days | މި ގާނޫނުގައި ވަކި މުއްދަތެއް ނެތް. ގަޒިއްޔާގައި ގުނަނީ 30 ދުވަސް | 3-2012:45 32-2021:283
 
 = sitatt
 L Someone too ill to come tells the court 1 hour before the hearing, and sends the medical form within 48 hours after it | ބަލިވެގެން ހާޒިރުނުވެވޭކަން އެންގުން: 1 ގަޑިއިރު ކުރިން. މެޑިކަލް ފޯމު: އަޑުއެހުމުގެ ގަޑިއަށްފަހު 48 ގަޑިއިރު | 2026-R-60:39

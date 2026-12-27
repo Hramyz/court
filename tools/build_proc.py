@@ -251,9 +251,8 @@ CIVORD = [
     C('c1', 'app', 'ކޯޓު އަމުރަށް އެދޭ ފޯމު ފުރިހަމަވެފައިވޭތޯ ބެލުން', 'The application form is complete', 'cpa 235, 236'),
     C('c2', 'app', 'އަމުރަށް އެދޭ ފޯމު ރައްދުކުރުން', 'The application is served', 'cpa 237'),
     C('c3', 'hear', 'އަޑުއެހުމަކާ ނުލައި ނިންމާނަމަ ނުވަތަ ގައިރު ހާޒިރުގައި ކުރިއަށް ގެންދާނަމަ، އެކަމުގެ ސަބަބު', 'If decided without a hearing or in absence: why', 'cpa 238, 239'),
-    C('c4', 'hear', 'ވަގުތީ އަމުރަކަށް އެދޭނަމަ، އެދެވޭނެ ވަގުތާއި ގޮތް', 'Interim orders: when and how they are sought', 'cpa 242, 243, 244'),
     C('c5', 'decided', 'އަމުރާމެދު ނިންމުމާއި ސަބަބު (އަސާސެއް ނެތް ހުށަހެޅުމެއްނަމަ 241)', 'The decision and reasons (no basis: s.241)', 'cpa 240, 241'),
-    C('c6', 'appeal', 'އިސްތިއުނާފުގެ ހައްގާއި މުއްދަތު އެންގުން: ވަގުތީ އަމުރެއްނަމަ 7 ދުވަސް، އެހެން އަމުރެއްނަމަ 30 ދުވަސް', 'Right of appeal and period told: 7 days for an interim order, 30 for any other', 'cpa 268, 280, 283'),
+    C('c6', 'appeal', 'އިސްތިއުނާފުގެ ހައްގާއި މުއްދަތު އެންގުން (30 ދުވަސް)', 'Right of appeal and its period told (30 days)', 'cpa 268, 283'),
 ]
 
 # ---------- family: Family Act 4/2000, Child Rights Protection Act 19/2019 (drafts) ----------
@@ -333,27 +332,43 @@ FAM = {
         F('g4', 'judg', 'ހާކިމުގެ ވަލީ ދިނުމާމެދު ނިންމުން', 'The decision on the hakim\'s wali', 'fam 9'),
         *FAM_APPEAL,
     ],
-    'fam-domviol': [
-        F('v1', 'filed', 'އެދެނީ އަވަސް އަމުރަކަށްތޯ، ނުވަތަ ދެފަރާތުގެ ވާހަކަ އެހުމަށްފަހު ނެރޭ އަމުރަކަށްތޯ ބެލުން', 'Whether an urgent order is asked for, or an order after hearing both sides', 'dva 18, 37'),
+    'fam-domviol': [   # the urgent order
         F('v2', 'filed', 'އެދޭ ފަރާތާއި އަނެއް ފަރާތާ ދެމެދުގައި ގެވެށި ގުޅުމެއް އޮތްކަން ބެލުން', 'There is a domestic relationship between the two sides', 'dva 3, 18'),
         F('v3', 'filed', 'އެދެވޭނެ ފަރާތެއްތޯ ބެލުން (އަނިޔާލިބޭ މީހާ، ކުއްޖަކަށްޓަކައި މައިންބަފައިން ނުވަތަ ބެލެނިވެރިޔާ، ނުވަތަ ތިންވަނަ ފަރާތެއް)', 'The applicant is someone who can apply (the victim; for a child, a parent, guardian or other person; or a third party)', 'dva 19, 21, 22, 23'),
         F('v4', 'filed', 'ތިންވަނަ ފަރާތެއްނަމަ: 23(ރ) ގައިވާ 5 ކަންތައް ކަށަވަރުކުރުން', 'If a third party applies: the five points in s.23(ރ) confirmed', 'dva 23'),
         F('v5', 'filed', 'ނަންތަކާއި ކުދިންގެ މައުލޫމާތު ކަމާނުބެހޭ ފަރާތަކަށް ނޭނގޭނެ ގޮތް ހެދުން', 'Names and the children\'s details kept from anyone not involved', 'dva 56'),
-        F('v6', 'served', 'އަވަސް އަމުރެއްނަމަ: އަނެއް ފަރާތަކަށް ނާންގާނެ، އަދި ހާޒިރެއް ނުކުރާނެ. އާންމު އަމުރެއްނަމަ: އަނެއް ފަރާތަށް އަންގާނެ', 'Urgent order: the other side is not told or summoned. Ordinary order: the other side is told', 'dva 37'),
+        F('v6', 'filed', 'އަނެއް ފަރާތަކަށް ނާންގާނެ، އަދި ހާޒިރެއް ނުކުރާނެ', 'The other side is not told or summoned', 'dva 37'),
         F('v7', 'hear', 'މަޖިލިސް އާންމުކޮށް ނުހުޅުވާ ބާއްވަންތޯ ނިންމުން', 'Decide whether the hearing is closed to the public', 'dva 24'),
         F('v8', 'hear', 'އަނިޔާގެ އަމަލެއް ހިނގާފައިވޭތޯ، ހިނގަމުންދޭތޯ، ނުވަތަ ހިނގާފާނެތޯ ބެލުން (އެއް އަމަލުން ވެސް ފުދޭ)', 'Whether an act of violence happened, is happening or may happen (one act is enough)', 'dva 4, 17, 24'),
         F('v9', 'hear', 'އެދޭ ފަރާތް، ކުއްޖާ ނުވަތަ އާއިލާގެ މީހަކު ރައްކާތެރިކުރުމަށް އަމުރު ކޮންމެހެން ބޭނުންތޯ ބެލުން', 'Whether the order is necessary to protect the applicant, a child or a family member', 'dva 24'),
-        F('v10', 'hear', 'އަވަސް އަމުރެއްނަމަ: 39 ގެ ހާލަތެއް އޮތްތޯ ބަލައި، 40 ގެ 3 ކަންތައް ވަޒަންކުރުން', 'For an urgent order: a situation in s.39 exists, and the three matters in s.40 are weighed', 'dva 39, 40'),
+        F('v10', 'hear', '39 ގެ ހާލަތެއް އޮތްތޯ ބަލައި، 40 ގެ 3 ކަންތައް ވަޒަންކުރުން', 'A situation in s.39 exists, and the three matters in s.40 are weighed', 'dva 39, 40'),
         F('v11', 'hear', 'ކުއްޖެއްގެ ބަސް އަހާނަމަ: އިޖުތިމާއީ ހިދުމަތްދޭ މުވައްޒަފެއްގެ ހާޒިރުގައި', 'If a child is heard: only with a social service officer present', 'dva 20'),
-        F('v12', 'hear', 'އާންމު އަމުރެއްނަމަ، ނުވަތަ އަވަސް އަމުރެއް އަލުން ބަލާނަމަ: ދެފަރާތުގެ ވާހަކަ އެހުން', 'For an ordinary order, or when looking again at an urgent order: both sides heard', 'dva 37, 41, 42'),
         F('v13', 'judg', 'ޝަރުތުތައް ކިޔައިގެން އެނގޭވަރަށް ސާފުކޮށް ލިޔުން: މުއާމަލާތްނުކުރުން، ތަންތަން، ކުދިން', 'The conditions written plainly: no contact, places, children', 'dva 26, 28, 29'),
-        F('v14', 'judg', 'ހަޒާނަތާއި ބައްދަލުކުރުމާއި ބަދަލު ހިމަނާނީ ދެފަރާތުގެ ވާހަކަ އެހުމަށްފަހު ނެރޭ އަމުރެއްގައި އެކަނި', 'Custody, visits and compensation only in an order made after hearing both sides', 'dva 31'),
-        F('v15', 'judg', 'މުއްދަތު: އަވަސް އަމުރު އެންމެ ގިނަވެގެން 3 މަސް؛ އާންމު އަމުރު ފުރަތަމަ ފަހަރު އެންމެ ގިނަވެގެން 1 އަހަރު', 'Length: urgent order 3 months at most; first ordinary order 1 year at most', 'dva 32, 38'),
-        F('v16', 'judg', 'އަމުރު ނިސްބަތްވާ ފަރާތަށް، ޚިލާފުވުމުގެ ނަތީޖާއާއި، ބަދަލުގެންނާނެ ގޮތާއި، އަވަސް އަމުރެއްނަމަ 41 ގެ ހައްގުތައް ކިޔައިދިނުން', 'The person bound told what follows a breach, how to have the order changed and, for an urgent order, their rights under s.41', 'dva 35, 41, 43'),
+        F('v14', 'judg', 'މި އަމުރުގައި ހަޒާނަތާއި، ބައްދަލުކުރުމާއި، ބަދަލު ނުހިމެނުން', 'No custody, visits or compensation in this order', 'dva 31'),
+        F('v15', 'judg', 'މުއްދަތު: އެންމެ ގިނަވެގެން 3 މަސް', 'Length: 3 months at most', 'dva 38'),
+        F('v16', 'judg', 'އަމުރު ނިސްބަތްވާ ފަރާތަށް، ޚިލާފުވުމުގެ ނަތީޖާއާއި، އިއުތިރާޒުކުރުމާއި، އަޑުއެހުމަކަށް އެދުމުގެ ހައްގު ކިޔައިދިނުން', 'The person bound told what follows a breach, and of the right to object and ask to be heard', 'dva 35, 41, 43'),
         F('v17', 'judg', 'އަމުރުގެ ކޮޕީ ފުލުހުންނަށާއި ފެމިލީ ޕްރޮޓެކްޝަން އޮތޯރިޓީއަށް ފޮނުވުން', 'A copy sent to the police and the Family Protection Authority', 'dva 44'),
-        F('v18', 'appeal', 'އަވަސް އަމުރެއްނަމަ: 3 މަސް ހަމަވުމުގެ ކުރިން، އިއުތިރާޒެއް އޮތްތޯއާއި، ދެފަރާތުގެ ވާހަކަ އަހަންޖެހޭތޯ ބެލުން', 'For an urgent order: before the 3 months end, check for an objection and whether both sides should be heard', 'dva 38, 41, 42'),
-        F('v19', 'appeal', 'އާންމު އަމުރެއްނަމަ: މުއްދަތު އިތުރުކުރަން އެދެންޖެހެނީ ހަމަވުމުގެ 7 ދުވަސްކުރިން', 'For an ordinary order: an extension has to be asked for 7 days before the end', 'dva 32'),
-        F('v20', 'appeal', 'އިސްތިއުނާފުގެ ހައްގާއި މުއްދަތު އެންގުން (3/2012 ގައި ވަކި މުއްދަތެއް ނެތް: އަވަސް އަމުރަށް 7 ދުވަސް، އެހެން ނިންމުމަކަށް 30 ދުވަސް ގުނޭ)', 'Parties told of the right of appeal and its period (Act 3/2012 has none of its own: 7 days counted for an urgent order, 30 for other decisions)', 'dva 45; cpa 280, 283'),
+        F('v18', 'appeal', '3 މަސް ހަމަވުމުގެ ކުރިން، އިއުތިރާޒެއް އޮތްތޯއާއި، ދެފަރާތުގެ ވާހަކަ އަހަންޖެހޭތޯ ބެލުން (ކޯޓަށް ނާދެވިއްޖެނަމަ، އަމުރު ދާއިމީވޭ)', 'Before the 3 months end, check for an objection and whether both sides should be heard (if the court is not asked, the order becomes permanent)', 'dva 38, 41, 42'),
+        F('v20', 'appeal', 'އިސްތިއުނާފުގެ ހައްގާއި މުއްދަތު އެންގުން (3/2012 ގައި ވަކި މުއްދަތެއް ނެތް: 7 ދުވަސް ގުނޭ)', 'Told of the right of appeal and its period (Act 3/2012 has none of its own: 7 days counted)', 'dva 45; cpa 283'),
+    ],
+    'fam-dvperm': [   # the order made after hearing both sides
+        F('v2', 'filed', 'އެދޭ ފަރާތާއި އަނެއް ފަރާތާ ދެމެދުގައި ގެވެށި ގުޅުމެއް އޮތްކަން ބެލުން', 'There is a domestic relationship between the two sides', 'dva 3, 18'),
+        F('v3', 'filed', 'އެދެވޭނެ ފަރާތެއްތޯ ބެލުން (އަނިޔާލިބޭ މީހާ، ކުއްޖަކަށްޓަކައި މައިންބަފައިން ނުވަތަ ބެލެނިވެރިޔާ، ނުވަތަ ތިންވަނަ ފަރާތެއް)', 'The applicant is someone who can apply (the victim; for a child, a parent, guardian or other person; or a third party)', 'dva 19, 21, 22, 23'),
+        F('v4', 'filed', 'ތިންވަނަ ފަރާތެއްނަމަ: 23(ރ) ގައިވާ 5 ކަންތައް ކަށަވަރުކުރުން', 'If a third party applies: the five points in s.23(ރ) confirmed', 'dva 23'),
+        F('v5', 'filed', 'ނަންތަކާއި ކުދިންގެ މައުލޫމާތު ކަމާނުބެހޭ ފަރާތަކަށް ނޭނގޭނެ ގޮތް ހެދުން', 'Names and the children\'s details kept from anyone not involved', 'dva 56'),
+        F('v6', 'served', 'އަނެއް ފަރާތަށް އެންގުން', 'The other side told', 'dva 37'),
+        F('v7', 'hear', 'މަޖިލިސް އާންމުކޮށް ނުހުޅުވާ ބާއްވަންތޯ ނިންމުން', 'Decide whether the hearing is closed to the public', 'dva 24'),
+        F('v8', 'hear', 'އަނިޔާގެ އަމަލެއް ހިނގާފައިވޭތޯ، ހިނގަމުންދޭތޯ، ނުވަތަ ހިނގާފާނެތޯ ބެލުން (އެއް އަމަލުން ވެސް ފުދޭ)', 'Whether an act of violence happened, is happening or may happen (one act is enough)', 'dva 4, 17, 24'),
+        F('v9', 'hear', 'އެދޭ ފަރާތް، ކުއްޖާ ނުވަތަ އާއިލާގެ މީހަކު ރައްކާތެރިކުރުމަށް އަމުރު ކޮންމެހެން ބޭނުންތޯ ބެލުން', 'Whether the order is necessary to protect the applicant, a child or a family member', 'dva 24'),
+        F('v11', 'hear', 'ކުއްޖެއްގެ ބަސް އަހާނަމަ: އިޖުތިމާއީ ހިދުމަތްދޭ މުވައްޒަފެއްގެ ހާޒިރުގައި', 'If a child is heard: only with a social service officer present', 'dva 20'),
+        F('v12', 'hear', 'ދެފަރާތުގެ ވާހަކަ އެހުން', 'Both sides heard', 'dva 24, 37'),
+        F('v13', 'judg', 'ޝަރުތުތައް ކިޔައިގެން އެނގޭވަރަށް ސާފުކޮށް ލިޔުން: މުއާމަލާތްނުކުރުން، ތަންތަން، ކުދިން', 'The conditions written plainly: no contact, places, children', 'dva 26, 28, 29'),
+        F('v14', 'judg', 'އެދިފައިވާނަމަ، ވަގުތީ ހަޒާނަތާއި، ބައްދަލުކުރުމާއި، ބަދަލާމެދު ގޮތެއް ނިންމުން', 'If asked: temporary custody, visits and compensation decided', 'dva 31'),
+        F('v15', 'judg', 'މުއްދަތު: ފުރަތަމަ ފަހަރު އެންމެ ގިނަވެގެން 1 އަހަރު', 'Length: 1 year at most the first time', 'dva 32'),
+        F('v16', 'judg', 'އަމުރު ނިސްބަތްވާ ފަރާތަށް، ޚިލާފުވުމުގެ ނަތީޖާއާއި، އަމުރަށް ބަދަލުގެންނާނެ ނުވަތަ ބާތިލުކުރާނެ ގޮތް ކިޔައިދިނުން', 'The person bound told what follows a breach, and how to have the order changed or ended', 'dva 33, 34, 35, 43'),
+        F('v17', 'judg', 'އަމުރުގެ ކޮޕީ ފުލުހުންނަށާއި ފެމިލީ ޕްރޮޓެކްޝަން އޮތޯރިޓީއަށް ފޮނުވުން', 'A copy sent to the police and the Family Protection Authority', 'dva 44'),
+        F('v19', 'appeal', 'މުއްދަތު އިތުރުކުރަން އެދެންޖެހެނީ ހަމަވުމުގެ 7 ދުވަސްކުރިން', 'An extension has to be asked for 7 days before the end', 'dva 32'),
+        F('v20', 'appeal', 'އިސްތިއުނާފުގެ ހައްގާއި މުއްދަތު އެންގުން (3/2012 ގައި ވަކި މުއްދަތެއް ނެތް: 30 ދުވަސް ގުނޭ)', 'Told of the right of appeal and its period (Act 3/2012 has none of its own: 30 days counted)', 'dva 45; cpa 283'),
     ],
     'fam-childprot': [
         F('y1', 'filed', 'ކޮން އަމުރަކަށް، ކޮން ފަރާތަކުން އެދޭކަން ބެލުން (އެސެސްމަންޓު އަމުރަކަށް އެދެވޭނީ ޗައިލްޑް އެންޑް ފެމިލީ ޕްރޮޓެކްޝަން ސަރވިސް ނުވަތަ ފުލުހުންނަށް؛ ދައުލަތުގެ ބެލުމުގެ ދަށަށް ގެނެސްފައިވާ ކުއްޖެއްގެ މައްސަލަ ހުށަހަޅަނީ ދައުލަތުން)', 'Which order is asked for, and by whom (assessment order: the Child and Family Protection Service or the police; a child taken into State care: the State)', 'crp 80, 89'),
@@ -399,9 +414,14 @@ def stamp(track, checks):
 
 
 TR = {}
+SOFT = lambda c: dict(c, soft=True)
+# the steps of the attachment syllabus that no step of the reviewed list names on its own (drafts)
+PRESERVE = SOFT(F('d6', 'disc', 'ހެކި ރައްކާތެރިކުރުމުގެ އަމުރަކަށް އެދިފައިވާނަމަ: އެދުމާމެދު ގޮތެއް ނިންމުން. ނިންމެންދެން، ވަގުތީ ގޮތުން ހާމަކުރުން ހުއްޓުވުމުގެ އިހްތިޔާރު ކޯޓަށް އެބައޮތެވެ', 'If an order to protect evidence is asked for: decide it. Until then the court may stop the disclosure for the time being', 'crpc 131, 134; reg 45'))
+WITORDER = SOFT(F('m6', 'ptm', 'ހެކިންގެ ލިސްޓާއި، ހެކިން އިސްކުރާ ތަރުތީބު: ނަމާއި، ސާބިތުކުރާ ކަމާއި، ބޭނުންވާ ވަގުތު. ދައުލަތުގެ ހެކިން ފުރަތަމަ؛ ކުޑަކުއްޖަކު އެންމެ ފަހުން', "The witnesses and their order: name, what each proves, and the time needed. The State's witnesses first, a child last", 'reg 125, 127'))
+TIMETABLE = SOFT(F('m7', 'ptm', 'ތާވަލު އެކުލަވާލުން: ދެފަރާތާ މަޝްވަރާކޮށްގެން، އަޑުއެހުންތައް ވިދިވިދިގެން', 'The timetable: made after asking both sides, with the hearings close together', 'reg 116, 133, 134'))
 TR['crim-trial'] = {'g': 'crim', 'dv': 'ޖިނާއީ ދައުވާ · އިންކާރުކުރާ މައްސަލަ', 'en': 'Criminal trial · denied',
-                    'checks': from_script('charge', 'filed', 'f') + from_script('prelim', 'prelim', 'p') + from_script('s115', 'disc', 'd')
-                    + from_script('ptm', 'ptm', 'm') + from_script('trial', 'trial', 't') + from_script('judg', 'judg', 'j') + from_script('appeal', 'appeal', 'a')}
+                    'checks': from_script('charge', 'filed', 'f') + from_script('prelim', 'prelim', 'p') + [PRESERVE] + from_script('s115', 'disc', 'd')
+                    + from_script('ptm', 'ptm', 'm') + [WITORDER, TIMETABLE] + from_script('trial', 'trial', 't') + from_script('judg', 'judg', 'j') + from_script('appeal', 'appeal', 'a')}
 TR['crim-adm'] = {'g': 'crim', 'dv': 'ޖިނާއީ ދައުވާ · އިއުތިރާފުވާ މައްސަލަ (އަވަސް ނިޔާ)', 'en': 'Criminal trial · admitted (expedited)',
                   'checks': from_script('charge', 'filed', 'f') + from_script('prelim', 'prelim', 'p') + from_script('exp', 'trial', 'x')
                   + from_script('judg', 'judg', 'j') + from_script('appeal', 'appeal', 'a')}
@@ -413,6 +433,64 @@ TR['ord-contempt']['checks'][-1] = {'id': 'ap1', 'stage': 'appeal', 'dv': 'މަ�
     'en': 'He is told he may appeal to the higher court under the general rules', 'cite': 'ކޯޓުތަކުގެ ގާނޫނު 88؛ ގާނޫނު 198-3',
     'cite_en': 'Judicature Act 88; CrPC 198-3', 'refs': [['ja', '88'], ['crpc', '198-3']]}
 TR['ord-civorder'] = {'g': 'ord', 'dv': 'މަދަނީ ކޯޓު އަމުރު', 'en': 'Civil court order', 'checks': CIVORD}
+# each matter of the attachment syllabus has a list of its own (December 2026); new lists are drafts until the magistrate approves them
+CIVTEMP = [
+    F('i1', 'app', 'ފޯމާއި، އެއަށް ބާރުދޭ ހެކި އެބަހުރިތޯ ބެލުން', 'The form and the evidence behind it are there', 'cpa 236, 244'),
+    F('i2', 'app', 'އެފިޑެވިޓު: ފައިސާއިން ނުވަތަ މުދަލުން މުއާމަލާތްކުރުން ހުއްޓުވުމަށް، ނުވަތަ ފާސްކުރުމަށް އެދޭނަމަ. އެހެން އަމުރެއްނަމަ، ހެކިވެރިޔާގެ ބަޔާން', 'An affidavit for freezing money or property, or for a search; a witness statement for any other', 'cpa 244'),
+    F('i3', 'app', 'އެދޭ އަމުރަކީ 242(ށ) ގެ 11 ބާވަތުގެ ތެރެއިން ކޮން ބާވަތެއްކަން ކަނޑައެޅުން', 'Which of the 11 kinds in s.242(ށ) it is', 'cpa 242'),
+    F('i4', 'app', 'އެދުނު ވަގުތު: ދައުވާ ހުށަހެޅުމުގެ ކުރިންނަމަ، އަވަސް ކަމެއްތޯ ނުވަތަ އިންސާފަށްޓަކައި ކޮންމެހެން ކުރަންޖެހޭތޯ. ދައުވާލިބޭ ފަރާތުންނަމަ، ދިފާއު ނުވަތަ ދައުވާއާ ހަވާލުވިކަމުގެ ލިޔުން ހުށަހަޅާފައިވޭތޯ', 'When it is asked for: before the claim, whether it is urgent or justice requires it; by the respondent, whether the defence or acknowledgment is filed', 'cpa 243'),
+    F('i5', 'app', 'އަވަސް އެދުމެއްނަމަ: އަމުރުގެ ޑްރާފްޓާއި، ސޮފްޓްކޮޕީއާއި، އަސްލުތައް', 'If urgent: the draft wording, a soft copy and the originals', 'cpa 244'),
+    F('i6', 'app', 'އަނެއް ފަރާތަށް މަދުވެގެން 3 ދުވަސް ކުރިން ފޯމު ރައްދުކުރުން', 'The other side served at least 3 days before', 'cpa 237'),
+    F('i7', 'hear', 'އަޑުއެހުމަކާ ނުލައި، ނުވަތަ އެއް ފަރާތުގެ ގައިރު ހާޒިރުގައި ނިންމާނަމަ، އެކަމުގެ ސަބަބު ލިޔުން', 'If decided without a hearing, or with one side absent: the reason written', 'cpa 238, 239'),
+    F('i8', 'hear', 'ރައްކާތެރިކުރަންޖެހޭ ހައްގެއް އޮތްތޯއާއި، އަމުރު ނެތްނަމަ ލިބޭނެ ގެއްލުން ބެލުން. ދައުވާގެ އަސްލު މިތާކު ނުނިންމުން', 'Whether there is a right to protect, and the harm without the order; the claim itself is not decided here', 'cpa 242, 243'),
+    F('i9', 'hear', 'ވަގުތީގޮތުން ފައިސާ ދެއްކުމަށްނަމަ: ޝަރުތުތައް ފުރިހަމަވޭތޯ. މުދާ ބެލުމަކަށްނަމަ: 245', 'For an interim payment: whether its conditions are met. For an inspection of property: s.245', 'cpa 245, 246, 247, 248'),
+    F('i10', 'decided', 'އެދުން ހުށަހެޅިތާ 14 ދުވަހުގެ ތެރޭގައި، ސަބަބާއެކު ނިންމުން', 'Decided within 14 days of the application, with reasons', 'cpa 240, 241'),
+    F('i11', 'decided', 'އަމުރުގައި: ދެފަރާތް، ބާވަތް، ސަބަބު، އަމަލުކުރަންޖެހޭ މުއްދަތު، އަމުރު އޮންނަ މުއްދަތު', 'The order states: both sides, its kind, the reasons, the time to comply, and how long it lasts', 'cpa 240'),
+    F('i12', 'decided', 'އަޑުއެހުންތައް ފެށުމުގެ ކުރިން ނެރުނު އަމުރެއްނަމަ: އެއް މަސްދުވަހުގެ ތެރޭގައި އަޑުއެހުން ފެށުމުގެ އިރުޝާދު ދިނުން', 'If made before the hearings begin: directions given so that they start within one month', 'cpa 243'),
+    F('i13', 'decided', 'ނުނެރޭނަމަ: ސަބަބާއެކު ނިންމުން، އެދުވަހު ހުރިހާ ހަސްމުންނަށް ދިނުން', 'If refused: the decision and reasons given to every party the same day', 'cpa 240'),
+    F('i14', 'decided', 'އަމުރު ނެތިގެންދާ ހާލަތްތައް ކިޔައިދިނުން: ދައުވާ ފަސްކުރެވުން (މުއާމަލާތް ހުއްޓުވި އަމުރު ފިޔަވައި)، ނުވަތަ ފީ ނުދައްކައިގެން ދައުވާ ބާތިލުވުން (14 ދުވަސް)', 'Told when it falls: if the claim is stayed (not a freezing order), or 14 days after the claim is struck out for an unpaid fee', 'cpa 249, 250'),
+    F('i15', 'appeal', 'އިސްތިއުނާފުގެ ހައްގާއި މުއްދަތު އެންގުން (7 ދުވަސް)', 'Right of appeal and its period told (7 days)', 'cpa 280, 283'),
+]
+TR['ord-civtemp'] = {'g': 'ord', 'dv': 'މަދަނީ ވަގުތީ އަމުރު', 'en': 'Civil interim order', 'unrev': True, 'checks': CIVTEMP}
+APPLY = [
+    F('a2', 'app', 'މި މައްސަލައިގައި ކުރިން އަމުރާމެދު ނިންމާފައިވާ ހުރިހާ ނިންމުމެއްގެ ކޮޕީ އެބަހުރިތޯ ބެލުން', 'Copies of every earlier decision on an order in this matter are there', 'reg 36'),
+    F('a3', 'app', 'މި ކޯޓުގެ އިހްތިސާސް ބެލުން: މީހާ، އުޅަނދު ނުވަތަ ތަން މި ސަރަހައްދުގައިތޯ', 'This court has jurisdiction: the person, vessel or place is in its area', 'reg 33'),
+]
+SIGNED = [
+    F('a13', 'decided', 'އަމުރުގެ 3 އަސްލުގައި ސޮއިކޮށް، ކޯޓުގެ ތައްގަނޑު ޖެހުން: އެކެއް ފައިލުގައި، ދޭއް އެދުނު ފަރާތަށް', 'Three originals signed and sealed: one for the file, two for the applicant', 'reg 35, 49'),
+    F('a14', 'decided', 'އަމުރުގެ ރެކޯޑު ބެހެއްޓުން', 'The order entered in the court\'s record', 'reg 50'),
+    F('ap1', 'appeal', 'އިސްތިއުނާފުކުރުމުގެ ހައްގާއި 10 ދުވަހުގެ މުއްދަތު އެންގުން', 'Told of the right of appeal and the 10-day period', 'crpc 198-3'),
+]
+TR['ord-arrest'] = {'g': 'ord', 'dv': 'ހައްޔަރުކުރުމުގެ އަމުރު', 'en': 'Arrest order', 'unrev': True, 'checks': [
+    F('a1', 'app', 'ޖަދުވަލު 10.01 ގެ ފޯމާއި، ސޮއިކޮށް އިނގިލީގެ ނިޝާން ޖަހާފައިވާ ޖަދުވަލު 14 ގެ އިގްރާރު', 'The form in Schedule 10.01, and the undertaking in Schedule 14, signed and fingerprinted', 'reg 38, 48'), *APPLY,
+    F('a4', 'app', 'އެދުމުގައި 4 ކަންތައް: ކުށާއި ގާނޫނު؛ މީހާގެ ނަމާއި އެޑްރެސް؛ ހެކި؛ އިތުރު ތަފްސީލު', 'The application has 4 points: the offence and law; the person\'s name and address; the evidence; further details', 'crpc 41'),
+    F('a5', 'hear', 'އެ މީހަކު އެ ކުށް ކުރިކަމަށް ހެކި ލިބިފައިވޭތޯ ބެލުން', 'Whether evidence has been obtained that this person did it', 'reg 38'),
+    F('a6', 'hear', 'އެ މީހެއްގެ ގާނޫނީ އިމްތިޔާޒެއްގެ ސަބަބުން، ވަކި އިޖުރާއަތެއް އޮތްތޯ ބެލުން', 'Whether a legal privilege of the person calls for a special procedure', 'reg 38'),
+    F('a7', 'hear', 'އެ ބާވަތުގެ ކުށެއްގައި ހައްޔަރުކުރުމަށް، ގާނޫނުގައި ވަކި އިޖުރާއަތެއް އޮތްތޯ ބެލުން', 'Whether the law sets a special procedure for arrest for this offence', 'reg 38'),
+    SOFT(F('a8', 'hear', 'އެ މީހަކާ މައްސަލައާ އޮތް ގުޅުމާއި، ހައްޔަރުކުރުމުގެ ބޭނުންތެރިކަން ވަޒަންކުރުން', 'The person\'s connection to the case, and the need for the arrest, weighed', 'crpc 41; reg 38')),
+    SOFT(F('a9', 'hear', 'އަމުރަކާ ނުލައި ހައްޔަރުކުރެވޭ ހާލަތެއްތޯ ބެލުން', 'Whether the police could arrest without an order', 'crpc 40')),
+    F('a10', 'decided', 'އަމުރުގައި 6 ކަންތައް: މަގުސަދު، މީހާ، ކުށާއި ގާނޫނު، އެކަށީގެންވާ ބާރު، މުއްދަތު، ފަނޑިޔާރުގެ ނަމާއި ސޮއި', 'The order has 6 points: purpose, person, offence and law, reasonable force, period, the judge\'s name and signature', 'crpc 41'),
+    F('a11', 'decided', 'މުއްދަތެއް ނުލިޔެފިނަމަ، އަމުރު އޮންނާނީ ހައްޔަރުކުރެވެންދެން ނުވަތަ ބާތިލުކުރަންދެންކަން ފާހަގަކުރުން', 'Noted: with no period written, it lasts until the arrest or until it is cancelled', 'crpc 41'),
+    F('a12', 'decided', 'މި އަމުރު ނެރުނު ފަނޑިޔާރު، އެ މީހެއްގެ ބަންދު ބެލުމުގައި ބައިވެރިނުވާނެކަން ފާހަގަކުރުން (ކޯޓުގައި އެކަކަށްވުރެ ގިނަ ފަނޑިޔާރުން ތިބޭނަމަ)', 'Noted: the judge who made this order takes no part in deciding that person\'s detention (where the court has more than one judge)', 'reg 32'),
+    *SIGNED]}
+TR['ord-search'] = {'g': 'ord', 'dv': 'ބަލައި ފާސްކުރުމުގެ އަމުރު', 'en': 'Search order', 'unrev': True, 'checks': [
+    F('a1', 'app', 'ޖަދުވަލު 10 ގެ ފޯމާއި، ސޮއިކޮށް އިނގިލީގެ ނިޝާން ޖަހާފައިވާ ޖަދުވަލު 14 ގެ އިގްރާރު', 'The form in Schedule 10, and the undertaking in Schedule 14, signed and fingerprinted', 'reg 37, 48'), *APPLY,
+    F('a4', 'app', 'އެދުމުގައި 31(ށ) ގެ 15 މައުލޫމާތު ހިމެނޭތޯ ބެލުން', 'The application has the 15 points in s.31(ށ)', 'crpc 31'),
+    F('a5', 'app', 'އެތަން ކުރިން ފާސްކޮށްފައިވާނަމަ: ކުރިން އަމުރާ ހަވާލުވި މީހާގެ މައުލޫމާތާއި، އަމުރު ތަންފީޒުކުރިތޯ', 'If the place was searched before: who received that order, and whether it was carried out', 'reg 36'),
+    F('a6', 'hear', 'ކުށެއް ކޮށްފި، ކުރަމުންދާ ނުވަތަ ކުރަންއުޅޭކަމަށް، ނުވަތަ ހެކި އެތަނުގައިވާކަމަށް ގަބޫލުކުރެވޭ އެކަށީގެންވާ ސަބަބެއް އޮތްތޯ', 'A reasonable reason to believe an offence was, is being or will be committed there, or that the evidence is there', 'crpc 32'),
+    F('a7', 'hear', 'އެތަނަކަށް ނުވަދެ، އެ މަގުސަދު ހާސިލުނުކުރެވޭނެތޯ ބެލުން', 'Whether the purpose cannot be reached without going in', 'crpc 32'),
+    F('a8', 'hear', 'މީހުން ދިރިއުޅޭ ތަނެއްނަމަ: އެއީ ހުރުމަތްތެރި ތަނެއްކަމަށް ބަލައި، މިންވަރު ކަނޑައެޅުން', 'If it is a home: weighed as a protected place, and the order kept to what is needed', 'con 47; crpc 32'),
+    SOFT(F('a9', 'hear', 'އޮފިސަރާ ސުވާލުކުރުން: މައުލޫމާތުގެ މަސްދަރާއި، ދުވަހާއި، އެ މީހަކާއި ތަނާ އޮތް ގުޅުން', 'The officer questioned: the source and date of the information, and the link to the person and place', 'crpc 31')),
+    F('a10', 'decided', 'ގަޑި: 06:00 އާއި 21:00 އާ ދެމެދު. އެނޫން ގަޑިއެއް ދެވޭނީ، މަގުސަދު ގެއްލޭނެނަމަ', 'Hours: 06:00 to 21:00, and another hour only if the purpose would be lost', 'crpc 32'),
+    F('a11', 'decided', 'އަމުރުގައި: ފާސްކުރާ ބައި، ހޯދާ އެއްޗެހި، އަދި އެކަށީގެންވާ މުއްދަތެއް', 'The order states: the part to be searched, what is looked for, and a reasonable period', 'crpc 32, 33'),
+    F('a12', 'decided', 'ވެރިފަރާތުގެ ނުވަތަ އޭނާގެ މަސްލަހަތު ހިމާޔަތްކުރާނެ މީހެއްގެ ހާޒިރުގައި ފާސްކުރަންޖެހޭކަމާއި، އެ ފަރާތަކަށް އަމުރު ދޭންޖެހޭކަން އެންގުން', 'Told that the search is in the presence of the owner, or of someone who protects the owner\'s interest, and that the order is given to them', 'crpc 33; reg 37'),
+    *SIGNED]}
+TR['ord-order'].update(dv='އެހެން ކޯޓު އަމުރު (ފުރުން މަނާކުރުން، އެކައުންޓު، ސާމްޕަލް…)', en='Other court orders (travel ban, accounts, samples…)')
+_at = next(i for i, c in enumerate(TR['ord-order']['checks']) if c['id'] == 'ap1')
+TR['ord-order']['checks'][_at:_at] = [
+    SOFT(F('o10', 'decided', 'އެ ބާވަތެއްގެ އަމުރަކަށް ކަނޑައަޅާފައިވާ ފޯމު ބޭނުންކޮށްފައިވޭތޯ ބެލުން (10.02 އިން 10.10، ނުވަތަ 12)', 'The form set for that kind of order was used (10.02 to 10.10, or 12)', 'reg 39, 40, 41, 42, 43, 44, 45, 46, 47')),
+    SOFT(F('o11', 'decided', 'ފުރުން މަނާކުރުމެއްނަމަ: ކުށާ އޮތް ގުޅުމާއި، ފިލައިގެން ދިއުމުގެ ބިރާއި، ރާއްޖޭގައި މަޑުކުރުވަންޖެހޭ ސަބަބު، އަދި 24 ގަޑިއިރުގެ ތެރޭގައި ނިންމުން', 'For a travel ban: the link to an offence, the risk of flight and the reason to stay; decided within 24 hours', 'crpc 75')),
+]
 for t, dv, en in (('small', 'ކުދި މައްސަލަތަކުގެ ޓްރެކް', 'small claims'), ('fast', 'އަވަސްނިޔާގެ ޓްރެކް', 'fast track'), ('multi', 'ބޮޑެތި މައްސަލަތަކުގެ ޓްރެކް', 'multi-track')):
     TR['civ-' + t] = {'g': 'civ', 'dv': 'މަދަނީ ދައުވާ · ' + dv, 'en': 'Civil claim · ' + en,
                       'checks': CIV_FILED + CIV_SERVED + CIV_REPLY + CIV_HEAR + CIV_TRACK[t] + CIV_EVID + CIV_JUDG + CIV_APPEAL}
@@ -499,6 +577,53 @@ FAM['fam-divproof'] = [
     F('d12', 'judg', 'ވަރީގެ ދަފްތަރުގައި ޖެހުން', 'Entered in the divorce register', 'mcr 86'),
     *FAM_APPEAL,
 ]
+FAM['fam-divdoubt'] = [
+    F('d1', 'filed', 'ވަކި މައްސަލައެއްގެ ގޮތުގައި ހުށަހަޅާފައިވޭތޯ ބެލުން. ބުނެވުނު ތާރީހާއި، ތަނާއި، ބަސް', 'Filed as a case of its own; when, where and in what words it was said', 'freg 37; mcr 84'),
+    F('d2', 'filed', 'ހުށަހަޅަނީ އެ ކާވެނީގެ ފިރިމީހާ ނުވަތަ އަންހެންމީހާކަން ބެލުން', 'The person filing is the husband or the wife of that marriage', 'mcr 84; freg 37'),
+    F('d3', 'served', 'އަނެއް ފަރާތަށް އެންގުން. މިއީ ފުރަތަމަ ގިންތީގެ މައްސަލައެއްކަން ފާހަގަކުރުން', 'The other side told. Marked as a first-category (urgent) case', 'mfr 40'),
+    F('d4', 'hear', 'މި މައްސަލަ އަނބުރާ ނުގެންދެވޭނެކަން ކިޔައިދިނުން', 'Told that this case cannot be withdrawn', 'mfr 75'),
+    F('d5', 'hear', 'ދެމީހުންގެ ބަސް، ބުނެވުނު އިބާރާތުން، ވަކިވަކިން ރެކޯޑުކުރުން', 'Each side\'s version recorded separately, in the words said', 'mfr 60'),
+    F('d6', 'hear', 'ޝައްކަކީ ކޮން ޝައްކެއްކަން ކަނޑައެޅުން: އިބާރާތުގެ މާނަ، އެވަގުތުގެ ހާލަތު، ނުވަތަ އަދަދު', 'What the doubt is about: the meaning of the words, the state at the time, or the number', 'freg 37; fam 29'),
+    F('d7', 'hear', 'އަޑުއެހި މީހުންނާއި، މެސެޖާއި، ލިޔުން ބެލުން', 'Those who heard it, messages and papers looked at', 'mfr 60'),
+    F('d8', 'hear', 'އިއްދަ ނިމިފައިވޭތޯ ބެލުން (ވަރިއެއްކަމަށް ނިންމިއްޖެނަމަ، ރުޖޫއަކުރެވޭނެ މުއްދަތު އެނގޭނެހެން)', 'Whether the waiting period is over (so that, if it was a divorce, the time for ruju is known)', 'fam 26; mcr 88, 89'),
+    F('d9', 'judg', 'ނިންމުން: އެއީ ވަރިއެއްތޯ ނޫންތޯ. ވަރިއެއްނަމަ، ދުވަހާއި، ރުޖޫއަކުރެވޭނެތޯ', 'Decided whether it was a divorce; if so, on what day, and whether it can be taken back', 'fam 26, 29; mfr 76'),
+    F('d10', 'judg', 'ވަރިއެއްކަމަށް ނިންމައިފިނަމަ: ސެޓުފިކެޓާއި، ވަރީގެ ދަފްތަރު', 'If it was a divorce: the certificate and the divorce register', 'mcr 86, 87'),
+    *FAM_APPEAL,
+]
+FAM['fam-childchoice'] = [
+    F('y1', 'filed', 'ކުއްޖާގެ އުފަންދުވަހުގެ ސެޓުފިކެޓާއި، އުމުރު', 'The child\'s birth certificate and age', 'fam 44; freg 64'),
+    F('y2', 'filed', 'ހަޟާނަތުގެ މުއްދަތު ނިމިފައިވޭތޯ، އަދި އެ މުއްދަތު އިތުރުކުރި އަމުރެއް އޮތްތޯ ބެލުން', 'Whether the custody period is over, and whether an order extended it', 'fam 44; freg 65'),
+    F('y3', 'served', 'މަންމައާއި ބައްޕައަށް އެންގުން', 'Both parents told', 'mfr 25'),
+    F('y4', 'hear', 'މައިންބަފައިން ނެތި، ކުއްޖާގެ އިހްތިޔާރު ސީދާ ކުއްޖާގެ އަތުން އެހުން', 'The child asked directly, without the parents there', 'fam 44; crp 9'),
+    F('y5', 'hear', 'އެހެންމީހަކު ކުއްޖާއަށް މަޖުބޫރުކޮށްފައިވޭތޯ ބެލުން', 'Whether anyone has pressed the child', 'crp 8, 9'),
+    F('y6', 'hear', 'އެ އިހްތިޔާރުން އެހެން ގޮތަކަށް އަމުރުކުރަންޖެހޭފަދަ، ކުއްޖާއަށް ނުރައްކަލެއް އޮތްތޯ ބެލުން', 'Whether a danger to the child calls for a different order', 'fam 44; crp 8'),
+    F('y7', 'judg', 'ކުއްޖާ އިހްތިޔާރުކުރި ގޮތަށް ނިންމުން؛ އެހެން ގޮތަކަށްނަމަ، ސަބަބު ސާފުކޮށް ލިޔުން', 'Decided as the child chose; if not, clear reasons written', 'fam 44; freg 64; mfr 76'),
+    F('y8', 'judg', 'އަނެއް ފަރާތާ ބައްދަލުކުރެވޭނެ ގޮތް ކަނޑައެޅުން', 'How the child will see the other parent', 'freg 62'),
+    *FAM_APPEAL,
+]
+FAM['fam-famtemp'] = [
+    F('e1', 'filed', 'ހާއްސަ ފޯމާއި، ސަބަބާއި، ހެކި', 'The form for it, the reasons and the evidence', 'mfr 71, 72'),
+    F('e2', 'filed', 'އަމުރުގެ ޑްރާފްޓާއި، ސޮފްޓްކޮޕީއާއި، އަސްލުތައް', 'The draft order, a soft copy and the originals', 'mfr 72'),
+    F('e3', 'filed', '71(ކ) ގެ 8 ހާލަތުގެ ތެރެއިން ކޮން ހާލަތެއްކަން ކަނޑައެޅުން', 'Which of the 8 situations in art. 71(ކ) it is', 'mfr 71'),
+    F('e4', 'served', 'އަނެއް ފަރާތަށް އެންގުން. ނާންގައި ބަލާނަމަ: 73(ނ) ގެ ސަބަބު ލިޔުން', 'The other side told; if heard without telling them, the reason under art. 73(ނ) written', 'mfr 73'),
+    F('e5', 'hear', 'އަމުރު ނުނެރެފިނަމަ، ފަރާތަކަށް ނުވަތަ ކުއްޖަކަށް ގެއްލުމެއް ލިބިދާނެތޯ، އަދި އެއީ އެންމެ އަދުލުވެރި ގޮތްތޯ ބެލުން', 'Whether a party or a child may be harmed without it, and whether it is the fairest course', 'mfr 71'),
+    F('e6', 'judg', 'އަމުރުގައި: ކުރަންޖެހޭ ނުވަތަ މަނާ ކަންތައް، އަދި އަމުރު އޮންނަ މުއްދަތު', 'The order states what must or must not be done, and how long it lasts', 'mfr 71'),
+    F('e7', 'judg', 'މައި މައްސަލަ ނިމުމުން، އަމުރުގެ ބާރު ނެތިގެންދާކަން އެންގުން', 'Told that it loses its force when the main case is decided', 'mfr 74'),
+    F('e8', 'judg', 'ގައިރު ހާޒިރުގައި ނެރުނު އަމުރެއްނަމަ: މުރާޖައާކޮށްދިނުމަށް މި ކޯޓުގައި އެދެވޭނެކަން އެންގުން', 'If made without the other side: told that they can ask this court to look at it again', 'mfr 73'),
+    F('e9', 'appeal', 'މުރާޖައާކުރަން އެދެފިނަމަ: 73(ބ) ގެ 6 ސަބަބުގެ ތެރެއިން ސަބަބެއް އޮތްތޯ ބެލުން. ބަލާނީ އަމުރު ނެރުނު މެޖިސްޓްރޭޓު', 'If a review is asked for: whether one of the 6 grounds in art. 73(ބ) exists. The magistrate who made the order looks at it', 'mfr 73'),
+    F('e10', 'appeal', 'އިސްތިއުނާފުގެ ހައްގު އެންގުން (މުއްދަތަކަށް 7 ދުވަސް ގުނޭ)', 'Told of the right of appeal (7 days is counted)', 'mfr 71; cpa 283'),
+]
+# no case type of its own: the law makes reconciliation a stage of the divorce application
+FAM['fam-recon'] = [
+    F('m1', 'recon', 'ސުލްހަކުރުމަށް ޝަރީއަތް ހުއްޓާލަންޖެހޭ ހާލަތެއްތޯ ބެލުން: އަނެއް ފަރާތް އިންކާރުކުރުން، ފަރާތަކުން އެދުން، ނުވަތަ ސުލްހަކުރެވިދާނެކަމަށް ފެނުން', 'Whether the hearings must stop for reconciliation: the other side refuses the divorce, a side asks, or it looks possible to settle', 'mfr 47'),
+    F('m2', 'recon', 'ދެފަރާތް ހާޒިރުކޮށް، ލިބިދޭ ފުރުސަތުތަކާއި ހައްގުތައް ކިޔައިދިނުން', 'Both brought before you; their options and rights explained', 'mfr 48'),
+    F('m3', 'recon', 'ބޭނުންނަމަ، އާއިލާގެ މެންބަރެއް ނުވަތަ ގާތް މީހެއް ބައިވެރިކުރުން', 'Where it helps, a family member or someone close brought in', 'mfr 49; fam 25'),
+    F('m4', 'recon', 'ކުދިންގެ މަސްލަހަތުގެ ކަންތައްތަކުގައި އެއްބަސްވުމެއް ހޯދަން މަސައްކަތްކުރުން: ހަރަދު، ހަޟާނަތު، ބައްދަލުކުރުން، ސިއްހަތާއި ތައުލީމު', 'Work for agreement on the children: maintenance, custody, visits, health and schooling', 'mfr 50, 52'),
+    F('m5', 'recon', 'ކައުންސެލިންގ ބޭނުންތޯ ބެލުން', 'Whether counselling is needed', 'mfr 51'),
+    F('m6', 'recon', 'މުއްދަތު: 1 އާއި 2 މަހާ ދެމެދު؛ އެންމެ ލަސްވެގެން 3 މަސް', 'Time: 1 to 2 months; 3 months at the latest', 'mfr 57'),
+    F('m7', 'recon', 'ސުލްހަވެއްޖެނަމަ: އެއްބަސްވުން ލިޔެ، ދެފަރާތުން ސޮއިކުރުން', 'If they are reconciled: the agreement written and signed by both', 'mfr 55, 56, 59'),
+    F('m8', 'recon', 'ސުލްހަނުވެއްޖެނަމަ: އެކަން ރެކޯޑުކޮށް، މައްސަލަ ޝަރީއަތަށް ގެންދިއުން', 'If not: recorded, and the case goes on to trial', 'mfr 58; freg 41'),
+]
 FAM['fam-ruju'] = [
     F('r1', 'filed', 'ރުޖޫއަކުރުމުގެ ފޯމު، އިއްދަ ނިމުމުގެ ކުރިން، ކޯޓަށް ވަގުތު ލިބޭނެހެން ހުށަހަޅާފައިވޭތޯ ބެލުން', 'The ruju form was filed before the waiting period ends, leaving the court time', 'mcr 89, 90'),
     F('r2', 'filed', 'އެއީ ރަޖުއީ ވަރިއެއްކަން ބެލުން (24، 27، 28 ގެ ދަށުން ހިނގި ވަރިއެއް ނޫންކަން)', 'It is a divorce that can be taken back (not one under ss.24, 27 or 28)', 'fam 26; mcr 89'),
@@ -521,7 +646,12 @@ FAM['fam-guardian'] = [
     F('b8', 'judg', 'މަހަކު 1,000 ރުފިޔާއަށްވުރެ ގިނައިން ހަރަދުކުރުމަށް ކޯޓުގެ ހުއްދަ ހޯދަންޖެހޭކަން ކިޔައިދިނުން', 'Told that spending over MVR 1,000 a month needs the court\'s permission', 'freg 69'),
     *FAM_APPEAL,
 ]
-FAMDV = {'fam-divproof': ('ވަރި ސާބިތުކުރުން، ނުވަތަ ވަރިއާމެދު ޝައްކެއް', 'Proof of a divorce, or a doubt about one'),
+FAMDV = {'fam-divproof': ('ވަރި ސާބިތުކުރުން', 'Proof of a divorce'),
+         'fam-divdoubt': ('ވަރިއާމެދު އުފެދޭ ޝައްކު', 'A doubt about a divorce'),
+         'fam-childchoice': ('ކުއްޖާ އުޅެން އިޚްތިޔާރުކުރާ ފަރާތް ކަނޑައެޅުން', 'The child\'s choice of parent'),
+         'fam-famtemp': ('ވަގުތީ އަމުރު (އާއިލީ)', 'Temporary order (family)'),
+         'fam-recon': ('ސުލްހަކުރުން (ވަރީގެ މައްސަލައެއްގެ މަރުހަލާއެއް)', 'Reconciliation (a stage of a divorce case)'),
+         'fam-dvperm': ('ގެވެށި އަނިޔާ: ދާއިމީ އަމުރު', 'Domestic violence: order after hearing both sides'),
          'fam-ruju': ('ކާވެނި ރުޖޫއަކުރުން', 'Going back to the marriage (ruju)'),
          'fam-guardian': ('ގާނޫނީ ބަލަދުވެރިޔަކު އައްޔަނުކުރުން', 'Appointing a legal guardian'),
          'fam-talaq': ('ވަރިކުރުން · ފިރިމީހާ ހުށަހަޅާ (23)', 'Divorce · husband\'s application (s.23)'),
@@ -533,7 +663,7 @@ FAMDV = {'fam-divproof': ('ވަރި ސާބިތުކުރުން، ނުވަތަ ވަ
          'fam-marriage': ('ކާވެނި · ހާކިމުގެ ވަލީ (9)', 'Marriage · hakim\'s wali (s.9)'),
          'fam-paternity': ('ނަސަބު', 'Paternity'),
          'fam-childprot': ('ކުޑަކުދިން ރައްކާތެރިކުރުމުގެ އަމުރު', 'Child protection order'),
-         'fam-domviol': ('ގެވެށި އަނިޔާއިން ރައްކާތެރިކުރުމުގެ އަމުރު', 'Domestic violence protection order')}
+         'fam-domviol': ('ގެވެށި އަނިޔާ: އަވަސް އަމުރު', 'Domestic violence: urgent order')}
 for k, checks in FAM.items():
     TR[k] = {'g': 'fam', 'dv': FAMDV[k][0], 'en': FAMDV[k][1], 'unrev': True, 'checks': checks}
 
@@ -563,11 +693,11 @@ EXTRA = {
               'h1': 'mcr 48, 49, 50', 'j3': 'mcr 51, 52', 'j5': 'mcr 54'},
     'ord-remand': {'o1': 'mcr 20, 21'},
     'ord-order': {'o4': 'mcr 17, 18', 'o6': 'mcr 19'},
-    'ord-civorder': {'c5': 'mcr 17, 18, 19'},
+    'ord-civorder': {'c5': 'mcr 17, 18, 19'}, 'ord-civtemp': {'i10': 'mcr 17, 18, 19'},
 }
 # judgment within 30 days of the last hearing (criminal has it in t10); the attachment syllabus asks for it in every kind of case
 for k, t in TR.items():
-    if k.startswith('civ-') or (k.startswith('fam-') and k not in ('fam-childprot', 'fam-domviol')):
+    if k.startswith('civ-') or (k.startswith('fam-') and k not in ('fam-childprot', 'fam-domviol', 'fam-dvperm', 'fam-famtemp', 'fam-recon')):
         at = next(i for i, c in enumerate(t['checks']) if c['stage'] == 'judg')
         t['checks'].insert(at, dict(C('j30', 'judg', 'އެންމެ ފަހުގެ އަޑުއެހުމުން 30 ދުވަހުގެ ތެރޭގައި ހުކުމްކޮށް، އެދުވަހު ސޮއިކޮށް، ނިމުނު ގޮތް ދެފަރާތަށް ދިނުން',
             'Judgment given within 30 days of the last hearing, signed that day, and the outcome handed to both sides',
@@ -591,15 +721,15 @@ for k, t in TR.items():
 # which tracks each case type may use; the first is the default
 TYPE_TRACKS = {
     'trial': ['crim-trial', 'crim-adm'],
-    'remand': ['ord-remand'], 'bail': ['ord-bail'], 'review': ['ord-review'], 'order': ['ord-order'], 'habeas': ['ord-habeas'],
-    'property': ['ord-property'], 'nocase': ['ord-nocase'], 'ptm': ['ord-ptm'], 'contempt': ['ord-contempt'], 'civorder': ['ord-civorder'],
+    'remand': ['ord-remand'], 'bail': ['ord-bail'], 'review': ['ord-review'], 'arrest': ['ord-arrest'], 'search': ['ord-search'], 'order': ['ord-order'], 'habeas': ['ord-habeas'],
+    'property': ['ord-property'], 'nocase': ['ord-nocase'], 'ptm': ['ord-ptm'], 'contempt': ['ord-contempt'], 'civorder': ['ord-civorder'], 'civtemp': ['ord-civtemp'],
     'civil': ['civ-fast', 'civ-small', 'civ-multi', 'civ-default', 'civ-admit', 'civ-summary'],
     'sale': ['civ-sale'], 'gift': ['civ-gift'], 'will': ['civ-will'], 'swap': ['civ-swap'], 'divide': ['civ-divide'],
     'inherit': ['civ-fast', 'civ-small', 'civ-multi', 'civ-default', 'civ-admit', 'civ-summary'],
     # two applications: the husband's (Family Act s.23) and the wife's (s.24, s.28); either may ask for khul' (Family Regulation art. 45)
     'divh': ['fam-talaq', 'fam-khul'], 'divw': ['fam-wife', 'fam-fasakh', 'fam-khul'],
-    'custody': ['fam-custody', 'fam-guardian'], 'maint': ['fam-maint'], 'marriage': ['fam-marriage'], 'paternity': ['fam-paternity'], 'divproof': ['fam-divproof', 'fam-ruju'],
-    'childprot': ['fam-childprot'], 'domviol': ['fam-domviol'],
+    'custody': ['fam-custody'], 'childchoice': ['fam-childchoice'], 'guardian': ['fam-guardian'], 'famtemp': ['fam-famtemp'], 'maint': ['fam-maint'], 'marriage': ['fam-marriage'], 'paternity': ['fam-paternity'], 'divproof': ['fam-divproof'], 'divdoubt': ['fam-divdoubt'], 'ruju': ['fam-ruju'],
+    'childprot': ['fam-childprot'], 'domviol': ['fam-domviol'], 'dvperm': ['fam-dvperm'],
 }
 out = {'version': 1, 'tracks': TR, 'types': TYPE_TRACKS}
 with open(os.path.join(app, 'proc.json'), 'w', encoding='utf-8') as f:

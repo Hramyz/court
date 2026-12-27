@@ -1,22 +1,22 @@
-/* Qaziyya: domestic violence protection orders, under the Domestic Violence Prevention Act 3/2012.
-   A family case with no reconciliation and no claim. Two orders, with different procedures:
-   - the urgent order (ss.37-42): on the applicant's word alone, without telling the other side; 3 months at most;
-   - the ordinary order (ss.18-34): after both sides are heard; the first is for 1 year at most.
+/* Qaziyya: domestic violence protection orders, under the Domestic Violence Prevention Act 3/2012. Two kinds of case, family cases with no reconciliation and no claim:
+   - "domviol", the urgent order (ss.37-42): on the applicant's word alone, without telling the other side; 3 months at most, then permanent unless the court is asked (s.38(ށ));
+   - "dvperm", the protection order (ss.18-34): after both sides are heard; the first is for 1 year at most.
+   They share these windows, which read dates.askedKind (set by the type, KIND_OF_TYPE in core.js).
    High Court: calling the other side before an urgent order is wrong (2022/HC-A/169, 2024/HC-A/205); no custody or
    visiting terms in an urgent order (2024/HC-A/35); at a review the applicant still carries the burden (2023/HC-A/48).
    Kept here: the steps of the hearing, the order forms, the next step, and the windows that record them.
-   The dates and time limits are in core.js; the checklist is in proc.json; the words to say are in scripts-data.js. */
+   The dates and time limits are in core.js; the checklists in proc.json (fam-domviol, fam-dvperm); the words to say in scripts-data.js and scripts-matters.js. */
 "use strict";
 
 /* ---------- the hearing: the titles match the script, which puts the words to say under each step ---------- */
-CIV_SCRIPTS.domviol={t:"ގެވެށި އަނިޔާއިން ރައްކާތެރިކުރުމުގެ އަޑުއެހުން",steps:[
-  ["މަޖިލިސް ހުޅުވުން","އާންމުކޮށް ހުޅުވާނުލެވޭ މަޖިލީހެއްތޯ ނިންމުން. އަވަސް އަމުރެއްނަމަ، އަނެއް ފަރާތަކަށް ނާންގާނެ.","ގެވެށި އަނިޔާ 24(ނ)، 37، 56"],
-  ["އެދޭ އަމުރާއި ގުޅުން","އެދެނީ އަވަސް އަމުރަކަށްތޯ އާންމު އަމުރަކަށްތޯ، ދެމެދުގައި އޮންނަ ގުޅުމަކީ ކޮބައިތޯ، އަދި ތިންވަނަ ފަރާތެއްނަމަ 23(ރ) ގެ 5 ކަންތައް ބެލުން.","ގެވެށި އަނިޔާ 3، 18، 19، 23"],
+CIV_SCRIPTS.domviol={t:"ގެވެށި އަނިޔާ: އަވަސް އަމުރުގެ އަޑުއެހުން",steps:[
+  ["މަޖިލިސް ހުޅުވުން","އާންމުކޮށް ހުޅުވާނުލެވޭ މަޖިލީހެއްތޯ ނިންމުން. އަނެއް ފަރާތަކަށް ނާންގާނެ.","ގެވެށި އަނިޔާ 24(ނ)، 37، 56"],
+  ["އެދޭ އަމުރާއި ގުޅުން","އަމުރު މިއަދު ނެރެންޖެހޭ ސަބަބާއި، ދެމެދުގައި އޮންނަ ގުޅުމަކީ ކޮބައިތޯ، އަދި ތިންވަނަ ފަރާތެއްނަމަ 23(ރ) ގެ 5 ކަންތައް ބެލުން.","ގެވެށި އަނިޔާ 3، 18، 19، 23"],
   ["ހިނގާފައިވާ ކަންތައްތައް","އެދޭ ފަރާތުގެ ވާހަކަ އަޑުއެހުން. ނުރައްކަލުގެ ބޮޑުމިނަށް ބެލުން.","ގެވެށި އަނިޔާ 4، 24، 39، 40"],
-  ["އަނެއް ފަރާތުގެ ޖަވާބު","އާންމު އަމުރެއްގައި، ނުވަތަ އަވަސް އަމުރެއް އަލުން ބަލާއިރު އެކަނި. އަވަސް އަމުރެއް ނެރުމުގެ ކުރިން މި ބައެއް ނުކުރެވޭނެ.","ގެވެށި އަނިޔާ 37، 41، 42"],
+  ["އަނެއް ފަރާތުގެ ޖަވާބު","އަވަސް އަމުރެއް އަލުން ބަލާއިރު އެކަނި. އަމުރު ނެރުމުގެ ކުރިން މި ބައެއް ނުކުރެވޭނެ.","ގެވެށި އަނިޔާ 37، 41، 42"],
   ["ކުއްޖާގެ ބަސް","ކުއްޖަކު ހިމެނޭނަމަ: އިޖުތިމާއީ ހިދުމަތްދޭ މުވައްޒަފެއްގެ ހާޒިރުގައި އެކަނި.","ގެވެށި އަނިޔާ 20، 26"],
-  ["އަމުރުގައި ހިމަނާ ޝަރުތުތައް","އެދޭ ޝަރުތުތައް އެކައެއްކޮން ބެލުން. އަވަސް އަމުރެއްގައި ހަޒާނަތާއި ބައްދަލުކުރުން ކަނޑައެޅުމެއް ނެތް.","ގެވެށި އަނިޔާ 28، 29، 30، 31"],
-  ["ނިންމުން","ސަބަބާއެކު ނިންމުން އިއްވުން. އަވަސް އަމުރު އެންމެ ގިނަވެގެން 3 މަސް؛ އާންމު އަމުރު ފުރަތަމަ ފަހަރު އެންމެ ގިނަވެގެން 1 އަހަރު.","ގެވެށި އަނިޔާ 24، 32، 38، 41(ށ)"],
+  ["އަމުރުގައި ހިމަނާ ޝަރުތުތައް","އެދޭ ޝަރުތުތައް އެކައެއްކޮން ބެލުން. މި އަމުރުގައި ހަޒާނަތާއި ބައްދަލުކުރުން ކަނޑައެޅުމެއް ނެތް.","ގެވެށި އަނިޔާ 28، 29، 30، 31"],
+  ["ނިންމުން","ސަބަބާއެކު ނިންމުން އިއްވުން. އެންމެ ގިނަވެގެން 3 މަސް.","ގެވެށި އަނިޔާ 37، 38، 39، 40، 41(ށ)"],
   ["އަމުރު ކިޔައިދިނުމާއި އިސްތިއުނާފު","އަމުރާ ޚިލާފުވުމުގެ ނަތީޖާއާއި، އަމުރަށް ބަދަލުގެންނާނެ ގޮތް ކިޔައިދިނުން. ކޮޕީ ފުލުހުންނަށާއި އޮތޯރިޓީއަށް.","ގެވެށި އަނިޔާ 35، 41، 43، 44، 45"]]};
 
 /* ---------- the orders: draft wording until the magistrate approves it in Settings ---------- */
@@ -26,11 +26,19 @@ const DV_CONDS="1. ރައްކާތެރިކުރެވޭ ފަރާތަށް އެއްވ�
     breach="މި އަމުރާ ޚިލާފުވުމަކީ ކުށެކެވެ. ފުރަތަމަ ފަހަރުގެ އަދަބަކީ، ގިނަވެގެން 6 މަސްދުވަހުގެ ޖަލު ހުކުމެއް، ނުވަތަ ގިނަވެގެން 15,000 ރުފިޔާގެ ޖޫރިމަނާއެކެވެ (35).";
   ORDER_TPL.dvurgent={only:"domviol",dv:"ރައްކާތެރިކުރުމުގެ އަވަސް އަމުރު",en:"Urgent protection order",to:true,toDef:"ދިވެހި ފުލުހުންގެ ހިދުމަތް",f:[who,kids,conds,until,why],
     body:"{{who}} ގެ ވާހަކަ އަޑުއެހުމަށްފަހު، ގެވެށި އަނިޔާގެ އަމަލެއް ހިނގާފައިވާކަމަށް، ހިނގަމުންދާކަމަށް ނުވަތަ ހިނގާފާނެކަމަށް މި ކޯޓަށް ގަބޫލުކުރެވޭތީއާއި، އަނެއް ފަރާތުގެ ވާހަކަ އެހުމާ ހަމަޔަށް މަޑުކުރުމަކީ ނުރައްކަލެއް ކުރިމަތިވެދާނެ ކަމެއްކަމަށް ފެންނާތީ، ގެވެށި އަނިޔާ ހުއްޓުވުމުގެ ގާނޫނު (3/2012) ގެ 37 ވަނަ މާއްދާގެ ދަށުން، މަތީގައި ބަޔާންކޮށްފައިވާ ފަރާތުގެ މައްޗަށް މި އަވަސް އަމުރު ނެރެ، ތިރީގައިވާ ޝަރުތުތަކަށް ތަބާވުމަށް އަމުރުކުރަމެވެ.\n{{conds}}\nމި އަމުރުގެ ރައްކާތެރިކަން ލިބޭ ކުދިން: {{kids}}\nމި އަމުރު ތަންފީޒުކުރުމަށް {{to}} އަށް އަންގަމެވެ.\nމިއީ ވަގުތީ އަމުރެކެވެ. މި އަމުރު އޮންނާނީ {{until}} އާ ހަމަޔަށެވެ. 3 މަސްދުވަހުގެ ތެރޭގައި މި އަމުރު ނިމުމަކަށް ނުގެނެސް، އަމުރު ނިސްބަތްވާ ފަރާތުން ކޯޓަށް މައްސަލައެއް ހުށަނާޅައިފިނަމަ، މިއީ ދާއިމީ އަމުރަކަށް ބަދަލުވާނެއެވެ (38).\nއަމުރު ނިސްބަތްވާ ފަރާތަށް، މި އަމުރަށް އިއުތިރާޒްކުރުމާއި، އަމިއްލަ ވާހަކަ އަޑުއެހުމަށް އެދުމާއި، އަމުރަށް ބަދަލުގެނައުމަށް ނުވަތަ ބާތިލުކުރުމަށް ކޯޓުގައި އެދުމުގެ ހައްގު ލިބިގެންވެއެވެ (41).\n"+breach+"\n{{reason}}"};
-  ORDER_TPL.dvorder={only:"domviol",dv:"ގެވެށި އަނިޔާއިން ރައްކާތެރިކުރުމުގެ އަމުރު",en:"Protection order (after hearing both sides)",to:true,toDef:"ދިވެހި ފުލުހުންގެ ހިދުމަތް",f:[who,kids,conds,["special","ޚާއްސަ ޝަރުތުތައް (31): ގެދޮރު، ވަގުތީ ހަޒާނަތާއި ބައްދަލުކުރުން، ބަދަލު","area","ނެތް","Special conditions (s.31): the home, interim custody and visits, compensation"],until,why],
+  ORDER_TPL.dvorder={only:"dvperm",dv:"ގެވެށި އަނިޔާއިން ރައްކާތެރިކުރުމުގެ އަމުރު",en:"Protection order (after hearing both sides)",to:true,toDef:"ދިވެހި ފުލުހުންގެ ހިދުމަތް",f:[who,kids,conds,["special","ޚާއްސަ ޝަރުތުތައް (31): ގެދޮރު، ވަގުތީ ހަޒާނަތާއި ބައްދަލުކުރުން، ބަދަލު","area","ނެތް","Special conditions (s.31): the home, interim custody and visits, compensation"],until,why],
     body:"ދެފަރާތުގެ ވާހަކަ އަޑުއަހައި، ހުށަހެޅިފައިވާ ހެކި ވަޒަންކުރިއިރު، ގެވެށި އަނިޔާގެ އަމަލެއް ހިނގާފައިވާކަމަށް، ހިނގަމުންދާކަމަށް ނުވަތަ ހިނގާފާނެކަމަށް މި ކޯޓަށް ގަބޫލުކުރެވޭތީއާއި، {{who}} ރައްކާތެރިކުރުމަށް މި އަމުރު ކޮންމެހެން ބޭނުންވާތީ، ގެވެށި އަނިޔާ ހުއްޓުވުމުގެ ގާނޫނު (3/2012) ގެ 24 ވަނަ މާއްދާގެ ދަށުން، މަތީގައި ބަޔާންކޮށްފައިވާ ފަރާތަށް، ތިރީގައިވާ ޝަރުތުތަކަށް ތަބާވުމަށް އަމުރުކުރަމެވެ.\n{{conds}}\nޚާއްސަ ޝަރުތުތައް: {{special}}\nމި އަމުރުގެ ރައްކާތެރިކަން ލިބޭ ކުދިން: {{kids}}\nމި އަމުރު ތަންފީޒުކުރުމަށް {{to}} އަށް އަންގަމެވެ.\nމި އަމުރު އޮންނާނީ {{until}} އާ ހަމަޔަށެވެ. މުއްދަތު އިތުރުކުރުމަށް އެދޭނަމަ، އެ މުއްދަތު ހަމަވުމުގެ 7 ދުވަސްކުރިން ކޯޓަށް ހުށަހަޅަންވާނެއެވެ (32).\nމި އަމުރަށް ބަދަލުގެނައުމަށް ނުވަތަ ބާތިލުކުރުމަށް، ދެފަރާތުން ކޮންމެ ފަރާތަކަށްވެސް ކޯޓުގައި އެދެވިދާނެއެވެ (33، 34).\n"+breach+"\n{{reason}}"};
-  ORDER_TPL.dvchange={only:"domviol",dv:"ރައްކާތެރިކުރުމުގެ އަމުރަކަށް ބަދަލުގެނައުމުގެ އަމުރު",en:"Changing or extending a protection order",to:true,toDef:"ދިވެހި ފުލުހުންގެ ހިދުމަތް",f:[["refOrder","ބަދަލުގެންނަ އަމުރުގެ ނަންބަރު","text",BLANK,"No. of the order being changed"],["refDate","އެ އަމުރު ނެރުނު ތާރީހު","d",null,"Date of that order"],["change","ގެންނަ ބަދަލު","area",BLANK,"The change"],until,why],
+  ORDER_TPL.dvchange={only:"domviol dvperm",dv:"ރައްކާތެރިކުރުމުގެ އަމުރަކަށް ބަދަލުގެނައުމުގެ އަމުރު",en:"Changing or extending a protection order",to:true,toDef:"ދިވެހި ފުލުހުންގެ ހިދުމަތް",f:[["refOrder","ބަދަލުގެންނަ އަމުރުގެ ނަންބަރު","text",BLANK,"No. of the order being changed"],["refDate","އެ އަމުރު ނެރުނު ތާރީހު","d",null,"Date of that order"],["change","ގެންނަ ބަދަލު","area",BLANK,"The change"],until,why],
     body:"މި ކޯޓުން {{refDate}} ގައި ނެރުނު {{refOrder}} ނަންބަރުގެ ރައްކާތެރިކުރުމުގެ އަމުރަށް، ގެވެށި އަނިޔާ ހުއްޓުވުމުގެ ގާނޫނު (3/2012) ގެ ދަށުން، ތިރީގައިވާ ބަދަލު ގެންނަމެވެ.\n{{change}}\nއެ އަމުރު އޮންނާނީ {{until}} އާ ހަމަޔަށެވެ. އެ އަމުރުގެ އެހެން ޝަރުތުތައް ކުރީގައިވާ ގޮތުގައި ދެމިއޮންނާނެއެވެ. މި ބަދަލު ތަންފީޒުކުރުމަށް {{to}} އަށް އަންގަމެވެ.\n{{reason}}"};
 }
+CIV_SCRIPTS.dvperm={t:"ގެވެށި އަނިޔާ: ދާއިމީ އަމުރުގެ އަޑުއެހުން",steps:CIV_SCRIPTS.domviol.steps.map(z=>z.slice())};
+{ const S=CIV_SCRIPTS.dvperm.steps, set=(i,d,r)=>{ S[i][1]=d; if(r) S[i][2]=r; };
+  set(0,"އަނެއް ފަރާތަށް އަންގާފައިވޭތޯ ބެލުން. އާންމުކޮށް ހުޅުވާނުލެވޭ މަޖިލީހެއްތޯ ނިންމުން.");
+  set(1,"ދެމެދުގައި އޮންނަ ގުޅުމަކީ ކޮބައިތޯ، އަދި ތިންވަނަ ފަރާތެއްނަމަ 23(ރ) ގެ 5 ކަންތައް ބެލުން.");
+  set(2,"އެދޭ ފަރާތުގެ ވާހަކައާއި ހެކި. އަނިޔާގެ އަމަލެއް ހިނގިތޯ، އަދި އަމުރު ކޮންމެހެން ބޭނުންތޯ.","ގެވެށި އަނިޔާ 4، 24(ހ)");
+  set(3,"އަނެއް ފަރާތުގެ ވާހަކައާއި ހެކި އެހުން. މި ބައެއް ދޫކޮށްލެވޭނެ ގޮތެއް ނެތް.","ގެވެށި އަނިޔާ 24، 37(ހ)");
+  set(5,"އެދޭ ޝަރުތުތައް އެކައެއްކޮން ބެލުން. ގެދޮރާއި، ވަގުތީ ހަޒާނަތާއި، ބަދަލުގެ ޚާއްސަ ޝަރުތުތައްވެސް ކަނޑައެޅިދާނެ (31).");
+  set(6,"ސަބަބާއެކު ނިންމުން އިއްވުން. ފުރަތަމަ ފަހަރު އެންމެ ގިނަވެގެން 1 އަހަރު.","ގެވެށި އަނިޔާ 24، 32"); }
 const DV_FORM={urgent:"dvurgent",ordinary:"dvorder"};
 const dvName=(L,k)=>{ const o=L.find(r=>r[0]===k); return o?t(o[1],o[2]):""; }, dvDv=(L,k)=>(L.find(r=>r[0]===k)||[])[1]||"";
 
@@ -39,9 +47,8 @@ const DV_FIVE=[["އަނިޔާލިބޭ މީހާ ހަގީގަތުގައިވެސް 
 const dvBar=(label,save)=>h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:save},label),h("button",{class:"btn",type:"button",onclick:closeModal},t("ބާތިލުކުރުން","Cancel")));
 /* what is asked for, who asks, and the five points the court must be sure of when a third party asks (s.23(ރ)) */
 function dvDetails(c){
-  const x=c.dates, q={askedKind:x.askedKind||"",via:x.via||"self",filedOn:x.filedOn||isoD(new Date()),kids:(c.fields||{})["ކުދިން"]||"",five:new Set(+x.thirdOk?[0,1,2,3,4]:[])}, box=h("div",{style:"display:flex;flex-direction:column;gap:12px"});
+  const x=c.dates, q={via:x.via||"self",filedOn:x.filedOn||isoD(new Date()),kids:(c.fields||{})["ކުދިން"]||"",five:new Set(+x.thirdOk?[0,1,2,3,4]:[])}, box=h("div",{style:"display:flex;flex-direction:column;gap:12px"});
   const draw=()=>R(box,h("div",{class:"fgrid"},
-      fld(t("އެދޭ އަމުރު","Order asked for"),sel(q.askedKind,[["",t("އަމުރު ހޮއްވާ","Choose the order")]].concat(DV_ORDERS.map(o=>[o[0],t(o[1],o[2])])),v=>q.askedKind=v)),
       fld(t("ހުށަހެޅި ފަރާތް","Who is applying"),sel(q.via,DV_VIA.map(o=>[o[0],t(o[1],o[2])]),v=>{ q.via=v; draw(); })),
       fld(t("ކޯޓަށް ހުށަހެޅި ދުވަސް","Filed in court"),inp(q.filedOn,v=>q.filedOn=v,{type:"date"})),
       fld(t("ހިމެނޭ ކުދިން (ނަމާއި އުފަން ތާރީހު)","Children involved (name and date of birth)"),area(q.kids,v=>q.kids=v,2),true)),
@@ -49,12 +56,11 @@ function dvDetails(c){
       DV_FIVE.map(([dv,en],i)=>{ const cb=h("input",{type:"checkbox",onchange:e=>e.target.checked?q.five.add(i):q.five.delete(i)}); cb.checked=q.five.has(i); return h("label",{class:"bar",style:"gap:8px;margin-top:6px"},cb,h("span",{style:"flex:1"},t(dv,en))); })):null);
   draw();
   openModal(mhead(t("ހުށަހެޅުމުގެ ތަފްސީލު","About the application"),c.no),box,dvBar(t("ރައްކާކުރުން","Save"),async()=>{
-    if(!q.askedKind){ toast(t("އެދޭ އަމުރު ހޮއްވާ.","Choose the order asked for.")); return; }
-    Object.assign(x,{askedKind:q.askedKind,via:q.via,filedOn:q.filedOn,thirdOk:q.via==="third"&&q.five.size===5?"1":""}); c.fields=c.fields||{}; c.fields["ކުދިން"]=q.kids;
-    logEv(c,"އެދޭ އަމުރު: "+dvDv(DV_ORDERS,q.askedKind)+(+x.thirdOk?" · 23(ރ) ގެ 5 ކަންތައް ކަށަވަރުކުރެވިއްޖެ":"")); closeModal(); await saveCase(c); toast(t("ރައްކާކުރެވިއްޖެ.","Saved.")); }));
+    Object.assign(x,{via:q.via,filedOn:q.filedOn,thirdOk:q.via==="third"&&q.five.size===5?"1":""}); c.fields=c.fields||{}; c.fields["ކުދިން"]=q.kids;
+    logEv(c,"ހުށަހެޅި ފަރާތް: "+dvDv(DV_VIA,q.via)+(+x.thirdOk?" · 23(ރ) ގެ 5 ކަންތައް ކަށަވަރުކުރެވިއްޖެ":"")); closeModal(); await saveCase(c); toast(t("ރައްކާކުރެވިއްޖެ.","Saved.")); }));
 }
 /* the urgent path is left: the other side is to be called and heard first (2022/HC-A/169, para 24) */
-async function dvToOrdinary(c){ c.dates.askedKind="ordinary"; logEv(c,"ދެފަރާތުގެ ވާހަކަ އެހުމަށްފަހު ނިންމުމަށް، އާންމު އަމުރުގެ އިޖުރާއަތަށް"); await saveCase(c); toast(t("މިހާރު އަނެއް ފަރާތަށް އަންގާ.","Now call the other side.")); }
+async function dvToOrdinary(c){ setType(c,"dvperm"); logEv(c,"ދެފަރާތުގެ ވާހަކަ އެހުމަށްފަހު ނިންމުމަށް، ދާއިމީ އަމުރުގެ އިޖުރާއަތަށް"); await saveCase(c); toast(t("މިހާރު އަނެއް ފަރާތަށް އަންގާ.","Now call the other side.")); }
 /* the end date, held to what the Act allows */
 const dvUntilOk=(kind,on,until)=>D(until)&&dayDiff(D(until),D(on))>0&&dayDiff(D(until),dvCap(kind,on))<=0;
 function recordDvOrder(c){
@@ -62,7 +68,7 @@ function recordDvOrder(c){
   if(!q.until&&dvCap(q.kind,q.on)) q.until=isoD(dvCap(q.kind,q.on));
   const reset=()=>{ q.until=dvCap(q.kind,q.on)?isoD(dvCap(q.kind,q.on)):""; draw(); };
   const draw=()=>R(box,h("div",{class:"fgrid"},
-      fld(t("ނިންމުން","Decision"),sel(q.kind,[["",t("ނިންމުން ހޮއްވާ","Choose a decision")]].concat(DV_RESULTS.map(o=>[o[0],t(o[1],o[2])])),v=>{ q.kind=v; reset(); })),
+      fld(t("ނިންމުން","Decision"),sel(q.kind,[["",t("ނިންމުން ހޮއްވާ","Choose a decision")]].concat(DV_RESULTS.filter(o=>o[0]===x.askedKind||o[0]==="refused").map(o=>[o[0],t(o[1],o[2])])),v=>{ q.kind=v; reset(); })),
       fld(t("ނިންމި ދުވަސް","Decided on"),inp(q.on,v=>{ q.on=v; reset(); },{type:"date"})),
       dvCap(q.kind,q.on)?fld(q.kind==="urgent"?t("އަމުރު ހަމަވާ ދުވަސް (އެންމެ ގިނަވެގެން 3 މަސް)","Ends on (3 months at most)"):t("އަމުރު ހަމަވާ ދުވަސް (އެންމެ ގިނަވެގެން 1 އަހަރު)","Ends on (1 year at most)"),inp(q.until,v=>q.until=v,{type:"date"})):null),
     q.kind==="urgent"?h("div",{class:"note",style:"margin-top:8px"},x.servedOn?t("މި މައްސަލައިގައި އަނެއް ފަރާތަށް އަންގާފައިވެއެވެ. ދެފަރާތް ގެނެސްގެން އަޑުއަހާފައިވާނަމަ، ނެރޭންވީ އާންމު އަމުރެކެވެ (ހައިކޯޓު 2022/HC-A/169).","The other side was told of this case. If both sides were called and heard, make an ordinary order instead (High Court 2022/HC-A/169)."):t("އެކަށީގެންވާ ސަބަބަކާއެކު ޝައްކުކުރެވޭނަމަ، ނުވަތަ ނުހިނގާކަމަށްވުރެ ހިނގާކަމަށް ބެލެވޭނަމަ ފުދެއެވެ (2022/HC-A/169). ހަޒާނަތެއް ނުވަތަ ކުއްޖާއާ ބައްދަލުކުރާނެ ގަޑިއެއް މި އަމުރެއްގައި ނުކަނޑައަޅާށެވެ (2024/HC-A/35).","Reasonable suspicion, or more likely than not, is enough (2022/HC-A/169). Do not set custody or visiting times in this order (2024/HC-A/35).")):null,
@@ -108,25 +114,25 @@ function dvReview(c){
 /* ---------- record buttons in the hearing ---------- */
 function dvHearingQuick(c,x,Q,then){
   const d=c.dates;
-  if(!d.judgedAt&&d.askedKind==="urgent") Q(t("ދެފަރާތުގެ ވާހަކަ އަހަން ޖެހޭ · އާންމު އިޖުރާއަތަށް","Both sides must be heard · ordinary procedure"),()=>{ d.askedKind="ordinary"; c.timeline.push({at:x.at,text:"ދެފަރާތުގެ ވާހަކަ އެހުމަށްފަހު ނިންމުމަށް، އާންމު އަމުރުގެ އިޖުރާއަތަށް"}); });
+  if(!d.judgedAt&&d.askedKind==="urgent") Q(t("ދެފަރާތުގެ ވާހަކަ އަހަން ޖެހޭ · ދާއިމީ އަމުރުގެ އިޖުރާއަތަށް","Both sides must be heard · to the order made after hearing both"),()=>{ setType(c,"dvperm"); c.timeline.push({at:x.at,text:"ދެފަރާތުގެ ވާހަކަ އެހުމަށްފަހު ނިންމުމަށް، ދާއިމީ އަމުރުގެ އިޖުރާއަތަށް"}); });
   Q(d.judgedAt?t("އެދުމާމެދު ނިންމައިފި","Request decided"):t("ނިންމައިފި · ރައްކާކުރުމުން އަމުރު ލިޔަން","Decided · write the order after saving"),()=>{ then(()=>d.judgedAt?dvReview(c):recordDvOrder(c)); });
 }
 
 /* ---------- the next step ---------- */
 function dvNext(c){
   const x=c.dates||(c.dates={}), n=nextSched(c), now=isoD(new Date()), L=(title,why,...acts)=>({title,why:[].concat(why).filter(Boolean).join(" · "),acts:acts.filter(Boolean)});
-  const set=(k,ev)=>async()=>{ x[k]=now; logEv(c,ev); await saveCase(c); }, urgent=x.askedKind==="urgent";
-  const hear=cls=>n?nsBtn(t("އަޑުއެހުން ހުޅުވުން","Open the hearing")+" · "+fDT(n.at),()=>runHearing(c.id,n.id),cls):nsBtn(t("އަޑުއެހުން ތާވަލުކުރުން","Schedule the hearing"),()=>addHearing(c,{kind:"famdv"}),cls);
+  const set=(k,ev)=>async()=>{ x[k]=now; logEv(c,ev); await saveCase(c); }, urgent=x.askedKind==="urgent",
+    det=x.via?null:nsBtn(t("ތަފްސީލު ޖެހުން","Enter the details"),()=>dvDetails(c));   /* who applies, and the children */
+  const hear=cls=>n?nsBtn(t("އަޑުއެހުން ހުޅުވުން","Open the hearing")+" · "+fDT(n.at),()=>runHearing(c.id,n.id),cls):nsBtn(t("އަޑުއެހުން ތާވަލުކުރުން","Schedule the hearing"),()=>addHearing(c,{kind:defaultHK(c)}),cls);
   if(!x.judgedAt){
-    if(!x.askedKind) return L(t("އެދެނީ ކޮން އަމުރަކަށްކަން ރެކޯޑުކުރުން","Record which order is asked for"),t("އަވަސް އަމުރާއި އާންމު އަމުރުގެ އިޖުރާއަތަކީ ތަފާތު ދެ އިޖުރާއަތެކެވެ","The urgent order and the ordinary order follow different procedures"),nsBtn(t("ތަފްސީލު ލިޔުން","Enter the details"),()=>dvDetails(c),"dk"));
     if(x.via==="third"&&!+x.thirdOk) return L(t("ތިންވަނަ ފަރާތާ ގުޅޭ 5 ކަންތައް ކަށަވަރުކުރުން","Confirm the five points on the third party"),t("އެދެނީ އަނިޔާލިބޭ މީހާގެ ބަދަލުގައި އެހެން މީހެކެވެ (23(ރ))","Someone else is applying for the victim (s.23(ރ))"),nsBtn(t("5 ކަންތައް ބެލުން","Go through the five points"),()=>dvDetails(c),"dk"),hear(""));
     const held=(c.hearings||[]).some(y=>y.status==="held")&&!n;
     if(urgent) return L(held?t("އަވަސް އަމުރާމެދު ނިންމުން","Decide the urgent order"):t("އެދޭ ފަރާތުގެ ވާހަކަ މިހާރު އެހުން","Hear the applicant now, alone"),
       [t("އަނެއް ފަރާތަކަށް ނާންގާނެ، އަދި ހާޒިރެއް ނުކުރާނެ (37؛ ހައިކޯޓު 2022/HC-A/169، 2024/HC-A/205)","Do not tell or summon the other side (s.37; High Court 2022/HC-A/169, 2024/HC-A/205)"),t("ގާނޫނުގައި ގަޑިއިރެއް ކަނޑައަޅާފައެއް ނުވޭ؛ ކުރަންވީ ލަސްނުކޮށް","The Act sets no number of hours; do it without delay")],
-      held?null:n?hear("dk"):nsBtn(t("މިހާރު އަޑުއެހުން","Hear it now"),()=>startNow(c,"famdv"),"dk"),nsBtn(t("ނިންމުން ރެކޯޑުކުރުން","Record the decision"),()=>recordDvOrder(c),held?"dk":""),nsBtn(t("ދެފަރާތުގެ ވާހަކަ އަހަން ޖެހޭ","Both sides must be heard"),()=>dvToOrdinary(c)));
-    if(!x.servedOn) return L(t("އަނެއް ފަރާތަށް އަންގައި، އަޑުއެހުން ތާވަލުކުރުން","Tell the other side, and schedule the hearing"),t("އާންމު އަމުރެއް ނެރެވޭނީ ދެފަރާތުގެ ވާހަކަ އެހުމަށްފަހުގައެވެ (37(ހ))","An ordinary order is made only after hearing both sides (s.37(ހ))"),nsBtn(t("މިއަދު އެންގީ","Told today"),set("servedOn","އަނެއް ފަރާތަށް އެންގީ"),"dk"),hear(""),nsBtn(t("ނުރައްކާ އިތުރުވެއްޖެނަމަ: އަވަސް އަމުރު","If the danger grows: urgent order"),()=>dvDetails(c)));
+      held?null:n?hear("dk"):nsBtn(t("މިހާރު އަޑުއެހުން","Hear it now"),()=>startNow(c,defaultHK(c)),"dk"),nsBtn(t("ނިންމުން ރެކޯޑުކުރުން","Record the decision"),()=>recordDvOrder(c),held?"dk":""),nsBtn(t("ދެފަރާތުގެ ވާހަކަ އަހަން ޖެހޭ","Both sides must be heard"),()=>dvToOrdinary(c)),det);
+    if(!x.servedOn) return L(t("އަނެއް ފަރާތަށް އަންގައި، އަޑުއެހުން ތާވަލުކުރުން","Tell the other side, and schedule the hearing"),t("އާންމު އަމުރެއް ނެރެވޭނީ ދެފަރާތުގެ ވާހަކަ އެހުމަށްފަހުގައެވެ (37(ހ))","An ordinary order is made only after hearing both sides (s.37(ހ))"),nsBtn(t("މިއަދު އެންގީ","Told today"),set("servedOn","އަނެއް ފަރާތަށް އެންގީ"),"dk"),hear(""),nsBtn(t("ނުރައްކާ އިތުރުވެއްޖެނަމަ: އަވަސް އަމުރު","If the danger grows: urgent order"),async()=>{ setType(c,"domviol"); logEv(c,"ނުރައްކާ އިތުރުވެގެން، އަވަސް އަމުރުގެ އިޖުރާއަތަށް"); await saveCase(c); }),det);
     return L(held?t("ނިންމުން","Decide"):t("ދެފަރާތުގެ ވާހަކަ އެހުން","Hear both sides"),t("ދެ ސުވާލު: އަނިޔާގެ އަމަލެއް ހިނގިތޯ، ހިނގަމުންދޭތޯ ނުވަތަ ހިނގާފާނެތޯ؛ އަދި އަމުރު ކޮންމެހެން ބޭނުންތޯ (24(ހ))","Two questions: did violence happen, is it happening or may it happen; and is the order necessary (s.24(ހ))"),
-      held?null:hear("dk"),nsBtn(t("ނިންމުން ރެކޯޑުކުރުން","Record the decision"),()=>recordDvOrder(c),held?"dk":""),held?nsBtn(t("އިތުރު އަޑުއެހުމެއް","Another hearing"),()=>addHearing(c,{kind:"famdv"})):null);
+      held?null:hear("dk"),nsBtn(t("ނިންމުން ރެކޯޑުކުރުން","Record the decision"),()=>recordDvOrder(c),held?"dk":""),held?nsBtn(t("އިތުރު އަޑުއެހުމެއް","Another hearing"),()=>addHearing(c,{kind:defaultHK(c)})):null);
   }
   const made=x.orderKind&&x.orderKind!=="refused", ended=x.reviewKind==="ended", end=dvEnds(x), ap=deadlines(c).find(d=>/^appeal/.test(d.key)), open=x.askedAt&&!x.reviewAt, past=end&&D(now)>end, last=dvAtCap(x);
   const apT=ap?t("އިސްތިއުނާފު: ","Appeal: ")+fD(ap.due)+t(" އަށް. 3/2012 ގައި ވަކި މުއްދަތެއް ނެތް؛ މި ކޯޓުގެ އަމަލު ކަށަވަރުކުރުން"," at the latest. Act 3/2012 gives no period of its own; confirm this court's practice"):"";
@@ -138,7 +144,7 @@ function dvNext(c){
     made&&!x.copyAt?nsBtn(t("ކޮޕީ ފުލުހުންނަށާއި އޮތޯރިޓީއަށް ފޮނުވައިފި","Copy sent to the police and the Authority"),set("copyAt","އަމުރުގެ ކޮޕީ ފުލުހުންނަށާއި ފެމިލީ ޕްރޮޓެކްޝަން އޮތޯރިޓީއަށް ފޮނުވައިފި (44)"),written||ended?"dk":""):null,
     made&&!x.toldAt?nsBtn(t("އަމުރު ނިސްބަތްވާ ފަރާތަށް ދީ، ކިޔައިދީފި","Handed and explained to the person bound"),set("toldAt","އަމުރު ނިސްބަތްވާ ފަރާތާ އަމުރު ހަވާލުކޮށް، ނަތީޖާއާއި ހައްގުތައް ކިޔައިދީފި (41، 43)")):null,
     made&&!ended&&(!past||last)?nsBtn(t("އެދުމެއް ހުށަހެޅިއްޖެ","A request came in"),()=>dvAsk(c)):null,
-    x.orderKind==="urgent"&&!ended&&!past?nsBtn(t("ދެފަރާތުގެ ވާހަކަ އެހުން (42)","Hear both sides (s.42)"),()=>n?runHearing(c.id,n.id):addHearing(c,{kind:"famdv",mustBy:end,why:t("3 މަސް ހަމަވުމުގެ ކުރިން (42)","Before the 3 months end (s.42)")})):null,
+    x.orderKind==="urgent"&&!ended&&!past?nsBtn(t("ދެފަރާތުގެ ވާހަކަ އެހުން (42)","Hear both sides (s.42)"),()=>n?runHearing(c.id,n.id):addHearing(c,{kind:defaultHK(c),mustBy:end,why:t("3 މަސް ހަމަވުމުގެ ކުރިން (42)","Before the 3 months end (s.42)")})):null,
     apOver&&(!made||(x.copyAt&&x.toldAt&&(x.orderKind!=="urgent"||past||ended)))?close():null);
 }
 
@@ -159,8 +165,8 @@ function dvTask(c,d){
 function dvPanel(c){
   const x=c.dates||{}, R0=c.ready; c.fields=c.fields||{};
   const row=(l,v)=>h("div",{class:"bar",style:"justify-content:space-between"},h("span",{class:"mut"},l),h("span",null,v||"—"));
-  return panel("users",t("އެދޭ އަމުރާއި ހާލަތު","The order asked for, and the situation"),h("button",{class:"btn sm",type:"button",onclick:()=>dvDetails(c)},I("pen"),t("ބަދަލުކުރުން","Change")),
-    h("div",{class:"list sm"},row(t("އެދޭ އަމުރު","Order asked for"),dvName(DV_ORDERS,x.askedKind)),row(t("ހުށަހެޅި ފަރާތް","Who is applying"),dvName(DV_VIA,x.via||"self")+(x.via==="third"?" · "+(+x.thirdOk?t("5 ކަންތައް ކަށަވަރުކުރެވިއްޖެ","five points confirmed"):t("5 ކަންތައް އަދި ނުބެލޭ","five points not confirmed")):"")),
+  return panel("users",t("އެދޭ ފަރާތާއި ހާލަތު","Who is applying, and the situation"),h("button",{class:"btn sm",type:"button",onclick:()=>dvDetails(c)},I("pen"),t("ބަދަލުކުރުން","Change")),
+    h("div",{class:"list sm"},row(t("ހުށަހެޅި ފަރާތް","Who is applying"),dvName(DV_VIA,x.via||"self")+(x.via==="third"?" · "+(+x.thirdOk?t("5 ކަންތައް ކަށަވަރުކުރެވިއްޖެ","five points confirmed"):t("5 ކަންތައް އަދި ނުބެލޭ","five points not confirmed")):"")),
       row(t("އަނެއް ފަރާތަށް އެންގި","Other side told"),x.servedOn?fD(x.servedOn):x.askedKind==="urgent"?t("އަވަސް އަމުރެއްގައި ނާންގާނެ (37)","Not told for an urgent order (s.37)"):"")),
     h("div",{class:"fgrid",style:"margin-top:8px"},
       fld(t("ހިނގާފައިވާ ކަންތައްތަކާއި، އޮތް ނުރައްކާ","What happened, and the danger"),area(R0.grounds,async v=>{ R0.grounds=v; await saveCase(c); },3),true),

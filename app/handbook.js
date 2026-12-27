@@ -49,6 +49,7 @@ function hbGo(page,key){
   if(page==="scripts"){ SCR.key=key; SCR.q=""; SCR.type=""; SCR.caseId=""; }
   else if(page==="procs") Object.assign(procUI,{mode:"type",group:PROC.tracks[key].g,q:"",open:{[key]:true}});
   else if(page==="office") offOpen(key);
+  else if(page==="syllabus") SYS.q="";
   else if(page==="look"){ PS.mode="guide"; LKS.sec=""; LKS.q=""; }
   else if(page==="law") PS.mode="law";
   else Object.assign(PS,{mode:"list",subj:"",q:"",court:"",show:"noted"});
@@ -63,6 +64,7 @@ function hbLinks(b,i){
     : b[1]==="office"? many(t("ކޯޓުގެ އޮފީހުގެ ސަފްހާގައި ހުޅުވުން:","Open on the Court office page:"),"list",k=>{ const x=HBOFF.find(o=>o.k===k); return t(x.t[1],x.t[0]); })
     : b[1]==="look"? one("check","ބަލަންޖެހޭ ކަންކަން ހުޅުވުން","Open what to look out for")
     : b[1]==="practice"? one("check","ފަރިތަކުރުމުގެ ސަފްހާގައި މި މައްސަލަތައް ކުރުން","Do these cases on the Practice page")
+    : b[1]==="syllabus"? one("list","އެޓޭޗްމަންޓުގެ މަންހަޖު ހުޅުވުން: ކޮންމެ ކަމެއް ވަކިން","Open the attachment syllabus, word by word")
     : b[1]==="law"? one("book","މާއްދާތަކުގެ ނޯޓު ހުޅުވުން","Open the article notes")
     : one("scale","މާނަ ލިޔެފައިވާ ހުކުމްތައް ހުޅުވުން","Open the explained judgments");
   return h("div",{class:"hb-go",dir:document.documentElement.dir},body);

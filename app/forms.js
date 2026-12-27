@@ -20,7 +20,7 @@ const FORMS=[
  /* remand: CrPC s.58-60 */
  ["j01","01","ބަންދާމެދު ގޮތެއް ނިންމުމަށް އެދި ހުށަހަޅާ ފޯމު","Remand application","app",c=>c.type==="remand"?1:0],
  ["j01-special","01","ހާއްސަ ގާނޫނަކުން ބަންދާމެދު ގޮތެއް ނިންމުމަށް އެދި ހުށަހަޅާ ފޯމު","Remand application under a special law","app",c=>c.type==="remand"?1:0],
- ["j02","02","ތަހުގީގުކުރާ ފަރާތުގެ އިގްރާރު","Investigator's undertaking","und",c=>c.type==="remand"||c.type==="order"?1:0],
+ ["j02","02","ތަހުގީގުކުރާ ފަރާތުގެ އިގްރާރު","Investigator's undertaking","und",c=>c.type==="remand"||isOrder(c)?1:0],
  ["j36","36","ބަންދުކުރުމުގެ އަމުރު","Remand order","ord",c=>c.type==="remand"?(decided(c)&&(dx(c).outcome||"detain")==="detain"?2:1):0],
  ["j36-01","36.01","ބަންދުކުރެވޭ މީހާއާ ހަވާލުވުމަށް އަންގާ އަމުރު","Order to receive the detainee","ord",c=>c.type==="remand"?(decided(c)&&(dx(c).outcome||"detain")==="detain"?2:1):0],
  ["j03","03","ކޯޓު އަމުރު: ބަންދުކުރުން / ބަންދުން ދޫކުރުން","Order: detain / release","ord",c=>c.type==="remand"||c.type==="review"||c.type==="habeas"?(decided(c)&&dx(c).outcome&&dx(c).outcome!=="detain"?2:1):0],
@@ -39,14 +39,14 @@ const FORMS=[
  ["j37-01","37.01","ކޯޓު އަމުރު މުރާޖައާކުރުމަށް ހުށަހެޅުމަށް ރައްދު ދޭ ފޯމު","Reply to an application for review","app",c=>c.type==="review"?1:0],
  ["j37-02","37.02","ބަންދު މުރާޖައާކޮށް ނިންމިގޮތް","Decision on detention review","dec",c=>c.type==="review"?(decided(c)?2:1):0],
  /* court orders: applications 10–10.10 and orders 11–11.10 */
- ["j10","10","ބަލާފާސްކުރުމުގެ އަމުރަށް އެދޭ ފޯމު","Search order application","app",c=>c.type==="order"?1:0],
- ["j11","11","ބަލާފާސްކުރުމުގެ އަމުރު","Search order","ord",c=>c.type==="order"?1:0],
- ["j10-01","10.01","ހައްޔަރުކުރުމުގެ އަމުރަށް އެދޭ ފޯމު","Arrest order application","app",c=>c.type==="order"?1:0],
- ["j11-01","11.01","ހައްޔަރުކުރުމުގެ އަމުރު","Arrest order","ord",c=>c.type==="order"?1:0],
- ["j10-02","10.02","މީހުން ހުއްޓުވާ ބަލާފާސްކުރުމުގެ އަމުރަށް އެދޭ ފޯމު","Stop-and-search order application","app",c=>c.type==="order"?1:0],
- ["j11-02","11.02","މީހުން ހުއްޓުވާ ބަލާފާސްކުރުމުގެ އަމުރު","Stop-and-search order","ord",c=>c.type==="order"?1:0],
- ["j10-03","10.03","ޖިންސީ ގުނަވަން ބަލާފާސްކުރުމަށް އަމުރަށް އެދޭ ފޯމު","Intimate search application","app",c=>c.type==="order"?1:0],
- ["j11-03","11.03","ޖިންސީ ގުނަވަން ބަލާފާސްކުރުމުގެ އަމުރު","Intimate search order","ord",c=>c.type==="order"?1:0],
+ ["j10","10","ބަލާފާސްކުރުމުގެ އަމުރަށް އެދޭ ފޯމު","Search order application","app",c=>c.type==="search"?1:0],
+ ["j11","11","ބަލާފާސްކުރުމުގެ އަމުރު","Search order","ord",c=>c.type==="search"?1:0],
+ ["j10-01","10.01","ހައްޔަރުކުރުމުގެ އަމުރަށް އެދޭ ފޯމު","Arrest order application","app",c=>c.type==="arrest"?1:0],
+ ["j11-01","11.01","ހައްޔަރުކުރުމުގެ އަމުރު","Arrest order","ord",c=>c.type==="arrest"?1:0],
+ ["j10-02","10.02","މީހުން ހުއްޓުވާ ބަލާފާސްކުރުމުގެ އަމުރަށް އެދޭ ފޯމު","Stop-and-search order application","app",c=>c.type==="search"?1:0],
+ ["j11-02","11.02","މީހުން ހުއްޓުވާ ބަލާފާސްކުރުމުގެ އަމުރު","Stop-and-search order","ord",c=>c.type==="search"?1:0],
+ ["j10-03","10.03","ޖިންސީ ގުނަވަން ބަލާފާސްކުރުމަށް އަމުރަށް އެދޭ ފޯމު","Intimate search application","app",c=>c.type==="search"?1:0],
+ ["j11-03","11.03","ޖިންސީ ގުނަވަން ބަލާފާސްކުރުމުގެ އަމުރު","Intimate search order","ord",c=>c.type==="search"?1:0],
  ["j10-04","10.04","ހަށިގަނޑުން ބޭރުން ސާމްޕަލް ނެގުމުގެ އަމުރަށް އެދޭ ފޯމު","Sample-taking application","app",c=>c.type==="order"?1:0],
  ["j11-04","11.04","ހަށިގަނޑުން ބޭރުން ސާމްޕަލް ނެގުމުގެ އަމުރު","Sample-taking order","ord",c=>c.type==="order"?1:0],
  ["j10-05","10.05","ބޭންކް އެކައުންޓް މޮނިޓަރކުރުމުގެ އަމުރަށް އެދޭ ފޯމު","Account monitoring / freezing application","app",c=>c.type==="order"?1:0],
@@ -65,7 +65,7 @@ const FORMS=[
  ["j11-10","11.10","ހެކި ހާމަކުރުމުގެ އަމުރު","Disclosure order","ord",c=>c.type==="trial"?(c.stage==="disc"?2:1):(c.type==="order"?1:0)],
  ["j12","12","އެހެނިހެން ކޯޓު އަމުރަށް އެދި ހުށަހަޅާ ފޯމު","Other order: application","app",c=>c.type==="order"?1:0],
  ["j13","13","އެހެނިހެން ކޯޓު އަމުރު","Other order","ord",c=>c.type==="order"?1:0],
- ["j14","14","ކޯޓު އަމުރަށް އެދި ހުށަހަޅާ ފަރާތުގެ އިގްރާރު","Applicant's undertaking","und",c=>c.type==="order"?1:0],
+ ["j14","14","ކޯޓު އަމުރަށް އެދި ހުށަހަޅާ ފަރާތުގެ އިގްރާރު","Applicant's undertaking","und",c=>isOrder(c)?1:0],
  ["j35","35","ކޯޓު އަމުރު (މެޑިކަލް އިމްތިހާނެއް ހެދުމަށް)","Order for a medical examination","ord",c=>isCrim(c)?1:0],
  ["j16","16","އަމުރު ބާތިލުކުރާ އަމުރު","Order setting aside an order","ord",c=>isCrim(c)?1:0],
  /* habeas corpus and seized property */
@@ -324,7 +324,7 @@ function guessSlot(s,c,ctx){
   if(/ބަންދުގައި ބަހައްޓަންވީ މުއްދަތ|ބަންދުގެ މުއްދަތު$|ބަންދުކުރާ މުއްދަތ/.test(L)) return x.basis==="60sh"?"ޝަރީއަތް ނިމެންދެން":(x.detainDays?x.detainDays+" ދުވަސް":"");
   if(/މުއްދަތު ފެށޭ|ފެށޭ ތާރީ|ފެށި ތާރީ/.test(L)) return fDT(x.detainFrom||"");
   if(/ހުރި ތަނ|ހުރިތަނ|ބަހައްޓަންޖެހޭ ތަނ/.test(L)) return P.custodyWhere||"";
-  if(/އަމުރު ރައްދުވާ/.test(L)) return c.type==="order"?(A.name||""):"";
+  if(/އަމުރު ރައްދުވާ/.test(L)) return isOrder(c)?(A.name||""):"";
   if(/އަމުރަށް އެދުނު ފަރާތ|ހުށަހެޅި ފަރާތ|ހުށަހަޅާ ފަރާތ$|އެދުނު ފަރާތ/.test(L)) return A.name||"";
   if(/^(ގާޒީ|ފަނޑިޔާރު|ނިޔާ ކަނޑައެޅި ގާޒީ)$/.test(L)) return Store.settings.judge||"";
   if(/^ތާރީ(ހ|ޚ)[ުް]?$/.test(L)){ const af=DVU(s.after||""); if(/ފޮނުވާ|ހުށަހަޅާ|ހުށަހެޅި/.test(af)) return fD(x.acceptedAt||x.filedOn||c.created); if(s.inline&&hn) return fD(hn.at); return fD(now); }

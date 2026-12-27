@@ -68,8 +68,8 @@ function sampleDefs(){
     dates:{acceptedAt:dD(-40),papersServed:dD(-37),prelimAt:dT(-25,10),ptmBy:dD(-2),s115At:dD(-8)}});
   S(11,"contempt","app",{created:dT(-1,11),title:"ކޯޓުގެ ހުރުމަތް ކެނޑުން",
     parties:[P("a","ކޯޓު"),P("b","ޝިފާނާ ރިޔާޒް")],dates:{appliedAt:dD(-1)}});
-  S(12,"civorder","app",{created:dT(-2,10),title:"ބޭންކް އެކައުންޓު ހިފަހައްޓަން އެދުން",
-    parties:[P("a","ނަމޫނާ ޓްރޭޑިންގ (ހިޔާލީ ކުންފުނި)"),P("b","ރިފާއު އަހުމަދު")],dates:{appliedAt:dD(-2)}});
+  S(12,"civtemp","app",{created:dT(-2,10),title:"ބޭންކް އެކައުންޓު ހިފަހައްޓަން އެދުން",
+    parties:[P("a","ނަމޫނާ ޓްރޭޑިންގ (ހިޔާލީ ކުންފުނި)"),P("b","ރިފާއު އަހުމަދު")],dates:{appliedAt:dD(-2)},hearings:[H(dT(1,10),"orcivtemp")]});
 
   /* ---- civil ---- */
   S(13,"civil","reply",{created:dT(-45,9),title:"ދަރަނި ހޯދުން (45,000 ރުފިޔާ)",
@@ -136,6 +136,25 @@ function sampleDefs(){
   S(28,"divh","served",{created:dT(-9,9),title:"ފިރިމީހާ ވަރިކުރުމަށް އެދުން",track:"fam-talaq",
     parties:[P("a","އާދަމް ޒާހިރު",{sex:"m"}),P("b","ފާތިމަތު ލީޒާ",{sex:"f"})],
     dates:{filedOn:dD(-9),servedOn:dD(-4)},hearings:[H(dT(3,10),"famfirst")]});
+  /* ---- the matters that were once part of another kind of case ---- */
+  S(29,"arrest","app",{created:hA(3),title:"ހައްޔަރުކުރުމުގެ އަމުރަކަށް އެދުން: ވައްކަން",
+    parties:[P("a",MPS),P("b","ނާއިފް ޒަރީރު",{sex:"m"})],charges:[C("ވައްކަންކުރުން (ތުހުމަތު)","9/2014","211")],dates:{appliedAt:hA(3)},hearings:[H(isoDT(addH(now,2)),"orarrest")]});
+  S(30,"search","app",{created:hA(4),title:"ގުދަނެއް ފާސްކުރުމުގެ އަމުރަކަށް އެދުން",
+    parties:[P("a",MPS),P("b","ގުދަންގެ ވެރިފަރާތް: ޝަމްއޫން އަލީ",{sex:"m"})],charges:[C("ވައްކަންކުރުން (ތުހުމަތު)","9/2014","211")],dates:{appliedAt:hA(4)},hearings:[H(isoDT(addH(now,3)),"orsearch")]});
+  S(31,"civorder","app",{created:dT(-3,10),title:"ލިޔެކިޔުން ހާމަކުރުމުގެ އަމުރަކަށް އެދުން",
+    parties:[P("a","ރަޝާދު އަލީ"),P("b","ހިޔާލީ ކުންފުންޏެއް")],dates:{appliedAt:dD(-3)},hearings:[H(dT(2,10),"orciv")]});
+  S(32,"childchoice","served",{created:dT(-10,9),title:"ކުއްޖާ އުޅެން އިހްތިޔާރުކުރާ ފަރާތް ކަނޑައެޅުން",
+    parties:[P("a","ޝިމްރާން އާދަމް",{sex:"m"}),P("b","ހަފުސާ އިބްރާހީމް",{sex:"f"}),P("o","ކުއްޖާ (9 އަހަރު)",{dob:"2017-08-02"})],dates:{filedOn:dD(-10),servedOn:dD(-6)},hearings:[H(dT(3,11),"famchoice")]});
+  S(33,"guardian","filed",{created:dT(-7,9),title:"ޔަތީމު ކުއްޖެއްގެ މުދަލަށް ގާނޫނީ ބަލަދުވެރިއެއް",
+    parties:[P("a","ސާރާ މަހުމޫދު (މަންމަ)",{sex:"f"}),P("o","ކުއްޖާ (10 އަހަރު)",{dob:"2016-03-14"})],dates:{filedOn:dD(-7)}});
+  S(34,"famtemp","filed",{created:hA(5),title:"ކުއްޖާ ރާއްޖެއިން ބޭރަށް ނުގެންދިއުމުގެ ވަގުތީ އަމުރެއް",
+    parties:[P("a","ރިޔާޒާ ހަމީދު",{sex:"f"}),P("b","ސަލްމާން ވަޖީހު",{sex:"m"})],dates:{filedOn:dD(0)}});
+  S(35,"divdoubt","served",{created:dT(-6,9),title:"ބުނެވުނު އެއްޗަކީ ވަރިއެއްތޯ ޝައްކުވެގެން",
+    parties:[P("a","މާޖިދު ހަސަން",{sex:"m"}),P("b","އީމާން ސައީދު",{sex:"f"})],dates:{saidAt:dD(-8),knownAt:dD(-8),filedOn:dD(-6),servedOn:dD(-4)},hearings:[H(dT(1,11),"famdoubt")]});
+  S(36,"ruju","served",{created:dT(-4,9),title:"ކާވެނި ރުޖޫއަކުރުން",
+    parties:[P("a","ޖުނައިދު އަހުމަދު",{sex:"m"}),P("b","ރަޒީނާ އުމަރު",{sex:"f"})],dates:{saidAt:dD(-30),dpHow:"revocable",iddahEnd:dD(40),filedOn:dD(-4),servedOn:dD(-2)},hearings:[H(dT(2,11),"famruju")]});
+  S(37,"dvperm","served",{created:dT(-5,9),title:"ގެވެށި އަނިޔާ: ދެފަރާތުގެ ވާހަކަ އެހުމަށްފަހު ނެރޭ އަމުރު",
+    parties:[P("a","ސުނިއްޔާ ނާޒިރު",{sex:"f"}),P("b","ފަޒްލުން މުހައްމަދު",{sex:"m"})],dates:{via:"self",filedOn:dD(-5),servedOn:dD(-3)},hearings:[H(dT(2,12),"famdvperm")]});
   return L;
 }
 
@@ -155,7 +174,7 @@ async function loadSamples(){
     c.title=SAMPLE_PRE+o.title; c.created=o.created;
     c.timeline=[{at:o.created,text:"މައްސަލަ ރަޖިސްޓަރީކުރީ (ނަމޫނާ)"}];
     c.parties=o.parties||[]; c.charges=o.charges||[]; c.evidence=o.evidence||[]; c.apps=o.apps||[];
-    c.hearings=o.hearings||[]; c.dates=o.dates||{}; if(o.trf) c.trf=o.trf; if(o.trk) c.trk=o.trk; c.manualDl=o.manualDl||[];
+    c.hearings=o.hearings||[]; Object.assign(c.dates,o.dates); if(o.trf) c.trf=o.trf; if(o.trk) c.trk=o.trk; c.manualDl=o.manualDl||[];
     if(o.track) c.proc.track=o.track;
     c.hearings.forEach(x=>c.timeline.push({at:x.at,text:(x.status==="held"?"އަޑުއެހުން ބޭއްވި: ":"އަޑުއެހުން ތާވަލުކުރި: ")+DVU((HK[x.kind]||[x.kind])[0])}));
     /* the stages before the one the case is at are done; their checklist is marked from the sample */
@@ -183,6 +202,6 @@ function samplesPanel(){
   const del=h("button",{class:"btn sm ghost red",type:"button"},t("ނަމޫނާ މައްސަލަތައް ފުހެލުން","Remove sample cases"));
   del.onclick=async()=>{ if(!confirm(t("ހުރިހާ ނަމޫނާ މައްސަލައެއް ފުހެލަންތޯ؟ ފަނޑިޔާރުގެ މައްސަލަތަކަށް އަސަރެއް ނުކުރާނެއެވެ.","Remove every sample case? Your own cases are not touched."))) return; del.disabled=true; await removeSamples(); };
   return panel("folder",t("ނަމޫނާ މައްސަލަތައް","Sample cases"),null,
-    h("p",{class:"sm mut",style:"margin:0 0 8px"},t("ކޮންމެ ބާވަތެއްގެ ހިޔާލީ މައްސަލައެއް (28)، ނިޒާމު ޓެސްޓުކުރުމަށް. ނަމާއި އައިޑީ ނަންބަރާއި ހާދިސާތައް ހުރީ ހަދާފައެވެ. ނަންބަރު ފެށެނީ S- އިން، ކޯޓުގެ ނަންބަރެއް ނުނެގޭނެއެވެ.","A made-up case of every kind (28), for trying the system. Names, ID numbers and facts are invented. Numbers start with S- and never use a court number.")),
+    h("p",{class:"sm mut",style:"margin:0 0 8px"},t("ކޮންމެ ބާވަތެއްގެ ހިޔާލީ މައްސަލައެއް (37)، ނިޒާމު ޓެސްޓުކުރުމަށް. ނަމާއި އައިޑީ ނަންބަރާއި ހާދިސާތައް ހުރީ ހަދާފައެވެ. ނަންބަރު ފެށެނީ S- އިން، ކޯޓުގެ ނަންބަރެއް ނުނެގޭނެއެވެ.","A made-up case of every kind (37), for trying the system. Names, ID numbers and facts are invented. Numbers start with S- and never use a court number.")),
     n? h("div",{class:"bar"},h("span",{class:"sm"},t("މިހާރު "+n+" ނަމޫނާ މައްސަލަ.",n+" sample cases now.")),del): add);
 }

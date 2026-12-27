@@ -17,7 +17,9 @@ The app is plain HTML, CSS and JavaScript in `app/`, with no build step except t
 | `civil.js` | Civil steps under Act 32/2021 and 2026/R-60 |
 | `ink.js` | Handwritten hearing notes |
 | `checks.js` | The check before a judgment is finalised |
-| `say.js`, `scripts-data.js`, `scripts.js` | Hearing scripts |
+| `say.js`, `scripts-data.js`, `scripts-matters.js`, `scripts.js` | Hearing scripts |
+| `famorders.js` | Family temporary order, guardianship, child's choice; hearing steps of the court orders |
+| `syllabus.js` | The attachment syllabus, word by word; `syllabus.json` is made from `docs/handbook/src/ch/syllabus.txt` |
 | `journey.js` | The case page, stage by stage |
 | `protect.js` | Backup, restore, checked marks |
 | `leading.js`, `precs.js`, `lookout.js`, `bylaw.js` | Precedents |

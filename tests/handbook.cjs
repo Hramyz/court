@@ -38,7 +38,7 @@ const r=await p.evaluate(async()=>{ const W=ms=>new Promise(r=>setTimeout(r,ms))
   HBS.ch=5; viewHandbook(); await W(200); const g=$$(".hb-keys .btn")[2]; o.key=g.textContent.trim(); g.click(); await W(400); o.procs=location.hash==="#procs"&&!!$("details.pcard[open]")&&$("details.pcard[open] summary b").textContent; 
   history.back(); await W(600); o.back=location.hash==="#handbook"&&!!$(".hb-ch")&&scrollY>500;
   const go=async(ch,i)=>{ HBS.ch=ch; location.hash="#handbook"; route(); await W(300); $$(".hb-go button")[i].click(); await W(700); return location.hash; };
-  o.look=await go(12,0)+PS.mode; o.law=await go(12,1)+PS.mode; o.noted=await go(12,2)+PS.mode+PS.show; o.scr=await go(13,18)+SCR.key; PS.mode="list"; PS.show="";
+  o.look=await go(12,0)+PS.mode; o.law=await go(12,1)+PS.mode; o.noted=await go(12,2)+PS.mode+PS.show; HBS.ch=13; location.hash="#handbook"; route(); await W(300); const sale=[...document.querySelectorAll(".hb-go button")].findIndex(b=>b.textContent.trim()===scrName("sale")); o.scr=await go(13,sale)+SCR.key; PS.mode="list"; PS.show="";
   Store.settings.lang="dv"; HBS.ch=0; location.hash="#handbook"; await W(400); o.dv=$(".page-heading h1").textContent; o.dvrail=/[A-Za-z]{4}/.test($(".prail").textContent); return o; });
 await p.setViewportSize({width:390,height:844}); const wide=[];
 for(const lang of ['dv','en']) for(let c=0;c<16;c++){ const w=await p.evaluate(async([l,c])=>{ Store.settings.lang=l; HBS.ch=c; route(); await new Promise(r=>setTimeout(r,120)); return document.documentElement.scrollWidth-innerWidth; },[lang,c]); if(w>0) wide.push(lang+c+':'+w); }

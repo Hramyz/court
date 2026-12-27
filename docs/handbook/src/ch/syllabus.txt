@@ -1,0 +1,151 @@
+# Every word of the attachment syllabus, one line each, for the Syllabus page of Qaziyya (syllabus.json) and the table of chapter 14 (@map). One source for both.
+# = part | English | Dhivehi          - group | English | Dhivehi
+# Dhivehi word | English word | what it is, Dhivehi | what it is, English | articles | chapter:the start of its heading in the book | links in Qaziyya
+# links: t case type to start, p checklist, s hearing script, o Court office list. The build stops if a heading or a link does not exist.
+
+= 1 | Criminal procedure | ޖިނާއީ އިޖުރާއަތު
+- | Before the trial | ޝަރީއަތުގެ ކުރިން
+ލިޔެކިޔުން ލިބިފައިވާކަން ކަށަވަރުކުރުން | Papers received, confirmed | ޖަވާބު ނެގުމުގެ ކުރިން، ދައުވާގެ ލިޔުންތައް މީހާއަށް ލިބިފައިވޭތޯ ބެލުން | Before any answer is taken, check that the defendant has the charge papers | crpc:107 | 4:ލިޔެކިޔުން ލިބިފައިވާކަން | t:trial p:crim-trial s:prelim
+ހެކި ރައްކާތެރިކުރުމުގެ އަމުރާމެދު ގޮތެއް ނިންމުން | Deciding on a protective order for evidence | ހާމަކުރަންޖެހޭ ހެއްކެއް ނުދައްކަން، ނުވަތަ ފަހުން ދައްކަން ދޭ އަމުރު | An order that some evidence need not be disclosed, or not yet | crpc:131,134 reg:45 | 4:ހެކި ރައްކާތެރިކުރުމުގެ އަމުރާމެދު | t:order p:ord-order s:exp
+ވަކީލެއްގެ ފުރުސަތު ދިނުން | Chance to appoint a lawyer | އެންމެ ގިނަވެގެން 10 ދުވަސް. ބޮޑު ކުށެއްނަމަ، ޖެހިއްޖެނަމަ ދައުލަތުގެ ވަކީލު | At most 10 days. For a serious offence, a State lawyer if needed | crpc:114 con:53 | 4:ވަކީލެއްގެ ފުރުސަތު | p:crim-trial s:prelim
+ދައުވާ ސާފުކުރުން | Explaining the charge | ކުށާއި، ރުކުންތަކާއި، އަދަބާއި، 8 ހައްގު ފަސޭހަ ބަހުން ކިޔައިދިނުން | The offence, its elements, the sentence and the eight rights, in plain words | crpc:107 | 4:ދައުވާ ސާފުކުރުން | p:crim-trial s:prelim
+ދައުވާއަށް ޖަވާބުދިނުން | Answering the charge | އިއުތިރާފު ނުވަތަ އިންކާރު. ހަނުހުރުމަކީ އިންކާރެއް | Admitted or denied. Silence counts as a denial | crpc:107,108,110 reg:113 | 4:ދައުވާއަށް ޖަވާބުދިނުން | p:crim-trial p:crim-adm s:prelim
+ހެކި ހާމަކުރުން | Disclosing evidence | އިންކާރުކުރުމުން، ފުރަތަމަ ދައުލަތުން، ދެން ދިފާއުން | After a denial, the State first and then the defence | crpc:110,128,129,132,135,136 reg:46,114 | 4:ހެކި ހާމަކުރުން | p:crim-trial s:exp
+މަދަނީ މިންގަނޑުން ގޮތެއް ނިންމުން | Deciding on the civil standard | ޖަވާބުދާރީވާންޖެހޭ މައްސަލައެއް އެބައޮތްތޯ ބެލުން | Whether there is a case to answer | crpc:115 | 4:މަދަނީ މިންގަނޑުން | t:nocase p:ord-nocase s:s115
+ޝަރީއަތުގެ ކުރީގެ ހުށަހެޅުންތަކަށް ފުރުސަތު ދިނުން | Giving the chance for pre-trial submissions | އެންމެ ގިނަވެގެން 15 ދުވަސް. ޖަދުވަލު 33 | At most 15 days. Schedule 33 | crpc:119 reg:117 | 4:ޝަރީއަތުގެ ކުރީގެ ހުށަހެޅުންތައް | t:ptm p:ord-ptm s:exp
+ޝަރީއަތުގެ ކުރީގެ ހުށަހެޅުންތައް ނިންމުން | Deciding pre-trial submissions | އަޑުއަހައި، އެ މަޖިލީހުގައި ނިންމުން. ޖަދުވަލު 34 | Heard, and decided at that sitting. Schedule 34 | crpc:120 reg:119 | 4:ޝަރީއަތުގެ ކުރީގެ ހުށަހެޅުންތައް | t:ptm p:ord-ptm s:ptm
+ހެކިންނާއި، ހެކިން އިސްކުރާ ތަރުތީބު | The witnesses and their order | ދައުލަތުގެ ހެކިންނާއި މާހިރުން، ދެން ދިފާއުގެ ހެކިން. ކުޑަކުއްޖަކު އެންމެ ފަހުން | The State's witnesses and experts, then the defence. A child is heard last | reg:125,127 | 4:ހެކިންނާއި، ހެކިން އިސްކުރާ | p:crim-trial s:status
+ތާވަލު އެކުލަވާލުން | Making the timetable | ދެފަރާތާ މަޝްވަރާކޮށްގެން، ވިދިވިދިގެން އަޑުއެހުންތައް | After asking both sides; hearings close together | reg:116,133,134 | 4:ތާވަލު އެކުލަވާލުން | p:crim-trial s:status
+- | The trial | ޝަރީއަތް
+އިފްތިތާހީ ބަޔާން | Opening statement | ކޮންމެ ފަރާތަކުން، އެ ފަރާތުގެ ދައުވާ ނުވަތަ ދިފާއާއި ހެކި ކިޔައިދިނުން | Each side sets out its case and its evidence | crpc:144 reg:125 | 4:އިފްތިތާހީ ބަޔާން | p:crim-trial s:trial
+ހެކިބަސް ނެގުން | Taking testimony | ހުވާ، ސީދާ ސުވާލު، އަނެއް ފަރާތުގެ ސުވާލު، އަލުން ސުވާލު | Oath, questions, cross-questions, re-examination | reg:126,127,132 crpc:147,165 ea:98 | 4:ހެކިބަސް ނެގުން | p:crim-trial s:trial s:sitwit
+ހެކިތަކާ ގުޅޭގޮތުން ވާހަކަދެއްކުން | Speaking on the evidence | ކޮންމެ ހެއްކެއްގެ ވަޒަނާއި އިތުބާރު. ދެފަރާތަށް އެއްވަރުގެ ވަގުތު | The weight and trust of each piece of evidence. Equal time for both | reg:125,128 | 4:ހެކިތަކާ ގުޅޭގޮތުން | p:crim-trial s:trial
+ޚުލާސާ ބަޔާން | Closing statement | ހެކީގެ ވާހަކަތަކަށްފަހު، މުޅި މައްސަލައިގެ ޚުލާސާ | After the talk on the evidence, a summing up of the whole case | crpc:150,151 reg:129,130 | 4:ޚުލާސާ ބަޔާން | p:crim-trial s:trial
+- | After the trial | ޝަރީއަތަށްފަހު
+ކުށް ސާބިތުވޭތޯ ކަނޑައެޅުން | Deciding whether guilt is proved | ތިން ގޮތުން ގޮތެއް. އަޑުއެހުން ނިމޭތާ 30 ދުވަހުގެ ތެރޭގައި | One of three findings, within 30 days of the end of the hearings | crpc:151,154,155,156 | 4:ކުށް ސާބިތުވޭތޯ | p:crim-trial s:judg
+އަދަބާމެދު ވާހަކަދެއްކުން | Speaking on the sentence | ފުރަތަމަ ދައުލަތުން، ދެން ދިފާއުން | The State first, then the defence | crpc:160 reg:137,138 | 4:އަދަބާމެދު ވާހަކަދެއްކުން | p:crim-trial s:judg
+އަދަބު ކަނޑައެޅުމާއި، މަޖިލިސް ނިންމުން | Sentencing and closing the sitting | އަދަބު ހިސާބުކުރުން، ބަންދުގެ މުއްދަތު އުނިކުރުން، ރިޕޯޓު | Work out the sentence, take off time in custody, hand over the report | crpc:159 reg:139,140,141 | 4:އަދަބު ކަނޑައެޅުމާއި | p:crim-trial s:judg
+އިސްތިއުނާފުކުރާނެ އިޖުރާއަތު އެންގުން | Telling them how to appeal | ކޮން ކޯޓަކަށް، ކިތައް ދުވަހުގެ ތެރޭގައި، ގުނަން ފަށަނީ ކޮންއިރަކުން | Which court, how many days, and from when they count | crpc:158 reg:142 | 4:އިސްތިއުނާފުކުރާނެ އިޖުރާއަތު | p:crim-trial s:judg
+- | Detention orders | ބަންދުގެ އަމުރު
+ފޯމު ހުށަހެޅުމާއި ބަލައިގަތުން | Filing and accepting the form | ޖަދުވަލު 01 އާއި، އިގުރާރު (ޖަދުވަލު 02) | Schedule 01 and the undertaking (schedule 02) | reg:7 | 4:ބަންދުގެ އަޑުއެހުން: | t:remand p:ord-remand s:remand
+އިދާރީ އިންތިޒާމު | Administrative arrangements | މާލަން، ރެކޯޑިންގ، ތަރުޖަމާނު، 24 ގަޑިއިރު | Room, recording, interpreter, the 24 hours | crpc:58 | 4:ބަންދުގެ އަޑުއެހުން: | p:ord-remand
+މީހާ ގެނައުން | Bringing the person | ގެނައި މީހާއާއި ގަޑި ލިޔުން، ސިއްހަތަށް ބަލާލުން | Record who came and when, and look to their health | 2026-R-60:20,21 | 4:ބަންދުގެ އަޑުއެހުން: | p:ord-remand s:remand
+ފޯމާއި އިގުރާރު ހަވާލުކުރުން | Handing over the form and undertaking | ކޮޕީއެއް މީހާއަށް ނުވަތަ ވަކީލަށް | A copy to the person or their lawyer | reg:7 | 4:ބަންދުގެ އަޑުއެހުން: | p:ord-remand s:remand
+ވަކީލުގެ ފުރުސަތު | A lawyer | ވަކީލަކު ބޭނުންތޯ އެހުން | Ask whether they want one | con:53 reg:14 | 4:ބަންދުގެ އަޑުއެހުން: | p:ord-remand s:remand s:sitlaw
+ވަކީލެއް ބޭނުންނަމަ 5 ދުވަހުގެ ހައްދު | A lawyer is wanted: the 5-day limit | އެއަށް ކުރާ ބަންދު 5 ދުވަހަށްވުރެ ދިގެއް ނުވާނެ | Detention while a lawyer is found may not pass 5 days | reg:14 | 4:ބަންދުގެ އަޑުއެހުން: | p:ord-remand s:remand
+ހައްޔަރުކުރި އިޖުރާއަތު ބެލުން | Checking how the arrest was made | ގާނޫނާ އެއްގޮތަށް ހައްޔަރުކުރިތޯ | Was the arrest lawful? | crpc:58,59 con:48 | 4:ބަންދުގެ އަޑުއެހުން: | p:ord-remand s:remand
+ދިފާއުގެ ފުރުސަތު | Chance to answer | މީހާގެ ނުވަތަ ވަކީލުގެ ބަސް އެހުން | Hear the person or their lawyer | reg:12 | 4:ބަންދުގެ އަޑުއެހުން: | p:ord-remand s:remand
+ނިންމުން | Deciding | ހަތަރު ކަން، އެއްފަހަރަކު އެއްކަން. މާއްދާގެ ހަވާލާއާއި، ފަސޭހަ ބަހުން ކުރު ބަޔާނެއް | The four points, one at a time, with the articles and a short plain account | crpc:60 reg:15 | 4:ބަންދުގެ އަމުރު ހޮވުން | p:ord-remand s:remand
+1. ހެކީގެ މިންގަނޑު | First point: the standard of evidence | ތުހުމަތުކުރެވޭ މިންވަރަށް ހުރިތޯ | Does the evidence reach the level of suspicion the law asks for? | crpc:59,60 | 4:ބަންދުގައި ބަލަންޖެހޭ ހަތަރު | p:ord-remand
+2. ބަންދުކުރުމުގެ ސަބަބު | Second point: the reason | 60(ށ) ގެ ކޮން ސަބަބެއްތޯ، އަދި އެއަށް ކޮން ހެއްކެއްތޯ | Which reason in 60, and what shows it | crpc:60 reg:13 | 4:ބަންދުގައި ބަލަންޖެހޭ ހަތަރު | p:ord-remand
+3. ބަންދުގައި ބެހެއްޓުމުގެ ޖެހުން | Third point: the need to detain | ޝަރުތުތަކުން ނުވަތަ ކަފާލާތުން ނުފުދޭތޯ | Would conditions or bail be enough? | crpc:60,61 | 4:ބަންދުގައި ބަލަންޖެހޭ ހަތަރު | t:bail p:ord-remand p:ord-bail
+4. ލިބިފައި ހުރި ހެކި | Fourth point: the evidence so far | މީހާއަށް ފައިދާކުރާ ހެއްކަށްވެސް ބެލުން | Weigh what helps the person too | crpc:59 | 4:ބަންދުގައި ބަލަންޖެހޭ ހަތަރު | p:ord-remand
+- | Other orders | އެހެން އަމުރުތައް
+ހައްޔަރުކުރުމުގެ އަމުރު | Arrest order | މީހަކު ކުށާ ގުޅޭކަމުގެ އެކަށީގެންވާ ސަބަބެއް | A reason to link this person to the offence | crpc:40,41 reg:32 | 4:ހައްޔަރުކުރުމުގެ އަމުރު | t:arrest p:ord-arrest s:arrest
+ބަލައި ފާސްކުރުމުގެ އަމުރު | Search order | ތަނެއް ފާސްކުރުން. ވަކި އެއްޗެއް އެތަނުން ފެންނާނެކަމުގެ ސަބަބެއް | Searching a place. A reason to expect a named thing there | crpc:27,31,32 con:47 | 4:ބަލައި ފާސްކުރުމުގެ އަމުރު | t:search p:ord-search s:search
+އެހެން އަމުރުތައް | Other orders | ފުރުން މަނާކުރުން، އެކައުންޓު، ސާމްޕަލް. ކޮންމެ އަމުރަކަށް ވަކި ފޯމެއް | Travel ban, accounts, samples. Each has its own form | crpc:75 reg:39,40,41,42,43,44,45,46,47 | 4:އެހެން އަމުރުތައް | t:order p:ord-order s:order
+މީހާގެ ގުޅުމާއި، ހެއްކާއި، ޖެހުން | The person's link, the evidence, the need | ކޮންމެ އަމުރެއްގެ ކުރިން ކުރަންޖެހޭ ތިން ސުވާލު | The three questions before any order | crpc:32,41 | 4:އަމުރުތައް: ނެރުމުގެ ކުރިން | p:ord-arrest p:ord-search p:ord-order
+
+= 2 | Family procedure | އާއިލީ އިޖުރާއަތު
+- | Divorce | ވަރި
+ވަރިވުމަށް އެދި | Asking to be divorced: the wife applies | ހުށަހަޅަނީ އަނބިމީހާ. ގާނޫނުގައިވާ ސަބަބެއް ސާބިތުކުރަންޖެހެއެވެ | Filed by the wife. She must prove a reason the Act gives | 4-2000:24,28 2022-R-99:36,41 2026-R-60:84 | 7:ވަރިވުމަށް އެދި އަނބިމީހާ | t:divw p:fam-wife s:wife
+ވަރިކުރުމަށް އެދި | Asking leave to divorce: the husband applies | ހުށަހަޅަނީ ފިރިމީހާ. ކޯޓުގެ ހުއްދަ ހޯދުމަށް | Filed by the husband, for the court's permission | 4-2000:23 2022-R-99:36 2026-R-60:84 | 7:ވަރިކުރުމަށް އެދި ފިރިމީހާ | t:divh p:fam-talaq s:talaq
+ވަރި ސާބިތުކުރުމަށް އެދި | Asking the court to prove a divorce | ކޯޓުން ބޭރުގައި ދިން ވަރިއެއް ސާބިތުކުރުން | Proving a divorce given outside the court | 2022-R-99:38 2026-R-60:84,87 2022-G-26:75 | 7:ވަރި ސާބިތުކުރުމަށް އެދި | t:divproof p:fam-divproof s:proofdiv
+ވަރިއާމެދު ޝައްކުވެގެން | A doubt about a divorce | ވަރިވެއްޖެތޯ ނޫންތޯ ޝައްކުވުން. ކޯޓުން ގޮތެއް ކަނޑައަޅައެވެ | Unsure whether a divorce took place. The court decides | 2022-R-99:37 2026-R-60:84 2022-G-26:75 | 7:ވަރިއާމެދު ޝައްކުވެގެން | t:divdoubt p:fam-divdoubt s:doubtdiv
+ސުލްހަކުރުން | Reconciliation | ވަރީގެ މައްސަލައެއްގެ މަރުހަލާއެއް. ވަކި މައްސަލައެއްގެ ގޮތުގައި ނުހުށަހެޅެއެވެ | A stage inside a divorce case, not a case of its own | 4-2000:25 2022-R-99:36,40,42 2022-G-26:47,49 | 7:ސުލްހަކުރުން | p:fam-recon s:famr
+- | Children | ކުދިން
+ހަޟާނަތު | Custody | ކުއްޖާ ބެލޭނީ ކޮން ފަރާތަކުންތޯ | Who raises the child | 4-2000:40,44 2022-R-99:59,65 | 7:ހަޒާނަތު | t:custody p:fam-custody s:custody
+ކުއްޖާ އިޚުތިޔާރުކުރާ ފަރާތެއް ކަނޑައެޅުން | Settling which parent the child chooses | 7 އަހަރު ފުރުމުން ނުވަތަ ހަޟާނަތުގެ މުއްދަތު ހަމަވުމުން | At 7 years, or when the custody period ends | 4-2000:44 2022-R-99:64 | 7:ކުއްޖާ އުޅެން އިޚްތިޔާރުކުރާ | t:childchoice p:fam-childchoice s:childchoice
+ގާނޫނީ ބެލެނިވެރިކަން | Legal guardianship | ކުއްޖާގެ މީހާއާއި މުދަލުގެ ބަލަދުވެރިކަން. ހަޟާނަތާ ތަފާތު | Authority over the child's person and property. Not the same as custody | 4-2000:47,48,49,50 2022-R-99:67,68,69,70 | 7:ގާނޫނީ ބެލެނިވެރިކަން | t:guardian p:fam-guardian s:guardian
+- | Temporary order | ވަގުތީ އަމުރު
+ވަގުތީ އަމުރު | Temporary order in a family case | މައްސަލަ ނިމެންދެން އޮންނަ އަމުރެއް. ހުކުމާއެކު ނިމެއެވެ | Lasts while the case runs and ends with the judgment | 2022-G-26:71,72,73,74 | 7:އާއިލީ މައްސަލައެއްގެ ވަގުތީ އަމުރު | t:famtemp p:fam-famtemp s:famtemp
+- | Protection from domestic violence | ގެވެށި އަނިޔާއިން ރައްކާތެރިކުރުން
+އަވަސް އަމުރު | Urgent order | އަވަސް ނުރައްކަލެއްގައި، އަނެއް ފަރާތުގެ ބަސް އެހުމުގެ ކުރިން | For urgent danger, before the other side is heard | 3-2012:37,38,42 | 4:ގެވެށި އަނިޔާއިން ރައްކާތެރިކުރުމުގެ އަވަސް | t:domviol p:fam-domviol s:domviol
+ދާއިމީ އަމުރު | Lasting order | ދެފަރާތުގެ ބަސް އެހުމަށްފަހު ނެރޭ އާންމު އަމުރު | The ordinary order, made after both sides are heard | 3-2012:24,32 | 4:ގެވެށި އަނިޔާއިން ރައްކާތެރިކުރުމުގެ ދާއިމީ | t:dvperm p:fam-dvperm s:dvperm
+
+= 3 | Civil procedure | މަދަނީ އިޖުރާއަތު
+- | Contested | ހިލާފު އޮތް މައްސަލަތައް
+ފޯމު ބަދަލުކުރުން | Exchange of forms | ދައުވާ، ރައްދު، ދިފާއުގެ ރައްދު | Claim, response, reply to the defence | cpa:99,100,103,142,146,147 | 5:ފޯމު ބަދަލުކުރުން | t:civil p:civ-fast p:civ-small p:civ-multi s:civdef
+އިބްތިދާއީ އަޑުއެހުން | Preliminary hearing | ހައްލުކުރަން ބޭނުންތޯ ބަލައި، ޓްރެކް ކަނޑައަޅައި، އިރުޝާދު ދިނުން | Ask about settlement, set the track, give directions | cpa:185,198 | 5:އިބްތިދާއީ އަޑުއެހުން | p:civ-fast s:civpre
+ޝަރީއަތްކުރުން | The trial | ދައުވާ ހުށަހަޅައި، ދެން ދިފާއު. އެއް ފަރާތަކަށް އެންމެ ގިނަވެގެން 3 ފަހަރު ފަސްކޮށްދެވޭނެ | The claim, then the defence. At most three postponements for a party | cpa:196,199,200 | 5:ޝަރީއަތްކުރުން | p:civ-fast s:civ
+ހެކިބަސް ނެގުން | Taking testimony | ފުރަތަމަ ދައުވާކުރާ ފަރާތުގެ ހެކިން | The claimant's witnesses first | cpa:201,202 | 5:ހެކިބަސް ނެގުން | p:civ-fast s:civ s:sitwit
+ހެކި ވަޒަންކުރުން | Weighing the evidence | ނުވާކަމަށްވުރެ ވާކަން ގާތްތޯ | Is it more likely than not? | cpa:201 ea:137,145 | 5:ހެކި ވަޒަންކުރުން | p:civ-fast s:civj
+ހުކުމް ކުރުން | Judgment | ފަހު އަޑުއެހުމުން 30 ދުވަހުގެ ތެރޭގައި. 5 ކަންތައް އޮންނަންޖެހޭ | Within 30 days of the last hearing, with five things in it | cpa:259,260,261 | 5:ހުކުމް ކުރުން | p:civ-fast s:civj
+- | Uncontested | ހިލާފެއް ނެތް މައްސަލަތައް
+ތަރިކަ | Inheritance | މަރުވި މީހާގެ މުދާ ވާރިސުންގެ މެދުގައި ބެހުން | Sharing what a person left among the heirs | 2022-R-105:41,95,99 cpa:168 | 6:ތަރުތީބު | t:inherit s:inherit
+ހިބައިން ދިނުން | Gift (hiba) | އަގެއް ނުނަގައި، ހުރެފައި މިލްކުވެރިކަން ދިނުން | Giving ownership in life, for no price | 9-68:3 cpa:168 | 5:ހިބައިން ދިނުން | t:gift p:civ-gift s:gift
+ވަސިއްޔަތުން ދިނުން | Will (wasiyya) | މަރުވުމަށްފަހު ދެވޭގޮތަށް. ތިންބައިކުޅަ އެއްބަޔަށްވުރެ ގިނައެއްނޫން | Given after death, not above one third | 9-68:3 cpa:168 | 5:ވަސިއްޔަތު | t:will p:civ-will s:will
+ވިއްކުން | Sale | ބިމާއި އިމާރާތުގެ މިލްކުވެރިކަން އަގަކަށް ބަދަލުކުރުން | Moving ownership of land or a building for a price | 9-68:3 cpa:168 | 5:ބިމާއި އިމާރާތް ވިއްކުން | t:sale p:civ-sale s:sale
+ލާޖެއްސުން | Swapping two places | ދެ ތަނެއްގެ މިލްކުވެރިކަން އެކަކު އަނެކަކާ ބަދަލުކުރުން | Two owners exchange places | 9-68:3 cpa:168 | 5:ލާޖެއްސުން | t:swap p:civ-swap s:swap
+ބިން ބައިކުރުން | Dividing land | އެއް ގޯއްޗެއް ވެރިންގެ މެދުގައި ބެހުން | One plot divided among its owners | 2022-R-105:100,101,102 1-2002:24 cpa:168 | 5:ގޯއްޗެއް ނުވަތަ ތަނެއް | t:divide p:civ-divide s:divide
+- | Orders and enforcement | އަމުރާއި ތަންފީޒު
+ކޯޓު އަމުރު | Civil court order | މައްސަލައެއްގެ ތެރޭގައި ކަމެއް ކުރަން ނުވަތަ ނުކުރަން އެދޭ އަމުރު | A step or direction asked for in a civil case | cpa:235,236,237,238,239,240,241 | 5:މަދަނީ ކޯޓު އަމުރު | t:civorder p:ord-civorder s:civorder
+ވަގުތީ އަމުރު | Civil interim order | ހުކުމުގެ ކުރިން މުދާ ނުވަތަ ހައްގު ރައްކާކުރާ އަމުރު | Protects property or a right before judgment | cpa:242,243,244,249,250 | 5:މަދަނީ ވަގުތީ އަމުރު | t:civtemp p:ord-civtemp s:civtemp
+ހުކުމް ތަންފީޒުކުރުން | Enforcing a judgment | ހުކުމަށް އަމަލުނުކުރާ މީހަކާމެދު އަޅާ ފިޔަވަޅު | Steps against a person who does not obey a judgment | cpa:362,389 | 5:ތަންފީޒު | t:civenf s:civenf
+
+= 4 | Judicial section work | ޖުޑީޝަލް ސެކްޝަންގެ މަސައްކަތް
+- | |
+މައްސަލައެއް ރަޖިސްޓަރީކުރުން | Registering a case | އެންޓްރީ، ބެލުން، ފީ، ނަންބަރު، ދަފުތަރު، ހަވާލުކުރުން | Entry, check, fee, number, register, assignment | 2026-R-60:11,12,13,14 | 3:މައްސަލައެއް ރަޖިސްޓަރީކުރާ | o:judsec o:registrar
+މައްސަލައިގެ ފައިލު ތަރުތީބުކުރުން | Arranging the case file | ތާރީޚުގެ ތަރުތީބުން، ސަފްހާ ނަންބަރާއެކު | By date, with page numbers | 2026-R-60:6,7,57 | 3:މައްސަލައިގެ ފައިލު | o:judsec
+އަމުރާއި ނޯޓިސް ރައްދުކުރުމުގެ އިންތިޒާމު | Arranging service of orders and notices | ކާކަށް، ކޮންގޮތަކުން، ކޮންއިރަކު. އެކަމުގެ ލިޔުން ފައިލުގައި | To whom, how and when, with the proof on file | 2026-R-60:27,28,30,31,32,37 | 3:އަމުރާއި ނޯޓިސް | o:judsec o:week
+އިދާރީ ފިޔަވަޅުތަކާއި ޖަވާބު ހޯދުން | Administrative steps and getting answers | އެހެން އިދާރާއަކުން މައުލޫމާތު ހޯދައި، މުއްދަތު ބެލުން | Asking another office, and following the date | 2026-R-60:11,140 | 3:އިދާރީ ފިޔަވަޅުތަކާއި | o:judsec
+ޝަރީއަތް ނިމުނުގޮތް ފަރާތްތަކަށް ދިނުން | Giving the parties the outcome | އެދުވަހު ދޭންޖެހޭ ލިޔުން | The paper that is due the same day | 2026-R-60:53,54 cpa:269 reg:139 2022-G-26:81 | 3:މައްސަލަ ނިމުނު ގޮތް | o:judsec
+މަހުޒަރު: ޚުލާސާ ބަޔާން | Minutes: a summary | ހާޒިރީ، މުއްދަތު، ދައުވާގެ ޚުލާސާ | Attendance, dates, the gist of the claim | 2026-R-60:7 | 3:ލިޔާނެ ދެ ގޮތް | o:judsec
+މަހުޒަރު: ބަހަކަށްބަސް | Minutes: word for word | އިއުތިރާފު، ހެކިބަސް، ހުވާ، އިއުތިރާޒު، ތަލާގުގެ އިބާރާތް | Admissions, testimony, oaths, objections, the words of a divorce | 2026-R-60:7 | 3:ލިޔާނެ ދެ ގޮތް | o:judsec
+
+= 5 | Writing the judgment | ހުކުމް ލިޔުން
+- | Before writing | ލިޔުމުގެ ކުރިން
+ވާގިއާތައް ކަނޑައެޅުން | Settling the facts | އެއްބަސްވާ ކަންކަމާއި، އެއްބަސްނުވާ ކަންކަން ވަކިކުރުން | Part what is agreed from what is not | cpa:261 crpc:156 | 9:ވާގިއާތައް ކަނޑައެޅުން |
+ގާނޫނީ އަސާސްތައް ދިރާސާކުރުން | Studying the legal basis | މާއްދާގެ އަސްލާއި، މަތީ ކޯޓުގެ ނިންމުން | The article as published, and the higher courts on it | con:142 | 9:ގާނޫނީ އަސާސްތައް |
+އަސާސީ ގާނޫނީ ނުކުތާތައް ނޯޓުކުރުން | Noting the key legal points | ޖަވާބުދޭންޖެހޭ 2 އިން 5 އަށް ސުވާލު | The two to five questions to be answered | cpa:261 | 9:އަސާސީ ގާނޫނީ ނުކުތާތައް |
+- | The six parts of the draft | ޑްރާފްޓުގެ ހަ ބައި
+ހ. ޚުލާސާ ފެށުން | A. Short introduction | މައްސަލައަކީ ކޮންކަމެއްތޯ، ދެ ތިން ޖުމްލައިން | What the case is about, in two or three sentences | cpa:261 | 9:ހ. މައްސަލައިގެ ޚުލާސާ | s:civj
+ށ. އެދޭ ފަރާތުގެ ނުކުތާތަކާއި އެދޭ ގޮތް | B. The applicant's points and request | އެދުނު ކޮންމެ ކަމެއް ނަންބަރުޖަހައިގެން | Every request, numbered | cpa:260 | 9:ށ. އެދޭ ފަރާތުގެ |
+ނ. ރައްދުވާ ފަރާތުގެ ނުކުތާތަކާއި އެދޭ ގޮތް | C. The respondent's points and request | އެއް މިންވަރަކަށް، އެއްގޮތަކަށް | At the same length and in the same way | cpa:260 | 9:ނ. ރައްދުވާ ފަރާތުގެ |
+ރ. ކޯޓަށް ފާހަގަކުރެވޭ ނުކުތާތައް | D. Points the court notes | ޚުލާސާކޮށް ނުވަތަ ސުރުޚީތަކެއްގެ ގޮތުން | In summary, or as headings | cpa:261 | 9:ރ. ކޯޓަށް ފާހަގަކުރެވޭ |
+ބ. ދެފަރާތުގެ ވާހަކަ އަޅާކިޔައި ހެކި ވަޒަންކުރުން | E. Comparing the sides and weighing the evidence | ކޮންމެ ނުކުތާއަކަށް ވަކި ނިންމުމެއް، ސަބަބާއެކު | A finding on each point, with the reason | cpa:260,261 ea:137,138 | 9:ބ. ދެފަރާތުގެ ވާހަކަ |
+ޅ. ހުކުމަށް ވާސިލުވުން | F. Reaching the judgment | އެދުނު ކޮންމެ ކަމަކަށް ޖަވާބެއް | An answer to each request | cpa:261,265 | 9:ޅ. ހުކުމަށް ވާސިލުވުން | s:civj s:judg
+- | Finishing | ނިންމުން
+30 ދުވަހުގެ ތެރޭގައި ނިންމުން | Finishing within 30 days | ޚުލާސާ ބަޔާނުން ނުވަތަ އެންމެ ފަހު އަޑުއެހުމުން | From the closing statement or the last hearing | crpc:151 cpa:259 2022-G-26:76 | 9:30 ދުވަހުގެ ތެރޭގައި | o:week
+ހުކުމްކުރާ ދުވަހު ސޮއިކުރުން | Signing on the day of judgment | އިއްވާ ދުވަހު ސޮއިކުރުން | Signed the day it is read | crpc:156 reg:139 cpa:260 | 9:ހުކުމްކުރާ ދުވަހު ސޮއިކޮށް |
+ފަރާތްތަކަށް ރިޕޯޓު ދިނުން | Giving the report to the parties | އެދުވަހު ޚުލާސާ؛ ފަހުން ފުރިހަމަ ރިޕޯޓު | A summary the same day, the full report later | cpa:269 reg:139 2026-R-60:54 2022-G-26:81 | 9:ހުކުމްކުރާ ދުވަހު ސޮއިކޮށް | o:week
+
+= 6 | Administrative section work | އިދާރީ ސެކްޝަންގެ މަސައްކަތް
+- | |
+އެންޓްރީއާއި ޔައުމިއްޔާ | Entry and daily log | އަންނަ ކޮންމެ ލިޔުމެއްގެ ތާރީޚާއި ގަޑި | The date and time of every paper | 2026-R-60:11,140 | 3:އެންޓްރީއާއި ޔައުމިއްޔާ | o:admsec o:day
+ލިޔުންތައް ރައްކާކުރުމާއި ފައިލުކުރުން | Keeping and filing documents | ސްކޭންކޮށް، އަސްލު އަރުޝީފުކުރުން | Scan, and archive the originals | 2026-R-60:6,7,57 | 3:ލިޔުންތައް ރައްކާކުރުމާއި | o:admsec
+އިދާރީ އަދި މާލީ ރިޕޯޓު ދުވަހުން ދުވަހަށް ނިންމުން | Administrative and finance reports closed daily | މަހު ނިމުމަށް ނުބަހައްޓައި | Not left to the end of the month | 2026-R-60:126 | 3:އިދާރީ އަދި މާލީ ރިޕޯޓު | o:admsec o:admin
+ތަފާސްހިސާބުގެ ރިޕޯޓު | Statistics reports | 3 އަދި 7 މަސައްކަތު ދުވަސް | Three and seven working days | 2026-R-60:133,134,135 | 3:ތަފާސްހިސާބުގެ ރިޕޯޓު | o:month
+މުވައްޒަފުންގެ ހާޒިރީގެ ރެކޯޑު | Staff attendance records | ހާޒިރީ، ލަސްވުން، ޗުއްޓީ | Attendance, lateness and leave | 2026-R-60:126 | 3:މުވައްޒަފުންގެ ހާޒިރީގެ | o:admin
+ޑީޖޭއޭއަށާއި އެހެން އޮފީސްތަކަށް ފޮނުވާ ލިޔުންތައް | Papers sent to DJA and other offices | ފޮނުވި ސިޓީއާއި ޖަވާބުގެ ރެކޯޑު | A record of each letter and its answer | 2026-R-60:134,140 | 3:ޑީޖޭއޭއަށާއި އެހެން | o:admsec o:dja
+
+= 7 | Running the court | ކޯޓު ހިންގުން
+- | |
+ކޯޓުގެ އިސްވެރިއަކީ އިސް މެޖިސްޓްރޭޓު | The chief magistrate heads the court | ޗުއްޓީގައި ހުންނަވާއިރު، އެ މަސްއޫލިއްޔަތު އަނެއް މެޖިސްޓްރޭޓަށް | During leave the other magistrate takes the duty | ja:66-1 2026-R-60:117 | 3:ކޯޓު ހިންގުމުގެ ޒިންމާތައް | o:start o:end
+އިސް މެޖިސްޓްރޭޓުގެ މަސްއޫލިއްޔަތުތައް | The chief magistrate's responsibilities | މައްސަލަ ބެހުން، ތާވަލު، ޝަކުވާ، އިރުޝާދު | Assigning cases, the schedule, complaints, directions | ja:66-1 2026-R-60:14,117,121 | 3:ކޯޓު ހިންގުމުގެ ޒިންމާތައް | o:chief o:circuit
+މުވައްޒަފުންގެ މަސްއޫލިއްޔަތުތައް | Staff responsibilities | ރަޖިސްޓްރާރު، އެޑްމިނިސްޓްރޭޓަރު، ދެ ސެކްޝަން | Registrar, administrator and the two sections | ja:66-3 2026-R-60:124,126 | 3:ކޯޓު ހިންގުމުގެ ޒިންމާތައް | o:registrar o:admin o:judsec o:admsec
+
+= 8 | Relations with other offices | އެހެން އިދާރާތަކާ ގުޅުން
+- | |
+އެހެން ކޯޓުތައް | Other courts | އަމުރު ރައްދުކޮށްދިނުން، ކުރިމަތީގައި ހާޒިރުކޮށްދިނުން | Serving each other's orders and lending the hearing room | 2026-R-60:16,37,138,148 | 3:އެހެން ކޯޓުތަކާއި އިދާރާތައް | o:courts
+ފުލުހުން | Police | ހުރިހާ ކަމެއް ލިޔުމުން، ފައިލަށް | Everything in writing, onto the file | 2026-R-60:17,20,21,36 13-2010:40-2,40-3 | 3:އެހެން ކޯޓުތަކާއި އިދާރާތައް | o:police
+ޕީޖީ އޮފީސް | Prosecutor General's Office | އެއީވެސް މައްސަލައިގެ ފަރާތެއް | It is a party like any other | 13-2010:40-3,40-5 2026-R-60:14 | 3:އެހެން ކޯޓުތަކާއި އިދާރާތައް | o:pg
+ރަށު ކައުންސިލު | Island council | ބިމުގެ ރެކޯޑު ލިޔުމުން އެދުން. މާދަމާ ފަރާތަކަށް ވެދާނެ | Ask for land records in writing. It may be a party tomorrow | 1-2002:24 13-2010:40-2,40-5 | 3:އެހެން ކޯޓުތަކާއި އިދާރާތައް | o:council
+
+= 9 | A judge's ethics and conduct | ފަނޑިޔާރުގެ އަޚްލާގާއި ސުލޫކު
+- | |
+ރަށެއްގައި ފަނޑިޔާރެއްގެ ގޮތުގައި އުޅުން | Being the judge of an island | އެންމެން ދަންނަ ރަށެއްގައި މުސްތަގިއްލުކަން ހިފެހެއްޓުން | Staying independent where everyone knows you | 13-2010:40-2,40-5 | 1:ރަށުގެ މެޖިސްޓްރޭޓަށް |
+ފަރާތްތައް ދަންނަނަމަ ކުރިއަށްގެންދިއުން ނުވަތަ ތަނާޒުލުވުން | When you know the parties: go on or step aside | އެކަނި ދަނެގަތުމަކީ ސަބަބެއް ނޫން. ގާތްކަން ބަލަންޖެހެއެވެ | Knowing someone is not enough. Look at how close it is | 2026-R-35:3 13-2010:40-3 | 1:މީހުން ދަންނަނަމަ | s:sitcourt
+މުޖުތަމައާ ދުރުމިން ބެހެއްޓުން | Keeping a distance from the community | ކޯޓުން ބޭރުގައި މައްސަލައެއްގެ ވާހަކަ ނުދެއްކުން | No talk of cases outside the court | 13-2010:40-2,40-5 | 1:ރަށުގެ މުޖުތަމައާ |
+ޝަކުވާތަކާ ކުރިމަތިލުން | Facing complaints | ނިންމުން ބަދަލުކުރެވޭނީ އިސްތިއުނާފުން | A decision is changed only on appeal | 10-2008:22,22-1 | 1:ޝަކުވާއެއް އައިއްޖެނަމަ |
+ދަންނަ މީހުންގެ މައްސަލަ | Cases of people you know | ހާމަކޮށް، ސަބަބާއެކު ނިންމުން | Say it openly and decide with a reason | 2026-R-35:3 | 1:މީހުން ދަންނަނަމަ | s:sitcourt
+ތިމާގެ މީހުންގެ މައްސަލަ | Cases of relatives | ކޮންމެހެން ތަނާޒުލުވާންޖެހޭ މީހުންގެ ލިސްޓު | The list of people for whom you must step aside | 2026-R-35:3 2026-R-60:23 | 1:ކޮންމެހެން ތަނާޒުލުވާންޖެހޭ |
+
+= 10 | Study | ދިރާސާކުރުން
+- | Finished work | ނިމިފައިވާ މަސައްކަތް
+ނިމިފައިވާ މައްސަލަތައް | Finished cases | ފައިލު ހުޅުވޭނީ ހުއްދައިގެ މަތިން | A file is opened only with permission | 2026-R-60:6 | 9:ނިމިފައިވާ މައްސަލަތަކުން |
+ނެރެފައިވާ ބަންދުގެ އަމުރުތައް | Detention orders already made | ހެއްކާއި، ސަބަބާއި، ޖެހުން ލިޔެފައިވާގޮތް | How the evidence, the reason and the need were written | 2026-R-60:6 crpc:60 | 9:ނިމިފައިވާ ބަންދުގެ އަމުރަކުން | p:ord-remand
+- | Samples | ނަމޫނާ
+ކޯޓުގެ ފޯމުތައް | The court's forms | ރަސްމީ ފޯމުތަކުގެ ލިސްޓު، ޖަދުވަލުގެ ނަންބަރާއެކު | The official forms with their schedule numbers | 2026-R-60:138 | 3:ރަސްމީ ފޯމުތަކުގެ ލިސްޓު |
+އެންގުންތަކުގެ ނަމޫނާ | Sample notices | ހާޒިރުވުމުގެ އެންގުން | A notice to attend | 2026-R-60:27 | 9:ނަމޫނާ 2 |
+އަމުރުތަކުގެ ނަމޫނާ | Sample orders | ބަންދު، އާއިލީ ވަގުތީ އަމުރު، އަދި ރަސްމީ ފޯމު | Detention, a family temporary order, and the official forms | 2026-R-60:138 | 3:އަމުރުތަކުގެ ރަސްމީ ފޯމުތައް | p:ord-remand p:fam-famtemp

@@ -65,12 +65,13 @@ function lookFor(c,where,kind){
     if(/judg/.test(kind)) return crim?["judg","sentence"]:["judg"];
     if(kind==="closing") return ["crimev","judg"];
     if(kind==="enf") return ["after"];
-    if(kind==="ordh") return ["hearing"];
+    if(/^orciv/.test(kind)) return ["hearing","interim"];
+    if(/^or/.test(kind)) return ["hearing"];
     if(kind==="trial") return ["take","hearing","crimev","child"];
     if(kind==="civev") return ["take","civev","hearing"];
     if(/^civ/.test(kind)) return ["hearing","absent","civev","interim"];
     if(isTrKind(kind)) return ["hearing","civev"];
-    if(kind==="famprot"||kind==="famdv") return ["hearing","child"];
+    if(["famprot","famdv","famdvperm","famchoice"].includes(kind)) return ["hearing","child"];
     if(/^fam/.test(kind)) return ["family","hearing","absent"];
     return ["hearing"];
   }

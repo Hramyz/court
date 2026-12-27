@@ -72,7 +72,7 @@ function todayPage(){
 }
 
 /* "Do it": the step a task asks for, done from the Today list */
-const TASK_BY_TYPE=()=>({childprot:childTask,domviol:dvTask,divproof:dpTask});
+const TASK_BY_TYPE=()=>({childprot:childTask,domviol:dvTask,dvperm:dvTask,divproof:dpTask,divdoubt:dpTask,ruju:dpTask,famtemp:ftTask});
 function doTask(c,d){
   const own=TASK_BY_TYPE()[c.type], r=own?own(c,d):false;   /* false: this task has no form of its own */
   return r===false?generalTask(c,d):r;
@@ -101,7 +101,7 @@ function generalTask(c,d){
 /* ======================= urgent requests: remand and orders, any hour ======================= */
 function urgentRequest(){
   const st={type:"remand",agency:agencies()[0],name:"",idNo:"",arrestedAt:isoDT(new Date()),arrestForCourt:"",ban:"",offence:"",at:isoDT(new Date())};
-  const KINDS=[["remand",t("ބަންދާމެދު ގޮތެއް ނިންމުން (ހައްޔަރުކޮށްފައި)","Remand: an arrested suspect")],["order",t("ކޯޓު އަމުރެއް (ހައްޔަރުކުރުން، ހޯދުން، ފުރުން މަނާކުރުން…)","A court order (arrest, search, travel ban…)")],["bail",t("ކަފާލަތު","Bail")],["review",t("ބަންދު މުރާޖައާކުރުން","Detention review")],["habeas",t("ހޭބިއަސް ކޯޕަސް","Habeas corpus")],["property",t("ހިފަހައްޓާފައިވާ މުދާ","Seized property")]];
+  const KINDS=[["remand",t("ބަންދާމެދު ގޮތެއް ނިންމުން (ހައްޔަރުކޮށްފައި)","Remand: an arrested suspect")],["arrest",t("ހައްޔަރުކުރުމުގެ އަމުރު","Arrest order")],["search",t("ބަލައި ފާސްކުރުމުގެ އަމުރު","Search order")],["order",t("އެހެން ކޯޓު އަމުރެއް (ފުރުން މަނާކުރުން، އެކައުންޓު، ސާމްޕަލް…)","Another court order (travel ban, accounts, samples…)")],["bail",t("ކަފާލަތު","Bail")],["review",t("ބަންދު މުރާޖައާކުރުން","Detention review")],["habeas",t("ހޭބިއަސް ކޯޕަސް","Habeas corpus")],["property",t("ހިފަހައްޓާފައިވާ މުދާ","Seized property")]];
   const box=h("div",{class:"fgrid"});
   const draw=()=>R(box,fld(t("ބާވަތް","Kind"),sel(st.type,KINDS,v=>{ st.type=v; draw(); })),fld(t("އެދޭ މުއައްސަސާ","Applying agency"),sel(st.agency,agencies().map(a=>[a,a]),v=>st.agency=v)),
     fld(t("ތުހުމަތުކުރެވޭ / ބަންދުގައިވާ މީހާގެ ނަން","Person's name"),inp(st.name,v=>st.name=v)),fld(t("އައިޑީ ކާޑު ނަންބަރު","ID card"),inp(st.idNo,v=>st.idNo=v,{dir:"ltr"})),
@@ -115,7 +115,7 @@ function urgentRequest(){
       const c=newCase(st.type); c.title=(st.name||"")+(st.offence?" · "+st.offence:""); c.offence=st.offence; c.partyA=st.agency; c.partyB=st.name;
       c.parties=[newParty("a",st.agency),Object.assign(newParty("b",st.name),{idNo:st.idNo,dob:st.dob||"",custody:st.type==="remand"})];
       if(st.type==="remand"){ c.inCustody=true; c.dates.arrestedAt=st.arrestedAt; c.dates.courtAt=st.at; if(+st.arrestForCourt) c.dates.arrestForCourt=1; }
-      else { c.dates.appliedAt=st.at; if(+st.ban) c.dates.travelBan=1; }
+      else { c.dates.appliedAt=st.at; if(+st.ban&&st.type==="order") c.dates.travelBan=1; }
       c.hearings.push({id:uid(),at:st.at,kind:defaultHK(c),status:"sched",minutes:"",outcome:"",checks:{}});
       c.timeline.push({at:isoDT(new Date()),text:"ކުއްލި އެދުމެއް ލިބުނީ: "+st.agency});
       closeModal(); await saveCase(c); await claimNo(c); UI.caseTab="over"; location.hash="#c-"+c.id; }},I("alert"),t("ރަޖިސްޓަރީކޮށް ހުޅުވުން","Register and open")),
@@ -129,7 +129,7 @@ async function closeCase(c,why){ c.stage="closed"; c.status="closed"; c.closedOn
 /* ======================= the next-step card ======================= */
 function nsBtn(label,fn,cls){ return h("button",{class:"btn "+(cls||""),type:"button",onclick:fn},label); }
 /* the kinds of case with steps of their own; null from one of them means "the general steps" */
-const NEXT_BY_TYPE=()=>({childprot:childNext,domviol:dvNext,divproof:dpNext});
+const NEXT_BY_TYPE=()=>({childprot:childNext,domviol:dvNext,dvperm:dvNext,divproof:dpNext,divdoubt:dpNext,ruju:dpNext,famtemp:ftNext});
 function nextStep(c){
   const own=c.status==="closed"?null:NEXT_BY_TYPE()[c.type]||(c.group==="civ"?civNext:null);
   return own&&own(c)||generalNext(c);
@@ -307,7 +307,7 @@ const ja26On=c=>{ const d=D(c&&filedOn(c))||new Date(); return isoD(d)>=JA26_FRO
 function jurisdictionFlags(c,rules){
   const neu=rules===undefined? ja26On(c): rules==="2026";
   const hay=DVN([c.offence,c.laws,c.title].concat((c.charges||[]).map(x=>x.text+" "+x.law)).join(" ")), out=[];
-  if(c.group==="crim"||c.type==="remand"||c.type==="order") (neu?ja26Rules():SCH5).forEach(([re,n,dv,en])=>{ if(re.test(hay)) out.push({n,txt:t(dv,en)}); });
+  if(c.group==="crim"||c.type==="remand"||isOrder(c)) (neu?ja26Rules():SCH5).forEach(([re,n,dv,en])=>{ if(re.test(hay)) out.push({n,txt:t(dv,en)}); });
   const v=+String(c.value||"").replace(/[^\d.]/g,"");
   if(c.group==="crim"&&/ވައްކަނ|ޓެކުނ|ހިޔާނާތ|މަކަރާއި|ހީލަތ|ފޭރުނ/.test(hay)&&v>=(neu?1000000:100000)) out.push({n:"2(ނ)",txt:neu?t("ވައްކަން، ޓެކުން، ހިޔާނާތް، މަކަރާއި ހީލަތް ނުވަތަ ފޭރުމުގައި 1,000,000 ރުފިޔާ ނުވަތަ އެއަށްވުރެ ގިނަ","Theft, embezzlement, fraud or robbery of MVR 1 million or more"):t("ވައްކަން، ޓެކުން، ހިޔާނާތް، މަކަރާއި ހީލަތް ނުވަތަ ފޭރުމުގައި 100,000 ރުފިޔާ ނުވަތަ އެއަށްވުރެ ގިނަ","Theft, embezzlement, fraud or robbery of MVR 100,000 or more")});
   if(c.type==="trial"){ const atOff=!!D(c.dates&&c.dates.offenceAt), ref=D(c.dates&&c.dates.offenceAt)||D(c.dates&&c.dates.arrestedAt)||D(filedOn(c))||new Date();
@@ -469,7 +469,7 @@ function causeList(day){
     h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:()=>printHTML(html)},t("ޗާޕުކުރުން","Print")),h("button",{class:"btn",type:"button",onclick:closeModal},t("ނިންމާލުން","Close"))));
 }
 /* a list that is put up for everyone never names the family in a child protection or domestic violence case (Act 3/2012 s.56) */
-const publicNames=c=>c.type==="childprot"? "ނަން އާންމުނުކުރެވޭ (ކުޑަކުއްޖެއްގެ މައްސަލައެއް)": c.type==="domviol"? "ނަން އާންމުނުކުރެވޭ (އާއިލީ މައްސަލައެއް)": vsPlain(c);
+const publicNames=c=>c.type==="childprot"? "ނަން އާންމުނުކުރެވޭ (ކުޑަކުއްޖެއްގެ މައްސަލައެއް)": dvCase(c)? "ނަން އާންމުނުކުރެވޭ (އާއިލީ މައްސަލައެއް)": vsPlain(c);
 const vsPlain=c=>{ const A=partiesOf(c,"a").map(p=>p.name).join("، "), B=partiesOf(c,"b").map(p=>p.name).join("، "); return (A&&B)? A+" ވ. "+B: (c.title||B||A||""); };
 function moveDay(){
   const from=h("input",{class:"inp",type:"date",value:isoD(today0())}), to=h("input",{class:"inp",type:"date",value:isoD(addWD(today0(),1))}), why=inp("",null,{placeholder:t("ސަބަބު (މިސާލު: ފަނޑިޔާރު ބަލިވެގެން، ކަރަންޓު ކެނޑިގެން)","Why (e.g. illness, power cut, no ferry)")});

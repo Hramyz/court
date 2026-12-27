@@ -360,3 +360,6 @@ html[dir=ltr] .qbackbtn svg{transform:scaleX(-1)}
 .of-row>div{flex:1;min-width:0}.of-row input{margin-top:6px;width:20px;height:20px;flex:none}
 .of-row label{cursor:pointer;display:block}
 .of-chief p{margin:4px 0 0}
+.sy-row{padding:12px 0;border-top:1px solid var(--line2);line-height:1.6;display:flex;flex-direction:column;gap:4px}
+.sy-row:first-child,h2+.sy-row{border-top:0}.sy-row h3{margin:0;font-size:1.02rem}.sy-row .bar{margin-top:4px}
+:is(.hb-go,.sy-row) .btn{white-space:normal;max-width:100%;height:auto;text-align:start}

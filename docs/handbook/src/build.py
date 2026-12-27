@@ -291,7 +291,27 @@ def office(ids):
         if x['n'][1] and x['g']!='L' or i in('start','end'): rich(para(keep=True),x['n'][1])
         if x['g']=='L': table([['','ކުރާ ފަރާތް','ކުރަންޖެހޭ ކަންކަން','މާއްދާ']]+[['□',WHO[r['w']],r['t'][1],cite(r['r'])] for r in x['i']],[5,17,52,26],9.5)
         else: table([['ކަންކަން','މާއްދާ']]+[[r['t'][1],cite(r['r'])] for r in x['i']],[70,30],9.5)
-DIR=dict(office=office,grid=lambda a:grid(),offences=lambda a:offences(),scripts=scripts,proc=proc,look=lambda a:look(),lawnotes=lambda a:lawnotes(),say=say,step=step,quiz=lambda a:quiz(),cases=lambda a:cases(),sheets=lambda a:sheetTable(),asks=lambda a:askList(),glossary=lambda a:gloss())
+def syllabus():
+    "ch/syllabus.txt: every word of the attachment syllabus. Parts of (n, titles, groups of (titles, items)); each item names its heading in the book"
+    out=[]
+    for n,l in enumerate(open('ch/syllabus.txt',encoding='utf-8').read().split('\n'),1):
+        if not l.strip() or l[0]=='#': continue
+        v=[x.strip() for x in l.split('|')]
+        if l.startswith('= '): assert len(v)==3,n; out.append(dict(k=v[0][2:],t=v[1:],g=[])); continue
+        if l.startswith('- |'): assert len(v)==3,n; out[-1]['g'].append(dict(t=v[1:],i=[])); continue
+        assert len(v)==7 and v[0] and v[1] and v[4],(n,len(v))
+        for x in v[4].split(): assert x.split(':')[0] in ME['LAW'],(n,x)
+        c,at=v[5].split(':',1); f=[x.lstrip('# ') for x in open(f'ch/{int(c):02d}.txt',encoding='utf-8').read().split('\n') if re.match('##+ ',x) and x.lstrip('# ').startswith(at)]
+        assert len(f)==1,(n,'the heading is not in the chapter, or is there more than once',at,f)
+        out[-1]['g'][-1]['i'].append(dict(t=[v[1],v[0]],w=[v[3],v[2]],r=v[4],c=int(c),h=f[0],l=v[6].split()))
+    return out
+def syllabusMap():
+    for p in syllabus():
+        H(3,p['k']+'. '+p['t'][1])
+        for g in p['g']:
+            if g['t'][1]: rich(para(keep=True),g['t'][1],bold=True)
+            table([['ކަން','މިއީ ކޮބައިތޯ','މާއްދާ','މި ފޮތުގައި']]+[[x['t'][1],x['w'][1],cite(x['r']),f"{x['c']} ވަނަ ބައި: {x['h']}"] for x in g['i']],[24,30,22,24],9)
+DIR=dict(map=lambda a:syllabusMap(),office=office,grid=lambda a:grid(),offences=lambda a:offences(),scripts=scripts,proc=proc,look=lambda a:look(),lawnotes=lambda a:lawnotes(),say=say,step=step,quiz=lambda a:quiz(),cases=lambda a:cases(),sheets=lambda a:sheetTable(),asks=lambda a:askList(),glossary=lambda a:gloss())
 def precnotes():
     "every explained judgment (prec.json, made by precnotes.cjs), once each, by subject"
     n=0

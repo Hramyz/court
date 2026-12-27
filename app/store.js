@@ -102,10 +102,21 @@ function divType(c){
   if(tr==="fam-talaq") return "divh";
   return a.sex==="f"?"divw":"divh";
 }
+/* until December 2026 these were kept inside another kind; each is a matter of its own in the law. Null: it stays as it is */
+function splitType(c){
+  const x=c.dates||{}, tr=(c.proc||{}).track;
+  if(c.type==="divproof") return tr==="fam-ruju"||x.dpKind==="ruju"?"ruju":x.dpKind==="doubt"?"divdoubt":"divproof";
+  if(c.type==="domviol") return (x.orderKind&&x.orderKind!=="refused"?x.orderKind:x.askedKind)==="ordinary"?"dvperm":x.askedKind||x.orderKind||!x.servedOn?"domviol":"dvperm";
+  if(c.type==="custody"&&tr==="fam-guardian") return "guardian";
+  if(c.type==="civorder") return +x.notInterim?"civorder":"civtemp";   /* the old kind counted an order as interim unless it was marked otherwise */
+  if(c.type==="order"&&!c.kindSet&&!+x.travelBan){ const f=(c.formsLog||[]).map(d=>String(d.key||"")), a=f.some(k=>/^j1[01]-01$/.test(k)), s=f.some(k=>/^j1[01](-0[23])?$/.test(k)); if(a!==s) return a?"arrest":"search"; }
+  return null;
+}
 function migrate(c){
   if(!c||!c.id) return c;
   if(c.type==="divorce") c.type=divType(c);
   if(!TYPES[c.type]) c.type="trial";
+  { const ty=splitType(c), k=ty&&KIND_OF_TYPE[ty]; if(ty&&(ty!==c.type||(k&&(c.dates||{})[k[0]]!==k[1]))) setType(c,ty); }
   c.group=TYPES[c.type].g;
   ["hearings","docs","timeline","manualDl","prec","chat","files"].forEach(k=>{ if(!Array.isArray(c[k])) c[k]=[]; });
   ["dates","fields","findings","doneDl"].forEach(k=>{ if(!c[k]||typeof c[k]!=="object") c[k]={}; });

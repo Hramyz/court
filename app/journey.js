@@ -9,8 +9,8 @@
 const JH_STAGE={
   crim:{prelim:"prelim",exp:"prelim",s115:"disc",status:"disc",ptm:"ptm",trial:"trial",closing:"trial",judg:"judg",sent:"judg"},
   civ:{civfirst:"hear",trsale:"hear",trgift:"hear",trwill:"hear",trswap:"hear",trdivide:"hear",civev:"evid",civjudg:"judg"},
-  fam:{famfirst:"served",famrecon:"recon",famjudg:"judg",famprot:"hear",famdv:"hear",famproof:"hear",famruju:"hear"},
-  ord:{remand:"hear",ordh:"hear",review:"hear",enf:"hear"}
+  fam:{famfirst:"served",famrecon:"recon",famjudg:"judg",famprot:"hear",famdv:"hear",famdvperm:"hear",famproof:"hear",famdoubt:"hear",famruju:"hear",famchoice:"hear",famguard:"hear",famtmp:"hear"},
+  ord:{remand:"hear",ordh:"hear",orarrest:"hear",orsearch:"hear",orother:"hear",orcontempt:"hear",orciv:"hear",orcivtemp:"hear",review:"hear",enf:"hear"}
 };
 /* when each stage began, from the stage changes logged, the dates kept and the hearings held */
 function jStarts(c){
@@ -362,8 +362,8 @@ function jCustodyBox(c){
 /* ---------- family: reconciliation, children and the grounds ---------- */
 function jFamPanel(c,body){
   if(c.type==="childprot") return childPanel(c);
-  if(c.type==="domviol") return dvPanel(c);
-  if(c.type==="divproof") return dpPanel(c);
+  if(dvCase(c)) return dvPanel(c);
+  if(dpCase(c)) return dpPanel(c);
   const x=c.dates||{}, R0=c.ready, rec=(c.hearings||[]).filter(y=>y.kind==="famrecon"&&y.status!=="sched");
   c.fields=c.fields||{};
   return panel("users",t("ސުލްހައާއި ކުދިން","Reconciliation and children"),null,

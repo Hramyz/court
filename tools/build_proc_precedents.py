@@ -46,7 +46,7 @@ SAME = re.compile(r"އެ\s*(ގާނޫނު|ގަވާއިދު)")
 TRACK_CONST = {
     "crim": ["42", "51", "52", "53"],
     "ord-remand": ["45", "46", "48", "49"], "ord-review": ["45", "48", "49"], "ord-bail": ["49"],
-    "ord-habeas": ["45", "46", "48"], "ord-order": ["46", "47"], "ord-property": ["47"],
+    "ord-habeas": ["45", "46", "48"], "ord-order": ["41", "46"], "ord-arrest": ["45", "46"], "ord-search": ["47"], "ord-property": ["47"],
     "civ": ["42"], "fam": ["42"],
 }
 # chosen by hand: no judgment in the lists is on these orders themselves, and a search by section finds only
@@ -62,7 +62,11 @@ TRACK_PICKED = {
     "fam-ruju": [["SC_2010-sc-a-31", 1]],
     "fam-guardian": [["2020HCA39_13122021055109", 1], ["2019-37", 1], ["2019-37", 3]],
     "fam-childprot": [["SC_3229c11c-4878-4326-b42c-f262ab250452", 0]],
-    "fam-domviol": [["2022HCA169_05072022101017", 2], ["2024HCA205_22122025150548", 0], ["2024HCA35_21062026092717", 3], ["hc2023-b-48", 0], ["2026HCA60_10082026140454", 2], ["2017-_105", 2]],
+    "fam-domviol": [["2022HCA169_05072022101017", 2], ["2024HCA205_22122025150548", 0], ["2024HCA35_21062026092717", 3], ["hc2023-b-48", 0]],
+    "fam-dvperm": [["2026HCA60_10082026140454", 2], ["2022HCA169_05072022101017", 2], ["2017-_105", 2]],
+    "fam-childchoice": [["SC_2022-sc-a-41s", 2], ["2019-hc-a-516_fathimath_nadha_vs_husain_naeem", 1], ["2022HCA358_20112023160626", 1], ["2023HCA138_10012024105558", 0], ["2019HCA832019HCA82_24022022063516", 5], ["2023HCA217_30012024135854", 3]],
+    "fam-famtemp": [["2026HCA103_10092026140749", 0], ["2023HCA112_17052023141345", 1], ["2022HCA353_20102022052555", 2], ["2026HCA103_10092026140749", 7]],
+    "fam-divdoubt": [["2022HCA144_06022024152031", 0], ["2025HCA70_10122025104800", 3]],
 }
 # put first, by hand: a new judgment that decides the step itself, which the ranking (checked list, then age) would leave out
 FIRST = {"id": "user-2026-hc-b12-34", "lib": "crim", "secs": {"crpc:60": 3, "crpc:66": 3}, "tracks": {"ord-remand": 1}}
@@ -71,7 +75,7 @@ TRACK_TOPICS = {
     "crim-trial": ["Charge and fair trial", "Proof and evidence"], "crim-adm": ["Confessions", "Sentencing"],
     "ord-remand": ["Detention and pre-trial"], "ord-review": ["Detention and pre-trial"], "ord-bail": ["Detention and pre-trial"],
     "ord-habeas": ["Detention and pre-trial"], "ord-nocase": ["Proof and evidence"], "ord-ptm": ["Charge and fair trial"],
-    "ord-civorder": ["Interim orders"], "civ-default": ["Pleadings and admissions"], "civ-admit": ["Pleadings and admissions"],
+    "ord-civtemp": ["Interim orders"], "civ-default": ["Pleadings and admissions"], "civ-admit": ["Pleadings and admissions"],
     "civ-summary": ["Pleadings and admissions", "Evidence and burden"],
     "civ": ["Procedure and appeal", "Evidence and burden"],
 }
@@ -202,7 +206,7 @@ def build(app):
         if k in TRACK_PICKED:
             out["tracks"][k] = {"civ": [x for x in TRACK_PICKED[k]]}
             continue
-        lib = "civ" if tr["g"] in ("civ", "fam") or k == "ord-civorder" else "crim"
+        lib = "civ" if tr["g"] in ("civ", "fam") or k in ("ord-civorder", "ord-civtemp") else "crim"
         S = out[lib]
         keys = ["const:" + a for a in TRACK_CONST.get(k, TRACK_CONST.get(tr["g"], []))]
         keys += sorted({r[0] + ":" + r[1] for x in tr["checks"] for r in x.get("refs", []) if r[0] + ":" + r[1] in S},

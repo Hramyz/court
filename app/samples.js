@@ -115,6 +115,24 @@ function sampleDefs(){
     evidence:[E("doc","ގޯތީގެ ރަޖިސްޓަރީ","2","pend")],
     trf:{plot:"ނަމޫނާގެ، ރަޖިސްޓަރީ 87",plotKind:"state",owner:"y",rel:"near",home:"y",deps:"ނެތް",buyer:"mv",others:"object",toKids:"n",care:"n"},
     dates:{filedOn:dD(-6),servedOn:dD(-4)},hearings:[H(dT(8,10),"trgift")]});
+  S(24,"will","hear",{created:dT(-18,9),title:"ވަސިއްޔަތެއް ތަންފީޒުކުރުން",
+    parties:[P("a","ހަސަން ޒާހިރު",{sex:"m"}),P("b","އާއިޝަތު ޝިފާ",{sex:"f"}),P("o","އާދަމް ޒާހިރު",{sex:"m"})],charges:[C("ވަސިއްޔަތުން ދީފައިވާ އިމާރާތެއްގެ މިލްކުވެރިކަން ބަދަލުކުރުން","1/2002","17")],
+    evidence:[E("doc","ވަސިއްޔަތުގެ ލިޔުން","2","heard"),E("doc","މަރުގެ ސެޓުފިކެޓު","1","heard")],
+    trf:{wk:"exec",plot:"ސޯސަންގެ، ރަޖިސްޓަރީ 45",plotKind:"state",paper:"y",dead:"y",share:"more",heirs:"object",rel:"near",buyer:"mv",others:"agree"},trk:{own:dD(-4)},
+    dates:{deathAt:dD(-50),filedOn:dD(-18),servedOn:dD(-15),ackAt:dD(-10),annAt:dD(-12)},hearings:[H(dT(-4,10),"trwill","held","ވަސިއްޔަތުގެ ލިޔުން ބެލި. ވާރިސެއްގެ އިއުތިރާޒު ރެކޯޑުކުރެވިއްޖެ.",""),H(dT(6,10),"trwill")]});
+  S(25,"swap","served",{created:dT(-7,9),title:"ދެ ގޯއްޗެއް ލާޖެއްސުން",
+    parties:[P("a","މުހައްމަދު ނާޒިމް",{sex:"m"}),P("b","ފާތިމަތު ރަޝީދާ",{sex:"f"})],charges:[C("ދެ ގޯއްޗެއްގެ މިލްކުވެރިކަން ބަދަލުކުރުން","9/68","1")],
+    evidence:[E("doc","ދެ ގޯތީގެ ރަޖިސްޓަރީ","4","pend")],
+    trf:{plot:"ފިނިފެންމާގެ، ރަޖިސްޓަރީ 60",plotKind:"private",plot2:"ގުލްޒާރުގެ، ރަޖިސްޓަރީ 61",plot2Kind:"private",owner:"y",coown:"y",noobj:"n",size:"diff",island:"y"},
+    dates:{filedOn:dD(-7),servedOn:dD(-5)},hearings:[H(dT(9,11),"trswap")]});
+  S(26,"divide","hear",{created:dT(-22,9),title:"ގޯއްޗެއް ތިން ވާރިސުންގެ މެދުގައި ބައިކުރުން",
+    parties:[P("a","އަލީ ޝަމީމް",{sex:"m"}),P("b","މަރިޔަމް ޝަމީމާ",{sex:"f"}),P("b","އިބްރާހީމް ޝަމީމް",{sex:"m"})],charges:[C("ގޯތި ބައިކޮށް ވަކި ރަޖިސްޓަރީ ހެއްދުން","1/2002","15")],
+    evidence:[E("doc","ކައުންސިލުގެ ޗާޓު","1","heard")],
+    trf:{plot:"ހުސްނުހީނާގެ، ރަޖިސްޓަރީ 19",plotKind:"state",estate:"done",chart:"y",chartNo:"ޗާޓު 7",marks:"y",heard:"n",how:"lot",alley:"y"},trk:{own:dD(-6)},
+    dates:{filedOn:dD(-22),servedOn:dD(-19),ackAt:dD(-12)},hearings:[H(dT(-6,10),"trdivide","held","ޗާޓު ދެއްކި. އެއް ބެހެނިވެރިއަކު ހާޒިރެއް ނުވި.",""),H(dT(3,10),"trdivide")]});
+  S(27,"divproof","served",{created:dT(-5,9),title:"ކޯޓުން ބޭރުގައި ކުރި ވަރިއެއް ސާބިތުކުރުން",
+    parties:[P("a","ޝަހީދާ އަލީ",{sex:"f"}),P("b","އަހުމަދު ޖަލީލް",{sex:"m"})],evidence:[E("doc","ފޯނު މެސެޖުގެ ޕްރިންޓެއް","1","pend")],
+    dates:{dpKind:"prove",saidAt:dD(-12),knownAt:dD(-12),filedOn:dD(-5),servedOn:dD(-3)},hearings:[H(dT(2,10),"famproof")]});
   return L;
 }
 
@@ -155,6 +173,6 @@ function samplesPanel(){
   const del=h("button",{class:"btn sm ghost red",type:"button"},t("ނަމޫނާ މައްސަލަތައް ފުހެލުން","Remove sample cases"));
   del.onclick=async()=>{ if(!confirm(t("ހުރިހާ ނަމޫނާ މައްސަލައެއް ފުހެލަންތޯ؟ ފަނޑިޔާރުގެ މައްސަލަތަކަށް އަސަރެއް ނުކުރާނެއެވެ.","Remove every sample case? Your own cases are not touched."))) return; del.disabled=true; await removeSamples(); };
   return panel("folder",t("ނަމޫނާ މައްސަލަތައް","Sample cases"),null,
-    h("p",{class:"sm mut",style:"margin:0 0 8px"},t("ކޮންމެ ބާވަތެއްގެ ހިޔާލީ މައްސަލައެއް (19)، ނިޒާމު ޓެސްޓުކުރުމަށް. ނަމާއި އައިޑީ ނަންބަރާއި ހާދިސާތައް ހުރީ ހަދާފައެވެ. ނަންބަރު ފެށެނީ S- އިން، ކޯޓުގެ ނަންބަރެއް ނުނެގޭނެއެވެ.","A made-up case of every kind (19), for trying the system. Names, ID numbers and facts are invented. Numbers start with S- and never use a court number.")),
+    h("p",{class:"sm mut",style:"margin:0 0 8px"},t("ކޮންމެ ބާވަތެއްގެ ހިޔާލީ މައްސަލައެއް (27)، ނިޒާމު ޓެސްޓުކުރުމަށް. ނަމާއި އައިޑީ ނަންބަރާއި ހާދިސާތައް ހުރީ ހަދާފައެވެ. ނަންބަރު ފެށެނީ S- އިން، ކޯޓުގެ ނަންބަރެއް ނުނެގޭނެއެވެ.","A made-up case of every kind (27), for trying the system. Names, ID numbers and facts are invented. Numbers start with S- and never use a court number.")),
     n? h("div",{class:"bar"},h("span",{class:"sm"},t("މިހާރު "+n+" ނަމޫނާ މައްސަލަ.",n+" sample cases now.")),del): add);
 }

@@ -442,7 +442,71 @@ TR['civ-sale'] = {'g': 'civ', 'dv': 'ބިމާއި އިމާރާތް ވިއްކު�
                   'checks': XFER_FILED + XFER_SALE[:1] + XFER_SERVED + XFER_SALE[1:] + XFER_COMMON + XFER_END}
 TR['civ-gift'] = {'g': 'civ', 'dv': 'ހިބައިން ދިނުން', 'en': 'Gift of land or a building (hiba)', 'unrev': True,
                   'checks': XFER_FILED + XFER_SERVED + XFER_GIFT + XFER_COMMON + XFER_END}
-FAMDV = {'fam-talaq': ('ވަރިކުރުން · ފިރިމީހާ ހުށަހަޅާ (23)', 'Divorce · husband\'s application (s.23)'),
+XFER_WILL = [
+    F('x7', 'filed', 'މިއީ ވަސިއްޔަތެއް ކުރުމަކަށްތޯ، ތަންފީޒުކުރުމަކަށްތޯ، ނުވަތަ އަނބުރާ ގެންދިއުމަކަށްތޯ ބެލުން', 'Whether this is to make a will, to carry one out, or to take one back', 'cpa 169; land 17'),
+    F('x8', 'filed', 'ތަންފީޒުކުރުމަކަށްނަމަ: މަރުވިތާ 60 ދުވަހުގެ ތެރޭގައި ދައުވާ ހުށަހަޅާފައިވޭތޯ ބެލުން', 'To carry out a will: the claim was filed within 60 days of the death', 'cpa 68'),
+    F('x9', 'hear', 'ލިބޭ ފަރާތަކީ 17 ވަނަ މާއްދާގައިވާ މީހެއްކަން، އަދި ދިވެއްސެއްކަން ބެލުން (ބިމެއް ނުވަތަ އިމާރާތެއްނަމަ)', 'For land or a building: the receiver is someone in s.17, and Maldivian', 'land 17'),
+    F('x10', 'hear', 'ވަސިއްޔަތުން ދެނީ މުޅި މުދަލުގެ 1/3 އަށްވުރެ ގިނަތޯ ބެލުން؛ ގިނަނަމަ ވާރިސުންގެ އިއުތިރާޒެއް އޮތްތޯ އެހުން', 'Whether the will gives more than one-third of all the property; if so, whether any heir objects', 'land 17; cpa 172'),
+    F('x18', 'hear', '17 ވަނަ މާއްދާގެ ދަށުން އިއުތިރާޒުކުރުމުގެ ހައްގު އޮތް އެންމެންގެ ބަސް ހޯދުން (ނުކިޔާ ހުރުމަކީ އެއްބަސްވުމެއް ނޫން)', 'The word of everyone who may object under s.17 obtained (silence is not consent)', 'land 17; ccr 105, 106'),
+]
+XFER_SWAP = [
+    F('x7', 'filed', 'ދެ ތަނުގެ ރަޖިސްޓަރީ ހުށަހެޅިފައިވާކަމާއި، ދެ ތަނުގެ ހުރިހާ ހިއްސާދާރުން އެނގޭކަން', 'The registry of both places is filed, and every co-owner of both is known', 'tra 1; cpa 81'),
+    F('x8', 'served', 'ރަޖިސްޓަރީ ދިން ފަރާތުގެ އިއުތިރާޒެއް ނެތްކަމުގެ ލިޔުން، ނިންމުމުގެ ކުރިން ހޯދުން', 'The registry office\'s paper of no objection obtained before the decision', 'tra 1; ccr 109'),
+    F('x9', 'hear', 'ދެ ތަނުގެ ބޮޑުމިނާއި، ބާވަތާއި، އިމާރާތްތަކާއި، އަގުގެ ތަފާތު ބެލުން (ތަފާތަށް ފައިސާ ދެނީތޯ އެހުން)', 'The size, kind, buildings and value of the two places compared (ask whether money is paid for the difference)', 'land 2'),
+    F('x10', 'hear', 'ދެ ފަރާތުންވެސް އަނެއްކާގެ ތަން، އެ ހުރި ގޮތަކަށް ގަބޫލުކުރާކަން މަޖިލީހުގައި އެހުން', 'Each owner says in court that they take the other place as it stands', 'tra 1'),
+]
+XFER_DIV = [
+    F('x7', 'filed', 'ކުރީގެ ވެރިމީހާ މަރުވެފައިވާނަމަ: ތަރިކަ ނިމި، ރަޖިސްޓަރީ ވާރިސުންގެ ނަމުގައި އޮތްތޯ ބެލުން', 'If the earlier owner has died: the estate is finished and the registry is in the heirs\' names', 'land 15; ccr 100'),
+    F('x8', 'filed', 'އިންތަކާއި، މިންތަކާއި، ކޮންމެ ބަޔަކަށް ވަންނަ މަގު ދައްކުވައިދޭ ޗާޓު ހޯދުން', 'The chart obtained: limits, measurements and the way into each part', 'ccr 102'),
+    F('x9', 'hear', 'ޗާޓު ކޮންމެ ބެހެނިވެރިއަކަށް ދައްކައި، އެމީހެއްގެ ބަސް ހޯދުން', 'The chart shown to every owner, and the word of each obtained', 'ccr 101, 102'),
+    F('x10', 'hear', 'އެއްބަސްވާނަމަ އެ ގޮތަކަށް؛ ނުވާނަމަ، ސަބަބާއެކު ކޯޓުން ކަނޑައެޅުން', 'If they agree, as agreed; if not, the court decides and gives its reasons', 'ccr 101'),
+    F('x18', 'hear', 'ކަނޑައެޅި މިންގަނޑަށްވުރެ ކުޑަ ބައެއް އެބައޮތްތޯ، އަދި ކޮންމެ ބަޔަކަށް މަގެއް އޮތްތޯ ބެލުން', 'Whether any part is smaller than the size set, and whether each part has a way in', 'land 15'),
+]
+for k, own, dv, en in (('will', XFER_WILL, 'ވަސިއްޔަތް', 'Will (wasiyya)'), ('swap', XFER_SWAP, 'ލާޖެއްސުން (ދެ ތަން ބަދަލުކުރުން)', 'Swap of two places (lajessun)'), ('divide', XFER_DIV, 'ގޯތި ބައިކުރުން', 'Division of a plot among its owners')):
+    st = lambda *z: [c for c in own if c['stage'] in z]
+    TR['civ-' + k] = {'g': 'civ', 'dv': dv, 'en': en, 'unrev': True,
+                      'checks': [dict(c) for c in XFER_FILED + st('filed') + (XFER_SERVED[:1] if k == 'divide' else XFER_SERVED) + st('served') + st('hear') + XFER_COMMON + XFER_END]}
+FAM['fam-divproof'] = [
+    F('d1', 'filed', 'ވަރިކުރި، ނުވަތަ އެ އިބާރާތް ބުނެވުނު ތާރީހާއި، ތަނާއި، ބުނެވުނު ބަސް', 'When, where and in what words the divorce was given', 'mcr 84; freg 37, 38'),
+    F('d2', 'filed', 'ހުށަހަޅަނީ އެ ކާވެނީގެ ފިރިމީހާ ނުވަތަ އަންހެންމީހާކަން ބެލުން (ވާރިސަކަށް ނުހުށަހެޅޭ)', 'The person filing is the husband or the wife of that marriage (an heir cannot)', 'mcr 84; freg 37'),
+    F('d3', 'served', 'އަނެއް ފަރާތަށް އެންގުން. މިއީ ފުރަތަމަ ގިންތީގެ މައްސަލައެއްކަން ފާހަގަކުރުން', 'The other side told. Marked as a first-category (urgent) case', 'mfr 40'),
+    F('d4', 'hear', 'އެންމެ ފުރަތަމަ އަޑުއެހުމުގައި، މި މައްސަލަ އަނބުރާ ނުގެންދެވޭނެކަން، އަދި ކޯޓުން ބޭރުން ސުލްހައެއް ނުވެވޭނެކަން ކިޔައިދިނުން', 'Told that this case cannot be withdrawn, nor settled outside court', 'mfr 42, 75'),
+    F('d5', 'hear', 'އިބާރާތް: ސާފު ބަހެއްތޯ، ކުރިއަށް އޮތް ކަމަކާ ގުޅުވައިފައިތޯ، އަދި ކިހާފަށަކުންތޯ (އެއްފަށެއްގެ ގޮތުގައި ބެލެވޭނީ)', 'The words: plain or not, tied to a future event or not, and how many times (counted as one)', 'fam 29'),
+    F('d6', 'hear', 'އަނެއް ފަރާތުގެ އިއުތިރާފު ނުވަތަ އިންކާރު ރެކޯޑުކުރުން', 'The other side\'s admission or denial recorded', 'mfr 60'),
+    F('d7', 'hear', 'އިންކާރުކުރާނަމަ: ހެކިންގެ ހެކިބަހާއި، މެސެޖާއި، ލިޔުން ބެލުން', 'If denied: witnesses, messages and papers heard and looked at', 'mfr 60'),
+    F('d8', 'hear', 'އިއްދަ ފެށުނު ދުވަހާއި، އިއްދައިގެ ހަރަދާއި، ކުދިންގެ ހަރަދު ބެލުން', 'The day the waiting period began, its maintenance, and the children\'s maintenance looked at', 'mcr 88, 92'),
+    F('d9', 'judg', 'ވަރި ހިނގި ދުވަހާއި، އެއީ ރުޖޫއަކުރެވޭ ވަރިއެއްތޯ، ނިންމުމުގައި ބަޔާންކުރުން', 'The decision states the day of the divorce and whether it can be taken back', 'fam 26, 29; mfr 76'),
+    F('d10', 'judg', 'ކޯޓަށް ލަސްވެގެން އެންގުމުގެ ޖޫރިމަނާއެއް އެބައޮތްތޯ، އަދި ހުއްދަ ނެތި ކޯޓުން ބޭރުގައި ވަރިކުރިތޯ ބެލުން', 'Whether there is a fine for telling the court late, or for divorcing outside court without permission', 'mcr 84'),
+    F('d11', 'judg', 'ވަރީގެ ސެޓުފިކެޓު: 7 ދުވަހުގެ ތެރޭގައި އެދެން، 10 ދުވަހުގެ ތެރޭގައި ދޫކުރުން', 'Divorce certificate: asked for within 7 days, issued within 10', 'mcr 87'),
+    F('d12', 'judg', 'ވަރީގެ ދަފްތަރުގައި ޖެހުން', 'Entered in the divorce register', 'mcr 86'),
+    *FAM_APPEAL,
+]
+FAM['fam-ruju'] = [
+    F('r1', 'filed', 'ރުޖޫއަކުރުމުގެ ފޯމު، އިއްދަ ނިމުމުގެ ކުރިން، ކޯޓަށް ވަގުތު ލިބޭނެހެން ހުށަހަޅާފައިވޭތޯ ބެލުން', 'The ruju form was filed before the waiting period ends, leaving the court time', 'mcr 89, 90'),
+    F('r2', 'filed', 'އެއީ ރަޖުއީ ވަރިއެއްކަން ބެލުން (24، 27، 28 ގެ ދަށުން ހިނގި ވަރިއެއް ނޫންކަން)', 'It is a divorce that can be taken back (not one under ss.24, 27 or 28)', 'fam 26; mcr 89'),
+    F('r3', 'served', 'އަނެއް ފަރާތް، އިއްދަ ނިމުމުގެ ކުރިން ހާޒިރުކުރުން', 'The other side brought to court before the waiting period ends', 'mcr 90'),
+    F('r4', 'hear', 'އަންހެންމީހާގެ ބަސް އެހުން. އެއްބަސްނުވާނަމަ، އެއީ މަގުބޫލު ޝަރުއީ ސަބަބެއްތޯ ބެލުން', 'The wife heard. If she objects, whether it is for a good Sharia reason', 'fam 26'),
+    F('r5', 'hear', 'ގާނޫނާ ހިލާފަށް ވަރިކުރުމުގެ ޖޫރިމަނާއެއް ކަނޑައަޅާފައިވާނަމަ، އެ ދައްކާފައިވޭތޯ ބެލުން', 'If a fine was ordered for an unlawful divorce, that it has been paid', 'mcr 91'),
+    F('r6', 'hear', 'އިއްދައިގެ ހަރަދާއި، ކުދިންގެ ހަރަދާމެދު ގޮތެއް ނިންމުން (ނުދެއްކުމަކީ ރުޖޫއައަށް ހުރަހެއް ނޫން)', 'Waiting-period and children\'s maintenance decided (its being unpaid does not stop ruju)', 'mcr 91, 92'),
+    F('r7', 'judg', 'ރުޖޫއަކުރި ކާވެނީގެ މައުލޫމާތު، ކާވެނީގެ ރެޖިސްޓްރާރަށް ފޮނުވުން', 'The information sent to the marriage registrar', 'fam 26'),
+    F('r8', 'judg', 'ރުޖޫއަކުރެވޭކަށް ނެތްނަމަ: އާ ކާވެންޏެއްގެ މަގު ކިޔައިދިނުން', 'If ruju is not possible: the way of a new marriage explained', 'fam 26'),
+    *FAM_APPEAL,
+]
+FAM['fam-guardian'] = [
+    F('b1', 'filed', 'ކުއްޖާގެ އުމުރާއި، މުދަލާއި، ގާނޫނީ ބަލަދުވެރިޔަކަށް އެދޭ ސަބަބު', 'The child\'s age and property, and why a legal guardian is asked for', 'fam 47, 48'),
+    F('b2', 'filed', 'ޝަރުއީ ބަލަދުވެރިން، ތަރުތީބުން ބަލައި، އެއްވެސް މީހަކު ނެތްކަން ކަށަވަރުކުރުން', 'The Sharia guardians gone through in order, and that there is none', 'fam 48; freg 67, 70'),
+    F('b3', 'served', 'މަންމައާއި، ގާތް ތިމާގެ މީހުންނަށް އެންގުން', 'The mother and near relatives told', 'fam 51; freg 69'),
+    F('b4', 'hear', 'ހަތަރު ޝަރުތު: މުސްލިމެއްކަން، ބާލިގުކަން، ބުއްދިހަމަކަން، އަމާނާތްތެރިކަން', 'The four conditions: Muslim, of age, of sound mind, trustworthy', 'fam 49'),
+    F('b5', 'hear', 'ކުއްޖާގެ މަސްލަހަތު: އުމުރާއި، އެމީހެއްގެ އަޚްލާގާއި، ގާތްކަމާއި، ކުރިން މުދަލާމެދު އަމަލުކުރި ގޮތް', 'The child\'s interest: age, the person\'s character and closeness, and past dealings with the property', 'freg 68; crp 8'),
+    F('b6', 'hear', 'ނިންމޭ ވަރުގެ ކުއްޖެއްނަމަ، ކުއްޖާ އެދޭ ފަރާތް އެހުން', 'If the child can judge well: whom the child would choose', 'freg 68; crp 9'),
+    F('b7', 'judg', 'އަމުރުގައި ޝަރުތުތައް: މުދާ ވިއްކުމާއި، ދިނުމާއި، ރަހުނުކުރުމަށް ކޯޓުގެ ހުއްދަ ހޯދުން', 'The order\'s limits: the court\'s permission before property is sold, given or mortgaged', 'fam 50; freg 69'),
+    F('b8', 'judg', 'މަހަކު 1,000 ރުފިޔާއަށްވުރެ ގިނައިން ހަރަދުކުރުމަށް ކޯޓުގެ ހުއްދަ ހޯދަންޖެހޭކަން ކިޔައިދިނުން', 'Told that spending over MVR 1,000 a month needs the court\'s permission', 'freg 69'),
+    *FAM_APPEAL,
+]
+FAMDV = {'fam-divproof': ('ވަރި ސާބިތުކުރުން، ނުވަތަ ވަރިއާމެދު ޝައްކެއް', 'Proof of a divorce, or a doubt about one'),
+         'fam-ruju': ('ކާވެނި ރުޖޫއަކުރުން', 'Going back to the marriage (ruju)'),
+         'fam-guardian': ('ގާނޫނީ ބަލަދުވެރިޔަކު އައްޔަނުކުރުން', 'Appointing a legal guardian'),
+         'fam-talaq': ('ވަރިކުރުން · ފިރިމީހާ ހުށަހަޅާ (23)', 'Divorce · husband\'s application (s.23)'),
          'fam-wife': ('ވަރިވުން · އަނބިމީހާ ހުށަހަޅާ (24)', 'Divorce · wife\'s application (s.24)'),
          'fam-khul': ('ޚުލްއު ވަރި (27)', 'Khul\' (s.27)'),
          'fam-fasakh': ('ކާވެނި ފަސްޚުކުރުން (28)', 'Fasakh (s.28)'),
@@ -504,10 +568,10 @@ TYPE_TRACKS = {
     'remand': ['ord-remand'], 'bail': ['ord-bail'], 'review': ['ord-review'], 'order': ['ord-order'], 'habeas': ['ord-habeas'],
     'property': ['ord-property'], 'nocase': ['ord-nocase'], 'ptm': ['ord-ptm'], 'contempt': ['ord-contempt'], 'civorder': ['ord-civorder'],
     'civil': ['civ-fast', 'civ-small', 'civ-multi', 'civ-default', 'civ-admit', 'civ-summary'],
-    'sale': ['civ-sale'], 'gift': ['civ-gift'],
+    'sale': ['civ-sale'], 'gift': ['civ-gift'], 'will': ['civ-will'], 'swap': ['civ-swap'], 'divide': ['civ-divide'],
     'inherit': ['civ-fast', 'civ-small', 'civ-multi', 'civ-default', 'civ-admit', 'civ-summary'],
     'divorce': ['fam-talaq', 'fam-wife', 'fam-khul', 'fam-fasakh'],
-    'custody': ['fam-custody'], 'maint': ['fam-maint'], 'marriage': ['fam-marriage'], 'paternity': ['fam-paternity'],
+    'custody': ['fam-custody', 'fam-guardian'], 'maint': ['fam-maint'], 'marriage': ['fam-marriage'], 'paternity': ['fam-paternity'], 'divproof': ['fam-divproof', 'fam-ruju'],
     'childprot': ['fam-childprot'], 'domviol': ['fam-domviol'],
 }
 out = {'version': 1, 'tracks': TR, 'types': TYPE_TRACKS}

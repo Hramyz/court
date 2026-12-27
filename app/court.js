@@ -24,7 +24,7 @@ const ROLE={
   civ:{a:["ދައުވާކުރާ ފަރާތް","Claimant"],b:["ދައުވާލިބޭ ފަރާތް","Respondent"]},
   fam:{a:["މައްސަލަ ހުށަހެޅި ފަރާތް","Applicant"],b:["ދައުވާލިބޭ ފަރާތް","Respondent"]}
 };
-const roleName=(c,r)=>isTransfer(c.type)? (r==="o"?t("އިއުތިރާޒުކުރުމުގެ ހައްގު އޮތް، ނުވަތަ އެހެން ފަރާތް","Someone who may object, or another party"):c.type==="sale"?(r==="a"?t("ވިއްކާ ފަރާތް","Seller"):t("ގަންނަ ފަރާތް","Buyer")):(r==="a"?t("ދޭ ފަރާތް","Giver"):t("ލިބޭ ފަރާތް","Receiver"))): c.type==="domviol"&&r!=="o"? (r==="a"?t("އެދޭ ފަރާތް","Applicant"):t("އަމުރު ނިސްބަތްވާ ފަރާތް","Person the order binds")): c.type==="childprot"&&r!=="a"? (r==="b"?t("މައިންބަފައިން / ބެލެނިވެރިން","Parents or guardians"):t("ކުއްޖާއާއި އެހެން ފަރާތްތައް","The child and others")): r==="o"?t("އެހެން ފަރާތް","Other party"):t(...(ROLE[c.group]||ROLE.crim)[r]);
+const roleName=(c,r)=>isTransfer(c.type)? (r==="o"?t("އިއުތިރާޒުކުރުމުގެ ހައްގު އޮތް، ނުވަތަ އެހެން ފަރާތް","Someone who may object, or another party"):c.type==="sale"?(r==="a"?t("ވިއްކާ ފަރާތް","Seller"):t("ގަންނަ ފަރާތް","Buyer")):c.type==="will"&&r==="a"?t("ވަސިއްޔަތްކުރާ މީހާ، ނުވަތަ ހުށަހެޅި ފަރާތް","Maker of the will, or applicant"):c.type==="swap"?(r==="a"?t("ފުރަތަމަ ތަނުގެ ވެރިފަރާތް","Owner of the first place"):t("ދެވަނަ ތަނުގެ ވެރިފަރާތް","Owner of the second place")):c.type==="divide"?(r==="a"?t("ހުށަހެޅި ފަރާތް","Applicant"):t("އެހެން ބެހެނިވެރިން","The other owners")):(r==="a"?t("ދޭ ފަރާތް","Giver"):t("ލިބޭ ފަރާތް","Receiver"))): c.type==="domviol"&&r!=="o"? (r==="a"?t("އެދޭ ފަރާތް","Applicant"):t("އަމުރު ނިސްބަތްވާ ފަރާތް","Person the order binds")): c.type==="childprot"&&r!=="a"? (r==="b"?t("މައިންބަފައިން / ބެލެނިވެރިން","Parents or guardians"):t("ކުއްޖާއާއި އެހެން ފަރާތްތައް","The child and others")): r==="o"?t("އެހެން ފަރާތް","Other party"):t(...(ROLE[c.group]||ROLE.crim)[r]);
 const partiesOf=(c,r)=>(c.parties||[]).filter(p=>!r||p.role===r);
 /* the short fields the judgment pages and the AI read stay in step with the parties and charges */
 function syncAB(c){
@@ -85,7 +85,7 @@ function officeTasks(c){
   if(c.status==="closed") return [];
   const out=[], x=c.dates||{}, done=c.doneDl||{}, created=D(c.created)||new Date();
   const A=(key,title,due,cite)=>{ if(due&&!isNaN(due)) out.push({key,title,due:isoDT(due),cite:cite||"",done:!!done[key],office:true}); };
-  if(!(c.hearings||[]).length) A("t_first",t("ފުރަތަމަ އަޑުއެހުން ތާވަލުކުރުން","Schedule the first hearing"),addWD(created,protCase(c)?1:5));
+  if(!(c.hearings||[]).length) A("t_first",t("ފުރަތަމަ އަޑުއެހުން ތާވަލުކުރުން","Schedule the first hearing"),addWD(created,noRecon(c)?1:5));
   if(c.type==="trial"&&!x.papersServed) A("t_serve",t("މައްސަލައިގެ ހުރިހާ ލިޔެކިޔުމުގެ ކޮޕީ ދައުވާ ލިބޭ ފަރާތަށް ފޮނުވުން","Send copies of all the papers to the accused"),addWD(D(x.acceptedAt)||created,5),"ގަވާއިދު 108(ހ)");
   if((c.group==="civ"||c.group==="fam")&&c.type!=="marriage"&&!protCase(c)&&!(UNC_TYPES.includes(c.type)&&!partiesOf(c,"b").length)&&!x.servedOn) A("t_serve",t("ދައުވާ ދައުވާލިބޭ ފަރާތަށް ރައްދުކުރުން","Serve the claim on the respondent"),addWD(created,5));
   if(c.type==="domviol"&&x.askedKind==="ordinary"&&!x.servedOn&&!x.judgedAt) A("t_serve",t("އަނެއް ފަރާތަށް އެންގުން","Tell the other side"),addWD(created,1),"ގެވެށި އަނިޔާ 37(ހ)");

@@ -90,15 +90,19 @@ const TYPES={
   inherit:{g:"civ",dv:"ތަރިކަ ބެހުން",pre:"CV"},
   sale:{g:"civ",dv:"ބިމާއި އިމާރާތް ވިއްކުން",pre:"CV"},
   gift:{g:"civ",dv:"ހިބައިން ދިނުން",pre:"CV"},
+  will:{g:"civ",dv:"ވަސިއްޔަތް",pre:"CV"},
+  swap:{g:"civ",dv:"ލާޖެއްސުން (ދެ ތަން ބަދަލުކުރުން)",pre:"CV"},
+  divide:{g:"civ",dv:"ގޯތި ބައިކުރުން",pre:"CV"},
   divorce:{g:"fam",dv:"ވަރި (ވަރިކުރުން، ޚުލްއު، ފަސްޚު)",pre:"F"},
   custody:{g:"fam",dv:"ހަޒާނަތާއި ބައްދަލުކުރުން",pre:"F"},
   maint:{g:"fam",dv:"ނަފަގާ",pre:"F"},
   marriage:{g:"fam",dv:"ކާވެނި (ހާކިމުގެ ވަލީ)",pre:"F"},
   paternity:{g:"fam",dv:"ނަސަބު",pre:"F"},
+  divproof:{g:"fam",dv:"ވަރި ސާބިތުކުރުމާއި ރުޖޫއަ",pre:"F"},
   childprot:{g:"fam",dv:"ކުޑަކުދިން ރައްކާތެރިކުރުމުގެ އަމުރު",pre:"F"},
   domviol:{g:"fam",dv:"ގެވެށި އަނިޔާއިން ރައްކާތެރިކުރުމުގެ އަމުރު",pre:"F"}
 };
-const TYPES_EN={trial:"Criminal charge (trial)",remand:"Remand: deciding on detention",bail:"Bail",review:"Review of detention during trial",order:"Court order on application",habeas:"Habeas corpus",property:"Return of property held by law enforcement",nocase:"No case to answer: civil standard",ptm:"Pre-trial submission",contempt:"Contempt of court",civorder:"Civil court order",enforce:"Sentence enforcement (review of sentence)",civil:"Civil claim",inherit:"Inheritance (tharika)",sale:"Sale of land or a building",gift:"Gift of land or a building (hiba)",divorce:"Divorce (talaq, khul', fasakh)",custody:"Custody and access",maint:"Maintenance (nafaqa)",marriage:"Marriage · hakim's wali",paternity:"Paternity",childprot:"Child protection order",domviol:"Domestic violence protection order"};
+const TYPES_EN={trial:"Criminal charge (trial)",remand:"Remand: deciding on detention",bail:"Bail",review:"Review of detention during trial",order:"Court order on application",habeas:"Habeas corpus",property:"Return of property held by law enforcement",nocase:"No case to answer: civil standard",ptm:"Pre-trial submission",contempt:"Contempt of court",civorder:"Civil court order",enforce:"Sentence enforcement (review of sentence)",civil:"Civil claim",inherit:"Inheritance (tharika)",sale:"Sale of land or a building",gift:"Gift of land or a building (hiba)",will:"Will (wasiyya)",swap:"Swap of two places (lajessun)",divide:"Division of a plot among its owners",divorce:"Divorce (talaq, khul', fasakh)",custody:"Custody and access",maint:"Maintenance (nafaqa)",marriage:"Marriage · hakim's wali",paternity:"Paternity",divproof:"Proof of divorce, and ruju",childprot:"Child protection order",domviol:"Domestic violence protection order"};
 const STAGES={
   crim:[["filed","މައްސަލަ ބަލައިގަތުން"],["prelim","އިބްތިދާއީ އަޑުއެހުން"],["disc","ހެކި ހާމަކުރުން"],["ptm","ޝަރީއަތުގެ ކުރިން ހުށަހަޅާ ހުށަހެޅުން"],["trial","ޝަރީއަތް ހިންގުން"],["judg","ހުކުމްކުރުން"],["appeal","އިސްތިއުނާފުކުރުމުގެ މުއްދަތު"],["closed","މައްސަލަ ނިމިފައި"]],
   civ:[["filed","ދައުވާ ބަލައިގަތުން"],["served","ދައުވާލިބޭ ފަރާތަށް ރައްދުކުރުން"],["reply","ދައުވާއަށް ރައްދުދިނުން"],["hear","އިބްތިދާއީ އަޑުއެހުން"],["evid","ހެކި ހުށަހެޅުމާއި ޝަރީއަތް ހިންގުން"],["judg","ހުކުމްކުރުން"],["appeal","އިސްތިއުނާފުކުރުމުގެ މުއްދަތު"],["closed","މައްސަލަ ނިމިފައި"]],
@@ -106,18 +110,20 @@ const STAGES={
   fam:[["filed","މައްސަލަ ބަލައިގަތުން"],["served","ކޯޓަށް ހާޒިރުކުރުން"],["recon","ސުލްހަކުރުވުން"],["hear","ޝަރީއަތުގެ އަޑުއެހުން"],["judg","ހުކުމްކުރުން"],["appeal","އިސްތިއުނާފުކުރުމުގެ މުއްދަތު"],["closed","މައްސަލަ ނިމިފައި"]]
 };
 const STAGES_EN={filed:"Filed",prelim:"Preliminary hearing",disc:"Disclosure · s.115",ptm:"Pre-trial submissions",trial:"Trial",judg:"Judgment",appeal:"Appeal period",closed:"Closed",served:"Served",reply:"Reply",hear:"Hearing",evid:"Evidence",app:"Application",decided:"Decided",recon:"Reconciliation"};
-/* the stages a case goes through: a child protection case is never sent to reconciliation */
+/* the stages a case goes through: some family cases are never sent to reconciliation (noRecon) */
 const FAM_CP=STAGES.fam.filter(s=>s[0]!=="recon");
 const protCase=c=>c.type==="childprot"||c.type==="domviol";   /* family cases that end in a protection order: no reconciliation, no heirs, no costs, no names on public lists */
-const stagesOf=c=>protCase(c)?FAM_CP:STAGES[c.group];
+const noRecon=c=>protCase(c)||c.type==="divproof";              /* family cases that are never sent to reconciliation */
+const stagesOf=c=>noRecon(c)?FAM_CP:STAGES[c.group];
 /* hearing kinds: script key from the procedure map */
 const HK={
   enf:["އަދަބު މުރާޖައާކުރުމުގެ އަޑުއެހުން","enf","ord"],
   remand:["ބަންދާމެދު ގޮތެއް ނިންމުން","remand","ord"], ordh:["ކޯޓު އަމުރު / ކަފާލަތު","side","ord"], review:["ބަންދު އަމުރު މުރާޖައާކުރުން","review","crim"],
   prelim:["އިބްތިދާއީ އަޑުއެހުން","prelim","crim"], exp:["އަވަސްނިޔާގެ ޝަރީއަތް","exp","crim"], s115:["ދައުވާ ކުރިއަށް ގެންދާނެ ތަނެއް އޮތްތޯ ބެލުމުގެ އަޑުއެހުން (115)","s115","crim"], status:["މައްސަލައިގެ ހާލަތު ބެލުމުގެ ބައްދަލުވުން","status","crim"], sent:["އަދަބު ކަނޑައަޅާ މަޖިލިސް","judg","crim"],
   ptm:["ޝަރީއަތުގެ ކުރިން ހުށަހަޅާ ހުށަހެޅުން","ptm","crim"], trial:["ޝަރީއަތުގެ މަޖިލިސް (ހެކިބަސް ނެގުން)","trial","crim"], closing:["ހުލާސާ ބަޔާން ހުށަހެޅުން","trial","crim"],
-  judg:["ހުކުމް އިއްވުން","judg","crim"], civfirst:["މަދަނީ · އިބްތިދާއީ އަޑުއެހުން","civ","civ"], civev:["މަދަނީ · ހެކި ހުށަހެޅުން","civ","civ"], civjudg:["މަދަނީ · ހުކުމް އިއްވުން","civj","civ"], trsale:["މަދަނީ · ބިމާއި އިމާރާތް ވިއްކުމުގެ އަޑުއެހުން","sale","civ"], trgift:["މަދަނީ · ހިބައިން ދިނުމުގެ އަޑުއެހުން","gift","civ"],
-  famfirst:["އާއިލީ · ފުރަތަމަ އަޑުއެހުން","fam","fam"], famrecon:["އާއިލީ · ސުލްހަކުރުވުން","famr","fam"], famjudg:["އާއިލީ · ހުކުމް އިއްވުން","civj","fam"], famprot:["އާއިލީ · ކުޑަކުދިން ރައްކާތެރިކުރުމުގެ އަޑުއެހުން","childprot","fam"], famdv:["އާއިލީ · ގެވެށި އަނިޔާއިން ރައްކާތެރިކުރުމުގެ އަޑުއެހުން","domviol","fam"]
+  judg:["ހުކުމް އިއްވުން","judg","crim"], civfirst:["މަދަނީ · އިބްތިދާއީ އަޑުއެހުން","civ","civ"], civev:["މަދަނީ · ހެކި ހުށަހެޅުން","civ","civ"], civjudg:["މަދަނީ · ހުކުމް އިއްވުން","civj","civ"], trsale:["މަދަނީ · ބިމާއި އިމާރާތް ވިއްކުމުގެ އަޑުއެހުން","sale","civ"], trgift:["މަދަނީ · ހިބައިން ދިނުމުގެ އަޑުއެހުން","gift","civ"], trwill:["މަދަނީ · ވަސިއްޔަތުގެ އަޑުއެހުން","will","civ"], trswap:["މަދަނީ · ލާޖެއްސުމުގެ އަޑުއެހުން","swap","civ"], trdivide:["މަދަނީ · ގޯތި ބައިކުރުމުގެ އަޑުއެހުން","divide","civ"],
+  famfirst:["އާއިލީ · ފުރަތަމަ އަޑުއެހުން","fam","fam"], famrecon:["އާއިލީ · ސުލްހަކުރުވުން","famr","fam"], famjudg:["އާއިލީ · ހުކުމް އިއްވުން","civj","fam"], famprot:["އާއިލީ · ކުޑަކުދިން ރައްކާތެރިކުރުމުގެ އަޑުއެހުން","childprot","fam"], famdv:["އާއިލީ · ގެވެށި އަނިޔާއިން ރައްކާތެރިކުރުމުގެ އަޑުއެހުން","domviol","fam"],
+  famproof:["އާއިލީ · ވަރި ސާބިތުކުރުމުގެ އަޑުއެހުން","proofdiv","fam"], famruju:["އާއިލީ · ކާވެނި ރުޖޫއަކުރުމުގެ އަޑުއެހުން","ruju","fam"]
 };
 const CIV_SCRIPTS={
   enf:{t:"އަދަބު މުރާޖައާކުރުމުގެ އަޑުއެހުން",steps:[["ހާޒިރުވުން","ކުށްވެރިޔާ ހާޒިރުވެފައިވޭތޯ ބެލުން. ހާޒިރުނުވާނަމަ، އެންގުން ރައްދުވެފައިވޭތޯ ބަލައި، އަޑުއެހުން ފަސްކޮށް، އަލުން އެންގުން.",""],["ކުރިން ކަނޑައެޅުނު އަދަބު","ހުކުމްގައިވާ އަދަބާއި ތަންފީޒުކުރެވުނު މިންވަރު ސާފުކުރުން.",""],["ދައުލަތުގެ ވާހަކަ","އަދަބު ތަންފީޒުކުރަން އެދޭ ސަބަބާއި، އެގޮތަށް ނިންމުމުގެ ގާނޫނީ ބިންގާ ޕްރޮސިކިއުޝަނުން ބަޔާންކުރުން.","ގާނޫނު 188(ނ)، 189"],["ކުށްވެރިޔާގެ ޖަވާބު","ކުށްވެރިޔާއާއި ވަކީލުގެ ވާހަކަ. އެފިޑެވިޓެއް ހުށަހަޅާނަމަ އަޑުއެހުމުގެ 1 ގަޑިއިރު ކުރިން.",""],["ނިންމުން","އަދަބު މުރާޖައާކޮށް ނިންމި ގޮތް އިއްވައި، އިސްތިއުނާފުގެ ހައްގު އެންގުން.",""]]},
@@ -131,17 +137,17 @@ const DOCK={
   judg:{dv:"ހުކުމް (ޝަރީއަތް ނިމުނު ގޮތުގެ ރިޕޯޓު)",for:["trial"]},
   nocase:{dv:"ދައުވާއާއިގެން ކުރިއަށްދާނެ ތަނެއް އޮތްތޯ ނިންމި ގޮތް",for:["trial","nocase"],proc:"nocase"},
   ptm:{dv:"ޝަރީއަތުގެ ކުރިން ހުށަހެޅި ހުށަހެޅުމާމެދު ނިންމި ގޮތް",for:["trial","ptm"],proc:"ptm"},
-  contempt:{dv:"ކޯޓުގެ ހުރުމަތް ކެނޑުމުގެ ހުކުމް",for:["trial","civil","contempt","inherit","sale","gift","divorce","custody","maint","marriage","paternity","childprot","domviol"],proc:"contempt"},
+  contempt:{dv:"ކޯޓުގެ ހުރުމަތް ކެނޑުމުގެ ހުކުމް",for:["trial","civil","contempt","inherit","sale","gift","will","swap","divide","divorce","custody","maint","marriage","paternity","divproof","childprot","domviol"],proc:"contempt"},
   review:{dv:"ބަންދު މުރާޖައާކުރުމުގެ ނިންމުން",for:["trial","review"],proc:"review"},
   remand:{dv:"ބަންދާމެދު ގޮތެއް ނިންމާ އަމުރު",for:["remand"],proc:"remand"},
   bail:{dv:"ކަފާލަތުގެ ދަށުން ދޫކުރުމާމެދު ނިންމި ގޮތް",for:["bail","trial"],proc:"bail"},
   order:{dv:"ކޯޓު އަމުރު",for:["order"],proc:"order"},
   habeas:{dv:"ހޭބިއަސް ކޯޕަސް އަމުރަށް އެދުމާމެދު ނިންމި ގޮތް",for:["habeas"],proc:"habeas"},
   property:{dv:"މުދާ ހޯދުމަށް އެދުމާމެދު ނިންމި ގޮތް",for:["property"],proc:"property"},
-  civjudg:{dv:"މަދަނީ ހުކުމް",for:["civil","inherit","sale","gift"]},
+  civjudg:{dv:"މަދަނީ ހުކުމް",for:["civil","inherit","sale","gift","will","swap","divide"]},
   civord:{dv:"މަދަނީ ކޯޓު އަމުރު",for:["civorder"]},
   enforce:{dv:"އަދަބު މުރާޖައާކޮށް ނިންމި ގޮތް",for:["enforce"]},
-  famjudg:{dv:"އާއިލީ މައްސަލައިގެ ހުކުމް / ނިންމުން",for:["divorce","custody","maint","marriage","paternity","childprot","domviol"]},
+  famjudg:{dv:"އާއިލީ މައްސަލައިގެ ހުކުމް / ނިންމުން",for:["divorce","custody","maint","marriage","paternity","divproof","childprot","domviol"]},
   minutes:{dv:"މަހުޒަރު",for:Object.keys(TYPES)}
 };
 
@@ -165,7 +171,7 @@ const DATES={
   nocase:[["appliedAt","ހުށަހެޅި ދުވަސް","d"],["orderAt","ނިންމި ދުވަސް","d"]],
   ptm:[["appliedAt","ހުށަހެޅި ދުވަސް","d"],["orderAt","ނިންމި ދުވަސް","d"]],
   contempt:[["appliedAt","ހާދިސާ ހިނގި ދުވަސް","d"],["orderAt","ނިންމި ދުވަސް","d"]],
-  civil:null, inherit:null, sale:null, gift:null,
+  civil:null, inherit:null, sale:null, gift:null, will:null, swap:null, divide:null,
   civorder:[["appliedAt","އެދުނު ދުވަސް","d"],["orderAt","ނިންމި ދުވަސް","d"],["notInterim","މިއީ ވަގުތީ އަމުރެއް ނޫން","yn","This is not an interim order"]],
   enforce:[["appliedAt","ހުށަހެޅި ދުވަސް","d"],["noticeAt","ކުށްވެރިޔާއަށް އެންގުން ފޮނުވި ދުވަސް","d"],["orderAt","ނިންމި ދުވަސް","d"]],
 };
@@ -183,10 +189,22 @@ DATES.civil=[["#","ދައުވާއާއި ރައްދު"],["uncontested","އިޚް�
   ["#","ހުކުމް"],["closedAt","ޝަރީއަތުގެ އަޑުއެހުން ނިމުނު ދުވަސް","d"],["judgDateSetAt","ހުކުމްކުރާނެ ތާރީހު ޚަސްމުންނަށް އެންގި ދުވަސް","d"],["judgedAt","ހުކުމްކުރި ދުވަސް","d"],["reportAt","ޝަރީއަތް ނިމުނު ގޮތުގެ ރިޕޯޓު ފޮނުވި ދުވަސް","d"],
   ["absentJudg","ހުކުމަކީ ޣައިރު ހާޒިރުގައި ކުރި ހުކުމެއް","yn"],["moneyJudg","ހުކުމަކީ ފައިސާ ދެއްކުމަށް ކުރި ހުކުމެއް","yn"],["enforcedAt","ހުކުމް ތަންފީޒުކޮށް ނިމުނު ދުވަސް","d"]].concat(ENF_DATES).map(x=>[x[0],DVU(x[1]),x[2]]);
 DATES.inherit=DATES.civil;
-/* a sale or a gift of land (transfer.js): filed as an uncontested matter (Ch.15), announced, heard, and sent to the council */
-const UNC_TYPES=["inherit","sale","gift"], isTransfer=ty=>ty==="sale"||ty==="gift";
+/* a sale, a gift, a will, a swap or a division of land (transfer.js, land.js): filed as an uncontested matter (Ch.15), announced, heard, and sent to the council */
+const UNC_TYPES=["inherit","sale","gift","will","swap","divide"], isTransfer=ty=>ty!=="inherit"&&UNC_TYPES.includes(ty), isTrKind=k=>/^tr/.test(k||"")&&isTransfer(k.slice(2));
 DATES.sale=DATES.gift=[["#","ހުށަހެޅުން","","The application"],["filedOn","ކޯޓަށް ހުށަހެޅި ދުވަސް","d","Filed in court"],["servedOn","އަނެއް ފަރާތަށް އެންގި ދުވަސް","d","Other side told"],["ackAt","އަނެއް ފަރާތުގެ ޖަވާބު ލިބުނު ދުވަސް (170)","d","Other side answered (s.170)"],["annAt","އާންމުކޮށް އިއުލާންކުރި ދުވަސް","d","Public announcement made"],
   ["#","ނިންމުން","","The decision"],["closedAt","ޝަރީއަތުގެ އަޑުއެހުން ނިމުނު ދުވަސް","d","Hearings ended"],["judgedAt","ނިންމި ދުވަސް","d","Decided"],["trResult","ނިންމި ގޮތް",[["given","މިލްކުވެރިކަން ބަދަލުކުރަން ނިންމި","Ownership transferred"],["refused","މިލްކުވެރިކަން ބަދަލުނުކުރަން ނިންމި","Transfer refused"]],"Decision"],["reportAt","ދެފަރާތަށް ރިޕޯޓު ދިން ދުވަސް","d","Report given to both sides"],["regAt","ރަޖިސްޓަރީ ބަދަލުކުރަން ކައުންސިލަށް އެންގި ދުވަސް","d","Council told, to change the registry"]];
+/* the same dates; what is decided is named for each */
+{ const like=(yesDv,yesEn,noDv,noEn,extra)=>DATES.sale.flatMap(r=>r[0]==="filedOn"&&extra?[r,extra]:[r[0]==="trResult"?[r[0],r[1],[["given",yesDv,yesEn],["refused",noDv,noEn]],r[3]]:r]);
+  DATES.will=like("އެދުން ގަބޫލުކުރަން ނިންމި","Granted","އެދުން ގަބޫލުނުކުރަން ނިންމި","Refused",["deathAt","ވަސިއްޔަތްކުރި މީހާ މަރުވި ދުވަސް (ތަންފީޒުކުރާނަމަ)","d","The maker of the will died on (when carrying it out)"]);
+  DATES.swap=like("ލާޖެއްސަން ނިންމި","Swap allowed","ލާނުޖެއްސަން ނިންމި","Swap refused");
+  DATES.divide=like("ބައިކުރަން ނިންމި","Divided","ބައިނުކުރަން ނިންމި","Division refused").filter(r=>r[0]!=="annAt"); }
+/* proving a divorce, a doubt about one, and ruju (divproof.js) */
+const DP_KINDS=[["prove","ވަރިއެއް ސާބިތުކުރުން","Proving a divorce"],["doubt","ވަރިއާމެދު އުފެދިފައިވާ ޝައްކެއް ނުވަތަ އޮޅުމެއް","A doubt or confusion about a divorce"],["ruju","ކާވެނި ރުޖޫއަކުރުން","Going back to the marriage (ruju)"]];
+const DP_HOW=[["revocable","ރަޖުއީ ވަރިއެއް (ފިރިމީހާ ވަރިކުރި)","It can be taken back (the husband divorced)"],["final","ބާއިނު ވަރިއެއް: ކޯޓުން ކޮށްދިން ވަރި، ހުލްއު ނުވަތަ ފަސްހު","It is final: granted by the court, khul' or fasakh"]];
+const DP_RESULTS=[["proved","ވަރި ސާބިތުވި: ރަޖުއީ ވަރިއެއް","Divorce proved; it can be taken back"],["provedfinal","ވަރި ސާބިތުވި: ބާއިނު ވަރިއެއް","Divorce proved; it is final"],["notproved","ވަރި ސާބިތުނުވި: ކާވެނި ދެމިއޮތް","Not proved; the marriage stands"],["rujuyes","ކާވެނި ރުޖޫއަކުރެވިއްޖެ","Ruju done"],["rujuno","ރުޖޫއަކުރުމަކީ އޮތްކަމެއް ނޫން","Ruju refused"]];
+const dpProved=x=>/^proved/.test(x.dpResult||"");
+DATES.divproof=[["#","ހުށަހެޅުން","","The application"],["dpKind","މިއީ",DP_KINDS,"This is about"],["filedOn","ކޯޓަށް ހުށަހެޅި ދުވަސް","d","Filed in court"],["saidAt","ވަރިކުރި، ނުވަތަ އެ އިބާރާތް ބުނެވުނު ދުވަސް","d","Divorced, or the words were said, on"],["knownAt","އަންހެންމީހާއަށް އެކަން އެނގުނު ދުވަސް","d","The wife learned of it on"],["dpHow","ވަރީގެ ބާވަތް (ރުޖޫއައަށް އެދޭނަމަ)",DP_HOW,"Kind of divorce (if ruju is asked)"],["iddahEnd","އިއްދަ ނިމޭނެ ދުވަސް","d","The waiting period ends on"],["servedOn","އަނެއް ފަރާތަށް އެންގި ދުވަސް","d","Other side told"],
+  ["#","ނިންމުން","","The decision"],["closedAt","ޝަރީއަތުގެ އަޑުއެހުން ނިމުނު ދުވަސް","d","Hearings ended"],["judgDateSetAt","ނިންމާނެ ތާރީހު އެންގި ދުވަސް","d","Date of the decision told"],["judgedAt","ނިންމި ދުވަސް","d","Decided"],["dpResult","ނިންމި ގޮތް",DP_RESULTS,"Decision"],["reportAt","ޝަރީއަތް ނިމުނު ގޮތުގެ ރިޕޯޓު ދިން ދުވަސް","d","Report given to both sides"],["certAskedAt","ވަރީގެ ސެޓުފިކެޓަށް އެދުނު ދުވަސް","d","Divorce certificate asked for"],["certAt","ވަރީގެ ސެޓުފިކެޓު ދޫކުރި ދުވަސް","d","Divorce certificate issued"],["registrarAt","ދަފްތަރުގައި ޖެހި، ނުވަތަ ރެޖިސްޓްރާރަށް އެންގި ދުވަސް","d","Entered in the register, or the registrar told"]];
 ["divorce","custody","maint","marriage","paternity"].forEach(t=>DATES[t]=[["filedOn","ހުށަހެޅި ދުވަސް","d"],["servedOn","ހާޒިރުކުރި / އެންގި ދުވަސް","d"],["reconFrom","ސުލްހައަށް ފޮނުވި ދުވަސް","d"],["reconAt","ސުލްހައިގެ ނަތީޖާ ލިބުނު ދުވަސް","d"],["closedAt","ޝަރީއަތުގެ އަޑުއެހުން ނިމުނު ދުވަސް","d"],["judgDateSetAt","ހުކުމްކުރާނެ ތާރީހު އެންގި ދުވަސް","d"],["judgedAt","ނިންމި ދުވަސް","d"],["reportAt","ޝަރީއަތް ނިމުނު ގޮތުގެ ރިޕޯޓު ފޮނުވި ދުވަސް","d"]].concat(ENF_DATES));
 
 /* child protection (Act 19/2019): the order, the time limits it runs on, and what has to be done after it */
@@ -216,7 +234,7 @@ const dvExtBy=x=>{ const e=x.orderKind==="ordinary"&&dvEnds(x); return e?cpBy(e,
 const dvShort=x=>{ x=x||{}; return x.orderKind==="urgent"||((!x.orderKind||x.orderKind==="refused")&&x.askedKind==="urgent"); };   /* a temporary order: 7 days to appeal, s.283(ބ) of the Civil Procedure Act */
 
 // Service of a copy and confirmed handover to the appellant are separate events.
-for(const type of ["trial","civil","sale","divorce","custody","maint","marriage","paternity","childprot","domviol"]){
+for(const type of ["trial","civil","sale","gift","will","swap","divide","divorce","custody","maint","marriage","paternity","divproof","childprot","domviol"]){
   DATES[type].push(["reportHandedAt","އިސްތިއުނާފުކުރާ ފަރާތާ ރިޕޯޓު ހަވާލުކުރި ދުވަސް","d","Report handed to the person appealing"]);
 }
 DATES.trial.push(
@@ -364,8 +382,9 @@ function deadlines(c){
     if(x.orderAt) A("appeal","ނިންމުމާމެދު އިސްތިއުނާފު (10 ދުވަސް)",addD(D(x.orderAt),10),"ގާނޫނު 198-3");
   } else if(type==="civil"||UNC_TYPES.includes(type)){
     const M="މަދަނީ އިޖުރާއަތު ";
-    const unc=+x.uncontested||UNC_TYPES.includes(type); /* tharika, a sale and a gift are filed as uncontested matters (Ch.15) */
+    const unc=+x.uncontested||UNC_TYPES.includes(type); /* tharika and the transfers of ownership are filed as uncontested matters (Ch.15) */
     if(isTransfer(type)&&x.annAt&&!x.judgedAt) A("trAnn","އިއުލާނުގެ މުއްދަތު ހަމަވުން (މަސައްކަތު 7 ދުވަސް)",addWD(D(x.annAt),7),"2022/R-105 · 107");
+    if(type==="will"&&x.deathAt&&!x.filedOn&&!x.judgedAt) A("will60",t("ވަސިއްޔަތުގެ ދައުވާ ކޯޓަށް ހުށަހަޅަންވީ (މަރުވިތާ 60 ދުވަސް)","The claim on the will must reach the court (60 days from the death)"),cpBy(x.deathAt,60),M+"68");
     /* pleadings */
     if(unc){ if(x.servedOn&&!x.ackAt) A("ack170","ދައުވާ ފޯމާ ހަވާލުވިކަން އަންގާ ލިޔުން ހުށަހަޅަންވީ (14 ދުވަސް)",cpaDue(x.servedOn,14),M+"170"); }
     else if(x.servedOn&&!x.defenceAt&&!x.defaultReqAt&&!x.admitAt&&!x.judgedAt){ const n=(x.ackAt?28:14)+(+x.servedAbroad?14:0);
@@ -418,6 +437,12 @@ function deadlines(c){
     if(x.judgedAt&&dvShort(x)) A("appeal",t("އަވަސް އަމުރާމެދު އިސްތިއުނާފު (7 ދުވަސް)","Appeal on the urgent order (7 days)"),cpaDue(from,7),"މަދަނީ އިޖުރާއަތު 283(ބ)");
     else if(x.reviewAt) A("appeal",t("އެދުމާމެދު ނިންމި ގޮތުގެ އިސްތިއުނާފު (30 ދުވަސް)","Appeal of the decision on the request (30 days)"),cpaDue(x.reviewAt,30),"މަދަނީ އިޖުރާއަތު 283(ހ)");
     else judgmentAppeal(c,A);
+  } else if(type==="divproof"){
+    const M="މެޖިސްޓްރޭޓް ކޯޓުތަކުގެ ގަވާއިދު ";
+    if(x.saidAt&&!x.filedOn&&!x.judgedAt) A("dpTell",t("ވަރިކުރިކަން ކޯޓަށް އަންގަންވީ (3 ދުވަސް)","The court must be told of the divorce (3 days)"),cpBy(x.saidAt,3),M+"84(ރ)");
+    if(x.dpKind==="ruju"&&x.iddahEnd&&!x.judgedAt) A("dpIddah",t("ރުޖޫއައާމެދު ނިންމަންވީ (އިއްދަ ނިމުމުގެ ކުރިން)","Decide on the ruju (before the waiting period ends)"),cpBy(x.iddahEnd,0),M+"89، 90");
+    if(dpProved(x)&&!x.certAt) x.certAskedAt? A("dpCert",t("ވަރީގެ ސެޓުފިކެޓު ދޫކުރަންވީ (10 ދުވަސް)","Issue the divorce certificate (10 days)"),cpBy(x.certAskedAt,10),M+"87(ހ)"): x.judgedAt&&A("dpCertAsk",t("ވަރީގެ ސެޓުފިކެޓަށް އެދެންވީ (7 ދުވަސް)","They must ask for the divorce certificate (7 days)"),cpBy(x.judgedAt,7),M+"87(ހ)");
+    cpaJudgment(c,x,A,"މަދަނީ އިޖުރާއަތު ");
   } else if(TYPES[type]&&TYPES[type].g==="fam"){
     if(x.reconFrom&&!x.reconAt) A("recon","ސުލްހަ ކުރުމުގެ މަސައްކަތް ނިންމަންވީ (3 މަސް)",(()=>{ const d=D(x.reconFrom); d.setMonth(d.getMonth()+3); return d; })(),"އާއިލާ 25(ހ)");
     cpaJudgment(c,x,A,"މަދަނީ އިޖުރާއަތު ");

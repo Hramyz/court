@@ -69,7 +69,7 @@ function lookFor(c,where,kind){
     if(kind==="trial") return ["take","hearing","crimev","child"];
     if(kind==="civev") return ["take","civev","hearing"];
     if(/^civ/.test(kind)) return ["hearing","absent","civev","interim"];
-    if(/^tr(sale|gift)$/.test(kind)) return ["hearing","civev"];
+    if(isTrKind(kind)) return ["hearing","civev"];
     if(kind==="famprot"||kind==="famdv") return ["hearing","child"];
     if(/^fam/.test(kind)) return ["family","hearing","absent"];
     return ["hearing"];

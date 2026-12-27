@@ -312,7 +312,7 @@ function viewNew(){
 /* ---------- case workspace ---------- */
 /* five tabs; the parts of each show only where they apply to the case */
 function caseMenu(c){
-  const ord=c.group==="ord", heirs=c.type==="inherit"||(c.group==="fam"&&!protCase(c)), crim=c.group==="crim"||ord;
+  const ord=c.group==="ord", heirs=c.type==="inherit"||(c.group==="fam"&&!noRecon(c)), crim=c.group==="crim"||ord;
   return [
     ["over","home","ހުލާސާ","Overview",[["over","ދެން ކުރަންވީ ކަމާއި ހުލާސާ","Next step and summary"],["parties","ފަރާތްތައް","Parties"],["charges",crim?"ދައުވާތައް":"ދައުވާއާއި އެދޭ ގޮތް",crim?"Charges":"Claims"],heirs?["heirs","ވާރިސުންނާއި ތަރިކަ","Heirs and estate"]:null,["tasks","މުއްދަތުތަކާއި ތާރީހުތައް","Time limits and dates"],["life","އިޖުރާއަތު","Procedure"],["events","ހިނގި ކަންތައްތައް","Events"],["recus","ފަނޑިޔާރު ތަނާޒުލުވުން","Recusals"]]],
     ["hear","cal","އަޑުއެހުންތައް","Hearings",[["hear","އަޑުއެހުންތައް","Hearings"],["apps","ހުށަހެޅުންތައް","Applications and motions"],["prog","ކުރިއަށް ދިޔަ ގޮތް","Progress table"]]],
@@ -428,8 +428,8 @@ function caseHearings(c,body){
     L.length? h("div",{class:"list"},L.map(x=>h("div",{class:"hrow"},h("div",{class:"tp"},fT(x.at)),h("div",{class:"main"},h("b",null,DVU((HK[x.kind]||[x.kind])[0]))," ",h("span",{class:"pill "+(x.status==="held"?"done":x.status==="adj"?"due":"ok")},{sched:t("ތާވަލުކޮށްފައި","Scheduled"),held:t("ބޭއްވި","Held"),adj:t("ފަސްކޮށްފައި","Adjourned")}[x.status]),h("div",{class:"sm mut"},fD(x.at)),x.minutes?h("div",{class:"sm mut",style:"white-space:pre-wrap"},x.minutes.slice(0,240)+(x.minutes.length>240?"…":"")):null),h("div",{class:"bar"},inkBtn(c,x),h("button",{class:"btn sm dk",type:"button",onclick:()=>runHearing(c.id,x.id)},x.status==="held"?t("ބެލުން","View"):t("ފެށުން","Start"))))))
       : h("div",{class:"empty"},t("އަޑުއެހުމެއް ނެތް.","No hearings."))));
 }
-function hkOpts(c){ return Object.entries(HK).filter(([k,v])=>c.group==="civ"? v[2]==="civ"&&(isTransfer(c.type)?k===defaultHK(c)||k==="civjudg":!/^tr(sale|gift)$/.test(k)): c.group==="fam"? v[2]==="fam"&&(k==="famprot")===(c.type==="childprot")&&(k==="famdv")===(c.type==="domviol"): v[2]!=="civ"&&v[2]!=="fam").map(([k,v])=>[k,DVU(v[0])]); }
-function defaultHK(c){ return c.type==="sale"?"trsale":c.type==="gift"?"trgift":c.type==="childprot"?"famprot":c.type==="domviol"?"famdv":c.type==="remand"?"remand":c.type==="enforce"?"enf":c.group==="ord"?(c.type==="review"?"review":"ordh"):c.group==="civ"?"civfirst":c.group==="fam"?(c.stage==="recon"?"famrecon":c.stage==="judg"?"famjudg":"famfirst"):({filed:"prelim",prelim:"prelim",disc:"s115",ptm:"ptm",trial:"trial",judg:"judg"}[c.stage]||"trial"); }
+function hkOpts(c){ return Object.entries(HK).filter(([k,v])=>c.group==="civ"? v[2]==="civ"&&(isTransfer(c.type)?k===defaultHK(c)||k==="civjudg":!isTrKind(k)): c.group==="fam"? v[2]==="fam"&&(noRecon(c)?k===defaultHK(c):!["famprot","famdv","famproof","famruju"].includes(k)): v[2]!=="civ"&&v[2]!=="fam").map(([k,v])=>[k,DVU(v[0])]); }
+function defaultHK(c){ return isTransfer(c.type)?"tr"+c.type:c.type==="divproof"?(c.dates&&c.dates.dpKind==="ruju"?"famruju":"famproof"):c.type==="childprot"?"famprot":c.type==="domviol"?"famdv":c.type==="remand"?"remand":c.type==="enforce"?"enf":c.group==="ord"?(c.type==="review"?"review":"ordh"):c.group==="civ"?"civfirst":c.group==="fam"?(c.stage==="recon"?"famrecon":c.stage==="judg"?"famjudg":"famfirst"):({filed:"prelim",prelim:"prelim",disc:"s115",ptm:"ptm",trial:"trial",judg:"judg"}[c.stage]||"trial"); }
 function addHearing(c,preset){
   const x={id:uid(),at:preset&&preset.at||isoD(addWD(new Date(),1))+"T10:00",kind:preset&&preset.kind||defaultHK(c),status:"sched",minutes:"",outcome:"",checks:{}};
   if(preset?.reviewParty){x.reviewParty=preset.reviewParty;x.reviewDue=preset.reviewDue;}
@@ -452,7 +452,7 @@ async function runHearing(caseId,hid){
   const attRow=h("div",{class:"bar"},h("span",{class:"sm mut"},t("ހާޒިރުވި:","Attended:")),attB("a",roleName(c,"a")),attB("b",roleName(c,"b")),attB("law",t("ވަކީލު","Counsel")),attB("cust",t("ބަންދުގައި ބަހައްޓައިގެން ހާޒިރުކުރި","Produced from custody")));
   const adjWhy=inp(x.adjWhy,v=>x.adjWhy=v,{placeholder:t("ފަސްކުރިނަމަ، ފަސްކުރި ސަބަބު","If adjourned, why")});
   const adjBy=sel(x.adjBy||"",[["",t("ފަސްކުރިނަމަ، ފަސްކުރެވުނީ ކާކު ސަބަބުން","If adjourned, caused by")]].concat(ADJ_BY.map(a=>[a[0],t(a[1],a[2])])),v=>x.adjBy=v);
-  const recBox=h("div",{style:"display:flex;flex-direction:column;gap:6px"},h("div",{class:"bar"},hearingRecordBtn(c,x)),(c.group==="crim"||c.group==="ord")?hearingForms(c,x):null,c.group==="civ"&&/civev|civfirst|trsale|trgift/.test(x.kind)?witnessBox(c,x):null);
+  const recBox=h("div",{style:"display:flex;flex-direction:column;gap:6px"},h("div",{class:"bar"},hearingRecordBtn(c,x)),(c.group==="crim"||c.group==="ord")?hearingForms(c,x):null,(c.group==="civ"&&(/civev|civfirst/.test(x.kind)||isTrKind(x.kind)))?witnessBox(c,x):null);
   const steps=sc? h("ol",{class:"steps"},(sc.steps||[]).map((s,i)=>{ const cb=h("input",{type:"checkbox",checked:!!x.checks[i]}); cb.onchange=()=>x.checks[i]=cb.checked; return h("li",null,h("label",null,cb,h("span",null,h("b",null,s[0]+". "),s[1],s[2]?h("span",{class:"cite"}," ("+s[2]+")"):null)),sayFor(c,x,k[1],s)); })):h("div",{class:"mut"},t("މި އަޑުއެހުމަށް ތައްޔާރުކުރެވިފައިވާ ތަރުތީބެއް ނެތެވެ.","No script for this hearing."));
   const qa=sc&&sc.qa? h("details",{class:"art"},h("summary",null,h("b",null,sc.qa.q)),h("p",null,sc.qa.a),h("ul",null,sc.qa.items.map(([tx,ci])=>h("li",null,tx,h("span",{class:"cite"}," ("+ci+")"))))):null;
   const quick=[]; let nextStage=null; /* what was recorded moves the case on once the hearing is saved, through the usual checks */
@@ -481,6 +481,7 @@ async function runHearing(caseId,hid){
   if(c.group==="civ") civilHearingQuick(c,x,Q,f=>after=f);
   if(c.type==="childprot") childHearingQuick(c,x,Q,f=>after=f);
   if(c.type==="domviol") dvHearingQuick(c,x,Q,f=>after=f);
+  if(c.type==="divproof") dpHearingQuick(c,x,Q,f=>after=f);
   if((c.group==="fam"||c.group==="civ")&&/judg/.test(x.kind)) Q(t("ނިންމީ","Decided"),()=>{ c.dates.judgedAt=isoD(D(x.at)); c.timeline.push({at:x.at,text:"ހުކުމް / ނިންމުން އިއްވީ"}); },"appeal");
   const autoNote=h("span",{class:"sm mut hsave"});
   const save=async(status)=>{ x.outcome=outcome.value; x.adjWhy=adjWhy.value; x.adjBy=adjBy.value; if(status) x.status=status; const i=c.hearings.findIndex(y=>y.id===x.id); if(i<0) c.hearings.push(x); else c.hearings[i]=x; if(status==="held") c.timeline.push({at:x.at,text:DVU((HK[x.kind]||[x.kind])[0])+" ބޭއްވީ"+(x.outcome?": "+x.outcome:"")}); if(status==="held") onHearingHeld(c,x); if(status==="adj") c.timeline.push({at:x.at,text:DVU((HK[x.kind]||[x.kind])[0])+" ފަސްކުރީ"+(x.adjWhy?": "+x.adjWhy:"")}); await saveCase(c); };

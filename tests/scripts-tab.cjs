@@ -38,17 +38,17 @@ out.crim=L(...await p.evaluate(async()=>{ const bad=[], W=(k,i)=>Object.values(S
   if(!["ސާބިތުނުވާ ކަމަށް ކަނޑައަޅަމެވެ","އުފުލަން ނުޖެހޭ ކަމަށް ކަނޑައަޅަމެވެ","ސާބިތުވާ ކަމަށް ކަނޑައަޅަމެވެ"].every(z=>W("judg",0).includes(z))) bad.push("verdicts"); return bad; }));
 /* the civil scripts: the steps match the instructions, the sitting opens as the Regulation says, and the times and duties are those of the Civil Procedure Act */
 out.civil=L(...await p.evaluate(()=>{ const bad=[], full=k=>SCR_META[k].map(m=>[SAY0[k][m.t]].concat(m.r.map(r=>r[2])).join("\n")).join("\n"), has=(k,...z)=>z.forEach(x=>{ if(!full(k).includes(x)) bad.push(k+": "+x); });
-  for(const k of ["civ","civj","sale","gift"]) if(CIV_SCRIPTS[k].steps.map(x=>x[0]).join("|")!==Object.keys(SAY0[k]).join("|")) bad.push("order "+k);
-  for(const k of ["civ","civj","civorder","civenf","inherit","sale","gift"]) if(!Object.values(SAY0[k])[0].startsWith(SAY_OPEN)) bad.push("opens "+k);
+  for(const k of ["civ","civj","sale","gift","will","swap","divide"]) if(CIV_SCRIPTS[k].steps.map(x=>x[0]).join("|")!==Object.keys(SAY0[k]).join("|")) bad.push("order "+k);
+  for(const k of ["civ","civj","civorder","civenf","inherit","sale","gift","will","swap","divide"]) if(!Object.values(SAY0[k])[0].startsWith(SAY_OPEN)) bad.push("opens "+k);
   if(!SAY_OPEN.includes("{court}ގެ ޝަރީއަތުގެ މަޖިލިސް ފެށުނީ!")) bad.push("opening words");
   has("civ","ރައްދު ދައުވާއެކެވެ","އަޑުއެހުންތައް މިހިސާބުން ނިންމާލަމެވެ","30 ދުވަހަށްވުރެ","3 ފަހަރެވެ","28 ދުވަހުގެ ތެރޭގައި ޖަވާބެއް"); if(/އިޒާފީ ދައުވާ/.test(full("civ"))) bad.push("counterclaim word");
   has("civpre","އެންމެ ފަރާތަކުން އެދުނަސް","21 ދުވަސް ކުރިން","މަދުވެގެން 14 ދުވަސް ކުރިން"); has("civdef","(124(ހ))","(124(ށ))","30 ދުވަހުގެ ތެރޭގައި ހައިކޯޓަށް","6 މަސްވެ"); has("civadm","ކޯޓުގެ ހުއްދައާއެކުގައެވެ","(135)","(136)");
   has("civj","މުޅި ހުކުމުގެ އަސްލު މިހާރު","{appealDays}","ސާބިތުނުވާ ކަމަށް ކަނޑައަޅައި","14 ދުވަހުގެ ތެރޭގައި ދައްކަންވާނެއެވެ"); has("civorder","މުއްދަތަކީ 7 ދުވަހެވެ"); has("civenf","މުއްދަތަކީ 7 ދުވަހެވެ","(384)","(371(ނ))");
   has("inherit","އާންމުކޮށް އިއުލާންކުރުމަށް","ވަކި މައްސަލައެއް ހުށަހަޅުއްވާށެވެ","ބަންޑާރަ ބިމަކީ"); has("sale","(2023/SC-A/13","މިލްކުވެރިކަން {respondent} އަށް ބަދަލުކުރަން","(175(ނ))".slice(1,-1),"{appealDays}","15%"); has("gift","އަމިއްލަ އިހްތިޔާރުގައި","(20(ހ))","(2023/HC-A/224","{appealDays}","ސައްހަ ހިބައެއްކަމަށް");
-  for(const k of ["civ","civpre","civdef","civadm","civorder","civenf","inherit","sale","gift","civj"]) SCR_META[k].forEach(m=>m.r.forEach(r=>{ if(/^(He|She)\b/.test(r[0])) bad.push("label "+r[0]); })); return bad; }));
+  for(const k of ["civ","civpre","civdef","civadm","civorder","civenf","inherit","sale","gift","will","swap","divide","civj"]) SCR_META[k].forEach(m=>m.r.forEach(r=>{ if(/^(He|She)\b/.test(r[0])) bad.push("label "+r[0]); })); return bad; }));
 /* the family scripts: reconciliation, the kind of divorce, the order of custody, the minimums and the time limits are those of the Family Act, its Regulation and the family procedure rules */
 out.family=L(...await p.evaluate(async()=>{ const bad=[], full=k=>SCR_META[k].map(m=>[SAY0[k][m.t]].concat(m.r.map(r=>r[2])).join("\n")).join("\n"), has=(k,...z)=>z.forEach(x=>{ if(!full(k).includes(x)) bad.push(k+": "+x); }); await loadRules();
-  for(const k of ["fam","famr"]) if(CIV_SCRIPTS[k].steps.map(x=>x[0]).join("|")!==Object.keys(SAY0[k]).join("|")) bad.push("order "+k);
+  for(const k of ["fam","famr","proofdiv","ruju"]) if(CIV_SCRIPTS[k].steps.map(x=>x[0]).join("|")!==Object.keys(SAY0[k]).join("|")) bad.push("order "+k);
   if(!Object.values(SAY0.fam)[0].startsWith(SAY_OPEN)||!Object.values(SAY0.famr)[0].startsWith(SAY_MEET)||!full("fam").includes(SAY_OATH)) bad.push("opening or oath");
   has("fam","އިބްތިދާއީ އަޑުއެހުންތައް ފެށުނީއެވެ","އިބްތިދާއީ އަޑުއެހުންތައް މިހިސާބުން ނިންމާލަމެވެ","އަޑުއެހުންތައް މިހިސާބުން ނިންމާލަމެވެ. ހުކުމްކުރުމުގެ","ގިނަވެގެން 14 ދުވަހެވެ","3 މަސްދުވަހުގެ ތެރޭގައެވެ","30 ދުވަހަށްވުރެ");
   has("famr","(އުސޫލު 48)","(އުސޫލު 50)","ސޮއިކުރައްވާށެވެ"); has("talaq","ރުޖޫއީ ވަރިއަކުން","އެއްފަށުންނެވެ (29)","ކާވެނީގެ އެއްބަސްވުމެއް އެބައޮތްތޯ","ތަފްރީގުކޮށްދެމެވެ","3 ދުވަހުގެ ތެރޭގައި ކޯޓަށް");
@@ -83,7 +83,7 @@ out.replyIds=L(...await p.evaluate(()=>{ const bad=[]; for(const k in SCR_META){
   const back=await box().locator('.say').innerText(), gone=await p.evaluate(id=>!((Store.settings.say||{})[SCR.key]||{})[id],id);
   out.replyEdit=a[0]&&a[1]===W&&a[2]&&saved.every(Boolean)&&back===draft&&gone||JSON.stringify([a,saved,back===draft,gone]); }
 await p.selectOption('#view .fgrid select >> nth=0','custody'); await p.waitForTimeout(200);
-out.type=await p.evaluate(()=>{ const r=[...document.querySelectorAll('#view .prail .psub')].map(x=>x.innerText.trim()); return r.length===9&&/custody/i.test(r[1])||r.join(); });
+out.type=await p.evaluate(()=>{ const r=[...document.querySelectorAll('#view .prail .psub')].map(x=>x.innerText.trim()); return r.length===11&&/custody/i.test(r[1])||r.join(); });
 await p.evaluate(()=>{ SCR.type=""; viewScripts(); });
 await p.fill('#view input[type=search]','lawyer does not come'); await p.waitForTimeout(200);
 out.search=await p.evaluate(()=>{ const n=document.querySelectorAll('#view .scr-steps>li').length; return n===1||n; });

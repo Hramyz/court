@@ -40,6 +40,8 @@ async function benchRestore(kind,recs){
   return n;
 }
 async function regRead(){ if(Store.mode!=="db") return LS.get("registry")||[]; const s=await root().collection("registry").get(); if(!firm(s)) throw new Error("not read"); return s.docs.map(d=>clone(d.data())); }
+/* the handwritten pages of My notes */
+const noteTexts=S=>Object.entries((S&&S.courtNotes)||{}).flatMap(([id,n])=>Array.from({length:+n.ink||0},(_,i)=>["inkn_"+id+"_"+i,t("އަމިއްލަ ނޯޓު","My notes")]));
 /* the texts a case and the inbox point to: [record, name shown if it cannot be read] */
 function textsOf(cases,inbox){
   const L=[];
@@ -53,7 +55,7 @@ async function makeBackup(withOriginals){
   if(!Store.got.cases||!Store.got.settings) throw new Error(t("ޑޭޓާ އަދި ލިބިފައެއް ނުވޭ. ކުޑައިރުކޮޅަކުން އަލުން މަސައްކަތްކުރައްވާ.","your data has not arrived yet; try again in a moment"));
   if(!window.JSZip) await loadScript("lib/jszip.min.js");
   const zip=new JSZip(), docs={}, missing=[], cases=Store.cases.filter(c=>!c.sample);
-  const inbox=Store.inbox.filter(it=>!(caseById(it.caseId)||{}).sample), texts=textsOf(cases,inbox);
+  const inbox=Store.inbox.filter(it=>!(caseById(it.caseId)||{}).sample), texts=textsOf(cases,inbox).concat(noteTexts(Store.settings));
   const next=async()=>{ for(let x;(x=texts.shift());){ try{ const rec=await getDocText(x[0]); if(rec) docs[x[0]]=rec; }catch(e){ console.warn(e); missing.push(x[1]); } } };
   await Promise.all([1,2,3,4,5,6].map(next));
   const bench={}; for(const k of ["crim","civ"]) try{ bench[k]=await benchRead(k); }catch(e){ console.warn(e); missing.push(t("ލިޔަމުންދާ ހުކުމްތައް","Judgments being drafted")); }
@@ -111,6 +113,8 @@ async function restoreBackup(file){
   const S=Store.settings, base=JSON.parse(SETTINGS0), same=(a,b)=>JSON.stringify(a)===JSON.stringify(b); let ch=false;
   for(const [k,v] of Object.entries(data.settings||{})) if(!["rev","lastBackup"].includes(k)&&(S[k]==null||S[k]===""||same(S[k],base[k]))&&!same(S[k],v)){ S[k]=v; ch=true; }
   if(data.settings&&data.settings.checked){ S.checked=Object.assign({},data.settings.checked,S.checked); ch=true; }
+  for(const k of ["courtNotes","asked"]) if(data.settings&&data.settings[k]){ S[k]=Object.assign({},data.settings[k],S[k]); ch=true; }
+  for(const [id] of noteTexts(data.settings)) await putText(id,"notes");
   if(ch) await saveSettings();
   return out;
 }

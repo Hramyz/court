@@ -94,7 +94,7 @@ function drawShell(r){
   const moreLink=cls=>h("a",{href:"#more",class:cls+(onMore?" on":""),"aria-current":onMore?"page":null},I("grid"),h("span",null,t("އިތުރު","More")),moreRed?h("span",{class:"ct red"},moreRed):null);
   const search=h("button",{type:"button",class:"qsearch",onclick:()=>palette(),title:t("ހޯދުން","Search")},I("search"),h("span",null,t("މައްސަލަ، މީހަކު، ނުވަތަ ގާނޫނެއް ހޯދާ","Find a case, a person or a law")),h("kbd",null,/Mac/.test(navigator.platform)?"⌘K":"Ctrl K"));
   const lang=h("button",{class:"qlang",type:"button",title:t("English ސްކްރީން","ދިވެހި ސްކްރީން")},en?"ދިވެހި":"EN");
-  lang.onclick=async()=>{ Store.settings.lang=en?"dv":"en"; await saveSettings(); };
+  lang.onclick=async()=>{ Store.settings.lang=en?"dv":"en"; await saveSettings(); if(document.querySelector("#view .inkpad")) route(); };
   R($("top"),
     h("a",{class:"qbrand",href:"#today",title:DVU(Store.settings.court||"")},h("span",{class:"mk"},I("scale")),h("span",{class:"nm"},h("b",null,t("ގަޒިއްޔާ","Qaziyya")),h("small",null,DVU(Store.settings.court||"")))),
     h("nav",{class:"qnav","aria-label":t("މެނޫ","Menu")},NAV_MAIN.map(x=>link(x,"qn")),moreLink("qn")),
@@ -173,7 +173,7 @@ window.addEventListener("hashchange",()=>{
   route();
 });
 onStore(()=>{ const r=(location.hash||"#today").slice(1)||"today";
-  const busy=document.querySelector("#view .embed")||$("modal").classList.contains("on")||(()=>{ const ae=document.activeElement; return ae&&ae.closest&&ae.closest("#view")&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName); })()||UI.hold;
+  const busy=document.querySelector("#view .embed")||$("modal").classList.contains("on")||(()=>{ const ae=document.activeElement; return ae&&ae.closest&&ae.closest("#view")&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName); })()||UI.hold||document.querySelector("#view .inkpad");
   if(busy){ if($("modal").classList.contains("on")&&!document.querySelector("#view .embed")) UI.staleView=true; if(Store.ready&&!$("modal").classList.contains("on")) drawShell(r.startsWith("c-")?"cases":r.startsWith("p-")?"people":r); return; } UI.staleView=false; route(); });
 
 /* ---------- home ---------- */

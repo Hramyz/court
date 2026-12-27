@@ -427,12 +427,19 @@ html[lang=en] :is(.hb-go,.hb-go .btn,.hb-nav,.hb-nav .btn){font-family:Inter,sys
 .inkpad.v-half{top:auto;height:52dvh;border-top:3px solid var(--ox)}
 .inkpad.v-min{top:auto;border-top:3px solid var(--ox);box-shadow:0 -4px 18px #0003}.inkpad.v-min .ink-bar,.inkpad.v-min .ink-scroll{display:none}
 .inkpad.v-full .ink-wrap{align-self:center}.modal.hearing:has(.v-min){background:#fff}
+/* not sticky here: Safari measures a sticky bar from the script's scroller behind the pad and drops it into the middle of the page */
+.inkpad:is(.v-full,.v-half) .ink-bar{position:static;flex:none}.inkpad.v-half .ink-lead{display:none}
 .nt-open{min-height:52px;align-self:flex-start}
 body:has(.inkpad.v-full){overflow:hidden}
 body:has(#view .inkpad.v-full) #top,body:has(#view .inkpad:is(.v-full,.v-half,.v-min)) aside#side{display:none!important}
 body:has(#view .inkpad.v-half){padding-bottom:52dvh}body:has(#view .inkpad.v-min){padding-bottom:80px}
 .modal.hearing:has(.v-full) .box>*:not(.row),.modal.hearing:has(.v-full) .row>.col2{visibility:hidden}
 .modal.hearing:has(.v-min) .box{height:calc(100dvh - 62px)}
+/* with the script: the words to say on one side, the notepad on the other, nothing else */
+.modal.hearing:has(.v-half) :is(.box>div:first-child,.col2>*:not(.steps,.scr-box,div.mut),.col3>*:not(.inkpad)){display:none}
+.modal.hearing:has(.v-half) .box{grid-template-rows:minmax(0,1fr);padding:0}
+.modal.hearing:has(.v-half) .box>.row{padding:10px 14px}
+.modal.hearing:has(.v-half) .box>.row>section{border:0;padding:0}.modal.hearing:has(.v-half) .steps{margin-top:0}
 .modal.hearing:has(.v-half) .hfoot,.modal.hearing:has(:is(.v-full,.v-half,.v-min)) .hsteps-btn{display:none}
 .modal.hearing:has(:is(.v-half,.v-min)) .col3>h3:first-child{display:none}
 @media(orientation:portrait){

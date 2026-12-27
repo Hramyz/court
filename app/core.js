@@ -587,7 +587,7 @@ const gatedStage=(c,k)=>stageIdx(c,k)>=Math.max(0,stageIdx(c,(c.proc&&c.proc.fro
 function openChecks(c,uptoIdx){
   const st=stagesOf(c), out=[];
   if(!trackReviewed(trackKey(c))) return out; /* a draft checklist the magistrate has not approved informs, it does not block */
-  for(let i=0;i<=uptoIdx;i++){ if(!gatedStage(c,st[i][0])) continue; checksFor(c,st[i][0]).forEach(x=>{ if(checkState(c,x)==="open") out.push(x); }); }
+  for(let i=0;i<=uptoIdx;i++){ if(!gatedStage(c,st[i][0])) continue; checksFor(c,st[i][0]).forEach(x=>{ if(!x.soft&&checkState(c,x)==="open") out.push(x); }); } /* soft: a step added later the magistrate has not approved informs only */
   return out;
 }
 /* moving back is always allowed; moving on needs every check of the stages passed done or excused */

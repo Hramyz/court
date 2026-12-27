@@ -144,6 +144,22 @@ ORDER_ADD = {'remand': [('o9', {'id': 'o12', 'stage': 'decided',
     'cite': 'ގާނޫނު 60، 61-1، 66؛ 2026/HC-B12/34', 'cite_en': 'CrPC 60, 61-1, 66; 2026/HC-B12/34', 'refs': [['crpc', '60'], ['crpc', '61-1'], ['crpc', '66']]})]}
 
 
+def _step(i, dv, en, spec):
+    return {'id': i, 'stage': 'decided', 'dv': dv, 'en': en, 'cite': cite_dv(spec), 'cite_en': cite_en(spec), 'refs': refs_of(spec), 'soft': True}   # soft: informs, never holds a case back
+
+
+# what the attachment syllabus asks the judge to weigh: evidence pointing away from the person (remand), and link, evidence and need (other orders)
+ORDER_ADD['remand'].append(('o12', _step('o13', 'އޭނާ ކުށް ނުކުރިކަމަށް ދައްކުވައިދޭ ހެއްކެއް އޮތްތޯ އަހައި، އެއަށް ބަލާފައި، އެކަން އަމުރުގައި ލިޔެފައި',
+    'Evidence pointing away from the person was asked about and weighed, and the order says so', 'crpc 59, 60')))
+ORDER_ADD['order'] = [
+    ('o4', _step('o7', 'މައްސަލަ އެ މީހަކާ ނުވަތަ އެ ތަނަކާ ގުޅޭ މިންވަރު ބަލައި، އަމުރުގައި ލިޔެފައި',
+        'How far the matter is connected to this person or place was weighed, and the order says so', 'crpc 31, 32, 40, 41')),
+    ('o7', _step('o8', 'ހުށަހެޅި ހެކި، އެކަށީގެންވާ ސަބަބަކަށް ވާވަރުތޯ ބަލާފައި. ބޭނުންނަމަ އޮފިސަރާ ސުވާލުކޮށްފައި',
+        'The evidence put forward amounts to a reasonable ground; the officer was questioned where needed', 'crpc 31, 32, 40')),
+    ('o8', _step('o9', 'އަމުރު ކޮންމެހެން ނެރެންޖެހޭތޯ، އެހެން ގޮތަކުން އެ މަގުސަދު ހާސިލުވޭތޯ ބަލާފައި',
+        'Whether the order is really needed, or another way would do, was considered', 'crpc 32')),
+]
+
 def from_proc(key):
     P = rules['PROC'][key]
     out = []
@@ -547,6 +563,14 @@ EXTRA = {
     'ord-order': {'o4': 'mcr 17, 18', 'o6': 'mcr 19'},
     'ord-civorder': {'c5': 'mcr 17, 18, 19'},
 }
+# judgment within 30 days of the last hearing (criminal has it in t10); the attachment syllabus asks for it in every kind of case
+for k, t in TR.items():
+    if k.startswith('civ-') or (k.startswith('fam-') and k not in ('fam-childprot', 'fam-domviol')):
+        at = next(i for i, c in enumerate(t['checks']) if c['stage'] == 'judg')
+        t['checks'].insert(at, dict(C('j30', 'judg', 'އެންމެ ފަހުގެ އަޑުއެހުމުން 30 ދުވަހުގެ ތެރޭގައި ހުކުމްކޮށް، އެދުވަހު ސޮއިކޮށް، ނިމުނު ގޮތް ދެފަރާތަށް ދިނުން',
+            'Judgment given within 30 days of the last hearing, signed that day, and the outcome handed to both sides',
+            'cpa 259, 269; mcr 54' if k.startswith('civ-') else 'mfr 76, 81; mcr 54'), soft=True))
+
 for k, t in TR.items():
     for pat, add in EXTRA.items():
         if pat == k or (pat.endswith('*') and k.startswith(pat[:-1])):

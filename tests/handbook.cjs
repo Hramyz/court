@@ -16,6 +16,7 @@ Object.entries(J('proc.json').tracks).forEach(([k,T])=>T.checks.forEach(c=>need(
 J('bench-guide.json').sections.forEach(s=>s.p.forEach(p=>need('look out '+s.k,p.r[1])));
 Object.entries(J('law-notes.json').laws).forEach(([k,L])=>Object.entries(L).forEach(([a,x])=>x.forEach(y=>need('note '+k+' '+a,y.r[1]))));
 const P=J('practice.json'); P.quiz.forEach(x=>{ need('practice question',x.q[1]); need('practice answer',x.a[1]); });
+J('office.json').forEach(L=>{ need('office list '+L.k,L.t[1]); if(L.n[1]&&!['day','week','month','year'].includes(L.k)) need('office note '+L.k,L.n[1]); L.i.forEach(x=>need('office step '+L.k,x.t[1])); });
 const SH=J('sheet.json'); SH.asks.forEach(q=>need('question to ask',q.t[1])); Object.entries(SH.sheets).forEach(([k,s])=>s.l.concat(s.a).forEach(x=>need('time limit '+k,x.t[1])));
 P.cases.forEach(c=>[c.t,c.f].concat(c.steps.flatMap(s=>[s.q,s.w,...s.o])).forEach(v=>need('practice case '+c.k,v[1])));
 const b=await chromium.launch();const p=await b.newPage({viewport:{width:1366,height:900}});

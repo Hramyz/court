@@ -15,7 +15,7 @@ const warn=(ty,trf)=>p.evaluate(([ty,trf])=>trWarnings({type:ty,trf}).map(w=>w[0
 const people=()=>C(c=>{ c.parties=[Object.assign(newParty("a"),{name:"މޫސާ ނަމޫނާ"}),Object.assign(newParty("b"),{name:"ޝަހުމާ ނަމޫނާ"})]; return saveCase(c).then(()=>1); });
 ok("civil cases with their own hearing",await C(c=>c.group==="civ"&&/-CIV-/.test(c.no)&&hkOpts(c).map(x=>x[0]).sort().join()==="civjudg,trsale"&&defaultHK(c)==="trsale"&&hkOpts({type:"gift",group:"civ"}).map(x=>x[0]).sort().join()==="civjudg,trgift"&&!hkOpts({type:"civil",group:"civ"}).some(x=>/^tr/.test(x[0])))); 
 ok("the two sides named",await C(c=>roleName(c,"a")==="Seller"&&roleName(c,"b")==="Buyer"&&roleName({type:"gift"},"a")==="Giver"&&roleName({type:"gift"},"b")==="Receiver"&&!caseMenu(c).flatMap(m=>m[4]).some(x=>x[0]==="heirs")));
-ok("draft checklists that do not block",await C(c=>["civ-sale","civ-gift"].every(k=>PROC.tracks[k].unrev&&PROC.tracks[k].checks.length===17)&&trackKey(c)==="civ-sale"&&canMoveTo(c,"closed").ok));
+ok("draft checklists that do not block",await C(c=>["civ-sale","civ-gift"].every(k=>PROC.tracks[k].unrev&&PROC.tracks[k].checks.length===18)&&trackKey(c)==="civ-sale"&&canMoveTo(c,"closed").ok));
 ok("form 20 for a sale, form 18 for a gift",await p.evaluate(()=>{ const f=n=>FORMS.find(x=>JSON.stringify(x).includes(n)&&typeof x[5]==="function"); const s=f("Sale and transfer of ownership"), g=f("Gift (hiba) and bequest"); return !!s&&!!g&&s[5]({type:"sale",group:"civ"})===2&&g[5]({type:"gift",group:"civ"})===2&&g[5]({type:"sale",group:"civ"})===0; }));
 /* what the law stops */
 const S0={plotKind:"private",owner:"y",home:"y",buyer:"mv",price:"600000"}, G0={plotKind:"state",owner:"y",rel:"near",home:"y",buyer:"mv",others:"agree"};

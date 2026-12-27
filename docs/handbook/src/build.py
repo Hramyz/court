@@ -273,7 +273,25 @@ def askList():
             li(f'{n}.',q['t'][1]).paragraph_format.keep_with_next=kind=='a' and bool(ANS)
             if kind=='a' and ANS: rich(para(ind=420),ANS)
 def gloss(): table([['ދިވެހި','English','މާނަ']]+[l.split('|') for l in open('ch/gloss.txt').read().strip().split('\n')],[26,32,42],10.5)
-DIR=dict(grid=lambda a:grid(),offences=lambda a:offences(),scripts=scripts,proc=proc,look=lambda a:look(),lawnotes=lambda a:lawnotes(),say=say,step=step,quiz=lambda a:quiz(),cases=lambda a:cases(),sheets=lambda a:sheetTable(),asks=lambda a:askList(),glossary=lambda a:gloss())
+def officeLists():
+    "ch/office.txt: the work of the court office. Blocks of (key, kind, titles, notes, items)"
+    out=[]
+    for n,l in enumerate(open('ch/office.txt',encoding='utf-8').read().split('\n'),1):
+        if not l.strip() or l[0]=='#': continue
+        v=[x.strip() for x in l.split('|')]
+        if l[0]=='=': assert len(v)==6 and v[1] in 'LWO',n; out.append(dict(k=v[0][1:].strip(),g=v[1],t=v[2:4],n=v[4:6],i=[])); continue
+        assert len(v)==4 and v[0] in WHO,n
+        for x in v[3].split(): assert x.split(':')[0] in ME['LAW'],(n,x)
+        out[-1]['i'].append(dict(w=v[0],t=v[1:3],r=v[3]))
+    return out
+WHO=dict(c='އިސް މެޖިސްޓްރޭޓު',m='މެޖިސްޓްރޭޓު',r='ރަޖިސްޓްރާރު',a='އެޑްމިނިސްޓްރޭޓަރު',s='މުވައްޒަފުން',q='ދާއިރާގެ އިސް މެޖިސްޓްރޭޓު',x='')
+def office(ids):
+    for i in ids:
+        x=next(o for o in officeLists() if o['k']==i); H(3,x['t'][1])
+        if x['n'][1] and x['g']!='L' or i in('start','end'): rich(para(keep=True),x['n'][1])
+        if x['g']=='L': table([['','ކުރާ ފަރާތް','ކުރަންޖެހޭ ކަންކަން','މާއްދާ']]+[['□',WHO[r['w']],r['t'][1],cite(r['r'])] for r in x['i']],[5,17,52,26],9.5)
+        else: table([['ކަންކަން','މާއްދާ']]+[[r['t'][1],cite(r['r'])] for r in x['i']],[70,30],9.5)
+DIR=dict(office=office,grid=lambda a:grid(),offences=lambda a:offences(),scripts=scripts,proc=proc,look=lambda a:look(),lawnotes=lambda a:lawnotes(),say=say,step=step,quiz=lambda a:quiz(),cases=lambda a:cases(),sheets=lambda a:sheetTable(),asks=lambda a:askList(),glossary=lambda a:gloss())
 def precnotes():
     "every explained judgment (prec.json, made by precnotes.cjs), once each, by subject"
     n=0
@@ -333,7 +351,7 @@ def main(pages):
     # cover
     for _ in range(7): para()
     def c(t,sz,**k): p=para(after=10); p.alignment=1; rich(p,t,size=sz,**k)
-    c('މެޖިސްޓްރޭޓުގެ އަތްމަތީ ފޮތް',32,bold=True,color=ACC); c('މެޖިސްޓްރޭޓް ކޯޓުގެ އިހްތިސާސާއި، ޝަރީއަތް ހިންގުމާއި، ހުކުމްކުރުން',15); para(); c('ހަވަނަ ޗާޕު، 25 ޑިސެމްބަރު 2026',13); c('ކޯޓުތަކުގެ ގާނޫނަށް ގާނޫނު ނަންބަރު 27/2026 އިން، އަދި ގާނޫނުލްއުގޫބާތަށް 33/2026 އިން ގެނައި އިސްލާހުތަކާއެކު',11,color='6B7280')
+    c('މެޖިސްޓްރޭޓުގެ އަތްމަތީ ފޮތް',32,bold=True,color=ACC); c('މެޖިސްޓްރޭޓް ކޯޓުގެ އިހްތިސާސާއި، ޝަރީއަތް ހިންގުމާއި، ހުކުމްކުރުން',15); para(); c('ހަތްވަނަ ޗާޕު، 27 ޑިސެމްބަރު 2026',13); c('ކޯޓުތަކުގެ ގާނޫނަށް ގާނޫނު ނަންބަރު 27/2026 އިން، އަދި ގާނޫނުލްއުގޫބާތަށް 33/2026 އިން ގެނައި އިސްލާހުތަކާއެކު',11,color='6B7280')
     for _ in range(5): para()
     c('ކިޔެވުމުގެ އެހީއެއްގެ ގޮތުގައި އޭއައި އެހީތެރިއަކު ތައްޔާރުކޮށްފައިވާ ފޮތެކެވެ. މާއްދާއަކަށް ހަވާލާދިނުމުގެ ކުރިން ގެޒެޓުގެ އަސްލު ކިޔުއްވާށެވެ.',11,color='B7791F')
     p=para(); p.paragraph_format.page_break_before=True; rich(p,'ފިހުރިސްތު',size=20,bold=True,color=ACC); toc_at=p

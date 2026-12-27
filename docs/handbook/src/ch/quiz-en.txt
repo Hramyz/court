@@ -53,3 +53,14 @@ fam|A child was taken into State care and the case is filed here. Within what ti
 civ|A person selling a plot says they can live at their parents' house. Is that enough?|No. The court must make sure that another place really exists (Land Act s.18(ހ), 2023/SC-A/13).
 civ|A person wants to give a plot to one child. Another child is 10 and has no land. What do you do?|Treat that child as objecting, so the plot cannot be given that way (Land Act s.17(ރ), 2023/HC-A/224).
 civ|Who pays tax when a plot is sold, and how much?|The seller, 15% of the price (Land Act s.18(ރ)).
+rem|A detained person asks for time to get a lawyer. How long can that detention last?|No more than 5 days, and only if there is a ground to detain (Criminal Regulation 14).
+rem|What four things do you check before ordering detention?|The evidence, the reason, whether detention is really needed, and any evidence in the person's favour (CrPA 59, 60; 2026/HC-B12/34).
+crim|The prosecution does not want to disclose a witness's name yet. What happens until you decide?|The information is withheld until the court decides the request (CrPA 131; form 10.09, order 11.09).
+crim|What is the order of speaking at a criminal trial?|The State opens, the defence opens, the State's witnesses, the defence witnesses, then closing statements: the State first (CrPA 144, 150; Regulation 125).
+run|How long do you have to give judgment after the last hearing?|30 days, in criminal, civil and family cases alike (CrPA 151(ބ), CPA 259, 2022/G-26 art. 76).
+run|The chief magistrate goes on leave and there is one other magistrate in the court. Who runs the court?|The other magistrate of that court (2024/G-2 art. 21).
+run|Your first cousin is a party. May you hear the case if both sides agree?|No. A first cousin is on the list of people you must withdraw for (2026/R-35 art. 3(ނ)).
+fam|A man dies. His brother asks the court to prove that the man had divorced his wife. What do you do?|Refuse it: only the two spouses can bring such a case (2025/HC-A/70).
+fam|When can ruju not be done through the court?|After the waiting period ends, or where the court made the divorce under s.24, 27 or 28 (Family Act 26).
+civ|A will gives half of everything to a friend. Can it be carried out?|Only up to one third, unless the heirs do not object when it is carried out (2020/HC-A/303).
+civ|Heirs want their late father's plot divided, but no inheritance case has been done. What comes first?|The inheritance case and the registry in the heirs' names; then the division (2024/HC-A/260).

@@ -3,7 +3,7 @@
    and article notes printed in the book are live pages here, so those places are links. The text is Dhivehi in both languages. */
 "use strict";
 let HBOOK=null;
-const loadHandbook=()=>HBOOK? Promise.resolve(HBOOK): getJSON("handbook.json").then(j=>{
+const loadHandbook=()=>HBOOK? Promise.resolve(HBOOK): Promise.all([getJSON("handbook.json"),loadOffice()]).then(([j])=>{
   j.ch.forEach(c=>{ let hd=""; c.b.forEach(b=>{ if(b[0]==="h") hd=b[2]; b._hd=hd; b._hay=DVN(hbText(b)); }); }); return HBOOK=j; });
 const HBS={ch:1,q:"",at:-1}; /* at: the block to come back to */
 const hbPlain=s=>String(s).replace(/\*\*/g,"").replace(/[\[\]]/g,"");
@@ -48,6 +48,7 @@ function hbGo(page,key){
   if(page==="practice"){ PRS.tab="c"; PRS.k=""; location.hash="#practice"; return; }
   if(page==="scripts"){ SCR.key=key; SCR.q=""; SCR.type=""; SCR.caseId=""; }
   else if(page==="procs") Object.assign(procUI,{mode:"type",group:PROC.tracks[key].g,q:"",open:{[key]:true}});
+  else if(page==="office") offOpen(key);
   else if(page==="look"){ PS.mode="guide"; LKS.sec=""; LKS.q=""; }
   else if(page==="law") PS.mode="law";
   else Object.assign(PS,{mode:"list",subj:"",q:"",court:"",show:"noted"});
@@ -59,6 +60,7 @@ function hbLinks(b,i){
   const many=(head,ic,name)=>[h("div",{class:"sm mut"},head),h("div",{class:"bar hb-keys"},b[2].map(k=>h("button",{type:"button",class:"btn sm",onclick:go(k)},I(ic)," ",name(k))))];
   const body=b[1]==="scripts"? many(t("ސްކްރިޕްޓް ހުޅުވުން:","Open the script:"),"chat",scrName)
     : b[1]==="procs"? many(t("ޗެކްލިސްޓު ހުޅުވުން:","Open the checklist:"),"list",k=>t(DVU(PROC.tracks[k].dv),PROC.tracks[k].en))
+    : b[1]==="office"? many(t("ކޯޓުގެ އޮފީހުގެ ސަފްހާގައި ހުޅުވުން:","Open on the Court office page:"),"list",k=>{ const x=HBOFF.find(o=>o.k===k); return t(x.t[1],x.t[0]); })
     : b[1]==="look"? one("check","ބަލަންޖެހޭ ކަންކަން ހުޅުވުން","Open what to look out for")
     : b[1]==="practice"? one("check","ފަރިތަކުރުމުގެ ސަފްހާގައި މި މައްސަލަތައް ކުރުން","Do these cases on the Practice page")
     : b[1]==="law"? one("book","މާއްދާތަކުގެ ނޯޓު ހުޅުވުން","Open the article notes")

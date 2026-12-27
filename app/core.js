@@ -98,7 +98,8 @@ const TYPES={
   will:{g:"civ",dv:"ވަސިއްޔަތް",pre:"CV"},
   swap:{g:"civ",dv:"ލާޖެއްސުން (ދެ ތަން ބަދަލުކުރުން)",pre:"CV"},
   divide:{g:"civ",dv:"ގޯތި ބައިކުރުން",pre:"CV"},
-  divorce:{g:"fam",dv:"ވަރި (ވަރިކުރުން، ޚުލްއު، ފަސްޚު)",pre:"F"},
+  divh:{g:"fam",dv:"ވަރިކުރުމަށް އެދި ފިރިމީހާ ހުށަހަޅާ މައްސަލަ",pre:"F"},   /* Family Act s.23 */
+  divw:{g:"fam",dv:"ވަރިވުމަށް އެދި އަނބިމީހާ ހުށަހަޅާ މައްސަލަ",pre:"F"},   /* Family Act s.24; and fasakh, s.28 */
   custody:{g:"fam",dv:"ހަޒާނަތާއި ބައްދަލުކުރުން",pre:"F"},
   maint:{g:"fam",dv:"ނަފަގާ",pre:"F"},
   marriage:{g:"fam",dv:"ކާވެނި (ހާކިމުގެ ވަލީ)",pre:"F"},
@@ -107,7 +108,7 @@ const TYPES={
   childprot:{g:"fam",dv:"ކުޑަކުދިން ރައްކާތެރިކުރުމުގެ އަމުރު",pre:"F"},
   domviol:{g:"fam",dv:"ގެވެށި އަނިޔާއިން ރައްކާތެރިކުރުމުގެ އަމުރު",pre:"F"}
 };
-const TYPES_EN={trial:"Criminal charge (trial)",remand:"Remand: deciding on detention",bail:"Bail",review:"Review of detention during trial",order:"Court order on application",habeas:"Habeas corpus",property:"Return of property held by law enforcement",nocase:"No case to answer: civil standard",ptm:"Pre-trial submission",contempt:"Contempt of court",civorder:"Civil court order",enforce:"Sentence enforcement (review of sentence)",civil:"Civil claim",inherit:"Inheritance (tharika)",sale:"Sale of land or a building",gift:"Gift of land or a building (hiba)",will:"Will (wasiyya)",swap:"Swap of two places (lajessun)",divide:"Division of a plot among its owners",divorce:"Divorce (talaq, khul', fasakh)",custody:"Custody and access",maint:"Maintenance (nafaqa)",marriage:"Marriage · hakim's wali",paternity:"Paternity",divproof:"Proof of divorce, and ruju",childprot:"Child protection order",domviol:"Domestic violence protection order"};
+const TYPES_EN={trial:"Criminal charge (trial)",remand:"Remand: deciding on detention",bail:"Bail",review:"Review of detention during trial",order:"Court order on application",habeas:"Habeas corpus",property:"Return of property held by law enforcement",nocase:"No case to answer: civil standard",ptm:"Pre-trial submission",contempt:"Contempt of court",civorder:"Civil court order",enforce:"Sentence enforcement (review of sentence)",civil:"Civil claim",inherit:"Inheritance (tharika)",sale:"Sale of land or a building",gift:"Gift of land or a building (hiba)",will:"Will (wasiyya)",swap:"Swap of two places (lajessun)",divide:"Division of a plot among its owners",divh:"Divorce asked by the husband (s.23)",divw:"Divorce asked by the wife (s.24)",custody:"Custody and access",maint:"Maintenance (nafaqa)",marriage:"Marriage · hakim's wali",paternity:"Paternity",divproof:"Proof of divorce, and ruju",childprot:"Child protection order",domviol:"Domestic violence protection order"};
 const STAGES={
   crim:[["filed","މައްސަލަ ބަލައިގަތުން"],["prelim","އިބްތިދާއީ އަޑުއެހުން"],["disc","ހެކި ހާމަކުރުން"],["ptm","ޝަރީއަތުގެ ކުރިން ހުށަހަޅާ ހުށަހެޅުން"],["trial","ޝަރީއަތް ހިންގުން"],["judg","ހުކުމްކުރުން"],["appeal","އިސްތިއުނާފުކުރުމުގެ މުއްދަތު"],["closed","މައްސަލަ ނިމިފައި"]],
   civ:[["filed","ދައުވާ ބަލައިގަތުން"],["served","ދައުވާލިބޭ ފަރާތަށް ރައްދުކުރުން"],["reply","ދައުވާއަށް ރައްދުދިނުން"],["hear","އިބްތިދާއީ އަޑުއެހުން"],["evid","ހެކި ހުށަހެޅުމާއި ޝަރީއަތް ހިންގުން"],["judg","ހުކުމްކުރުން"],["appeal","އިސްތިއުނާފުކުރުމުގެ މުއްދަތު"],["closed","މައްސަލަ ނިމިފައި"]],
@@ -142,7 +143,7 @@ const DOCK={
   judg:{dv:"ހުކުމް (ޝަރީއަތް ނިމުނު ގޮތުގެ ރިޕޯޓު)",for:["trial"]},
   nocase:{dv:"ދައުވާއާއިގެން ކުރިއަށްދާނެ ތަނެއް އޮތްތޯ ނިންމި ގޮތް",for:["trial","nocase"],proc:"nocase"},
   ptm:{dv:"ޝަރީއަތުގެ ކުރިން ހުށަހެޅި ހުށަހެޅުމާމެދު ނިންމި ގޮތް",for:["trial","ptm"],proc:"ptm"},
-  contempt:{dv:"ކޯޓުގެ ހުރުމަތް ކެނޑުމުގެ ހުކުމް",for:["trial","civil","contempt","inherit","sale","gift","will","swap","divide","divorce","custody","maint","marriage","paternity","divproof","childprot","domviol"],proc:"contempt"},
+  contempt:{dv:"ކޯޓުގެ ހުރުމަތް ކެނޑުމުގެ ހުކުމް",for:["trial","civil","contempt","inherit","sale","gift","will","swap","divide","divh","divw","custody","maint","marriage","paternity","divproof","childprot","domviol"],proc:"contempt"},
   review:{dv:"ބަންދު މުރާޖައާކުރުމުގެ ނިންމުން",for:["trial","review"],proc:"review"},
   remand:{dv:"ބަންދާމެދު ގޮތެއް ނިންމާ އަމުރު",for:["remand"],proc:"remand"},
   bail:{dv:"ކަފާލަތުގެ ދަށުން ދޫކުރުމާމެދު ނިންމި ގޮތް",for:["bail","trial"],proc:"bail"},
@@ -152,7 +153,7 @@ const DOCK={
   civjudg:{dv:"މަދަނީ ހުކުމް",for:["civil","inherit","sale","gift","will","swap","divide"]},
   civord:{dv:"މަދަނީ ކޯޓު އަމުރު",for:["civorder"]},
   enforce:{dv:"އަދަބު މުރާޖައާކޮށް ނިންމި ގޮތް",for:["enforce"]},
-  famjudg:{dv:"އާއިލީ މައްސަލައިގެ ހުކުމް / ނިންމުން",for:["divorce","custody","maint","marriage","paternity","divproof","childprot","domviol"]},
+  famjudg:{dv:"އާއިލީ މައްސަލައިގެ ހުކުމް / ނިންމުން",for:["divh","divw","custody","maint","marriage","paternity","divproof","childprot","domviol"]},
   minutes:{dv:"މަހުޒަރު",for:Object.keys(TYPES)}
 };
 
@@ -211,7 +212,7 @@ const DP_RESULTS=[["proved","ވަރި ސާބިތުވި: ރަޖުއީ ވަރިއ�
 const dpProved=x=>/^proved/.test(x.dpResult||"");
 DATES.divproof=[["#","ހުށަހެޅުން","","The application"],["dpKind","މިއީ",DP_KINDS,"This is about"],["filedOn","ކޯޓަށް ހުށަހެޅި ދުވަސް","d","Filed in court"],["saidAt","ވަރިކުރި، ނުވަތަ އެ އިބާރާތް ބުނެވުނު ދުވަސް","d","Divorced, or the words were said, on"],["knownAt","އަންހެންމީހާއަށް އެކަން އެނގުނު ދުވަސް","d","The wife learned of it on"],["dpHow","ވަރީގެ ބާވަތް (ރުޖޫއައަށް އެދޭނަމަ)",DP_HOW,"Kind of divorce (if ruju is asked)"],["iddahEnd","އިއްދަ ނިމޭނެ ދުވަސް","d","The waiting period ends on"],["servedOn","އަނެއް ފަރާތަށް އެންގި ދުވަސް","d","Other side told"],
   ["#","ނިންމުން","","The decision"],["closedAt","ޝަރީއަތުގެ އަޑުއެހުން ނިމުނު ދުވަސް","d","Hearings ended"],["judgDateSetAt","ނިންމާނެ ތާރީހު އެންގި ދުވަސް","d","Date of the decision told"],["judgedAt","ނިންމި ދުވަސް","d","Decided"],["dpResult","ނިންމި ގޮތް",DP_RESULTS,"Decision"],["reportAt","ޝަރީއަތް ނިމުނު ގޮތުގެ ރިޕޯޓު ދިން ދުވަސް","d","Report given to both sides"],["certAskedAt","ވަރީގެ ސެޓުފިކެޓަށް އެދުނު ދުވަސް","d","Divorce certificate asked for"],["certAt","ވަރީގެ ސެޓުފިކެޓު ދޫކުރި ދުވަސް","d","Divorce certificate issued"],["registrarAt","ދަފްތަރުގައި ޖެހި، ނުވަތަ ރެޖިސްޓްރާރަށް އެންގި ދުވަސް","d","Entered in the register, or the registrar told"]];
-["divorce","custody","maint","marriage","paternity"].forEach(t=>DATES[t]=[["filedOn","ހުށަހެޅި ދުވަސް","d"],["servedOn","ހާޒިރުކުރި / އެންގި ދުވަސް","d"],["reconFrom","ސުލްހައަށް ފޮނުވި ދުވަސް","d"],["reconAt","ސުލްހައިގެ ނަތީޖާ ލިބުނު ދުވަސް","d"],["closedAt","ޝަރީއަތުގެ އަޑުއެހުން ނިމުނު ދުވަސް","d"],["judgDateSetAt","ހުކުމްކުރާނެ ތާރީހު އެންގި ދުވަސް","d"],["judgedAt","ނިންމި ދުވަސް","d"],["reportAt","ޝަރީއަތް ނިމުނު ގޮތުގެ ރިޕޯޓު ފޮނުވި ދުވަސް","d"]].concat(ENF_DATES));
+["divh","divw","custody","maint","marriage","paternity"].forEach(t=>DATES[t]=[["filedOn","ހުށަހެޅި ދުވަސް","d"],["servedOn","ހާޒިރުކުރި / އެންގި ދުވަސް","d"],["reconFrom","ސުލްހައަށް ފޮނުވި ދުވަސް","d"],["reconAt","ސުލްހައިގެ ނަތީޖާ ލިބުނު ދުވަސް","d"],["closedAt","ޝަރީއަތުގެ އަޑުއެހުން ނިމުނު ދުވަސް","d"],["judgDateSetAt","ހުކުމްކުރާނެ ތާރީހު އެންގި ދުވަސް","d"],["judgedAt","ނިންމި ދުވަސް","d"],["reportAt","ޝަރީއަތް ނިމުނު ގޮތުގެ ރިޕޯޓު ފޮނުވި ދުވަސް","d"]].concat(ENF_DATES));
 
 /* child protection (Act 19/2019): the order, the time limits it runs on, and what has to be done after it */
 const CP_ORDERS=[["assess","ވަގުތީ އެސެސްމަންޓު އަމުރު (79–84)","Temporary assessment order (ss.79–84)"],["protect","ރައްކާތެރިކުރުމުގެ އަމުރު (90)","Protection order (s.90)"],["super","ސުޕަވިޒަން އަމުރު (93)","Supervision order (s.93)"]];
@@ -240,7 +241,7 @@ const dvExtBy=x=>{ const e=x.orderKind==="ordinary"&&dvEnds(x); return e?cpBy(e,
 const dvShort=x=>{ x=x||{}; return x.orderKind==="urgent"||((!x.orderKind||x.orderKind==="refused")&&x.askedKind==="urgent"); };   /* a temporary order: 7 days to appeal, s.283(ބ) of the Civil Procedure Act */
 
 // Service of a copy and confirmed handover to the appellant are separate events.
-for(const type of ["trial","civil","sale","gift","will","swap","divide","divorce","custody","maint","marriage","paternity","divproof","childprot","domviol"]){
+for(const type of ["trial","civil","sale","gift","will","swap","divide","divh","divw","custody","maint","marriage","paternity","divproof","childprot","domviol"]){
   DATES[type].push(["reportHandedAt","އިސްތިއުނާފުކުރާ ފަރާތާ ރިޕޯޓު ހަވާލުކުރި ދުވަސް","d","Report handed to the person appealing"]);
 }
 DATES.trial.push(

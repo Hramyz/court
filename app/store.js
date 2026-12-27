@@ -95,8 +95,16 @@ async function initStore(){
   root().collection("cases").onSnapshot(s=>{ takeCases(s.docs.map(d=>clone(d.data()))); if(firm(s)) got.cases=true; arrived(); },lost("cases"));
 }
 /* cases saved by Court Desk get what Qaziyya needs; nothing already there changes */
+/* divorce was one type until December 2026; the law has two applications: the husband's (s.23) and the wife's (s.24, s.28) */
+function divType(c){
+  const tr=(c.proc||{}).track, a=(c.parties||[]).find(p=>p.role==="a")||{};
+  if(tr==="fam-wife"||tr==="fam-fasakh") return "divw";
+  if(tr==="fam-talaq") return "divh";
+  return a.sex==="f"?"divw":"divh";
+}
 function migrate(c){
   if(!c||!c.id) return c;
+  if(c.type==="divorce") c.type=divType(c);
   if(!TYPES[c.type]) c.type="trial";
   c.group=TYPES[c.type].g;
   ["hearings","docs","timeline","manualDl","prec","chat","files"].forEach(k=>{ if(!Array.isArray(c[k])) c[k]=[]; });

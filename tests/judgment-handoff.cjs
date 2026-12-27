@@ -33,7 +33,7 @@ const r4=await p.evaluate(async()=>{ const c=Store.cases.find(c=>c.type==="reman
   return {menu,page,arrested:pp.arrestedAt,said:pp.reasonsAsked||pp.agencySaid||pp.detSaid||pp.state||"",def:pp.defence||""}; });
 chk("order",r4.menu==="ready"&&r4.page&&!!r4.arrested&&/POLICE/.test(r4.said)&&r4.def==="SUSPECT SAID",r4);
 // 5. family
-const r5=await p.evaluate(async()=>{ const c=Store.cases.find(c=>c.type==="divorce"); c.ready={grounds:"KHUL GROUNDS"}; c.fields["ކުދިން"]="CHILD A"; await saveCase(c);
+const r5=await p.evaluate(async()=>{ const c=Store.cases.find(c=>c.type==="divw"); c.ready={grounds:"KHUL GROUNDS"}; c.fields["ކުދިން"]="CHILD A"; await saveCase(c);
   UI.caseTab="ready"; location.hash="#c-"+c.id+"/ready"; route(); await new Promise(r=>setTimeout(r,400)); const page=/Reconciliation and children/.test(document.body.innerText);
   const pl=jPayload(c); return {page,facts:pl.claimFacts,cap:pl.capacity,proc:/ސުލްހަ/.test(pl.procedure)}; });
 chk("family",r5.page&&r5.facts==="KHUL GROUNDS"&&/CHILD A/.test(r5.cap)&&r5.proc,r5);

@@ -277,6 +277,7 @@ FAM = {
         F('t5', 'recon', 'ސުލްހަ ވިކަން ނުވަތަ ނުވިކަން އާއިލީ މައްސަލަތައް ހައްލުކުރާ ބައިން އެންގުން', 'The family section reports whether reconciliation succeeded', 'fam 23, 25'),
         *FAM_MAINT_CUSTODY,
         F('t6', 'judg', 'ވަރިކުރުމުގެ ހުއްދަ ދިނުމާމެދު ނިންމުމާއި ސަބަބު', 'The decision on permission to divorce, with reasons', 'fam 23'),
+        F('t7', 'judg', 'ސުލްހަނުވެގެން ހުއްދަ ދޭނަމަ: ރުޖޫއަކުރެވޭ ވަރިއަކުން ވަރިކުރުމަށް ފިރިމީހާއަށް އެންގުން. ނުކޮށްފިނަމަ، ކާވެނި ތަފްރީގުކުރުން', 'If permission follows failed reconciliation: the husband told to divorce with a divorce he can take back; if he does not, the court separates them', 'fam 23; freg 41'),
         *FAM_APPEAL,
     ],
     'fam-wife': [
@@ -286,6 +287,7 @@ FAM = {
         F('w4', 'hear', 'ސަބަބު ސާބިތުވޭތޯ ހެކި ބެލުން', 'Evidence of the ground', 'fam 24'),
         *FAM_MAINT_CUSTODY,
         F('w5', 'judg', 'ވަރިކޮށްދިނުމާމެދު ނިންމުމާއި ސަބަބު', 'The decision on the divorce, with reasons', 'fam 24'),
+        F('w6', 'judg', 'ވަރިކޮށްދޭނަމަ: ޚުލްއު ވަރިއަކުން ވަރިކުރުމަށް ފިރިމީހާއަށް އެންގުން. ނުކޮށްފިނަމަ، ކާވެނި ތަފްރީގުކުރުން. މި ވަރިއެއް ރުޖޫއައެއް ނުކުރެވޭ', 'If granted: the husband told to divorce with a khul\' divorce; if he does not, the court separates them. It cannot be taken back', 'fam 24, 26; freg 41'),
         *FAM_APPEAL,
     ],
     'fam-khul': [
@@ -594,7 +596,8 @@ TYPE_TRACKS = {
     'civil': ['civ-fast', 'civ-small', 'civ-multi', 'civ-default', 'civ-admit', 'civ-summary'],
     'sale': ['civ-sale'], 'gift': ['civ-gift'], 'will': ['civ-will'], 'swap': ['civ-swap'], 'divide': ['civ-divide'],
     'inherit': ['civ-fast', 'civ-small', 'civ-multi', 'civ-default', 'civ-admit', 'civ-summary'],
-    'divorce': ['fam-talaq', 'fam-wife', 'fam-khul', 'fam-fasakh'],
+    # two applications: the husband's (Family Act s.23) and the wife's (s.24, s.28); either may ask for khul' (Family Regulation art. 45)
+    'divh': ['fam-talaq', 'fam-khul'], 'divw': ['fam-wife', 'fam-fasakh', 'fam-khul'],
     'custody': ['fam-custody', 'fam-guardian'], 'maint': ['fam-maint'], 'marriage': ['fam-marriage'], 'paternity': ['fam-paternity'], 'divproof': ['fam-divproof', 'fam-ruju'],
     'childprot': ['fam-childprot'], 'domviol': ['fam-domviol'],
 }

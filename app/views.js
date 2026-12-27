@@ -299,7 +299,7 @@ function viewNew(){
       const buttons=[...group.querySelectorAll("[data-type]")];
       for(const button of buttons){
         const key=button.dataset.type;
-        const names=DVN([key,TYPES_EN[key],TYPES[key].dv,group.querySelector("h2").textContent].join(" "));
+        const names=DVN([key,TYPES_EN[key],TYPES[key].dv,...((PROC&&PROC.types[key])||[]).flatMap(k=>[PROC.tracks[k].dv,PROC.tracks[k].en]),group.querySelector("h2").textContent].join(" "));
         button.hidden=!words.every(word=>names.includes(word));
         if(!button.hidden) count++;
       }

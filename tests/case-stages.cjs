@@ -7,7 +7,7 @@ const errs=[];p.on('pageerror',e=>errs.push('PE '+e.message));
 await p.goto('http://127.0.0.1:8765/');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForFunction(()=>Store.ready);
 await p.evaluate(async()=>{ await loadSamples(); Store.note=null; Store.settings.lang="en"; await saveSettings(); });
 const fail=[];
-for(const ty of ["trial","civil","divorce","remand"]){
+for(const ty of ["trial","civil","divh","divw","remand"]){
   const r=await p.evaluate(async ty=>{ const c=Store.cases.find(c=>c.type===ty); UI.caseTab="over"; location.hash="#c-"+c.id; route(); await new Promise(r=>setTimeout(r,400));
     const rail=[...document.querySelectorAll(".jrail button")]; const cur=document.querySelector(".jst-head")?.innerText||"";
     rail[0].click(); await new Promise(r=>setTimeout(r,200)); const first=document.querySelector(".jst-head")?.innerText||"";

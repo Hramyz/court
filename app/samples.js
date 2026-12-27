@@ -85,7 +85,7 @@ function sampleDefs(){
     dates:{filedOn:dD(-60),servedOn:dD(-50),defenceAt:dD(-38),defenceCopyAt:dD(-36),trackAt:dD(-30),finalAt:dD(25)},hearings:[H(dT(-7,10),"civfirst","held","ވާރިސުން ހާޒިރުވި. ގެ ބެހުމާމެދު ދެބަސްވުމެއް އުފެދިފައި.",""),H(dT(8,10),"civev")]});
 
   /* ---- family ---- */
-  S(15,"divorce","recon",{created:dT(-95,9),title:"ފަސްހު: ނަފަގާ ނުދިނުން",track:"fam-fasakh",
+  S(15,"divw","recon",{created:dT(-95,9),title:"ފަސްހު: ނަފަގާ ނުދިނުން",track:"fam-fasakh",
     parties:[P("a","ހައްވާ ނަޒީމާ",{sex:"f"}),P("b","މޫސާ ޝަރީފް",{sex:"m"})],
     dates:{filedOn:dD(-95),servedOn:dD(-88),reconFrom:dD(-86)},hearings:[H(dT(-80,10),"famfirst","held","ދެފަރާތް ހާޒިރުވި. ސުލްހައަށް ފޮނުވި.",""),H(dT(4,10),"famrecon")]});
   S(16,"custody","filed",{created:dT(-20,9),title:"ކުއްޖާގެ ހަޒާނަތް",
@@ -133,6 +133,9 @@ function sampleDefs(){
   S(27,"divproof","served",{created:dT(-5,9),title:"ކޯޓުން ބޭރުގައި ކުރި ވަރިއެއް ސާބިތުކުރުން",
     parties:[P("a","ޝަހީދާ އަލީ",{sex:"f"}),P("b","އަހުމަދު ޖަލީލް",{sex:"m"})],evidence:[E("doc","ފޯނު މެސެޖުގެ ޕްރިންޓެއް","1","pend")],
     dates:{dpKind:"prove",saidAt:dD(-12),knownAt:dD(-12),filedOn:dD(-5),servedOn:dD(-3)},hearings:[H(dT(2,10),"famproof")]});
+  S(28,"divh","served",{created:dT(-9,9),title:"ފިރިމީހާ ވަރިކުރުމަށް އެދުން",track:"fam-talaq",
+    parties:[P("a","އާދަމް ޒާހިރު",{sex:"m"}),P("b","ފާތިމަތު ލީޒާ",{sex:"f"})],
+    dates:{filedOn:dD(-9),servedOn:dD(-4)},hearings:[H(dT(3,10),"famfirst")]});
   return L;
 }
 
@@ -180,6 +183,6 @@ function samplesPanel(){
   const del=h("button",{class:"btn sm ghost red",type:"button"},t("ނަމޫނާ މައްސަލަތައް ފުހެލުން","Remove sample cases"));
   del.onclick=async()=>{ if(!confirm(t("ހުރިހާ ނަމޫނާ މައްސަލައެއް ފުހެލަންތޯ؟ ފަނޑިޔާރުގެ މައްސަލަތަކަށް އަސަރެއް ނުކުރާނެއެވެ.","Remove every sample case? Your own cases are not touched."))) return; del.disabled=true; await removeSamples(); };
   return panel("folder",t("ނަމޫނާ މައްސަލަތައް","Sample cases"),null,
-    h("p",{class:"sm mut",style:"margin:0 0 8px"},t("ކޮންމެ ބާވަތެއްގެ ހިޔާލީ މައްސަލައެއް (27)، ނިޒާމު ޓެސްޓުކުރުމަށް. ނަމާއި އައިޑީ ނަންބަރާއި ހާދިސާތައް ހުރީ ހަދާފައެވެ. ނަންބަރު ފެށެނީ S- އިން، ކޯޓުގެ ނަންބަރެއް ނުނެގޭނެއެވެ.","A made-up case of every kind (27), for trying the system. Names, ID numbers and facts are invented. Numbers start with S- and never use a court number.")),
+    h("p",{class:"sm mut",style:"margin:0 0 8px"},t("ކޮންމެ ބާވަތެއްގެ ހިޔާލީ މައްސަލައެއް (28)، ނިޒާމު ޓެސްޓުކުރުމަށް. ނަމާއި އައިޑީ ނަންބަރާއި ހާދިސާތައް ހުރީ ހަދާފައެވެ. ނަންބަރު ފެށެނީ S- އިން، ކޯޓުގެ ނަންބަރެއް ނުނެގޭނެއެވެ.","A made-up case of every kind (28), for trying the system. Names, ID numbers and facts are invented. Numbers start with S- and never use a court number.")),
     n? h("div",{class:"bar"},h("span",{class:"sm"},t("މިހާރު "+n+" ނަމޫނާ މައްސަލަ.",n+" sample cases now.")),del): add);
 }

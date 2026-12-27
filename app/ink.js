@@ -57,6 +57,9 @@ function inkPad(c,x){
   return inkSurface({title:c.no,view:inkTablet()?"full":"inline",half:t("ސްކްރިޕްޓާއެކު","With the script"),key:"ink_"+x.id,owner:c.id,count:()=>+x.inkPages||0,pdf:pages=>inkPdf(inkName(c,x),pages),
     setCount:async n=>{ x.inkPages=n; const k=c.hearings.findIndex(y=>y.id===x.id); if(k>=0){ c.hearings[k]=x; await saveCase(c); } }});
 }
+/* how far ahead of its last known place the line is drawn, in ms: kept on this device, since it depends on the screen */
+let INK_LEAD=null;
+const inkLead=v=>{ if(v!=null){ INK_LEAD=v; try{ localStorage.setItem("inkLead",v); }catch(_){} } if(INK_LEAD==null){ let k=null; try{ k=localStorage.getItem("inkLead"); }catch(_){} INK_LEAD=[0,20,36,55].includes(+k)&&k!=null?+k:36; } return INK_LEAD; };
 /* a pad. o: key (its pages are key_0, key_1 …), owner (kept with each page), count() and setCount(n) for the number of pages, pdf(pages).
    One pen stroke at a time, whatever else touches the glass: a palm or a finger never ends it, and nothing scrolls while the pen is
    writing; just after it, a finger has to move further before the page follows.
@@ -93,24 +96,43 @@ function inkSurface(o){
   const pt=(e,p)=>[(e.clientX-p.r.left)/p.r.width*INK_W,(e.clientY-p.r.top)/p.r.height*INK_H,e.pointerType==="pen"?e.pressure:0.5];
   const eraseTo=q=>{ const i=pen.i, a=pen.at||q, L=pages[i].filter(s=>!inkHit(s,a,q,14)); pen.at=q; if(L.length!==pages[i].length){ if(!pen.cut){ snap(i); pen.cut=true; } pages[i]=L; drawSoon(i); } };
   const add=e=>{ const q=pt(e,pen); if(pen.erase) return eraseTo(q);
+    const H=pen.h; if(e.timeStamp>H[H.length-1][2]){ H.push([q[0],q[1],e.timeStamp]); if(H.length>40) H.shift(); }
     const P=pen.s.p, a=P[P.length-1]; if(Math.hypot(a[0]-q[0],a[1]-q[1])<1) return;
     q[2]=q[2]>0?a[2]*0.6+q[2]*0.4:a[2];                     /* pressure changes little by little, so the line has no knots */
-    P.push(q); const cv=canv[pen.i]; inkStep(inkCtx(cv),pen.s,P.length-1,scaleOf(cv)); };
-  /* the last bit of the line, up to the pen itself and a hair ahead of it (12 ms at the present speed, when it goes straight on), on a small
-     clear sheet that follows the pen: the ink is under the tip at once, and the page below gets only what is final */
-  const TIP=280;
-  const drawTip=e=>{ const P=pen.s.p, z=P[P.length-1], css=width/INK_W, r=ratio(), S=css*r;
-    const dt=Math.max(4,e.timeStamp-(pen.t||0)), v=pen.q?[(z[0]-pen.q[0])/dt,(z[1]-pen.q[1])/dt]:[0,0], u=pen.v||[0,0], m=Math.hypot(...v)*Math.hypot(...u);
-    let k=m&&(v[0]*u[0]+v[1]*u[1])/m>0.9?12:0; k=Math.min(k,24/(Math.hypot(...v)||1)); pen.v=v; pen.q=z; pen.t=e.timeStamp;
-    const ox=Math.round(z[0]*css-TIP/2), oy=Math.round(z[1]*css-TIP/2), a=P.length>1?inkMid(P[P.length-2],z):[z[0]-0.3,z[1]-0.3];
-    tipG.setTransform(1,0,0,1,0,0); tipG.clearRect(0,0,tip.width,tip.height); tipG.setTransform(1,0,0,1,-ox*r,-oy*r);
-    inkPen(tipG,pen.s,z[2],S); tipG.moveTo(a[0]*S,a[1]*S); tipG.lineTo(z[0]*S,z[1]*S); if(k) tipG.lineTo((z[0]+v[0]*k)*S,(z[1]+v[1]*k)*S); tipG.stroke();
-    tip.style.transform="translate("+ox+"px,"+oy+"px)"; };
-  const showTip=e=>{ const w=Math.round(TIP*ratio()); if(tip.width!==w||!tipG){ tip.width=tip.height=w; tipG=tip.getContext("2d"); } const wrap=canv[pen.i].parentNode; if(tip.parentNode!==wrap) wrap.appendChild(tip); drawTip(e); tip.style.visibility="visible"; };
+    P.push(q); };
+  /* While the pen is down the line is drawn on a small clear sheet lying over that part of the page, and goes on to the page when the pen is
+     lifted or reaches the edge of the sheet: an iPad takes far longer to show a change to a whole page than to a small sheet. The sheet
+     also shows where the pen is about to be (LEAD ms ahead), because the screen shows everything a moment late; that part is never kept. */
+  const TILE=360, EDGE=70;
+  const place=()=>{ const P=pen.s.p, css=width/INK_W, r=ratio(), z=P[P.length-1], w=Math.round(TILE*r); if(tip.width!==w||!tipG){ tip.width=tip.height=w; tipG=tip.getContext("2d"); }
+    pen.x=Math.round(z[0]*css-TILE/2); pen.y=Math.round(z[1]*css-TILE/2); pen.from=P.length; const wrap=canv[pen.i].parentNode; if(tip.parentNode!==wrap) wrap.appendChild(tip); tip.style.transform="translate("+pen.x+"px,"+pen.y+"px)"; tip.style.visibility="visible"; };
+  /* what is final goes on to the page: the steps not yet there */
+  const settle=()=>{ const g=inkCtx(canv[pen.i]), k=scaleOf(canv[pen.i]); for(let i=Math.max(1,pen.from);i<pen.s.p.length;i++) inkStep(g,pen.s,i,k); pen.from=pen.s.p.length; };
+  const live=e=>{ const P=pen.s.p, z=P[P.length-1], css=width/INK_W, r=ratio(), S=css*r, x=z[0]*css-pen.x, y=z[1]*css-pen.y;
+    if(x<EDGE||y<EDGE||x>TILE-EDGE||y>TILE-EDGE||P.length-pen.from>150){ settle(); place(); }
+    tipG.setTransform(1,0,0,1,0,0); tipG.clearRect(0,0,tip.width,tip.height); tipG.setTransform(1,0,0,1,-pen.x*r,-pen.y*r);
+    for(let i=Math.max(1,pen.from);i<P.length;i++) inkStep(tipG,pen.s,i,S);
+    const A=ahead(e), f=A.length?A[0]:null, a=P.length>1?inkMid(P[P.length-2],z):[z[0]-0.3,z[1]-0.3];
+    inkPen(tipG,pen.s,z[2],S); tipG.moveTo(a[0]*S,a[1]*S); if(f) tipG.quadraticCurveTo(z[0]*S,z[1]*S,(z[0]+f[0])/2*S,(z[1]+f[1])/2*S); else tipG.lineTo(z[0]*S,z[1]*S); for(const q of A) tipG.lineTo(q[0]*S,q[1]*S); tipG.stroke(); };
+  /* the points the pen is about to pass: the iPad's own guess where it reaches far enough, else the present speed carried on along the present bend */
+  const ahead=e=>{ const lead=inkLead(), H=pen.h, z=H[H.length-1]; if(!lead||H.length<3) return [];
+    const L=e.getPredictedEvents?e.getPredictedEvents().filter(v=>v.timeStamp>z[2]&&v.timeStamp-z[2]<=lead+4):[];
+    if(L.length&&L[L.length-1].timeStamp-z[2]>=lead*0.6) return L.map(v=>pt(v,pen));
+    let m=H.length-1, o=0; while(m>0&&z[2]-H[m][2]<12) m--; o=m; while(o>0&&H[m][2]-H[o][2]<12) o--;
+    const M=H[m], O=H[o], d1=z[2]-M[2], d0=M[2]-O[2]; if(d1<4||d0<4||d1>60) return [];
+    const v1=Math.hypot(z[0]-M[0],z[1]-M[1])/d1, v0=Math.hypot(M[0]-O[0],M[1]-O[1])/d0; if(v1<0.05) return [];
+    const g=Math.atan2(z[1]-M[1],z[0]-M[0]); let turn=v0?g-Math.atan2(M[1]-O[1],M[0]-O[0]):0; turn=Math.atan2(Math.sin(turn),Math.cos(turn));
+    if(Math.abs(turn)>1.2) return [];                        /* a sharp corner: no guess until the new direction is clear */
+    const bend=turn/((d0+d1)/2), n=Math.max(1,Math.round(lead/6)), dt=lead/n; let v=v1*Math.min(1,v0?Math.pow(v1/v0,0.5):1), w=g+bend*d1/2, x=z[0], y=z[1], far=0; const out=[];
+    for(let k=0;k<n;k++){ w+=bend*dt*Math.pow(0.85,k); const st=Math.min(v*dt,60-far); if(st<=0) break; far+=st; x+=Math.cos(w)*st; y+=Math.sin(w)*st; out.push([x,y]); }
+    return out; };
+  /* how often the screen is redrawn while the pen writes. In Low Power Mode an iPad halves it, and every line trails: said once */
+  let gaps=[], told=false; const beat=was=>requestAnimationFrame(now=>{ if(!pen) return; if(was) gaps.push(now-was); beat(now); });
+  const slow=()=>{ if(told||gaps.length<60||tool!=="pen") return; const m=gaps.slice().sort((a,b)=>a-b)[gaps.length>>1]; gaps=[]; if(m>28&&m<45&&matchMedia("(any-pointer:coarse)").matches){ told=true; toast(t("މި އައިޕެޑުން ސްކްރީން ދައްކަނީ މަޑުންނެވެ. ލޯ ޕަވަރ މޯޑު އޮންކޮށްފައިވާނަމަ، އެ ނިވާލައްވާ.","This iPad is redrawing slowly, so the line trails. If Low Power Mode is on, turn it off (Settings, Battery).")); } };
   /* the stroke is done: kept whole, however it ended */
-  const finish=()=>{ if(!pen) return; const p=pen, cv=canv[p.i]; pen=null; lastPen=performance.now();
+  const finish=()=>{ if(!pen) return; const p=pen, cv=canv[p.i]; if(!p.erase) settle(); pen=null; lastPen=performance.now();
     if(p.erase){ if(p.cut) later(p.i); return; }
-    snap(p.i); inkTail(inkCtx(cv),p.s,scaleOf(cv)); tip.style.visibility="hidden"; pages[p.i].push(p.s); later(p.i);
+    snap(p.i); inkTail(inkCtx(cv),p.s,scaleOf(cv)); tip.style.visibility="hidden"; pages[p.i].push(p.s); later(p.i); slow();
     if(p.i===pages.length-1&&p.s.p.some(q=>q[1]>INK_H-INK_LINE*2)) newPage(false); };
   /* a finger moves the page; when the pad has no further to go, the screen behind it moves */
   const move=d=>{ const y=scroller.scrollTop; scroller.scrollTop=y-d; const rest=d+(scroller.scrollTop-y); if(Math.abs(rest)>=1&&pad.dataset.view==="inline"&&scroller.closest("#view")) window.scrollBy(0,-rest); };
@@ -129,9 +151,9 @@ function inkSurface(o){
       pen={id:e.pointerId,i,r:cv.getBoundingClientRect()}; const q=pt(e,pen);
       if(tool==="erase"||(e.buttons&32)){ pen.erase=true; eraseTo(q); return; }
       if(!(q[2]>0)) q[2]=0.25;
-      pen.s={c:color,w:INK_SIZES[size],p:[q]}; showTip(e); });
+      pen.s={c:color,w:INK_SIZES[size],p:[q]}; pen.h=[[q[0],q[1],e.timeStamp]]; place(); live(e); beat(0); });
     cv.addEventListener("pointermove",e=>{
-      if(pen&&e.pointerId===pen.id){ e.preventDefault(); const L=e.getCoalescedEvents?e.getCoalescedEvents():[]; for(const ev of (L.length?L:[e])) add(ev); if(pen.s) drawTip(e); return; }
+      if(pen&&e.pointerId===pen.id){ e.preventDefault(); const L=e.getCoalescedEvents?e.getCoalescedEvents():[]; for(const ev of (L.length?L:[e])) add(ev); if(pen.s) live(e); return; }
       if(!touch||e.pointerId!==touch.id) return;
       if(palm(e)){ stopTouch(); return; }
       if(!touch.on){ if(Math.abs(e.clientY-touch.y0)<touch.far) return; touch.on=true; touch.y=e.clientY; touch.at=e.timeStamp; return; }
@@ -154,8 +176,9 @@ function inkSurface(o){
   const undoB=btn(t("ފަހަތަށް","Undo"),()=>{ const u=undo.pop(); if(!u) return; pages[u.i]=u.s; draw(u.i); later(u.i); });
   const pageB=btn(t("އާ ސަފުހާ","New page"),()=>newPage(true));
   const pdfB=btn(t("ޕީޑީއެފް","PDF"),()=>o.pdf(pages));
+  const leadS=h("select",{class:"inp ink-lead","aria-label":t("ގަލަމާ ކައިރިކުރުން","How closely the ink follows the pen"),onchange:e=>inkLead(+e.target.value)},[[0,"ގަލަން: އާންމު","Pen: exact"],[20,"ގަލަން: ކައިރި","Pen: close"],[36,"ގަލަން: ވަރަށް ކައިރި","Pen: closer"],[55,"ގަލަން: އެންމެ ކައިރި","Pen: closest"]].map(([v,dv,en])=>h("option",{value:String(v)},t(dv,en)))); leadS.value=String(inkLead());
   setTool("pen");
-  const bar=h("div",{class:"bar ink-bar"},toolBtns.pen,toolBtns.erase,h("span",{class:"ink-sep"}),...dots,h("span",{class:"ink-sep"}),...sz,h("span",{class:"ink-sep"}),undoB,pageB,pdfB);
+  const bar=h("div",{class:"bar ink-bar"},toolBtns.pen,toolBtns.erase,h("span",{class:"ink-sep"}),...dots,h("span",{class:"ink-sep"}),...sz,h("span",{class:"ink-sep"}),undoB,pageB,pdfB,leadS);
   /* how much of the screen the notes take */
   const VIEWS=[["full","މުޅި ސްކްރީން","Full screen"],["half","",""],["min","ކުޑަކުރުން","Minimize"]];
   const viewBtn={}; VIEWS.forEach(([k,dv,en])=>viewBtn[k]=btn(k==="half"?o.half||t("ދެބައިކުޅަ އެއްބައި","Half screen"):t(dv,en),()=>setView(k)));

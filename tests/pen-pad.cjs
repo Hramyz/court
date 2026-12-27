@@ -46,7 +46,13 @@ r.view=await p.evaluate(async()=>{ const o={}, $=s=>document.querySelector(s), c
   o.full=pad.dataset.view==="full"&&box().height===innerHeight&&box().width===innerWidth&&!script(); o.page=cv.getBoundingClientRect().width/innerWidth;
   /* a dot, and the last bit of a line, are on the screen at once */
   const dark=t=>{ const d=t.getContext("2d").getImageData(0,0,t.width,t.height).data; let n=0; for(let i=3;i<d.length;i+=4) if(d[i]>90) n++; return n; }, tip=()=>$(".ink-tip");
-  ev(cv,"pointerdown",400,300); o.dot=tip().style.visibility==="visible"&&dark(tip())>1; ev(cv,"pointermove",380,300); const T=tip().getBoundingClientRect(), C=cv.getBoundingClientRect(); o.under=Math.abs(T.left+T.width/2-C.left-380)<2&&Math.abs(T.top+T.height/2-C.top-300)<2&&dark(tip())>10; ev(cv,"pointerup",360,300); o.tipOff=tip().style.visibility==="hidden";
+  ev(cv,"pointerdown",400,300); o.dot=tip().style.visibility==="visible"&&dark(tip())>1; /* the leftmost ink on the sheet, across the page */
+  const reach=()=>{ const g=tip(), d=g.getContext("2d").getImageData(0,0,g.width,g.height).data; let x=1e9; for(let i=3;i<d.length;i+=4) if(d[i]>90) x=Math.min(x,((i-3)/4)%g.width); return g.getBoundingClientRect().left-cv.getBoundingClientRect().left+x*360/g.width; };
+  inkLead(0); let x=400; const go=async n=>{ for(let i=0;i<n;i++){ await W(9); x-=5; ev(cv,"pointermove",x,300); } }; await go(8); o.exact=Math.abs(reach()-x); inkLead(36); await go(4); o.lead=x-reach();
+  /* a corner: no guess past it. Along a long line the sheet moves on */
+  ev(cv,"pointermove",x,300); for(let i=1;i<=2;i++){ await W(9); ev(cv,"pointermove",x+i*9,300); } o.corner=dark(tip())>5; await go(12); o.moved=x-reach()>4&&x<330; const end=x; ev(cv,"pointerup",x,300);
+  const pg=cv.getContext("2d"), k=cv.width/cv.getBoundingClientRect().width, ink=x=>{ const d=pg.getImageData(Math.round(x*k),Math.round(292*k),1,Math.round(16*k)).data; for(let i=0;i<d.length;i+=4) if(d[i]<120) return true; return false; }; o.kept=ink(end+3)&&!ink(end-6)&&[...Array(12)].every((_,i)=>ink(395-i*4));
+ o.tipOff=tip().style.visibility==="hidden";
   btn(/^With the script$/).click(); await W(400); const q=cv.getBoundingClientRect(); o.half=script()&&box().height<innerHeight*.6; wave(cv,400,150,10); 
   btn(/^Minimize$/).click(); await W(300); o.min=script()&&box().height<70&&!!hit(...(b=>[b.left+b.width/2,b.top+b.height/2])(btn(/^Save$/).getBoundingClientRect())).closest("button");
   btn(/^Full screen$/).click(); await W(400); o.back=box().height===innerHeight; wave(cv,400,400,10); await pad.flush(); o.strokes=inkDecode((await getDocText("ink_pp2_0")).text).length; closeModal(); await W(300); return o; });
@@ -66,5 +72,5 @@ r.after=await p.evaluate(async()=>{ const o={}, id=Object.keys(courtNotes())[0],
   await restoreBackup(file); await W(300); o.restored=courtNotes()[id]&&inkDecode((await getDocText("inkn_"+id+"_0")).text).length; return o; });
 r.wide=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
 console.log(JSON.stringify(r)); console.log('errors',JSON.stringify(errs));
-const n=r.notes, w=r.view, ok=w.full&&w.page>.95&&w.dot&&w.under&&w.tipOff&&w.half&&w.min&&w.back&&w.strokes===3&&r.top===0&&r.still&&r.kept===5&&r.pressure&&r.sameLine<60&&r.scrolled&&r.held&&r.erase==='0/1'&&r.pages===14&&r.live<6&&r.write<2&&r.eraseMs<8&&r.lastDrawn&&r.firstFreed&&r.onClose===21&&r.gone&&n.penFirst&&n.asWritten&&n.stays&&n.shown===1&&n.answered&&n.strokes===3&&n.texts&&n.both===4&&n.one===1&&n.none&&r.after.deleted&&r.after.restored===4&&r.wide<=0&&!errs.length;
+const n=r.notes, w=r.view, ok=w.full&&w.page>.95&&w.dot&&w.exact<4&&w.lead>6&&w.lead<45&&w.corner&&w.moved&&w.kept&&w.tipOff&&w.half&&w.min&&w.back&&w.strokes===3&&r.top===0&&r.still&&r.kept===5&&r.pressure&&r.sameLine<60&&r.scrolled&&r.held&&r.erase==='0/1'&&r.pages===14&&r.live<6&&r.write<2&&r.eraseMs<8&&r.lastDrawn&&r.firstFreed&&r.onClose===21&&r.gone&&n.penFirst&&n.asWritten&&n.stays&&n.shown===1&&n.answered&&n.strokes===3&&n.texts&&n.both===4&&n.one===1&&n.none&&r.after.deleted&&r.after.restored===4&&r.wide<=0&&!errs.length;
 await b.close(); process.exit(ok?0:1);})();

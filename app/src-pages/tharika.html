@@ -487,7 +487,7 @@ function compute(counts,sex,opts={}){
   }
 
   // ---- dhawū al-arḥām ----
-  const arh=(opts.arham||[]).filter(a=>ARHAM[a.type]&&((+a.m||0)+(+a.f||0))>0);
+  const arh=(opts.arham||[]).filter(a=>{ const T=ARHAM[a.type]; return T&&((T.fOnly?0:+a.m||0)+(T.mOnly?0:+a.f||0))>0; });
   const onlySpouse=Object.values(rows).every(r=>r.k==='husband'||r.k==='wife');
   if(arh.length && onlySpouse && !asaba && !gfSibs){
     const spSum=fardSum(); const rem=ONE.sub(spSum);

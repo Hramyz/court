@@ -92,7 +92,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 let S = {id:null, form: clone(EXAMPLE), isExample:true, out:null};
 try{ const raw = localStorage.getItem(STORE); if(raw){ const s = JSON.parse(raw); if(s && s.form) S = Object.assign(S, s); } }catch(e){}
 S.form = Object.assign(clone(BLANK), S.form);
-function saveLocal(){ try{ localStorage.setItem(STORE, JSON.stringify({id:S.id||null,form:S.form,isExample:S.isExample,out:S.out})); }catch(e){} }
+function saveLocal(){ try{ localStorage.setItem(STORE, JSON.stringify({id:S.id||null,form:S.form,isExample:S.isExample,out:S.out,unread:!!S.unread})); }catch(e){} }
 function save(){ saveLocal(); pcTouch(); try{ HOST.changed(S.form); }catch(e){} }
 
 const $ = id => document.getElementById(id);
@@ -606,7 +606,7 @@ function lawQuoteCheck(f,draft){
     const before=draft.slice(Math.max(0,m.index-200),m.index), iSec=before.lastIndexOf("ވަނަ މާއްދާ"); if(iSec<0) continue;
     if(Math.max(before.lastIndexOf("ޤަޟިއްޔާ"),before.lastIndexOf("ޕެރެގްރާފު"))>iSec) continue;
     const miss=q.split(/\.{3,}|…/).map(lawNorm).filter(x=>x.length>=18).some(x=>!corpus.includes(x));
-    if(miss) out.push({sec:(before.slice(0,iSec).match(/(\d{1,3})\s*$/)||[])[1]||"", text:q.slice(0,110)+(q.length>110?"…":"")});
+    if(miss) out.push({sec:(before.slice(0,iSec).match(/(\d{1,4}(?:-\d)?)\s*$/)||[])[1]||"", text:q.slice(0,110)+(q.length>110?"…":"")});
   }
   return out;
 }
@@ -672,6 +672,7 @@ const lsSet=(k,v)=>{ try{ if(v==null) localStorage.removeItem(k); else localStor
 function hasContent(){ const f=S.form; return !!(S.out || [f.caseNo,f.claimType,f.claimSummary,f.claimFacts,f.remedy,f.defAdmitted,f.defDenied].some(v=>String(v||"").trim())); }
 const caseTitle=r=>String(r.caseNo||"").trim()||"Draft without a case number";
 function stageOf(){
+  if(S.unread&&ST.lib[S.id]&&ST.lib[S.id].stage) return ST.lib[S.id].stage;
   const o=S.out; if(o&&o.dv&&(o.dv.header||o.dv.sections.length)){
     const total=(o.plan||[]).length, done=o.next||0; if(total&&done<total) return "Writing stopped at part "+(done+1)+" of "+total;
     return "Judgement drafted";
@@ -722,19 +723,23 @@ function paintSave(){
   el2.textContent=t; el2.classList.toggle("bad",bad);
 }
 function loadCase(form,out,id,isExample){
+  if(S.id!==(id||null)) S.unread=false;
   S.id=id||null; S.form=Object.assign(clone(BLANK),clone(form)); S.out=out?clone(out):null; S.isExample=!!isExample;
   saveLocal(); loadForm(); renderOut(); renderOutline(); renderNav(); paintSave();
 }
+/* the account did not answer: the case may have a draft that is not shown, so nothing may be written over it */
+const UNREAD="Your account did not answer, so it is not known whether this case has an earlier draft. Do not write it again yet. Check the connection and open the case again.";
 async function openCase(id){
   if(working||matching||outlining){ status("Stop the current step first.", true); return; }
   await pcFlush(); const r=ST.lib[id]; if(!r) return;
-  status("Opening "+caseTitle(r)+"…"); let out=null;
+  status("Opening "+caseTitle(r)+"…"); let out=null, unread=false;
   if(ST.col){ try{
     const a=await withTimeout(ST.col.doc("out_"+id).get(),10000);
-    if(a.exists){ out=clone(a.data().out); const b=await withTimeout(ST.col.doc("en_"+id).get(),10000); if(b.exists){ const d=clone(b.data()); out.en=d.en||null; out.enStale=d.enStale||[]; } }
-  }catch(e){} }
-  if(!out) out=lsGet(OUT_KEY(id),null);
-  loadCase(r.form,out,r.id,false); show(out&&out.dv?"dv":"in"); status("Opened "+caseTitle(r)+".");
+    if(a.exists){ const o=clone(a.data().out), b=await withTimeout(ST.col.doc("en_"+id).get(),10000); if(b.exists){ const d=clone(b.data()); o.en=d.en||null; o.enStale=d.enStale||[]; } out=o; }
+  }catch(e){ unread=true; } }
+  else unread=!!ST.listUnread||!!(S.unread&&S.id===id);
+  if(!out){ out=lsGet(OUT_KEY(id),null); if(out) unread=false; }
+  loadCase(r.form,out,r.id,false); S.unread=unread; saveLocal(); show(out&&out.dv?"dv":"in"); if(unread) status(UNREAD,true); else status("Opened "+caseTitle(r)+".");
 }
 async function newCase(){ if(working||matching||outlining){ status("Stop the current step first.", true); return; } await pcFlush(); loadCase(BLANK,null,null,false); curSec="01"; applySecMode(); show("in"); status("New case. It saves by itself as you fill it in."); }
 async function exampleCase(){ if(working||matching||outlining) return; await pcFlush(); loadCase(EXAMPLE,null,null,true); curSec="01"; applySecMode(); show("in"); status("Fictional test case loaded. It is not saved. Open Precedents and press Find precedents."); }
@@ -748,12 +753,12 @@ async function deleteCase(id){
 }
 async function stInit(){
   ST.lib=lsGet(LIB_KEY,{})||{}; Object.assign(G,lsGet(G_KEY,{})||{}); if(!Array.isArray(G.models)) G.models=[];
-  renderHome(); renderSet();
+  renderHome(); renderSet(); let asked=false; ST.listUnread=false;
   try{
     const db=await dbP, user=await userP, uid=user ? await user.id() : null;
     if(db && uid){
       const col=db.collection("data/users/"+uid+"/bench/civ");
-      const snap=await withTimeout(col.where("kind","==","case").get(),10000);
+      asked=true; const snap=await withTimeout(col.where("kind","==","case").get(),10000); asked=false;
       ST.col=col; const remote={};
       snap.docs.forEach(d=>{ const r=d.data(); if(r&&r.id&&r.form){ remote[r.id]=clone(r); ST.sig["case_"+r.id]=JSON.stringify(remote[r.id]); } });
       for(const id in ST.lib){ const l=ST.lib[id]; if(!remote[id] || (l.updated||0)>(remote[id].updated||0)){ remote[id]=l; const out=lsGet(OUT_KEY(id),null); ST.q=ST.q.then(()=>stWrite(l,out)).catch(()=>{}); } }
@@ -761,7 +766,7 @@ async function stInit(){
       const s=await withTimeout(col.doc("settings").get(),10000);
       if(s.exists){ const d=clone(s.data()); G.style=d.style||""; G.law=d.law||""; G.models=Array.isArray(d.models)?d.models:[]; lsSet(G_KEY,G); }
     }
-  }catch(e){ ST.err = ST.col ? "" : ""; }
+  }catch(e){ ST.err=""; ST.listUnread=asked; }
   ST.ready=true;
   if(!S.isExample && hasContent()){ const cur=S.id&&ST.lib[S.id]; if(!cur || JSON.stringify(cur.form)!==JSON.stringify(S.form)) persistNow(); }
   paintSave(); renderHome(); renderSet(); renderNav();
@@ -881,7 +886,7 @@ function citeScan(text){
   (text.match(/20\d\d\s*\/\s*(?:SC|HC)\s*-\s*[A-Z0-9]+\s*\/\s*\d+/g)||[]).forEach(x=>out.add(x.replace(/\s+/g,"")));
   return [...out];
 }
-let auditing=false;
+let auditing=false, auditNo=0;
 async function runAudit(){
   if(!S.out||!S.out.dv) return;
   const f=S.form, draft=fullText(S.out.dv), items=[];
@@ -896,8 +901,9 @@ async function runAudit(){
   lawQuoteCheck(f,draft).forEach(x=>items.push({sev:"check",kind:"Statute",text:"A quotation"+(x.sec?" after section "+x.sec:"")+" is not word for word in the law held under Laws, nor in wording you supplied: \""+x.text+"\". Compare it with the Act and correct it, or mark it as your own paraphrase."}));
   const flags=(draft.match(/\[ޔަގީންކުރައްވާ/g)||[]).length;
   if(flags) items.push({sev:"check",kind:"Marks",text:flags+" place"+(flags===1?" is":"s are")+" marked [ޔަގީންކުރައްވާ: …] in the text. Resolve and delete each mark."});
-  S.out.audit={at:Date.now(),items,llm:"pending"}; save(); renderAudit();
-  const sample=await samplePromise; if(!sample){ S.out.audit.llm="off"; renderAudit(); return; }
+  const no=++auditNo, at=Date.now()+"-"+no, mine=()=>S.out&&S.out.audit&&S.out.audit.run===at?S.out.audit:null;   /* null once this draft is written again */
+  S.out.audit={at:Date.now(),run:at,items,llm:"pending"}; save(); renderAudit();
+  const sample=await samplePromise; if(!mine()) return; if(!sample){ mine().llm="off"; renderAudit(); return; }
   auditing=true; renderAudit(); status("Checking the draft against your findings, the outline and the confirmed precedents…");
   try{
     const r=await sample.json(
@@ -914,11 +920,13 @@ async function runAudit(){
       (f.outline&&f.outline.approved?"\n\n=== APPROVED OUTLINE ===\n"+f.outline.items.map(x=>x.text).join("\n\n"):"")+"\n\n=== DRAFT ===\n"+draft,
       {modelTier:"complex",cache:false});
     const names={precedent:"Precedent",statute:"Statute",finding:"Finding",amount:"Amount",unanswered:"Unanswered point",language:"Language"};
-    (Array.isArray(r)?r:[]).forEach(x=>{ const k=String(x.kind||"").toLowerCase(); if(!x.problem) return;
-      S.out.audit.items.push({sev:["precedent","statute","finding","amount","unanswered"].includes(k)?"high":"check",kind:names[k]||"Point",part:String(x.part||""),text:String(x.problem),fix:String(x.fix||"")}); });
-    S.out.audit.llm="done";
-  }catch(e){ S.out.audit.llm="failed"; }
+    const A=mine(); if(A) (Array.isArray(r)?r:[]).forEach(x=>{ const k=String(x.kind||"").toLowerCase(); if(!x.problem) return;
+      A.items.push({sev:["precedent","statute","finding","amount","unanswered"].includes(k)?"high":"check",kind:names[k]||"Point",part:String(x.part||""),text:String(x.problem),fix:String(x.fix||"")}); });
+    if(A) A.llm="done";
+  }catch(e){ if(mine()) mine().llm="failed"; }
+  if(no!==auditNo) return;   /* a later check is under way */
   auditing=false; save(); renderAudit(); renderNav();
+  if(!mine()) return;
   const hi=S.out.audit.items.filter(x=>x.sev==="high").length;
   status(hi ? "Draft written. The review found "+hi+" point"+(hi===1?"":"s")+" to correct. Open Review." : "Draft written. The review found nothing serious. Read it through and resolve any marks.");
 }
@@ -1298,6 +1306,7 @@ function liveCard(box, label){
   return pre;
 }
 async function create(){
+  if(S.unread){ await openCase(S.id); if(S.unread||S.out) return; }
   if(S.out && S.out.plan && S.out.next<S.out.plan.length && S.out.dv && S.out.dv.sections.length){ show("dv"); return writeParts(); }
   const m=missing();
   if(m.length){ status("Still needed: "+m.join(", ")+".", true); show("in"); return; }
@@ -1494,8 +1503,10 @@ samplePromise.then(s=>{ if(!s){ status("Open this page in the Claude app or on c
   async function openFor(c){
     await waitReady();
     if(working||matching||outlining) return;
+    if(ST.listUnread){ await pcFlush(); await stInit(); }   /* the list of drafts did not arrive: ask again */
     const hit=Object.values(ST.lib).find(r=>r.form&&r.form.courtId===c.id);
-    if(hit){ if(S.id!==hit.id) await openCase(hit.id); return; }
+    if(hit){ if(S.id!==hit.id||S.unread) await openCase(hit.id); return; }
+if(!ST.ready||ST.listUnread) return;   /* never a second file for a case that may already have one */
     await pcFlush();
     const b=clone(BLANK);
     

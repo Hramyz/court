@@ -168,6 +168,8 @@ async function embedOpen(kind,E,c){
 /* never another case's judgment under this case's name */
 function embedBusy(kind,E,box,c,view){
   const o=E.caseId&&caseById(E.caseId);
+  if(!embedWorking(E)) return h("div",{class:"note"},t("އެކައުންޓުން ޖަވާބެއް ނުލިބޭތީ، މި މައްސަލައިގެ ހުކުމުގެ ފައިލު ނުހުޅުވުނު. ގުޅުން (އިންޓަރނެޓު) ބައްލަވައިފައި އަލުން މަސައްކަތްކުރައްވާ.","Your account did not answer, so this case's judgment file could not be opened. Check the connection and try again.")," ",
+    h("button",{class:"btn sm",type:"button",onclick:()=>embedShow(kind,box,c,view)},t("އަލުން މަސައްކަތްކުރުން","Try again")));
   return h("div",{class:"note"},t("ހުކުމުގެ ބައިގައި އެހެން މައްސަލައެއްގެ މަސައްކަތެއް ކުރަމުންދެއެވެ. އެ ނިމުމުން އަލުން ހުޅުއްވާ. ނުނިމޭނަމަ އެޕު އަލުން ލޯޑުކުރައްވާ.","The judgment part is still working on another case. Open this one again when it has finished. If it does not finish, reload the app.")," ",
     o?h("a",{class:"btn sm",href:"#c-"+o.id+"/dv"},(o.no||"")+" ",t("ހުޅުވުން","Open")):null," ",
     h("button",{class:"btn sm",type:"button",onclick:()=>embedShow(kind,box,c,view)},t("އަލުން މަސައްކަތްކުރުން","Try again")));

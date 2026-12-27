@@ -12,7 +12,7 @@ await p.evaluate(()=>{ const cv=document.querySelector(".ink-page"), r=cv.getBou
   ev("pointerdown",100,300,"touch"); ev("pointermove",100,250,"touch"); ev("pointerup",100,250,"touch"); });
 // mouse stroke
 const box=await (await p.$(".ink-page")).boundingBox(); await p.mouse.move(box.x+300,box.y+250); await p.mouse.down(); for(let i=0;i<15;i++) await p.mouse.move(box.x+300-i*10,box.y+250+i*3); await p.mouse.up();
-await p.waitForTimeout(1600);
+await p.waitForTimeout(2600);
 await p.screenshot({path:require('os').tmpdir()+'/ink1.png'});
 const r1=await p.evaluate(async id=>{ const c=caseById(id), x=c.hearings.find(y=>y.id==="ink1"); const d=await getDocText("ink_ink1_0"); return {pages:x.inkPages,strokes:inkDecode(d&&d.text).length,len:(d&&d.text||"").length}; },id);
 console.log('saved',JSON.stringify(r1));

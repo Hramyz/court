@@ -36,7 +36,9 @@ function inkHit(s,a,b,d){
   for(let k=0;k<=n;k++){ const q=[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n]; for(let i=0;i<s.p.length;i++) if(far(q,s.p[Math.max(0,i-1)],s.p[i])<d) return true; }
   return false;
 }
-function inkRender(cv,strokes,scale){ const g=cv.getContext("2d"); g.setTransform(1,0,0,1,0,0); inkPaper(g,scale); strokes.forEach(s=>inkStroke(g,s,scale)); }
+/* the paper has no see-through parts: told so, the screen puts it up faster */
+const inkCtx=cv=>cv.getContext("2d",{alpha:false});
+function inkRender(cv,strokes,scale){ const g=inkCtx(cv); g.setTransform(1,0,0,1,0,0); inkPaper(g,scale); strokes.forEach(s=>inkStroke(g,s,scale)); }
 
 /* what was written before; throws when a page cannot be read */
 async function inkLoad(key,n){ const pages=[]; for(let i=0;i<(+n||0);i++){ const r=await getDocText(key+"_"+i); pages.push(inkDecode(r&&r.text)); } return pages; }
@@ -48,24 +50,30 @@ const inkFlushAll=()=>{ for(const p of INK_LIVE.values()) p.flush(); };
 document.addEventListener("visibilitychange",()=>{ if(document.hidden) inkFlushAll(); });
 window.addEventListener("pagehide",inkFlushAll); window.addEventListener("hashchange",inkFlushAll);
 
+/* a touch screen large enough to write on: an iPad, not a phone or a laptop */
+const inkTablet=()=>matchMedia("(any-pointer:coarse)").matches&&Math.min(innerWidth,innerHeight)>=600;
 /* the writing pad for one hearing */
 function inkPad(c,x){
-  return inkSurface({key:"ink_"+x.id,owner:c.id,count:()=>+x.inkPages||0,pdf:pages=>inkPdf(inkName(c,x),pages),
+  return inkSurface({title:c.no,view:inkTablet()?"full":"inline",half:t("ސްކްރިޕްޓާއެކު","With the script"),key:"ink_"+x.id,owner:c.id,count:()=>+x.inkPages||0,pdf:pages=>inkPdf(inkName(c,x),pages),
     setCount:async n=>{ x.inkPages=n; const k=c.hearings.findIndex(y=>y.id===x.id); if(k>=0){ c.hearings[k]=x; await saveCase(c); } }});
 }
 /* a pad. o: key (its pages are key_0, key_1 …), owner (kept with each page), count() and setCount(n) for the number of pages, pdf(pages).
    One pen stroke at a time, whatever else touches the glass: a palm or a finger never ends it, and nothing scrolls while the pen is
-   writing; just after it, a finger has to move further before the page follows. */
+   writing; just after it, a finger has to move further before the page follows.
+   o.view: "inline" in its place on the page, "full" the whole screen, "half" half of it with the page beside or above, "min" one bar at
+   the foot. o.title, o.half (name of the half-screen button) and o.done (label and what it does) are for the bar on top. */
 function inkSurface(o){
   let pages=[[]], tool="pen", color=0, size=0, timer=null, first=0, undo=[], width=0, redraw=new Set(), raf=0;
   let pen=null;          /* the stroke being written: {id, i, r: the page's place on the screen, s: stroke, or erase:true} */
+  const tip=h("canvas",{class:"ink-tip"}); let tipG=null;
   let hint=null;         /* shown on an empty first page; the bar above keeps its height, so the page never shifts under the pen */
   let touch=null, lastPen=-1e9, glide=0;
   const dirty=new Set(), canv=[], near=new Set();
   const scroller=h("div",{class:"ink-scroll"}), status=h("span",{class:"sm mut ink-status",role:"status"});
   const scaleOf=cv=>cv.width/INK_W;
   /* a page far from view gives its picture back: an iPad has little room for them, and shows blank pages when it runs out */
-  const fit=i=>{ const cv=canv[i], r=Math.min(2,window.devicePixelRatio||1); cv.style.width=width+"px"; cv.style.height=(width*INK_H/INK_W)+"px";
+  const ratio=()=>Math.min(2,window.devicePixelRatio||1,1600/width);
+  const fit=i=>{ const cv=canv[i], r=ratio(); cv.style.width=width+"px"; cv.style.height=(width*INK_H/INK_W)+"px";
     const w=near.has(i)?Math.round(width*r):0, ht=near.has(i)?Math.round(width*r*INK_H/INK_W):0; if(cv.width!==w||cv.height!==ht){ cv.width=w; cv.height=ht; return true; } return false; };
   const draw=i=>{ if(near.has(i)) inkRender(canv[i],pages[i],scaleOf(canv[i])); };
   const drawSoon=i=>{ redraw.add(i); if(!raf) raf=requestAnimationFrame(()=>{ raf=0; const L=[...redraw]; redraw.clear(); L.forEach(draw); }); };
@@ -76,9 +84,9 @@ function inkSurface(o){
     await Promise.all(L.map(i=>putDocText(o.key+"_"+i,o.owner,inkEncode(pages[i]),[])));
     if(o.count()!==pages.length) await o.setCount(pages.length);
     if(!timer) R(status,L.some(i=>UNSAVED.has("doc_"+o.key+"_"+i))?t("އަދި ރައްކާނުވޭ","Not saved yet"):t("ރައްކާވެއްޖެ ","Saved ")+fT(new Date())); };
-  /* stored in a pause of the writing, never in the middle of a stroke, and at least every ten seconds */
+  /* stored in a pause of the writing, never in the middle of a stroke, and at least every fifteen seconds */
   const later=i=>{ dirty.add(i); const now=Date.now(); if(!timer) R(status,t("ލިޔަމުން…","Writing…")); if(!first) first=now;
-    clearTimeout(timer); timer=setTimeout(tryStore,now-first>10000?50:1000); };
+    clearTimeout(timer); timer=setTimeout(tryStore,now-first>15000?50:2000); };
   const tryStore=()=>{ if(pen) timer=setTimeout(tryStore,200); else save(); };
   const snap=i=>{ undo.push({i,s:pages[i].slice()}); if(undo.length>60) undo.shift(); };
 
@@ -87,14 +95,25 @@ function inkSurface(o){
   const add=e=>{ const q=pt(e,pen); if(pen.erase) return eraseTo(q);
     const P=pen.s.p, a=P[P.length-1]; if(Math.hypot(a[0]-q[0],a[1]-q[1])<1) return;
     q[2]=q[2]>0?a[2]*0.6+q[2]*0.4:a[2];                     /* pressure changes little by little, so the line has no knots */
-    P.push(q); const cv=canv[pen.i]; inkStep(cv.getContext("2d"),pen.s,P.length-1,scaleOf(cv)); };
+    P.push(q); const cv=canv[pen.i]; inkStep(inkCtx(cv),pen.s,P.length-1,scaleOf(cv)); };
+  /* the last bit of the line, up to the pen itself and a hair ahead of it (12 ms at the present speed, when it goes straight on), on a small
+     clear sheet that follows the pen: the ink is under the tip at once, and the page below gets only what is final */
+  const TIP=280;
+  const drawTip=e=>{ const P=pen.s.p, z=P[P.length-1], css=width/INK_W, r=ratio(), S=css*r;
+    const dt=Math.max(4,e.timeStamp-(pen.t||0)), v=pen.q?[(z[0]-pen.q[0])/dt,(z[1]-pen.q[1])/dt]:[0,0], u=pen.v||[0,0], m=Math.hypot(...v)*Math.hypot(...u);
+    let k=m&&(v[0]*u[0]+v[1]*u[1])/m>0.9?12:0; k=Math.min(k,24/(Math.hypot(...v)||1)); pen.v=v; pen.q=z; pen.t=e.timeStamp;
+    const ox=Math.round(z[0]*css-TIP/2), oy=Math.round(z[1]*css-TIP/2), a=P.length>1?inkMid(P[P.length-2],z):[z[0]-0.3,z[1]-0.3];
+    tipG.setTransform(1,0,0,1,0,0); tipG.clearRect(0,0,tip.width,tip.height); tipG.setTransform(1,0,0,1,-ox*r,-oy*r);
+    inkPen(tipG,pen.s,z[2],S); tipG.moveTo(a[0]*S,a[1]*S); tipG.lineTo(z[0]*S,z[1]*S); if(k) tipG.lineTo((z[0]+v[0]*k)*S,(z[1]+v[1]*k)*S); tipG.stroke();
+    tip.style.transform="translate("+ox+"px,"+oy+"px)"; };
+  const showTip=e=>{ const w=Math.round(TIP*ratio()); if(tip.width!==w||!tipG){ tip.width=tip.height=w; tipG=tip.getContext("2d"); } const wrap=canv[pen.i].parentNode; if(tip.parentNode!==wrap) wrap.appendChild(tip); drawTip(e); tip.style.visibility="visible"; };
   /* the stroke is done: kept whole, however it ended */
   const finish=()=>{ if(!pen) return; const p=pen, cv=canv[p.i]; pen=null; lastPen=performance.now();
     if(p.erase){ if(p.cut) later(p.i); return; }
-    snap(p.i); inkTail(cv.getContext("2d"),p.s,scaleOf(cv)); pages[p.i].push(p.s); later(p.i);
+    snap(p.i); inkTail(inkCtx(cv),p.s,scaleOf(cv)); tip.style.visibility="hidden"; pages[p.i].push(p.s); later(p.i);
     if(p.i===pages.length-1&&p.s.p.some(q=>q[1]>INK_H-INK_LINE*2)) newPage(false); };
   /* a finger moves the page; when the pad has no further to go, the screen behind it moves */
-  const move=d=>{ const y=scroller.scrollTop; scroller.scrollTop=y-d; const rest=d+(scroller.scrollTop-y); if(Math.abs(rest)>=1&&scroller.closest("#view")) window.scrollBy(0,-rest); };
+  const move=d=>{ const y=scroller.scrollTop; scroller.scrollTop=y-d; const rest=d+(scroller.scrollTop-y); if(Math.abs(rest)>=1&&pad.dataset.view==="inline"&&scroller.closest("#view")) window.scrollBy(0,-rest); };
   const stopTouch=()=>{ touch=null; cancelAnimationFrame(glide); };
   const palm=e=>pen||Math.max(e.width||0,e.height||0)>50;
 
@@ -110,9 +129,9 @@ function inkSurface(o){
       pen={id:e.pointerId,i,r:cv.getBoundingClientRect()}; const q=pt(e,pen);
       if(tool==="erase"||(e.buttons&32)){ pen.erase=true; eraseTo(q); return; }
       if(!(q[2]>0)) q[2]=0.25;
-      pen.s={c:color,w:INK_SIZES[size],p:[q]}; });
+      pen.s={c:color,w:INK_SIZES[size],p:[q]}; showTip(e); });
     cv.addEventListener("pointermove",e=>{
-      if(pen&&e.pointerId===pen.id){ e.preventDefault(); const L=e.getCoalescedEvents?e.getCoalescedEvents():[]; for(const ev of (L.length?L:[e])) add(ev); return; }
+      if(pen&&e.pointerId===pen.id){ e.preventDefault(); const L=e.getCoalescedEvents?e.getCoalescedEvents():[]; for(const ev of (L.length?L:[e])) add(ev); if(pen.s) drawTip(e); return; }
       if(!touch||e.pointerId!==touch.id) return;
       if(palm(e)){ stopTouch(); return; }
       if(!touch.on){ if(Math.abs(e.clientY-touch.y0)<touch.far) return; touch.on=true; touch.y=e.clientY; touch.at=e.timeStamp; return; }
@@ -136,8 +155,15 @@ function inkSurface(o){
   const pageB=btn(t("އާ ސަފުހާ","New page"),()=>newPage(true));
   const pdfB=btn(t("ޕީޑީއެފް","PDF"),()=>o.pdf(pages));
   setTool("pen");
-  const bar=h("div",{class:"bar ink-bar"},toolBtns.pen,toolBtns.erase,h("span",{class:"ink-sep"}),...dots,h("span",{class:"ink-sep"}),...sz,h("span",{class:"ink-sep"}),undoB,pageB,pdfB,status);
-  const pad=h("div",{class:"inkpad"},bar,scroller);
+  const bar=h("div",{class:"bar ink-bar"},toolBtns.pen,toolBtns.erase,h("span",{class:"ink-sep"}),...dots,h("span",{class:"ink-sep"}),...sz,h("span",{class:"ink-sep"}),undoB,pageB,pdfB);
+  /* how much of the screen the notes take */
+  const VIEWS=[["full","މުޅި ސްކްރީން","Full screen"],["half","",""],["min","ކުޑަކުރުން","Minimize"]];
+  const viewBtn={}; VIEWS.forEach(([k,dv,en])=>viewBtn[k]=btn(k==="half"?o.half||t("ދެބައިކުޅަ އެއްބައި","Half screen"):t(dv,en),()=>setView(k)));
+  const inl=btn(t("ކުޑަކުރުން","Minimize"),()=>setView("inline"));
+  const head=h("div",{class:"ink-head"},h("b",{class:"ink-title",dir:"auto"},o.title||t("ނޯޓު","Notes")),status,h("div",{class:"bar ink-views"},viewBtn.half,viewBtn.min,inl,viewBtn.full,o.done?h("button",{type:"button",class:"btn sm dk",onclick:()=>o.done.run()},o.done.label):null));
+  const pad=h("div",{class:"inkpad"},head,bar,scroller), tablet=o.view!=="inline";
+  const setView=v=>{ finish(); pad.className="inkpad v-"+v; pad.dataset.view=v; for(const k in viewBtn) viewBtn[k].hidden=k===v||(!tablet&&k!=="full"); inl.hidden=tablet||v==="inline"; refit(); };
+  pad.setView=setView;
   pad.flush=()=>{ finish(); return save(); };
   pad.empty=()=>!pages.some(p=>p.length);
 
@@ -145,11 +171,12 @@ function inkSurface(o){
   const start=async()=>{ let L; try{ const was=INK_LIVE.get(o.key); if(was&&was!==pad) await was.flush(); INK_LIVE.set(o.key,pad); L=await inkLoad(o.key,o.count()); }catch(e){ console.warn(e); tools(false); const again=h("button",{class:"btn sm",type:"button",onclick:()=>{ again.disabled=true; start(); }},t("އަލުން މަސައްކަތްކުރުން","Try again")); R(status); R(scroller,h("div",{class:"note",role:"alert"},INK_UNREAD()," ",again)); return; }
     tools(true); R(scroller); if(L.length) pages=L; width=widthNow(); pages.forEach((_,i)=>addCanvas(i));
     if(!o.count()){ hint=h("div",{class:"ink-hint"},t("ގަލަމުން ލިޔުއްވާ. އިނގިލިން ސްކްރޯލްކުރެވޭނެ.","Write with the pencil; a finger scrolls.")); canv[0].parentNode.appendChild(hint); } };
-  const widthNow=()=>Math.max(200,scroller.clientWidth-16);
+  const widthNow=()=>Math.min(1120,Math.max(200,scroller.clientWidth-(pad.dataset.view==="inline"?16:8)));
   const tools=on=>bar.querySelectorAll("button").forEach(b=>b.disabled=!on);   /* no writing until the earlier pages are here */
-  tools(false); start();
   /* only a new width needs the pages drawn again, and never under the pen */
-  let rw=null; const refit=()=>{ if(pen){ rw=setTimeout(refit,200); return; } const w=widthNow(); if(!scroller.clientWidth||Math.abs(w-width)<2) return; width=w; canv.forEach((cv,i)=>{ if(fit(i)) draw(i); }); };
+  let rw=null; setView(o.view||"inline"); tools(false); start();
+  function refit(){ clearTimeout(rw); if(pen){ rw=setTimeout(refit,200); return; } const w=widthNow(); if(!canv.length||!scroller.clientWidth||Math.abs(w-width)<2) return;
+    const y=scroller.scrollTop*w/width; width=w; canv.forEach((cv,i)=>{ if(fit(i)) draw(i); }); scroller.scrollTop=y; }
   new ResizeObserver(()=>{ clearTimeout(rw); rw=setTimeout(refit,120); if(!pad.isConnected&&INK_LIVE.get(o.key)===pad){ save(); INK_LIVE.delete(o.key); seen.disconnect(); } }).observe(scroller);
   return pad;
 }

@@ -20,7 +20,7 @@ const answered=q=>q.kind==="r"?!!askedOn()[q.k]:Object.values(courtNotes()).some
 window.addEventListener("hashchange",()=>{ NT.draft={}; NT.edit=""; NT.pid={}; });
 
 /* the pen first where there is one to write with (an iPad); the keyboard on a laptop or a phone */
-const penFirst=()=>NT.mode?NT.mode==="pen":matchMedia("(any-pointer:coarse)").matches&&Math.min(innerWidth,innerHeight)>=600;
+const penFirst=()=>NT.mode?NT.mode==="pen":inkTablet();
 const newNote=()=>"n"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 /* the box to write in: a new note, a change to one (id), or the answer to a question (q). What is typed is kept if the page is drawn again */
 function noteEditor(k,o,done){
@@ -31,16 +31,18 @@ function noteEditor(k,o,done){
   /* the note as it now stands; the pen's pages are stored as they are written */
   const put=x=>{ const n=courtNotes()[id]=Object.assign(courtNotes()[id]||{k,t:"",at:isoDT(new Date())},x); if(o.q) n.q=o.q; if(chk.checked) n.chk=1; else delete n.chk; return holdSave(saveSettings); };
   const close=f=>{ delete NT.draft[dk]; delete NT.pid[dk]; NT.edit=""; f(); };
-  const pad=pen?inkSurface({key:"inkn_"+id,owner:"notes",count:()=>+(courtNotes()[id]||{}).ink||0,setCount:n=>put({ink:n}),pdf:P=>inkPdf(noteFile(k),P)}):null;
+  /* on an iPad the notepad opens over the whole screen; the box for a new note, always on the page, waits for a press */
+  const wait=pen&&inkTablet()&&!o.id&&!o.q&&!o.open&&!was;
+  const pad=pen&&!wait?inkSurface({title:o.title||noteName(k),view:inkTablet()?"full":"inline",done:{label:t("ރައްކާކުރުން","Save"),run:()=>save()},key:"inkn_"+id,owner:"notes",count:()=>+(courtNotes()[id]||{}).ink||0,setCount:n=>put({ink:n}),pdf:P=>inkPdf(noteFile(k),P)}):null;
   const ta=pen?null:h("textarea",{class:"inp",rows:3,"aria-label":t("ނޯޓު","Note"),placeholder:t("މިސާލު: މި ކޯޓުގައި އެކަން ކުރަނީ މިގޮތަށް…","For example: this court does it this way…"),oninput:e=>{ NT.draft[dk]=e.target.value; }});
   if(ta) ta.value=NT.draft[dk]!=null?NT.draft[dk]:was?was.t:"";
   const save=async()=>{ const x=text(); if(pad) await pad.flush(); const n=courtNotes()[id];
     if(!x&&(pad?pad.empty():!(n&&n.ink))){ if(pad&&o.cancel) return close(o.cancel); toast(t("ނޯޓެއް ލިޔުއްވާ.","Write the note first.")); if(ta) ta.focus(); return; }
     await put({t:x}); toast(t("ރައްކާކުރެވިއްޖެ","Saved")); close(done); };
-  const mode=(m,ic,dv,en)=>h("button",{type:"button",class:"btn sm"+(pen===(m==="pen")?" on":" ghost"),"aria-pressed":String(pen===(m==="pen")),onclick:async()=>{ if(pen===(m==="pen")) return; if(pad) await pad.flush(); NT.mode=m; box.replaceWith(noteEditor(k,o,done)); }},I(ic)," ",t(dv,en));
-  R(box,h("div",{class:"bar nt-mode",role:"group","aria-label":t("ލިޔާ ގޮތް","How to write")},mode("pen","pen","ގަލަމުން","With the pen"),mode("type","chat","ޓައިޕުކޮށްގެން","By typing")),pen&&text()?h("div",{class:"nt-t",dir:"auto"},text()):null,pad||ta,
+  const mode=(m,ic,dv,en)=>h("button",{type:"button",class:"btn sm"+(pen===(m==="pen")?" on":" ghost"),"aria-pressed":String(pen===(m==="pen")),onclick:async()=>{ if(pen===(m==="pen")) return; if(pad) await pad.flush(); NT.mode=m; box.replaceWith(noteEditor(k,Object.assign({},o,{open:true}),done)); }},I(ic)," ",t(dv,en));
+  R(box,h("div",{class:"bar nt-mode",role:"group","aria-label":t("ލިޔާ ގޮތް","How to write")},mode("pen","pen","ގަލަމުން","With the pen"),mode("type","chat","ޓައިޕުކޮށްގެން","By typing")),pen&&text()?h("div",{class:"nt-t",dir:"auto"},text()):null,wait?h("button",{type:"button",class:"btn dk nt-open",onclick:()=>box.replaceWith(noteEditor(k,Object.assign({},o,{open:true}),done))},I("pen")," ",t("ނޯޓުފޮތް ހުޅުވުން","Open the notepad")):pad||ta,
     h("label",{class:"nt-chk"},chk," ",t("މިކަން ގާނޫނުން ބަލަންޖެހޭ","Check this against the law later")),
-    h("div",{class:"bar"},h("button",{type:"button",class:"btn sm dk",onclick:save},t("ރައްކާކުރުން","Save")),o.cancel&&!pen?h("button",{type:"button",class:"btn sm ghost",onclick:()=>close(o.cancel)},t("ބާތިލުކުރުން","Cancel")):null));
+    h("div",{class:"bar"},wait?null:h("button",{type:"button",class:"btn sm dk",onclick:save},t("ރައްކާކުރުން","Save")),o.cancel&&!pen?h("button",{type:"button",class:"btn sm ghost",onclick:()=>close(o.cancel)},t("ބާތިލުކުރުން","Cancel")):null));
   return box;
 }
 const noteFile=k=>DVU("އަމިއްލަ ނޯޓު")+" "+isoD(new Date());
@@ -63,7 +65,7 @@ function askRow(q,draw,o){
   const done=answered(q), ek="ask:"+q.k, li=h("div",{class:"nt-n"+(done?" ok":"")});
   const ans=q.kind==="a"?notesFor().filter(([,n])=>n.q===q.k):[];
   R(li,h("div",{class:"nt-q"},done?I("check"):null,h("b",null,prT(q.t))),o&&o.name?h("div",{class:"sm mut"},noteName(q.s)):null,prRefs(q.refs),ans.map(([id,n])=>noteRow(id,n,draw,{})),
-    NT.edit===ek?noteEditor(q.s,{q:q.k,cancel:draw},draw)
+    NT.edit===ek?noteEditor(q.s,{q:q.k,title:prT(q.t),cancel:draw},draw)
       :h("div",{class:"bar"},q.kind==="a"?h("button",{type:"button",class:"btn sm"+(done?" ghost":" dk"),onclick:()=>{ NT.edit=ek; draw(); const e=document.querySelector(".nt-ed textarea"); if(e) e.focus(); }},done?t("އިތުރު ޖަވާބެއް ލިޔުން","Add to the answer"):t("ޖަވާބު ލިޔުން","Write the answer"))
         :h("button",{type:"button",class:"btn sm"+(done?" ghost":" dk"),onclick:async()=>{ const A=askedOn(); if(A[q.k]) delete A[q.k]; else A[q.k]=isoD(new Date()); await holdSave(saveSettings); draw(); }},done?t("ފާހަގަ ނެގުން","Remove the mark"):t("މިކަން ނިމިއްޖެ","This is done"))));
   return li;

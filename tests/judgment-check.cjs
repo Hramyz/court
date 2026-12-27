@@ -3,11 +3,11 @@ const {chromium}=require('playwright');
 const errs=[];p.on('pageerror',e=>errs.push('PE '+e.message));
 await p.goto('http://127.0.0.1:8765/');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForFunction(()=>Store.ready);
 const id=await p.evaluate(async()=>{ await loadSamples(); const c=Store.cases.find(c=>c.type==="civil"); c.hearings.push({id:"j1",kind:"civfirst",at:isoDT(new Date()),status:"held",inkPages:1}); await saveCase(c); await putDocText("ink_j1_0",c.id,inkEncode([{c:1,w:3,p:[[100,150,.5],[400,180,.6],[700,150,.5]]}]),[]); return c.id; });
-// drawer
+// the script beside the notes: hidden in full screen, shown when the notes take half, hidden again
 await p.evaluate(id=>runHearing(id,"j1"),id); await p.waitForTimeout(600);
 const vis=()=>p.evaluate(()=>{ const s=document.querySelector("#mbox .row>.col2"); return getComputedStyle(s).display; });
-const v0=await vis(); await p.click(".hsteps-btn"); const v1=await vis(); await p.mouse.click(100,600); const v2=await vis();
-console.log('drawer',v0,v1,v2);
+const v0=await vis(); const press=k=>p.locator("#mbox .ink-views button",{hasText:k}).click(); await press("ސްކްރިޕްޓާއެކު"); const v1=await vis(); await press("މުޅި ސްކްރީން"); const v2=await vis();
+console.log('script',v0,v1,v2); if(v0+v1+v2!=='noneblocknone') process.exitCode=1;
 await p.keyboard.press("Escape");
 // thumbnail
 await p.evaluate(id=>{UI.caseTab="hear";location.hash="#c-"+id+"/hear"},id); await p.waitForTimeout(800);

@@ -33,10 +33,11 @@ await p.waitForTimeout(1500);
 rep.ink=await p.evaluate(async()=>{ const c=Store.cases.find(c=>(c.hearings||[]).some(x=>x.id==="iph")); const x=c.hearings.find(x=>x.id==="iph"); const r=await getDocText("ink_iph_0"); return {pages:x.inkPages,strokes:r?inkDecode(r.text).length:0,scrollTop:document.querySelector('.ink-scroll').scrollTop}; });
 rep.ink.scrollBefore=st1;
 await p.screenshot({path:OUT+'hearing-upright.png'});
-// steps drawer
-await p.locator('.hsteps-btn').tap(); await p.waitForTimeout(400); await p.screenshot({path:OUT+'hearing-drawer.png'});
+// the script above the notes
+await p.locator('#mbox .ink-views button').first().tap(); await p.waitForTimeout(400); await p.screenshot({path:OUT+'hearing-drawer.png'});
 rep.drawer=await p.evaluate(()=>getComputedStyle(document.querySelector('.modal.hearing .col2')).display);
-await p.mouse.click(60,600); await p.waitForTimeout(300);
+rep.under=await p.evaluate(()=>{ const q=document.querySelector('.modal.hearing .col2').getBoundingClientRect(), n=document.querySelector('.inkpad').getBoundingClientRect(); return q.top<n.top-200; });
+await p.locator('#mbox .ink-views button').last().tap(); await p.waitForTimeout(300);
 // rotate
 await p.setViewportSize({width:1133,height:744}); await p.waitForTimeout(800); await p.screenshot({path:OUT+'hearing-landscape.png'});
 rep.landscape=await p.evaluate(()=>{const m=document.querySelector('.modal.hearing .box').getBoundingClientRect(); return {w:Math.round(m.width),h:Math.round(m.height),inkW:Math.round(document.querySelector('.ink-page').getBoundingClientRect().width), over:document.documentElement.scrollWidth-innerWidth};});

@@ -157,7 +157,8 @@ const DOCK={
 };
 
 /* the dates shown for a case: the enforcement ones only once there is a judgment to carry out */
-function datesFor(c){ const L=DATES[c.type]||[], x=c.dates||{}; const ek=ENF_DATES.map(e=>e[0]).filter(k=>k!=="#");
+function datesFor(c){ if(c.type==="civenf") return DATES.civenf;   /* shown from the start */
+  const L=DATES[c.type]||[], x=c.dates||{}; const ek=ENF_DATES.map(e=>e[0]).filter(k=>k!=="#");
   return x.judgedAt||ek.some(k=>x[k])? L: L.filter(e=>!ek.includes(e[0])&&!(e[0]==="#"&&DVU(e[1])===DVU(ENF_DATES[0][1]))); }
 /* one field of the key dates: date, date and time, number, or yes/no */
 function dateField(obj,k,l,ty,on){ if(k==="#") return h("h3",{style:"grid-column:1/-1;margin:10px 0 0;font-size:14px;color:var(--muted,#687187)"},l); if(Array.isArray(ty)) return fld(l,sel(obj[k]||"",[["","—"]].concat(ty.map(o=>[o[0],t(o[1],o[2]||o[1])])),v=>on(v))); if(ty==="yn") return fld(l,sel(+obj[k]?"1":"",[["",t("ނޫން","No")],["1",t("އާނ","Yes")]],v=>on(v?1:""))); return fld(l,inp(obj[k],on,{type:ty==="d"?"date":ty==="dt"?"datetime-local":"number"})); }
@@ -342,7 +343,8 @@ function cpaEnforce(x,A,M){
   E("paidDec","paidComplAt",15,"ޝަކުވާއާމެދު ކޯޓުން ނިންމަންވީ (15 ދުވަސް)","386(ޅ)","paidComplDecAt");
 }
 /* statutory deadlines worked out from the case dates */
-function deadlines(c){
+function deadlines(c){ const out=lawDeadlines(c); return c.group==="civ"?civDeadlines(c,out):out; }
+function lawDeadlines(c){
   const x=c.dates||{}, out=[], A=(key,title,due,cite)=>{ if(due&&!isNaN(due)) out.push({key,title,due:isoDT(due),cite,done:!!(c.doneDl||{})[key]}); };
   const type=c.type;
   if(type==="trial"){
@@ -539,7 +541,8 @@ const fullCase=c=>c.hn? Promise.resolve(c): getJSON("case-data/"+String(c._s).pa
 const loadCaseWords=()=>once("casewords",()=>Promise.all([loadCaseIndex(),loadCaselaw("crim"),loadCaselaw("civ")]).then(([,...L])=>L.forEach(l=>l.forEach(c=>{ const x=CMAP[c._lib].get(c.id); if(x) x._hay=c._hay; }))));
 const libFor=c=>c&&(c.group==="civ"||c.group==="fam"||c.type==="civorder")?"civ":"crim";
 const loadActs=()=>ACTS? Promise.resolve(ACTS): Promise.all([fetch("act.json").then(r=>r.json()),fetch("civ/act.json").then(r=>r.json()).catch(()=>({laws:[]}))]).then(([a,b])=>{ const L=a.laws.slice(); (b.laws||[]).forEach(l=>{ const i=L.findIndex(x=>x.key===l.key); if(i<0) L.push(l); else if((l.sections||[]).length>(L[i].sections||[]).length) L[i]=l; }); return ACTS=L; });
-function libSearch(terms,limit,lib){
+function libSearch(terms,limit,lib){ return rankChecked(libMatch(terms,200,lib),limit); }
+function libMatch(terms,limit,lib){
   const LIB=lib||CASELAW||[];
   terms=[...new Set((terms||[]).map(t=>DVN(String(t).trim())).filter(t=>t.length>2))];
   if(!terms.length) return [];

@@ -62,8 +62,6 @@ function stepPrecBox(x){
     let done=false; d.ontoggle=()=>{ if(d.open&&!done){ done=true; d.appendChild(precList(items)); } }; });
   return d;
 }
-const _articleBoxL=articleBox;
-articleBox=function(x){ const a=_articleBoxL(x), p=stepPrecBox(x); return p? h("div",null,a,p): a; };
 
 /* the leading cases for a whole kind of case */
 function leadBox(trackK){
@@ -141,12 +139,10 @@ function newRow(x,redraw){
   return box;
 }
 /* Today: a line when the last import has unread judgments */
-const _viewTodayL=viewToday;
-viewToday=function(){
-  _viewTodayL();
+function todayNewJudgments(){
   const mark=V.lastElementChild;
   newUnread().then(n=>{ if(!n||!mark||!V.contains(mark)||V.querySelector(".newnote")) return;
     V.prepend(h("div",{class:"note newnote",role:"status"},I("scale")," ",t("ލައިބްރަރީއަށް އިތުރުކުރެވުނު "+n+" ހުކުމެއް އަދި ނުކިޔާ.",n+" judgments added to the library are not read yet."),
       " ",h("button",{class:"btn sm dk",type:"button",onclick:()=>{ RS.tab="new"; location.hash="#research"; if(location.hash==="#research") viewResearch(); }},t("ބެލުން","Open"))));
   }).catch(()=>{});
-};
+}

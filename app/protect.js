@@ -147,22 +147,18 @@ function backupPanel(){
 }
 
 /* the Today screen and Settings get the backup */
-const _viewTodayP=viewToday;
-viewToday=function(){
-  _viewTodayP();
+function todayBackup(){
   if(!backupDue()) return;
   const last=lastBackup();
   const n=h("div",{class:"note",role:"status"},I("shield")," ",last?t("ފަހުގެ ބެކަޕް ހެދީ "+fD(last)+". އާ ބެކަޕެއް ހައްދަވާ.","The last backup was made on "+fD(last)+". Make a new one."):t("އަދި ބެކަޕެއް ހަދާފައެއް ނުވެއެވެ.","No backup has been made yet."),
     " ",h("button",{class:"btn sm dk",type:"button",onclick:async ev=>{ ev.currentTarget.disabled=true; try{ await makeBackup(true); route(); }catch(e){ toast(t("ބެކަޕް ނުހެދުނު.","The backup failed.")); } }},t("މިހާރު ބެކަޕް ހެދުން","Back up now")));
   V.prepend(n);
-};
-const _viewSettingsP=viewSettings;
-viewSettings=function(){
-  _viewSettingsP();
+}
+function settingsBackup(){
   const head=V.querySelector(".page-heading,.bar");
   const p=backupPanel();
   if(head&&head.nextSibling) V.insertBefore(p,head.nextSibling); else V.appendChild(p);
-};
+}
 
 /* ======================= checked by the magistrate ======================= */
 const CHK=()=>(Store.settings.checked=Store.settings.checked||{});
@@ -186,15 +182,12 @@ function precCheckBtn(c,redraw){
     on?t("ފާހަގަ ނެގުން","Remove my mark"):[I("check"),t(" ހުކުމް ބަލައި ކަށަވަރުކުރީމް"," I have checked this judgment")]);
 }
 /* checked precedents come first when the AI and the search rank them */
-const _libSearchP=libSearch;
-libSearch=function(terms,limit,lib){
-  const L=_libSearchP(terms,200,lib), w={mine:3,list:1.5,none:1};
+function rankChecked(L,limit){
+  const w={mine:3,list:1.5,none:1};
   return L.map((c,i)=>({c,s:w[precState(c)]*(L.length-i)})).sort((a,b)=>b.s-a.s).slice(0,limit||30).map(x=>x.c);
-};
+}
 /* the library list: the mark on every card, and a filter for what you have checked */
-const _resCurP=resCur;
-resCur=function(body){
-  _resCurP(body);
+function curMarks(body){
   let tries=0; const tag=()=>{ const list=body.querySelector(".list"); if(!list){ if(++tries<100) setTimeout(tag,120); return; }
     const LIB=LIBS[RS.curLib==="civ"?"civ":"crim"]||[];
     const mark=()=>[...list.querySelectorAll("details.art")].forEach(d=>{ if(d.dataset.chk) return; d.dataset.chk="1";
@@ -203,7 +196,7 @@ resCur=function(body){
       d.appendChild(h("div",{class:"bar",style:"margin-top:6px"},precCheckBtn(c,()=>{ R(pill,precPill(c)); d.lastChild.replaceWith(h("div",{class:"bar",style:"margin-top:6px"},precCheckBtn(c,()=>{ d.dataset.chk=""; resCur(body); }))); }))); });
     mark(); new MutationObserver(mark).observe(list,{childList:true}); };
   tag();
-};
+}
 /* the checked marks at a glance, for Settings */
 function checkedSummary(){
   const n=Object.keys(CHK()).filter(k=>k.startsWith("prec:")).length;

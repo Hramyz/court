@@ -27,9 +27,6 @@ const scrName=k=>{ const x=SAY_KEYS.find(z=>z[0]===k); return t(DV(SAY_KEY_DV[k]
 
 const scrShort=k=>{ const s=scrName(k).replace(/^[^:]{2,14}:\s*/,""); return s.charAt(0).toUpperCase()+s.slice(1); };
 
-/* a note line: English on the English screen, where we have it */
-sayLines=function(txt){ return DV(txt).split("\n").map(l=>{ const s=l.trim(); if(!s) return null; if(!/^\(.*\)$/.test(s)) return h("p",null,l);
-  const dv=s.slice(1,-1), en=SCR_NOTE_DV[dv]; return h("div",{class:"say-dir",dir:"auto"},t(dv,en||dv)); }); };
 const SCR_NOTE_DV={}; Object.entries(SCR_NOTE).forEach(([k,v])=>SCR_NOTE_DV[DV(k)]=v);
 
 const SCR_LAW={"2024-G-2":["ފަނޑިޔާރުންގެ ހާޒިރީއާއި ޗުއްޓީގެ އުސޫލު","Judges' Attendance and Leave Rules"],"10-2008":["ޖުޑީޝަލް ސަރވިސް ކޮމިޝަނުގެ ގާނޫނު","Judicial Service Commission Act"],"2026-R-34":["ފަނޑިޔާރުންގެ މާލީ ބަޔާނާބެހޭ ގަވާއިދު","Judges' Financial Statements Regulation"],"2026-R-44":["ފަނޑިޔާރުންގެ މަސައްކަތު ފެންވަރު ވަޒަންކުރުމުގެ ގަވާއިދު","Judges' Evaluation Regulation"],"1-2002":["ބިމުގެ ގާނޫނު","Land Act"],"9-68":["މިލްކުވެރިކަން ބަދަލުކުރުމުގެ ގާނޫނު (9/68)","Transfer of Ownership Act (9/68)"],"2022-R-105":["ސިވިލް ކޯޓުގެ ގަވާއިދު","Civil Court Regulation"],"9-2014":["ގާނޫނުލްއުގޫބާތު","Penal Code"],crpc:["ޖިނާއީ އިޖުރާއަތުގެ ގާނޫނު","Criminal Procedure Act"],reg:["ޖިނާއީ އިޖުރާއަތުގެ ގަވާއިދު","Criminal Trial Regulation"],cpa:["މަދަނީ އިޖުރާއަތުގެ ގާނޫނު","Civil Procedure Act"],con:["ގާނޫނުއަސާސީ","Constitution"],ea:["ހެއްކާބެހޭ ގާނޫނު","Evidence Act"],ja:["ކޯޓުތަކުގެ ގާނޫނު","Courts Act"],"4-2000":["އާއިލާ ގާނޫނު","Family Act"],"13-2010":["ފަނޑިޔާރުންގެ ގާނޫނު","Judges Act"],"3-2012":["ގެވެށި އަނިޔާ ހުއްޓުވުމުގެ ގާނޫނު","Domestic Violence Prevention Act"],"19-2019":["ކުޑަކުދިންގެ ހައްގުތަކުގެ ގާނޫނު","Child Rights Act"],"2026-R-60":["މެޖިސްޓްރޭޓް ކޯޓުތަކުގެ ގަވާއިދު","Magistrate Courts Regulation"],"2026-R-35":["ފަނޑިޔާރުން ތަނާޒުލުވުމުގެ ގަވާއިދު","Recusal Regulation"],"2022-G-26":["އާއިލީ އިޖުރާއަތުގެ އުސޫލު","Family Procedure Rules"],"2022-R-99":["އާއިލާއާބެހޭ ގަވާއިދު","Family Regulation"]};
@@ -64,8 +61,6 @@ function scrReplies(key,m,v,o){
       d.ontoggle=()=>{ if(edit) SCR.open[d.open?"add":"delete"](key+"|"+id); };
       say(); return d; }));
 }
-const _sayForS=sayFor;
-sayFor=function(c,x,key,step){ const w=_sayForS(c,x,key,step); if(!w) return w; const m=(SCR_META[key]||[]).find(z=>z.t===step[0]); return h("div",{class:"scr-in"},w,scrReplies(key,m,sayVars(c,x))); };
 /* without a case the names stand as the role, in brackets */
 const SCR_BLANK={court:"ކޯޓު",judge:"ފަނޑިޔާރު",date:"ތާރީހު",day:"ދުވަސް",time:"ގަޑި",caseNo:"ގަޒިއްޔާ ނަންބަރު",accused:"ދައުވާލިބޭ މީހާ",applicant:"އެދޭ ފަރާތް",claimant:"ދައުވާކުރާ ފަރާތް",respondent:"ދައުވާލިބޭ ފަރާތް",child:"ކުއްޖާގެ ނަން",hearing:"އަޑުއެހުމުގެ ބާވަތް",charges:"ދައުވާ",appealDays:"އިސްތިއުނާފުގެ މުއްދަތު"};
 function scrVars(c){ if(c) return sayVars(c,(c.hearings||[]).find(x=>x.status==="sched")||{}); const S=Store.settings, o={}; Object.entries(SCR_BLANK).forEach(([k,v])=>o[k]="["+v+"]"); if(S.court) o.court=S.court; if(S.judge) o.judge=S.judge; return o; }

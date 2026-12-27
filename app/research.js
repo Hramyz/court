@@ -22,6 +22,7 @@ function viewResearch(){
   const body=h("div",{style:"display:flex;flex-direction:column;gap:16px"});
   R(V,page(t("ގާނޫނުތަކާއި ހުކުމްތައް","Laws and judgments"),libSnap(),tabs),body);
   ({judg:resJudg,laws:resLaws,up:resUp,cur:resCur,new:resNew}[RS.tab]||resJudg)(body);
+  drawBack();   /* with a law open, back goes to the list */
 }
 /* a file that did not arrive (a dropped connection): say so, with a button to try again */
 const notLoaded=(box,again)=>e=>{ console.warn(e); R(box,h("div",{class:"empty"},t("ލޯޑެއް ނުކުރެވުނެވެ.","It could not be loaded.")," ",h("button",{type:"button",class:"btn sm",onclick:again},t("އަލުން މަސައްކަތްކުރުން","Try again")))); };
@@ -154,7 +155,8 @@ function resUp(body){
   }).catch(notLoaded(body,()=>resUp(body)));
 }
 /* ---- curated precedents: the hand-checked criminal and civil sets the drafting AI uses ---- */
-function resCur(body){
+function resCur(body){ curList(body); curMarks(body); }
+function curList(body){
   R(body,h("div",{class:"empty"},h("span",{class:"spin"})));
   loadCaselaw(RS.curLib).then(LIB=>{
     const q=h("input",{class:"inp",value:RS.curQ,placeholder:t("މައުޒޫއު، ސުވާލު، ނަންބަރު…","Subject, issue, number…"),style:"flex:1"});
@@ -169,7 +171,8 @@ function resCur(body){
 }
 
 /* ---------- settings ---------- */
-function viewSettings(){
+function viewSettings(){ settingsPage(); V.append(civTargetsPanel(),noticePanel(),sayPanel()); settingsBackup(); }
+function settingsPage(){
   const S=Store.settings;
   const set=k=>async v=>{ S[k]=v; await saveSettings(); };
   /* holidays: provisional dates; the ones that depend on the moon are flagged until checked */
@@ -299,5 +302,3 @@ function viewProcs(){
     h("div",{class:"card bar",style:"flex-wrap:wrap;gap:8px"},h("div",{class:"bar",style:"gap:4px"},segBtn("type","ބާވަތުން","By case type"),segBtn("law","ގާނޫނުން","By procedure law")),pick,q,count),list);
   draw();
 }
-/* the back button follows the library too: with a law open, it goes back to the list */
-{ const _viewResearch=viewResearch; viewResearch=function(){ const v=_viewResearch.apply(this,arguments); drawBack(); return v; }; }

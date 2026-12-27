@@ -113,9 +113,7 @@ function dvHearingQuick(c,x,Q,then){
 }
 
 /* ---------- the next step ---------- */
-const _nextStepDV=nextStep;
-nextStep=function(c){
-  if(c.type!=="domviol"||c.status==="closed") return _nextStepDV(c);
+function dvNext(c){
   const x=c.dates||(c.dates={}), n=nextSched(c), now=isoD(new Date()), L=(title,why,...acts)=>({title,why:[].concat(why).filter(Boolean).join(" · "),acts:acts.filter(Boolean)});
   const set=(k,ev)=>async()=>{ x[k]=now; logEv(c,ev); await saveCase(c); }, urgent=x.askedKind==="urgent";
   const hear=cls=>n?nsBtn(t("އަޑުއެހުން ހުޅުވުން","Open the hearing")+" · "+fDT(n.at),()=>runHearing(c.id,n.id),cls):nsBtn(t("އަޑުއެހުން ތާވަލުކުރުން","Schedule the hearing"),()=>addHearing(c,{kind:"famdv"}),cls);
@@ -142,12 +140,10 @@ nextStep=function(c){
     made&&!ended&&(!past||last)?nsBtn(t("އެދުމެއް ހުށަހެޅިއްޖެ","A request came in"),()=>dvAsk(c)):null,
     x.orderKind==="urgent"&&!ended&&!past?nsBtn(t("ދެފަރާތުގެ ވާހަކަ އެހުން (42)","Hear both sides (s.42)"),()=>n?runHearing(c.id,n.id):addHearing(c,{kind:"famdv",mustBy:end,why:t("3 މަސް ހަމަވުމުގެ ކުރިން (42)","Before the 3 months end (s.42)")})):null,
     apOver&&(!made||(x.copyAt&&x.toldAt&&(x.orderKind!=="urgent"||past||ended)))?close():null);
-};
+}
 
 /* a time limit opened from a list goes straight to what answers it */
-const _doTaskDV=doTask;
-doTask=function(c,d){
-  if(c.type!=="domviol") return _doTaskDV(c,d);
+function dvTask(c,d){
   const k=d.key||"";
   if(k==="dvNow") return recordDvOrder(c);
   if(k==="dvCopy") return taskDay(c,d,"copyAt",t("ކޮޕީ ފުލުހުންނަށާއި އޮތޯރިޓީއަށް ފޮނުވި ދުވަސް","Copy sent to the police and the Authority on"));
@@ -156,8 +152,8 @@ doTask=function(c,d){
   if(k==="dvExt") return dvAsk(c,"extend");
   if(k==="dvEnd") return dvAsk(c);
   if(k==="t_serve") return taskDay(c,d,"servedOn",t("އަނެއް ފަރާތަށް އެންގި ދުވަސް","Other side told on"));
-  return _doTaskDV(c,d);
-};
+  return false;
+}
 
 /* ---------- on the "ready" page, in place of reconciliation ---------- */
 function dvPanel(c){

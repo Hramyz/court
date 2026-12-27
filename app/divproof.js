@@ -62,9 +62,7 @@ function dpDecide(c){
 function dpHearingQuick(c,x,Q,then){ if(!c.dates.judgedAt) Q(t("ނިންމައިފި · ރައްކާކުރުމުން ނިންމުން ޖަހަން","Decided · enter it after saving"),()=>then(()=>dpDecide(c))); }
 
 /* ---------- the next step ---------- */
-const _nextStepDP=nextStep;
-nextStep=function(c){
-  if(c.type!=="divproof"||c.status==="closed") return _nextStepDP(c);
+function dpNext(c){
   const x=c.dates||(c.dates={}), r=dpRuju(c), n=nextSched(c), now=isoD(new Date()), kind=defaultHK(c), L=(title,why,...acts)=>({title,why:[].concat(why).filter(Boolean).join(" · "),acts:acts.filter(Boolean)});
   const set=(k,ev)=>async()=>{ x[k]=now; logEv(c,ev); await saveCase(c); }, det=cls=>nsBtn(t("ތަފްސީލު","Details"),()=>dpDetails(c),cls), stop=dpStop(x).map(z=>t(z[0],z[1]));
   if(!x.dpKind) return L(t("މިއީ ކޮންކަމެއްގެ މައްސަލައެއްކަން ޖެހުން","Record what this case is about"),t("ވަރި ސާބިތުކުރުން، ވަރިއާމެދު ޝައްކެއް، ނުވަތަ ކާވެނި ރުޖޫއަކުރުން. އިޖުރާއަތް ތަފާތު","Proving a divorce, a doubt about one, or going back to the marriage. The steps differ"),det("dk"));
@@ -77,20 +75,18 @@ nextStep=function(c){
   if(dpProved(x)&&!x.certAt) return L(x.certAskedAt?t("ވަރީގެ ސެޓުފިކެޓު ދޫކުރުން","Issue the divorce certificate"):t("ވަރީގެ ސެޓުފިކެޓަށް އެދުން","The divorce certificate is to be asked for"),t("އެދެންޖެހެނީ ސާބިތުވިތާ 7 ދުވަހުގެ ތެރޭގައެވެ. ކޯޓުން ދޫކުރަންޖެހެނީ 10 ދުވަހުގެ ތެރޭގައެވެ (2026/R-60 ގެ 87)","They apply within 7 days of the proof; the court issues it within 10 days (2026/R-60 art.87)"),
     x.certAskedAt?nsBtn(t("މިއަދު ދޫކުރީ","Issued today"),set("certAt","ވަރީގެ ސެޓުފިކެޓު ދޫކުރެވިއްޖެ"),"dk"):nsBtn(t("މިއަދު އެދިއްޖެ","Asked for today"),set("certAskedAt","ވަރީގެ ސެޓުފިކެޓަށް އެދިއްޖެ"),"dk"));
   if((x.dpResult==="rujuyes"||dpProved(x))&&!x.registrarAt) return L(x.dpResult==="rujuyes"?t("ކާވެނީގެ ރެޖިސްޓްރާރަށް އެންގުން","Tell the marriage registrar"):t("ވަރީގެ ދަފްތަރުގައި ޖެހުން","Enter it in the divorce register"),x.dpResult==="rujuyes"?t("ރުޖޫއަކުރެވުނު ކާވެނީގެ މައުލޫމާތު ކޯޓުން ފޮނުވަންޖެހެއެވެ (26(ށ))","The court has to send the information (s.26(ށ))"):t("ރެޖިސްޓްރާރަކު ނެތްނަމަ، އެ ދަފްތަރު ބަލަހައްޓަނީ އިސް މެޖިސްޓްރޭޓެވެ (2026/R-60 ގެ 86)","Where there is no registrar, the chief magistrate keeps that register (2026/R-60 art.86)"),nsBtn(t("މިއަދު ކުރެވިއްޖެ","Done today"),set("registrarAt",x.dpResult==="rujuyes"?"ރެޖިސްޓްރާރަށް އެންގީ":"ވަރީގެ ދަފްތަރުގައި ޖެހީ"),"dk"));
-  return _nextStepDP(c);
-};
+  return null;   /* the general steps from here */
+}
 
 /* a time limit opened from a list goes straight to what answers it */
-const _doTaskDP=doTask;
-doTask=function(c,d){
-  if(c.type!=="divproof") return _doTaskDP(c,d);
+function dpTask(c,d){
   const k=d.key||"";
   if(k==="dpTell") return taskDay(c,d,"filedOn",t("ކޯޓަށް ހުށަހެޅި ދުވަސް","Filed in court on"));
   if(k==="dpIddah") return dpDecide(c);
   if(k==="dpCertAsk") return taskDay(c,d,"certAskedAt",t("ވަރީގެ ސެޓުފިކެޓަށް އެދުނު ދުވަސް","Certificate asked for on"));
   if(k==="dpCert") return taskDay(c,d,"certAt",t("ވަރީގެ ސެޓުފިކެޓު ދޫކުރި ދުވަސް","Certificate issued on"));
-  return _doTaskDP(c,d);
-};
+  return false;
+}
 
 /* on the "ready" page, in place of reconciliation */
 function dpPanel(c){

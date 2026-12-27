@@ -57,13 +57,6 @@ function jItems(c,stage){
 
 /* ---------- the case page ---------- */
 const JTABS=()=>({over:jJourney,life:caseProc,events:caseEvents,recus:caseRecusals,parties:caseParties,charges:caseCharges,hear:caseHearings,prog:caseProgress,apps:caseApps,tasks:caseTasks,orders:caseOrders,forms:caseForms,recs:caseRecords,evid:caseEvidence,ask:caseAsk,file:caseFile,heirs:caseHeirs,cl:caseDecision,ol:caseDecision,dv:caseDecision,pt:caseDecision,sent:caseSentences,ready:caseReady});
-const _caseMenuJ=caseMenu;
-caseMenu=function(c){
-  const M=_caseMenuJ(c);
-  if(c.type!=="enforce"){ const d=M.find(m=>m[0]==="dec"); if(d) d[4].unshift(c.group==="ord"?["ready","އަމުރަށް ތައްޔާރު","Ready for the order"]:["ready","ހުކުމަށް ތައްޔާރު","Ready for judgment"]); }
-  const o=M.find(m=>m[0]==="over"); if(o&&o[4][0]&&o[4][0][0]==="over"){ o[4][0]=["over","މަރުހަލާތައް","Stages"]; }
-  return M;
-};
 function viewCase(id){
   const c=caseById(id); if(!c){ R(V,h("div",{class:"card"},t("މި މައްސަލައެއް ނުފެނެއެވެ. ","Case not found. "),h("a",{href:"#cases"},t("މައްސަލަތަކުގެ ލިސްޓަށް","Back to cases")))); return; }
   if(!PROC){ R(V,h("div",{class:"empty"},h("span",{class:"spin"}))); Promise.all([loadProc(),loadRules()]).then(()=>{ if(caseRoute()?.[1]===id) route(); }); return; }
@@ -192,14 +185,12 @@ function jJourney(c,body){
 function jHearingsOver(c){ const x=c.dates||{}; return !!x.closedAt||c.stage==="judg"; }
 
 /* when the hearings close, go straight to the record gathered for the judgment */
-const _moveStageJ=moveStage;
-moveStage=async function(c,target){
-  const before=c.stage; await _moveStageJ(c,target);
-  if(target==="judg"&&c.stage==="judg"&&before!=="judg"&&c.group!=="ord"&&c.type!=="enforce"){
+function toReady(c,before){
+  if(c.stage==="judg"&&before!=="judg"&&c.group!=="ord"&&c.type!=="enforce"){
     UI.caseTab="ready"; UI.jCase=c.id; UI.jStage="judg";
     if(caseRoute()?.[1]===c.id) viewCase(c.id); else location.hash="#c-"+c.id+"/ready";
   }
-};
+}
 
 /* ---------- ready for judgment: the record of the earlier stages, in one place ---------- */
 function caseReady(c,body){
@@ -298,7 +289,7 @@ function jPayload(c){
       hearings:held.filter(y=>!["prelim","remand","review","ordh"].includes(y.kind)).map(jLine).join("\n\n"),
       rulings:(c.apps||[]).filter(a=>a.kind!=="ptm"&&a.status!=="pend"&&!(trialStart&&D(a.filedAt)<trialStart)).map(appL).concat((c.evidence||[]).filter(e=>e.status==="rej").map(e=>e.label+": ހެކީގެ ގޮތުގައި ގަބޫލުނުކުރި"+(e.note?" · "+e.note:""))).join("\n"),
       defence:R0.defence||"", closing:R0.closing||"", args:R0.points||"", closedOn:x.closedAt?isoD(D(x.closedAt)):"",
-      accusedCounsel:B.lawyer||"", accusedAge:B.dob?(x.offenceAt?jAgeN(B.dob,x.offenceAt)+" އަހަރު (އުފަން "+fD(B.dob)+"؛ ކުށް ކުރީ "+fD(x.offenceAt)+")":fD(B.dob)):"",
+      acceptedOn:x.acceptedAt?isoD(D(x.acceptedAt)):"", accusedAddress:B.address||"", accusedCounsel:B.lawyer||"", accusedAge:B.dob?(x.offenceAt?jAgeN(B.dob,x.offenceAt)+" އަހަރު (އުފަން "+fD(B.dob)+"؛ ކުށް ކުރީ "+fD(x.offenceAt)+")":fD(B.dob)):"",
       custodyCredit:(()=>{ const K=jCustody(c); return K.days? K.days+" ދުވަސް ("+K.periods.map(q=>fD(q.from)+" – "+fD(q.to)).join("؛ ")+")":""; })(),
       evidence:ev.map(e=>({party:e.by==="b"?"Defence":"State",kind:JEV_CRIM[e.kind]||"Other",degree:"first",title:e.label||"",summary:[e.note,e.status==="rej"?"ހެކީގެ ގޮތުގައި ގަބޫލުނުކުރި":""].filter(Boolean).join(" · "),cross:"",ref:e.folio?"ސަފުހާ "+e.folio:""})),
       charges:(c.charges||[]).map(y=>({law:JLAW[String(y.law||"").trim()]||(y.law?"other":"pc"),art:y.arts||"",offence:y.text||"",grade:"",particulars:y.why||"",verdict:y.outcome==="guilty"?"proved":y.outcome==="notguilty"?"notproved":"",agg:{},mit:{},adj:0,adjWhy:"",depart:"",departWhy:"",sentence:y.sentence||"",alt:""}))
@@ -442,9 +433,7 @@ function jPayloadOrder(c){
 }
 
 /* ---------- a verdict changed in the judgment flows back to the case; one set on Ready is not undone ---------- */
-const _embedSyncJ=embedSync;
-embedSync=async function(kind,f){
-  await _embedSyncJ(kind,f);
+async function verdictSync(kind,f){
   const c=f&&f.courtId&&caseById(f.courtId); if(!c) return;
   const seen=c.benchSeen=c.benchSeen||{verdicts:[],outcome:""}; let ch=false;
   if(kind==="crim"&&(f.type==="trial"||!f.type)&&Array.isArray(f.charges)){
@@ -461,7 +450,7 @@ embedSync=async function(kind,f){
     if(o) logEv(c,"ހުކުމުގެ ފައިލުން: "+COUT.civ.find(k=>k[0]===o)[1]);
   }
   if(ch) await saveCase(c);
-};
+}
 
 /* ---------- Today: the judgments and orders waiting to be written ---------- */
 function jDueList(){
@@ -470,9 +459,7 @@ function jDueList(){
     .map(c=>{ const x=c.dates||{}; return {c,due:c.group==="crim"&&x.closedAt?addD(D(x.closedAt),30):null,cite:c.group==="crim"&&x.closedAt?"ގާނޫނު 151(ބ)":""}; })
     .sort((a,b)=>(a.due||9e15)-(b.due||9e15));
 }
-const _viewTodayJ=viewToday;
-viewToday=function(){
-  _viewTodayJ();
+function todayToWrite(){
   const L=jDueList(); if(!L.length) return;
   const col=V.querySelector(".qday > .qsec"); if(!col) return;
   const P=h("div",{class:"qlist jtoday"},L.slice(0,8).map(({c,due,cite})=>h("div",{class:"qrow"},h("span",{class:"dot "+(due?urg(isoD(due)):"due")}),
@@ -482,4 +469,4 @@ viewToday=function(){
   const third=col.children[2];
   col.insertBefore(h("h2",{style:"margin-top:10px"},t("ހުކުމް / އަމުރު ލިޔަން","Judgments and orders to write"),h("span",{class:"n"},String(L.length))),third||null);
   col.insertBefore(P,third||null);
-};
+}

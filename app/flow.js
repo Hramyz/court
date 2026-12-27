@@ -19,7 +19,8 @@ function weekPlan(){ /* a case whose next statutory limit falls in the next 14 d
   Store.cases.filter(c=>c.status!=="closed").forEach(c=>{ const d=deadlines(c).filter(x=>!x.done&&D(x.due)>=t0&&dayDiff(x.due,t0)<=14).sort((a,b)=>D(a.due)-D(b.due))[0]; if(!d) return; const n=nextSched(c); if(n&&D(n.at)<=D(d.due)) return; L.push({c,d}); });
   return L.sort((a,b)=>D(a.d.due)-D(b.d.due));
 }
-function viewToday(){
+function viewToday(){ todayPage(); todayToWrite(); todayBackup(); todayNewJudgments(); }
+function todayPage(){
   const now=new Date(), t0=today0(), en=Store.settings.lang==="en";
   const todays=allHearings().filter(a=>dayDiff(a.x.at,t0)===0).sort((a,b)=>D(a.x.at)-D(b.x.at));
   const tasks=allTasks().filter(a=>urg(a.d.due)==="over"||dayDiff(a.d.due,t0)<=7);
@@ -71,7 +72,12 @@ function viewToday(){
 }
 
 /* "Do it": the step a task asks for, done from the Today list */
+const TASK_BY_TYPE=()=>({childprot:childTask,domviol:dvTask,divproof:dpTask});
 function doTask(c,d){
+  const own=TASK_BY_TYPE()[c.type], r=own?own(c,d):false;   /* false: this task has no form of its own */
+  return r===false?generalTask(c,d):r;
+}
+function generalTask(c,d){
   const k=d.key||"", open=tab=>{ closeModal(); UI.caseTab=tab||"over"; location.hash="#c-"+c.id; if(location.hash==="#c-"+c.id) viewCase(c.id); };
   if(d.partyId&&k.startsWith("juvenileReview_")) return editParty(c,c.parties.find(p=>p.id===d.partyId),false);
   if(k.startsWith("t_min_")){ const x=(c.hearings||[]).find(y=>"t_min_"+y.id===k); if(x) return attachRecord(c,x); }
@@ -122,7 +128,13 @@ async function closeCase(c,why){ c.stage="closed"; c.status="closed"; c.closedOn
 
 /* ======================= the next-step card ======================= */
 function nsBtn(label,fn,cls){ return h("button",{class:"btn "+(cls||""),type:"button",onclick:fn},label); }
+/* the kinds of case with steps of their own; null from one of them means "the general steps" */
+const NEXT_BY_TYPE=()=>({childprot:childNext,domviol:dvNext,divproof:dpNext});
 function nextStep(c){
+  const own=c.status==="closed"?null:NEXT_BY_TYPE()[c.type]||(c.group==="civ"?civNext:null);
+  return own&&own(c)||generalNext(c);
+}
+function generalNext(c){
   const x=c.dates||{}, S=c.stage, n=nextSched(c), now=new Date();
   const hearBtn=(kind,label,o)=>nsBtn(label||t("އަޑުއެހުމެއް ތާވަލުކުރުން","Schedule the hearing"),()=>addHearing(c,Object.assign({kind},o||{})),"dk");
   const openH=y=>nsBtn(t("އަޑުއެހުން ހުޅުވުން","Open the hearing")+" · "+fDT(y.at),()=>runHearing(c.id,y.id),"dk");
@@ -200,15 +212,14 @@ function nextCard(c){
     h("button",{class:"btn dk",type:"button",onclick:()=>review===priority?(scheduled?runHearing(c.id,scheduled.id):addHearing(c,{kind:"review",reviewParty:review.partyId,reviewDue:review.due,mustBy:D(review.due),why:review.title})):handover===priority?recordHandover(c):doTask(c,priority)},review===priority?(scheduled?t("އަޑުއެހުން ހުޅުވާ","Open scheduled review"):t("މުރާޖައާ ތާވަލުކުރުން","Schedule review")):handover===priority?t("ރިޕޯޓު ހަވާލުކުރި ތާރީހު","Confirm handover date"):t("މަސައްކަތް ހުޅުވާ","Open task"))):null,
     h(priority?"h3":"h2",null,ns.title),ns.why?h("div",{class:"sm"},ns.why):null,
     warns.map(w=>h("div",{class:"note"},w)),
-    ns.acts.length?h("div",{class:"bar",style:"margin-top:8px"},ns.acts):null,isCrim(c)?stepForms(c):null);
+    ns.acts.length?h("div",{class:"bar",style:"margin-top:8px"},ns.acts):null,isCrim(c)?stepForms(c):null,c.group==="civ"?civCardNotes(c):null);
 }
-/* the overview gets the next step on top */
-const _caseOverview=caseOverview;
-caseOverview=function(c,body){
-  const inner=h("div",{style:"display:flex;flex-direction:column;gap:16px"});
-  R(body,nextCard(c),authorityPanel(c),jurisdictionBox(c),c.group==="crim"?priorCases(c):null,c.type==="bail"?bailPanel(c):null,c.type==="enforce"?enfPanel(c):null,(c.group==="ord"||c.group==="crim")?custodyLink(c):null,inner);
-  _caseOverview(c,inner);
-};
+/* the overview: the next step first, what this kind of case needs, then the summary panels */
+function caseOverview(c,body){
+  const inner=h("div",{style:"display:flex;flex-direction:column;gap:16px"}), civ=c.group==="civ";
+  R(body,nextCard(c),civ&&c.status!=="closed"?servicePanel(c):null,civ?aguPanel(c):null,authorityPanel(c),jurisdictionBox(c),c.group==="crim"?priorCases(c):null,c.type==="bail"?bailPanel(c):null,c.type==="enforce"?enfPanel(c):null,(c.group==="ord"||c.group==="crim")?custodyLink(c):null,inner);
+  overviewPanels(c,inner);
+}
 
 /* the decision on a remand or order application, recorded in one place */
 function recordOrder(c){
@@ -497,7 +508,8 @@ function regLoad(){
   if(Store.mode==="db"){ root().collection("registry").onSnapshot(s=>{ Store.registry=takeList(s.docs.map(d=>clone(d.data())),Store.registry,"reg_"); if((location.hash||"")==="#reg") route(); },e=>console.warn(e)); }
   else Store.registry=LS.get("registry")||[];
 }
-async function regSave(e){ const i=Store.registry.findIndex(x=>x.id===e.id); if(i<0) Store.registry.push(e); else Store.registry[i]=e;
+async function regSave(e){ return guarded(()=>storeReg(e)); }
+async function storeReg(e){ const i=Store.registry.findIndex(x=>x.id===e.id); if(i<0) Store.registry.push(e); else Store.registry[i]=e;
   if(Store.mode==="db"){ const copy=clone(e); await keep("reg_"+e.id,()=>recDoc("registry",e.id).set(copy)); } else await keep("registry",()=>LS.set("registry",Store.registry)); }
 function regNextNo(){ const y=new Date().getFullYear(); const n=1+Math.max(0,...(Store.registry||[]).map(e=>/^R-(\d+)\/(\d+)$/.exec(String(e.no))).filter(m=>m&&+m[2]===y).map(m=>+m[1])); return "R-"+String(n).padStart(4,"0")+"/"+y; }
 function viewReg(){

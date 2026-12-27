@@ -32,11 +32,8 @@ document.addEventListener("change",e=>{ const el=e.target; if(!formEl(el)||quiet
   if(GUARD.dirty&&GUARD.dirty!==sc) return;
   const btn=sc==="modal"?findSave($("mbox"),true):findSave(el.closest(".panel,.card,section,form,details"),true);
   if(btn){ GUARD.dirty=sc; GUARD.btn=btn; } });
-/* once something is stored, what is in memory is saved: nothing left to ask about */
-for(const name of ["saveCase","saveSettings","regSave"]){
-  const f=window[name]; if(typeof f!=="function") continue;
-  window[name]=async function(){ GUARD.pending++; try{ return await f.apply(this,arguments); } finally{ GUARD.pending--; if(!GUARD.pending){ guardReset(); } } };
-}
+/* once something is stored, what is in memory is saved: nothing left to ask about. saveCase, saveSettings and regSave go through here */
+async function guarded(save){ GUARD.pending++; try{ return await save(); } finally{ GUARD.pending--; if(!GUARD.pending) guardReset(); } }
 const settle=async()=>{ for(let i=0;i<40&&GUARD.pending;i++) await new Promise(r=>setTimeout(r,50)); };
 
 /* the question itself, above everything else on the screen */
@@ -99,9 +96,6 @@ window.addEventListener("hashchange",async e=>{
   history.replaceState(null,"",from);
   if(await guardLeave()) location.hash=to;
 });
-/* a new window or a new page starts with nothing to ask about */
-{ const _open=openModal; openModal=function(){ if(GUARD.dirty!=="view") guardReset(); return _open.apply(this,arguments); }; }
-{ const _close=closeModal; closeModal=function(){ if(GUARD.dirty==="modal") guardReset(); return _close.apply(this,arguments); }; }
 window.addEventListener("beforeunload",e=>{ if(GUARD.dirty){ e.preventDefault(); e.returnValue=""; } });
 
 /* a field with no label of its own takes its name from its table column, its section heading or the page title, so a screen reader and voice control can say it */

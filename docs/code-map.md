@@ -1,6 +1,6 @@
 # Code map
 
-The app is plain HTML, CSS and JavaScript in `app/`, with no build step except the judgment pages. `app/index.html` loads the scripts in the order below; a later file may use, or extend, what an earlier one defines.
+The app is plain HTML, CSS and JavaScript in `app/`, with no build step except the judgment pages. `app/index.html` loads the scripts in the order below; they share one scope, so any file may call a function of any other once `start.js` has started the app.
 
 | File | What it holds |
 |---|---|
@@ -21,7 +21,7 @@ The app is plain HTML, CSS and JavaScript in `app/`, with no build step except t
 | `journey.js` | The case page, stage by stage |
 | `protect.js` | Backup, restore, checked marks |
 | `leading.js`, `precs.js`, `lookout.js`, `bylaw.js` | Precedents |
-| `guard.js` | The question about unsaved typing; wraps functions of the files before it |
+| `guard.js` | The question about unsaved typing |
 | `start.js` | Starts the app; must stay last |
 
 `app/embed/*.js` are made from `app/src-pages/` by `tools/build_embed.py`. Do not edit them by hand.
@@ -33,6 +33,23 @@ The app is plain HTML, CSS and JavaScript in `app/`, with no build step except t
 - A database record holds at most 256 KiB, counted in bytes; a Dhivehi letter is two. `putDocText` drops old versions first and then splits the text.
 - Every message on screen is written with `t(dhivehi, english)`.
 
-## Extending an earlier file
+## Where a function is put together
 
-Some files add to a function defined earlier by keeping the old one and assigning a new one (`const _x=x; x=function(){…}`). The load order decides which runs last. The functions extended this way are `viewToday`, `viewSettings`, `caseOverview`, `deadlines`, `nextStep`, `nextCard`, `datesFor`, `articleBox`, `sayFor`, `caseMenu`, `moveStage`, `embedSync`, `libSearch`, `resCur`, `viewResearch`, `route`, and, in `guard.js`, `openModal`, `closeModal`, `saveCase`, `saveSettings` and `regSave`.
+Every function is written once. A file never replaces or wraps a function of another file; `tests/one-definition.cjs` checks this. Where several files add to one thing, the function that owns it names the parts in the order they run:
+
+| Function | In | Its parts |
+|---|---|---|
+| `nextStep` | `flow.js` | `NEXT_BY_TYPE`, `civNext` for civil cases, then `generalNext` |
+| `doTask` | `flow.js` | `TASK_BY_TYPE`, then `generalTask` |
+| `deadlines` | `core.js` | `lawDeadlines`, then `civDeadlines` |
+| `caseOverview` | `flow.js` | `nextCard`, the panels for the kind of case, `overviewPanels` |
+| `viewToday` | `flow.js` | `todayPage`, `todayToWrite`, `todayBackup`, `todayNewJudgments` |
+| `viewSettings` | `research.js` | `settingsPage`, the civil, notice and script panels, `settingsBackup` |
+| `articleBox` | `views.js` | `articleText`, `stepPrecBox`, `stepReadBox` |
+| `libSearch` | `core.js` | `libMatch`, `rankChecked` |
+| `resCur` | `research.js` | `curList`, `curMarks` |
+| `embedSync` | `embed.js` | `detailSync`, `verdictSync` |
+| `route` | `views.js` | `drawPage`, `drawBack` |
+| `saveCase`, `saveSettings`, `regSave` | `store.js`, `flow.js` | `guarded` around `storeCase`, `storeSettings`, `storeReg` |
+
+A new kind of case with its own steps: write its `…Next(c)` (return `null` for "the general steps") and `…Task(c,d)` (return `false` when the task has no form of its own), and add both to the two lists in `flow.js`.

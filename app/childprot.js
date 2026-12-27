@@ -96,9 +96,7 @@ function childHearingQuick(c,x,Q,then){
 }
 
 /* ---------- the next step ---------- */
-const _nextStepCP=nextStep;
-nextStep=function(c){
-  if(c.type!=="childprot"||c.status==="closed") return _nextStepCP(c);
+function childNext(c){
   const x=c.dates||(c.dates={}), n=nextSched(c), now=isoD(new Date()), L=(title,why,...acts)=>({title,why,acts:acts.filter(Boolean)});
   const set=(k,ev)=>async()=>{ x[k]=k==="untold"?"1":now; logEv(c,ev); await saveCase(c); };
   const hear=n?nsBtn(t("އަޑުއެހުން ހުޅުވުން","Open the hearing")+" · "+fDT(n.at),()=>runHearing(c.id,n.id),"dk"):nsBtn(t("އަޑުއެހުން ތާވަލުކުރުން","Schedule the hearing"),()=>addHearing(c,{kind:"famprot"}),"dk");
@@ -123,15 +121,13 @@ nextStep=function(c){
     end&&!x.extDays?nsBtn(t("މުއްދަތު އިތުރުކުރުން","Extend it"),()=>extendChildOrder(c)):null,
     watch?nsBtn(t("މޮނިޓަރކުރުމުގެ ރިޕޯޓު ލިބުނީ","Monitoring report received"),()=>childReportIn(c)):null,
     over?nsBtn(t("ނިންމާލުން","Close"),()=>moveStage(c,"closed")):null);
-};
+}
 
 /* a time limit that only needs the day something was done */
 function taskDay(c,d,key,label){ const x=c.dates; const i=h("input",{class:"inp",type:"date",value:isoD(new Date())});
     openModal(mhead(d.title,c.no),h("div",{class:"cite"},d.cite||""),fld(label,i),h("div",{class:"bar"},h("button",{class:"btn dk",type:"button",onclick:async()=>{ if(!D(i.value)){ toast(t("ތާރީހު ލިޔުއްވާ.","Enter the date.")); return; } x[key]=i.value; logEv(c,label+": "+fD(i.value)); closeModal(); await saveCase(c); }},t("ރައްކާކުރުން","Save")),h("button",{class:"btn",type:"button",onclick:closeModal},t("ބާތިލުކުރުން","Cancel"))));  }
 /* a time limit opened from a list goes straight to what answers it */
-const _doTaskCP=doTask;
-doTask=function(c,d){
-  if(c.type!=="childprot") return _doTaskCP(c,d);
+function childTask(c,d){
   const k=d.key||"";
   if(k==="cpFile") return childDetails(c);
   if(k==="cpDecide") return recordChildOrder(c);
@@ -139,8 +135,8 @@ doTask=function(c,d){
   if(k==="cpCopy") return taskDay(c,d,"copyAt",t("އަމުރުގެ ކޮޕީ މައިންބަފައިންނަށް ދިން ދުވަސް","Copy given to the parents on"));
   if(k==="t_serve") return taskDay(c,d,"servedOn",t("މައިންބަފައިންނަށް އެންގި ދުވަސް","Parents told on"));
   if(k.startsWith("cpWatch_")) return childReportIn(c);
-  return _doTaskCP(c,d);
-};
+  return false;
+}
 
 /* ---------- on the "ready" page, in place of reconciliation ---------- */
 function childPanel(c){

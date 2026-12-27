@@ -39,10 +39,7 @@ AKIND.splice(AKIND.length-1,0,
   ["leave",DV("ކޯޓުގެ ހުއްދައަށް"),"The court's leave"]);
 
 /* ---------- time limits and targets added to the civil ones ---------- */
-const _deadlinesC=deadlines;
-deadlines=function(c){
-  const out=_deadlinesC(c);
-  if(c.group!=="civ") return out;
+function civDeadlines(c,out){
   const x=c.dates||{}, A=(key,title,due,cite)=>{ if(due&&!isNaN(due)) out.push({key,title:DV(title),due:isoDT(due),cite,done:!!(c.doneDl||{})[key]}); };
   const filed=x.filedOn||c.created;
   if(c.type==="civenf"){
@@ -76,7 +73,7 @@ deadlines=function(c){
     if(a.kind==="juris") A("app_"+a.id,"އިހްތިސާސާމެދު ސުވާލަށް ނިންމުން",addWD(D(a.filedAt),civT("defjudg")),TGT+" · "+CA+"110");
   });
   return out;
-};
+}
 /* the day the pleadings close: the reply, or 14 days after the defence reached the claimant */
 function papersClosed(c){ const x=c.dates||{}; if(!x.defenceAt) return null;
   if(x.defReplyAt) return D(x.defReplyAt);
@@ -466,8 +463,7 @@ function civAdjWarn(c){
 }
 
 /* ---------- wiring into the next-step card, the overview and hearing mode ---------- */
-const _nextStepC=nextStep;
-nextStep=function(c){
+function civNext(c){
   if(c.group==="civ"&&c.status!=="closed"){
     const n=nextSched(c);
     const nsBtnL=(label,fn,cls)=>h("button",{class:"btn "+(cls||""),type:"button",onclick:fn},label);
@@ -477,24 +473,10 @@ nextStep=function(c){
     const R0=(title,why,acts,more)=>({title,why,acts:(acts||[]).filter(Boolean),more});
     try{ return civilStep(c,{R0,nsBtn:nsBtnL,hearBtn,openH,nextOr,n}); }catch(e){ console.error(e); }
   }
-  return _nextStepC(c);
-};
-const _nextCardC=nextCard;
-nextCard=function(c){
-  const card=_nextCardC(c);
-  if(c.group!=="civ") return card;
-  civAdjWarn(c).forEach(w=>card.appendChild(h("div",{class:"note"},w)));
-  const cl=civilClocks(c); if(cl) card.appendChild(cl);
-  return card;
-};
-const _caseOverviewC=caseOverview;
-caseOverview=function(c,body){
-  _caseOverviewC(c,body);
-  if(c.group!=="civ") return;
-  const after=body.firstChild&&body.firstChild.nextSibling;
-  const extra=[c.status!=="closed"?servicePanel(c):null,aguPanel(c)].filter(Boolean);
-  extra.forEach(p=>body.insertBefore(p,after||null));
-};
+  return null;
+}
+/* added to the next-step card */
+function civCardNotes(c){ return [...civAdjWarn(c).map(w=>h("div",{class:"note"},w)),civilClocks(c)].filter(Boolean); }
 
 /* Settings: the court's civil targets */
 function civTargetsPanel(){
@@ -535,8 +517,3 @@ function noticePanel(){
     h("div",{class:"sm mut",style:"margin-bottom:6px"},t("ކޯޓުގެ ނަމާއި، ގަޒިއްޔާ ނަންބަރާއި، ފަރާތުގެ މައުލޫމާތާއި، ސޮއި އަމިއްލައަށް ލިޔެވޭނެ. މިތަނުގައި ބަދަލުކުރެވޭނީ ނޯޓިސްގެ ބަސް. ……… އޮތް ތަންތަން ޗާޕުކުރުމަށްފަހު ފުރިހަމަކުރައްވާ.","The court's name, the case number, the party's details and the signature are added for you. Here you change only the wording. Fill in the ……… blanks in Word after printing.")),
     NOTICE_LIST.map(item));
 }
-const _viewSettingsC=viewSettings;
-viewSettings=function(){ _viewSettingsC(); V.appendChild(civTargetsPanel()); V.appendChild(noticePanel()); };
-/* the enforcement case shows its enforcement dates from the start */
-const _datesForC=datesFor;
-datesFor=function(c){ return c.type==="civenf"? DATES.civenf: _datesForC(c); };

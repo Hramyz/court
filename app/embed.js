@@ -201,7 +201,8 @@ async function embedShow(kind,box,c,view){
   return E;
 }
 /* one record: what the case file says about numbers, parties and charge is the case's own */
-async function embedSync(kind,f){
+async function embedSync(kind,f){ await detailSync(kind,f); await verdictSync(kind,f); }
+async function detailSync(kind,f){
   const c=f&&f.courtId&&caseById(f.courtId); if(!c) return;
   const set=(k,v)=>{ v=String(v||"").trim(); if(v&&c[k]!==v){ c[k]=v; return true; } return false; };
   let ch=false;

@@ -111,7 +111,8 @@ function migrate(c){
 
 /* ---------- cases and settings ---------- */
 const storeCases=()=>LS.set("cases",Store.cases);
-async function saveCase(c){
+async function saveCase(c){ return guarded(()=>storeCase(c)); }
+async function storeCase(c){
   c.updated=isoDT(new Date()); delete c._migrated; stamp(c);
   abToParties(c); syncAB(c);
   const i=Store.cases.findIndex(x=>x.id===c.id); if(i<0) Store.cases.push(c); else Store.cases[i]=c;
@@ -131,7 +132,8 @@ async function deleteCase(id){
   }
   emit();
 }
-async function saveSettings(){
+async function saveSettings(){ return guarded(storeSettings); }
+async function storeSettings(){
   stamp(Store.settings);
   if(Store.mode==="db"){
     const copy=clone(Store.settings);

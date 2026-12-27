@@ -136,6 +136,13 @@ function sampleDefs(){
   return L;
 }
 
+/* a made-up case the magistrate registers and works through by hand: numbered after the ready-made samples */
+function asPractice(c){
+  const y=new Date().getFullYear(), n=Math.max(50,...Store.cases.map(x=>{ const m=/^S-(\d+)\/(\d{4})$/.exec(x.no||""); return m&&+m[2]===y?+m[1]:0; }))+1;
+  c.sample=true; c.no="S-"+n+"/"+y; delete c.noTemp;
+  return c;
+}
+
 async function loadSamples(){
   if(!PROC) await loadProc();
   const made=[];

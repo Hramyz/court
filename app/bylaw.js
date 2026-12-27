@@ -118,9 +118,8 @@ function readerJudgments(file,n){
   return d;
 }
 /* under a procedure step: how the courts read the articles it cites */
-const _articleBoxB=articleBox;
-articleBox=function(x){
-  const a=_articleBoxB(x); if(!a||!(x.refs||[]).length) return a;
+function stepReadBox(x){
+  if(!(x.refs||[]).length) return null;
   const d=h("details",{class:"art blstep",hidden:""}), refs=[];
   x.refs.forEach(([l,n])=>{ const k=[lawFile(l),String(n)]; if(!refs.some(r=>r[0]===k[0]&&r[1]===k[1])) refs.push(k); });
   loadLawNotes().then(N=>{ const G=refs.filter(([l,n])=>blNotes(N,l,n).length); if(!G.length) return; d.hidden=false;
@@ -128,5 +127,5 @@ articleBox=function(x){
     d.appendChild(h("summary",null,I("check")," ",t("ކޯޓުތަކުން މި މާއްދާތައް މާނަކުރާ ގޮތް","How the courts read these articles"),h("span",{class:"sm mut"}," · "+cnt)));
     d.ontoggle=()=>{ if(!d.open||d.children.length>1) return; const box=h("div",null,h("span",{class:"spin"})); d.appendChild(box);
       lawReady().then(([j])=>R(box,G.map(([l,n])=>h("div",{class:"blg"},h("h5",null,blName(j,l)+(t("، ",", "))+artWord(n)),blNoteList(blNotes(N,l,n)))),blNoteWarn())); }; }).catch(()=>{});
-  return h("div",null,a,d);
-};
+  return d;
+}

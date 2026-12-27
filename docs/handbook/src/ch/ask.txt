@@ -13,6 +13,9 @@ a|contempt|What appeal period does the court tell a person punished for contempt
 a|civdef|How is it proved that a claim was served on someone on another island? | އެހެން ރަށެއްގައި ހުރި މީހަކަށް ދައުވާ ރައްދުކުރެވުނުކަން ކަށަވަރުކުރަނީ ކިހިނެއްތޯ؟
 a|civenf|How is a judgment against a council enforced? | ކައުންސިލެއްގެ މައްޗަށް ކޮށްފައިވާ ހުކުމެއް ތަންފީޒުކުރަނީ ކިހިނެއްތޯ؟
 a|inherit|How is a survey or valuation of land by the council arranged, and who pays? | ކައުންސިލުން ގޯއްޗެއް މިންކުރުން ނުވަތަ އަގުކުރުން ހަމަޖައްސަނީ ކިހިނެއްތޯ؟ ޚަރަދުކުރަނީ ކާކުތޯ؟
+a|sale|Does this court make a public announcement before a sale or a gift of land, and for how many days? | ގޯއްޗެއް ވިއްކުމުގެ ނުވަތަ ހިބައިން ދިނުމުގެ ކުރިން، މި ކޯޓުން އާންމުކޮށް އިއުލާންކުރޭތޯ؟ ކިތައް ދުވަހަށްތޯ؟ | 2022-R-105:107
+a|sale|How does the court see that the 15% tax is paid, and which paper goes to the council to change the registry? | 15% ޓެކްސް ދެއްކިކަން ކޯޓުން ބަލަނީ ކިހިނެއްތޯ؟ ރަޖިސްޓްރީ ބަދަލުކުރުމަށް ކައުންސިލަށް ފޮނުވަނީ ކޮން ލިޔުމެއްތޯ؟ | 1-2002:18,24
+a|gift|How are the other children and the spouse asked whether they object to a gift? | ހިބައަކާމެދު، އެހެން ދަރިންނާއި، އަނބި ނުވަތަ ފިރިއަށް އިއުތިރާޒެއް އޮތްތޯ އަހަނީ ކިހިނެއްތޯ؟ | 1-2002:17
 a|famr|Who holds the reconciliation meetings, how many are held, and what is written down? | ސުލްހަކުރުވުމުގެ ބައްދަލުވުން ބާއްވަނީ ކާކުތޯ؟ ކިތައް ބައްދަލުވުންތޯ؟ ލިޔެވެނީ ކޮން އެއްޗެއްތޯ؟ | 4-2000:25
 a|childprot|How is a child protection application handled, and what appeal period does the court tell the family? | ކުޑަކުދިން ރައްކާތެރިކުރުމުގެ ހުށަހެޅުމެއް ބަލަނީ ކިހިނެއްތޯ؟ އާއިލާއަށް އަންގަނީ އިސްތިއުނާފުގެ ކޮން މުއްދަތެއްތޯ؟ | 19-2019:89
 a|domviol|How is an emergency protection order handled outside court hours, and what appeal period is told? | ރަސްމީ ގަޑިން ބޭރުގައި އަންނަ، ގެވެށި އަނިޔާގެ އަވަސް އަމުރެއްގެ ހުށަހެޅުން ބަލަނީ ކިހިނެއްތޯ؟ އަންގަނީ އިސްތިއުނާފުގެ ކޮން މުއްދަތެއްތޯ؟ | 3-2012:37,38

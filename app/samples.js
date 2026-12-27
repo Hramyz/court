@@ -105,6 +105,16 @@ function sampleDefs(){
   S(21,"domviol","appeal",{created:dT(-20,9),title:"ރައްކާތެރިކުރުމުގެ އަވަސް އަމުރު",
     parties:[P("a","ނަޝްވާ އިބްރާހީމް",{sex:"f"}),P("b","އާދިލް މޫސާ",{sex:"m"})],
     dates:{askedKind:"urgent",via:"self",filedOn:dD(-20),judgedAt:dD(-20),orderKind:"urgent",untilAt:isoD(dvCap("urgent",dD(-20))),copyAt:dD(-20),toldAt:dD(-19),askedAt:dD(-3),askedWhat:"object"},hearings:[H(dT(-20,10),"famdv","held","އެދޭ ފަރާތުގެ ވާހަކަ އަޑުއެހި. އަވަސް އަމުރު ނެރުނީ.",""),H(dT(4,10),"famdv")]});
+  S(22,"sale","hear",{created:dT(-16,9),title:"ގޯއްޗެއް ވިއްކުން: ރީތިގެ",
+    parties:[P("a","މޫސާ ރިޔާޒް",{sex:"m"}),P("b","އާމިނަތު ޝަހުމާ",{sex:"f"})],charges:[C("އަމިއްލަ ގޯއްޗެއްގެ މިލްކުވެރިކަން ވިއްކުމުގެ ގޮތުން ބަދަލުކުރުން","1/2002","18, 25")],
+    evidence:[E("doc","ގޯތީގެ ރަޖިސްޓަރީ","2","heard"),E("doc","އަނެއް ގޭގެ ކުލީގެ އެއްބަސްވުން","4","pend")],
+    trf:{plot:"ރީތިގެ، ރަޖިސްޓަރީ 112",plotKind:"private",owner:"y",home:"y",deps:"އަނބިމީހާއާއި 2 ކުދިން",buyer:"mv",price:"600000",taxPaid:"n",mort:"n",lease:"n",debt:"n",case:"n",dispute:"n",apart:"n"},trk:{own:dD(-3)},
+    dates:{filedOn:dD(-16),servedOn:dD(-14),ackAt:dD(-10),annAt:dD(-9)},hearings:[H(dT(-3,10),"trsale","held","މިލްކުވެރިކަމުގެ ލިޔުންތައް ބެލި. ޓެކްސް ދެއްކިކަމުގެ ލިޔުން ހުށަހެޅުމަށް އެންގި.",""),H(dT(5,11),"trsale")]});
+  S(23,"gift","served",{created:dT(-6,9),title:"އިމާރާތެއްގެ ބައެއް ދަރިއަކަށް ހިބައިން ދިނުން",
+    parties:[P("a","އާއިޝަތު ނަޖީބާ",{sex:"f"}),P("b","ޔޫސުފް ނާޝިދު",{sex:"m"}),P("o","މަރިޔަމް ނާޝިދާ",{sex:"f"})],charges:[C("އިމާރާތެއްގެ އެއްބައި ހިބައިން ދިނުން","1/2002","17")],
+    evidence:[E("doc","ގޯތީގެ ރަޖިސްޓަރީ","2","pend")],
+    trf:{plot:"ނަމޫނާގެ، ރަޖިސްޓަރީ 87",plotKind:"state",owner:"y",rel:"near",home:"y",deps:"ނެތް",buyer:"mv",others:"object",toKids:"n",care:"n"},
+    dates:{filedOn:dD(-6),servedOn:dD(-4)},hearings:[H(dT(8,10),"trgift")]});
   return L;
 }
 
@@ -117,7 +127,7 @@ async function loadSamples(){
     c.title=SAMPLE_PRE+o.title; c.created=o.created;
     c.timeline=[{at:o.created,text:"މައްސަލަ ރަޖިސްޓަރީކުރީ (ނަމޫނާ)"}];
     c.parties=o.parties||[]; c.charges=o.charges||[]; c.evidence=o.evidence||[]; c.apps=o.apps||[];
-    c.hearings=o.hearings||[]; c.dates=o.dates||{}; c.manualDl=o.manualDl||[];
+    c.hearings=o.hearings||[]; c.dates=o.dates||{}; if(o.trf) c.trf=o.trf; if(o.trk) c.trk=o.trk; c.manualDl=o.manualDl||[];
     if(o.track) c.proc.track=o.track;
     c.hearings.forEach(x=>c.timeline.push({at:x.at,text:(x.status==="held"?"އަޑުއެހުން ބޭއްވި: ":"އަޑުއެހުން ތާވަލުކުރި: ")+DVU((HK[x.kind]||[x.kind])[0])}));
     /* the stages before the one the case is at are done; their checklist is marked from the sample */

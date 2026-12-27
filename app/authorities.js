@@ -33,7 +33,7 @@ function caseLawReferences(c){
     }
   }
   if((c.group==="civ"||c.group==="fam")&&c.dates.judgedAt) add("32/2021","283");
-  const numbers={cpa:"32/2021",crpc:"12/2016",ja:"22/2010","4-2000":"4/2000","19-2019":"19/2019","3-2012":"3/2012"};
+  const numbers={cpa:"32/2021",crpc:"12/2016",ja:"22/2010","4-2000":"4/2000","19-2019":"19/2019","3-2012":"3/2012","1-2002":"1/2002","9-68":"9/68"};
   for(const check of checksFor(c,c.stage)){
     for(const [key,num] of check.refs||[]) add(numbers[key],num);
   }

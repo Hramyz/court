@@ -21,19 +21,19 @@ DV = json.load(open(os.path.join(app, 'dv.json'), encoding='utf-8'))['dict']
 
 # ---------- citations ----------
 LAWDV = {'2026-R-60': 'މެޖިސްޓްރޭޓް ކޯޓުތަކުގެ ގަވާއިދު', '2022-G-26': 'ޢާއިލީ އިޖުރާއަތުގެ އުސޫލު', '2022-R-99': 'ޢާއިލާއާބެހޭ ގަވާއިދު', 'crpc': 'ގާނޫނު', 'reg': 'ގަވާއިދު', 'ja': 'ކޯޓުތަކުގެ ގާނޫނު', 'con': 'ގާނޫނުއަސާސީ',
-         'cpa': 'މަދަނީ އިޖުރާއަތު', '4-2000': 'އާއިލާ', '19-2019': 'ކުޑަކުދިންގެ ހައްގު', '3-2012': 'ގެވެށި އަނިޔާ'}
+         'cpa': 'މަދަނީ އިޖުރާއަތު', '4-2000': 'އާއިލާ', '19-2019': 'ކުޑަކުދިންގެ ހައްގު', '3-2012': 'ގެވެށި އަނިޔާ', '1-2002': 'ބިމުގެ ގާނޫނު', '9-68': 'ގާނޫނު 9/68:', '2022-R-105': 'ސިވިލް ކޯޓުގެ ގަވާއިދު'}
 LAWEN = {'2026-R-60': 'Magistrate Courts Reg.', '2022-G-26': 'Family Procedure Rules', '2022-R-99': 'Family Reg.', 'crpc': 'CrPC', 'reg': 'Reg.', 'ja': 'Judicature Act', 'con': 'Constitution',
-         'cpa': 'CPA', '4-2000': 'Family Act', '19-2019': 'Child Rights Act', '3-2012': 'Domestic Violence Act'}
+         'cpa': 'CPA', '4-2000': 'Family Act', '19-2019': 'Child Rights Act', '3-2012': 'Domestic Violence Act', '1-2002': 'Land Act', '9-68': 'Law 9/68', '2022-R-105': 'Civil Court Reg.'}
 
 
 def refs_of(spec):
     """'crpc 58(ހ),(ނ); reg 9' -> [['crpc','58'],['reg','9']]"""
     out = []
     for part in re.split(r';\s*', spec or ''):
-        m = re.match(r'(crpc|reg|ja|con|cpa|fam|crp|dva|mcr|mfr|freg)\s+(.*)$', part.strip())
+        m = re.match(r'(crpc|reg|ja|con|cpa|fam|crp|dva|mcr|mfr|freg|land|tra|ccr)\s+(.*)$', part.strip())
         if not m:
             continue
-        law = {'fam': '4-2000', 'crp': '19-2019', 'dva': '3-2012', 'mcr': '2026-R-60', 'mfr': '2022-G-26', 'freg': '2022-R-99'}.get(m.group(1), m.group(1))
+        law = {'fam': '4-2000', 'crp': '19-2019', 'dva': '3-2012', 'mcr': '2026-R-60', 'mfr': '2022-G-26', 'freg': '2022-R-99', 'land': '1-2002', 'tra': '9-68', 'ccr': '2022-R-105'}.get(m.group(1), m.group(1))
         for n in re.findall(r'(\d+)(?:-(\d+))?', m.group(2)):
             a, b = int(n[0]), int(n[1]) if n[1] else None
             if b and b > a and b - a <= 12:
@@ -52,9 +52,9 @@ def refs_of(spec):
 def cite_dv(spec):
     parts = []
     for part in re.split(r';\s*', spec or ''):
-        m = re.match(r'(crpc|reg|ja|con|cpa|fam|crp|dva|mcr|mfr|freg)\s+(.*)$', part.strip())
+        m = re.match(r'(crpc|reg|ja|con|cpa|fam|crp|dva|mcr|mfr|freg|land|tra|ccr)\s+(.*)$', part.strip())
         if m:
-            law = {'fam': '4-2000', 'crp': '19-2019', 'dva': '3-2012', 'mcr': '2026-R-60', 'mfr': '2022-G-26', 'freg': '2022-R-99'}.get(m.group(1), m.group(1))
+            law = {'fam': '4-2000', 'crp': '19-2019', 'dva': '3-2012', 'mcr': '2026-R-60', 'mfr': '2022-G-26', 'freg': '2022-R-99', 'land': '1-2002', 'tra': '9-68', 'ccr': '2022-R-105'}.get(m.group(1), m.group(1))
             parts.append(LAWDV[law] + ' ' + m.group(2).replace(',', '،'))
         elif part.strip() == 'see the order\'s section':
             parts.append('އަމުރުގެ ބާވަތަށް ގުޅޭ މާއްދާ')
@@ -66,9 +66,9 @@ def cite_dv(spec):
 def cite_en(spec):
     parts = []
     for part in re.split(r';\s*', spec or ''):
-        m = re.match(r'(crpc|reg|ja|con|cpa|fam|crp|dva|mcr|mfr|freg)\s+(.*)$', part.strip())
+        m = re.match(r'(crpc|reg|ja|con|cpa|fam|crp|dva|mcr|mfr|freg|land|tra|ccr)\s+(.*)$', part.strip())
         if m:
-            law = {'fam': '4-2000', 'crp': '19-2019', 'dva': '3-2012', 'mcr': '2026-R-60', 'mfr': '2022-G-26', 'freg': '2022-R-99'}.get(m.group(1), m.group(1))
+            law = {'fam': '4-2000', 'crp': '19-2019', 'dva': '3-2012', 'mcr': '2026-R-60', 'mfr': '2022-G-26', 'freg': '2022-R-99', 'land': '1-2002', 'tra': '9-68', 'ccr': '2022-R-105'}.get(m.group(1), m.group(1))
             parts.append(LAWEN[law] + ' ' + m.group(2))
         elif part.strip():
             parts.append(part.strip())
@@ -404,6 +404,44 @@ TR['civ-admit'] = {'g': 'civ', 'dv': 'މަދަނީ ދައުވާ · ދައުވާ�
                    'checks': CIV_FILED + CIV_SERVED + CIV_ADMIT_REPLY + CIV_JUDG + CIV_APPEAL}
 TR['civ-summary'] = {'g': 'civ', 'dv': 'މަދަނީ ދައުވާ · ޝަރީއަތް ނުހިންގާ ނިންމުން', 'en': 'Civil claim · decided without trial',
                      'checks': CIV_FILED + CIV_SERVED + CIV_REPLY + CIV_SUMMARY + CIV_JUDG + CIV_APPEAL}
+# A sale or a gift of land or a building: filed as an uncontested matter (Civil Procedure Act Ch.15). Drafts until the magistrate approves them.
+XFER_FILED = [
+    F('x1', 'filed', 'ފޯމުގައި، އެދޭ ގޮތާއި، އެކަމުގެ ސަބަބާއި، ގާނޫނީ އަސާސް ބަޔާންކޮށްފައިވޭތޯ', 'The form states what is asked, why, and the law it rests on', 'cpa 169'),
+    F('x2', 'filed', 'ރަޖިސްޓަރީގައި އޮތީ ދޭ ނުވަތަ ވިއްކާ ފަރާތުގެ ނަމުގައިކަން، އަދި އެހެން ހިއްސާދާރަކު ހުރިތޯ ބެލުން', 'The registry is in the name of the person selling or giving; any other co-owner is known', 'tra 1; cpa 81'),
+    F('x3', 'filed', 'ބަންޑާރަ ގޯއްޗެއްތޯ، އަމިއްލަ ގޯއްޗެއްތޯ، ފްލެޓެއްތޯ، ކައުންސިލުގެ ލިޔުމުން ކަށަވަރުކުރުން', 'State plot, private plot or flat: confirmed from the council\'s paper', 'land 19, 25'),
+    F('x4', 'filed', 'ކޯޓަށް ނާދެވޭ ފަރާތަކުން އެހެން މީހަކު ކަނޑައަޅާފައިވާނަމަ، އެ ލިޔުމުގައި ސޮއިކުރި މީހުންނާއި ހެކިން ބެލުން', 'If someone comes in a party\'s place: the signed paper and its witnesses checked', 'tra 1'),
+]
+XFER_SERVED = [
+    F('x5', 'served', 'އަނެއް ފަރާތަށާއި، އިއުތިރާޒުކުރުމުގެ ހައްގު އޮތް ހުރިހާ މީހުންނަށް އެންގުން (ޖަވާބަށް 14 ދުވަސް)', 'The other side, and everyone with a right to object, told (14 days to answer)', 'cpa 81, 170'),
+    F('x6', 'served', 'އާންމުކޮށް އިއުލާންކޮށް، ލިބުނު އިއުތިރާޒުތައް ރެކޯޑުކުރުން (މަސައްކަތު 7 ދުވަސް: ސިވިލް ކޯޓުގެ ގޮތް)', 'Public announcement made and any answers recorded (7 working days: the Civil Court\'s rule)', 'ccr 107'),
+]
+XFER_COMMON = [
+    F('x11', 'hear', 'ރަހުނާއި، ކުއްޔަށް ދީފައި އޮތުމާއި، ސާބިތުވެފައިވާ ދަރަނިތަކާއި، އެހެން މައްސަލަތައް ބެލުން', 'Mortgage, lease, proved debts and other cases about the place looked at', 'ccr 107, 108'),
+    F('x12', 'hear', 'ދެފަރާތުގެ އެދުމާއި ގަބޫލުވުން، މަޖިލީހުގައި އެމީހުންގެ ބަހުން އަޑުއަހައި މަހުޒަރުގައި ޖެހުން', 'Both sides say in court, in their own words, that they ask and accept; written in the record', 'tra 1'),
+    F('x13', 'hear', 'ހިލާފެއް އުފެދިއްޖެނަމަ: އާންމު ދައުވާއެއްގެ ގޮތުގައި ބަލަންޖެހޭތޯ ނިންމައި، ދެފަރާތަށް އެންގުން', 'If a dispute comes up: decide whether it goes on as an ordinary claim, and tell the parties', 'cpa 172, 175'),
+]
+XFER_END = [
+    F('x14', 'judg', 'ނިންމުމުގައި: ތަން، ދެފަރާތް، ޝަރުތުތައް ފުރިހަމަވި ގޮތް، އަދި ސަބަބު', 'The decision states the place, the two sides, how each condition is met, and the reasons', 'cpa 260, 265'),
+    F('x15', 'judg', 'ޝަރީއަތް ނިމުމާއެކު، ދެފަރާތަށް ރިޕޯޓު ދިނުން', 'The report given to both sides as soon as the case ends', 'tra 3; cpa 269'),
+    F('x16', 'judg', 'ރަޖިސްޓަރީ ބަދަލުކުރުމަށް ކައުންސިލަށް ލިޔުން ފޮނުވުން', 'The paper sent to the council, to change the registry', 'land 24'),
+    F('x17', 'appeal', 'އިސްތިއުނާފުގެ ހައްގާއި މުއްދަތު އެންގުން (30 ދުވަސް)', 'Told of the right to appeal and the period (30 days)', 'cpa 283'),
+]
+XFER_SALE = [
+    F('x7', 'filed', 'ބަންޑާރަ ގޯއްޗެއްނަމަ: ވިއްކުމުގެ ކުރިން، އޭގެ ބިން ގަނެފައިވޭތޯ ބެލުން', 'A State plot: its land was bought before the sale', 'land 16, 18'),
+    F('x8', 'hear', 'ވިއްކާ މީހާއާއި، އޭނާ ޝަރުއީގޮތުން ބަލަންޖެހޭ މީހުންނަށް، ދިރިއުޅޭނެ އެހެން ތަނެއް ހަގީގަތުގައިވެސް އޮތްކަން ކަށަވަރުކުރުން', 'The seller, and those the seller must by law support, really have another place to live', 'land 18, 19'),
+    F('x9', 'hear', 'ގަންނަ ފަރާތަކީ ދިވެއްސެއް ނުވަތަ 100% ދިވެހި ކުންފުންޏެއްކަން ބެލުން', 'The buyer is Maldivian, or a 100% Maldivian body', 'land 18, 19'),
+    F('x10', 'hear', 'އަގާއި، ވިއްކާ ފަރާތުން ދައްކަންޖެހޭ 15% ޓެކްސް، ނުވަތަ އިސްތިސްނާ ބެލުން', 'The price, and the 15% tax the seller pays, or an exemption', 'land 18, 19'),
+]
+XFER_GIFT = [
+    F('x7', 'hear', 'ލިބޭ ފަރާތަކީ 17(ހ) ނުވަތަ (ށ) ގައިވާ މީހެއްކަން، އަދި ދިވެއްސެއްކަން ބެލުން', 'The receiver is someone in s.17(ހ) or (ށ), and Maldivian', 'land 17'),
+    F('x8', 'hear', 'ދޭ މީހާއާއި، އޭނާ ޝަރުއީގޮތުން ބަލަންޖެހޭ މީހުންނަށް، ދިރިއުޅޭނެ އެހެން ތަނެއް އޮތްކަން ކަށަވަރުކުރުން', 'The giver, and those the giver must by law support, have another place to live', 'land 17'),
+    F('x9', 'hear', '17(ހ) ގައިވާ އެހެން މީހުންގެ ބިމުގެ ތަނަވަސްކަން ނުވަތަ އެއްބަސްވުން ބެލުން. ބިމެއް ނެތް ކުއްޖަކު އިއުތިރާޒުކުރާކަމަށް ބެލެވޭ', 'The others in s.17(ހ) have enough land, or do not object; a child without land is treated as objecting', 'land 17; ccr 105, 106'),
+    F('x10', 'hear', 'ބަންޑާރަ ގޯއްޗެއްނަމަ: ބެލުން ޝަރުތުކޮށްގެން ދެނީ ނޫންކަން ކަށަވަރުކުރުން', 'A State plot: it is not given on condition of being cared for', 'land 20'),
+]
+TR['civ-sale'] = {'g': 'civ', 'dv': 'ބިމާއި އިމާރާތް ވިއްކުން', 'en': 'Sale of land or a building', 'unrev': True,
+                  'checks': XFER_FILED + XFER_SALE[:1] + XFER_SERVED + XFER_SALE[1:] + XFER_COMMON + XFER_END}
+TR['civ-gift'] = {'g': 'civ', 'dv': 'ހިބައިން ދިނުން', 'en': 'Gift of land or a building (hiba)', 'unrev': True,
+                  'checks': XFER_FILED + XFER_SERVED + XFER_GIFT + XFER_COMMON + XFER_END}
 FAMDV = {'fam-talaq': ('ވަރިކުރުން · ފިރިމީހާ ހުށަހަޅާ (23)', 'Divorce · husband\'s application (s.23)'),
          'fam-wife': ('ވަރިވުން · އަނބިމީހާ ހުށަހަޅާ (24)', 'Divorce · wife\'s application (s.24)'),
          'fam-khul': ('ޚުލްއު ވަރި (27)', 'Khul\' (s.27)'),
@@ -466,6 +504,7 @@ TYPE_TRACKS = {
     'remand': ['ord-remand'], 'bail': ['ord-bail'], 'review': ['ord-review'], 'order': ['ord-order'], 'habeas': ['ord-habeas'],
     'property': ['ord-property'], 'nocase': ['ord-nocase'], 'ptm': ['ord-ptm'], 'contempt': ['ord-contempt'], 'civorder': ['ord-civorder'],
     'civil': ['civ-fast', 'civ-small', 'civ-multi', 'civ-default', 'civ-admit', 'civ-summary'],
+    'sale': ['civ-sale'], 'gift': ['civ-gift'],
     'inherit': ['civ-fast', 'civ-small', 'civ-multi', 'civ-default', 'civ-admit', 'civ-summary'],
     'divorce': ['fam-talaq', 'fam-wife', 'fam-khul', 'fam-fasakh'],
     'custody': ['fam-custody'], 'maint': ['fam-maint'], 'marriage': ['fam-marriage'], 'paternity': ['fam-paternity'],

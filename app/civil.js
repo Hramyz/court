@@ -302,6 +302,7 @@ function civilStep(c,K){
   const appBtn=(kind,label)=>nsBtn(label,()=>editApp(c,{id:uid(),kind,by:kind==="withdraw"?"a":"b",filedAt:isoD(now),text:"",response:"",status:"pend",decidedAt:"",reasons:""}));
   if(c.type==="civenf") return enfStep(c,K);
   if(c.type==="inherit"){ const r=tharikaStep(c,K); if(r) return r; }
+  if(isTransfer(c.type)){ const r=transferStep(c,K); if(r) return r; }
   /* after the judgment: report, costs, appeal period, enforcement */
   if(x.judgedAt){
     const ap=find("appeal");
@@ -422,6 +423,7 @@ function enfStep(c,K){
 function civilHearingQuick(c,x,Q,after){
   const at=isoD(D(x.at));
   /* absences, under the Regulation */
+  if(!isTransfer(c.type)) /* both sides, or someone sent for them, must be there: Law 9/68 s.1; no default judgment: s.173 */
   Q(t("ދައުވާ ލިބޭ ފަރާތް ހާޒިރުނުވި · ގައިރު ހާޒިރުގައި (ގަވާއިދު 40(ނ)، 47)","Respondent absent · proceed in absence (r.40(ނ), 47)"),()=>{ x.absent="b"; c.timeline.push({at:x.at,text:DV("ދައުވާ ލިބޭ ފަރާތް ހާޒިރުނުވުމުން ގައިރު ހާޒިރުގައި ކުރިއަށް ގެންދިޔައީ (ގަވާއިދު 40(ނ)، 47)")}); });
   Q(t("ބަލިވެގެން ހާޒިރުނުވި · މެޑިކަލް ފޯމު 48 ގަޑިއިރު (ގަވާއިދު 40(ހ))","Absent sick · medical form within 48 h (r.40(ހ))"),()=>{ x.medicalDue=isoDT(addH(D(x.at),48)); x.adjBy=x.adjBy||"def"; c.timeline.push({at:x.at,text:DV("ބަލިވެގެން ހާޒިރުނުވި؛ މެޑިކަލް ފޯމު 48 ގަޑިއިރުގެ ތެރޭގައި (ގަވާއިދު 40(ހ))")}); });
   if(x.medicalDue&&!x.medicalAt) Q(t("މެޑިކަލް ފޯމު ލިބުނީ","Medical form received"),()=>{ x.medicalAt=isoDT(new Date()); });
@@ -490,7 +492,7 @@ caseOverview=function(c,body){
   _caseOverviewC(c,body);
   if(c.group!=="civ") return;
   const after=body.firstChild&&body.firstChild.nextSibling;
-  const extra=[c.status!=="closed"&&(c.type==="civil"||c.type==="inherit"||c.type==="civenf")?servicePanel(c):null,aguPanel(c)].filter(Boolean);
+  const extra=[c.status!=="closed"?servicePanel(c):null,aguPanel(c)].filter(Boolean);
   extra.forEach(p=>body.insertBefore(p,after||null));
 };
 

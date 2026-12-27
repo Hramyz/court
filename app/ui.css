@@ -109,6 +109,7 @@ html[dir=rtl] .qhero .dt{font:700 15px Faruma,system-ui}
 /* ---------- calmer labels ---------- */
 .chip{border-radius:6px;font-size:13px;padding:0 8px}
 .pill{font-size:13px;padding:1px 10px}
+.clocks .pill{white-space:normal}
 .pill.ok{background:#eef0f4;color:#4a5468}
 
 /* ---------- tabs ---------- */

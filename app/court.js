@@ -24,7 +24,7 @@ const ROLE={
   civ:{a:["ދައުވާކުރާ ފަރާތް","Claimant"],b:["ދައުވާލިބޭ ފަރާތް","Respondent"]},
   fam:{a:["މައްސަލަ ހުށަހެޅި ފަރާތް","Applicant"],b:["ދައުވާލިބޭ ފަރާތް","Respondent"]}
 };
-const roleName=(c,r)=>c.type==="domviol"&&r!=="o"? (r==="a"?t("އެދޭ ފަރާތް","Applicant"):t("އަމުރު ނިސްބަތްވާ ފަރާތް","Person the order binds")): c.type==="childprot"&&r!=="a"? (r==="b"?t("މައިންބަފައިން / ބެލެނިވެރިން","Parents or guardians"):t("ކުއްޖާއާއި އެހެން ފަރާތްތައް","The child and others")): r==="o"?t("އެހެން ފަރާތް","Other party"):t(...(ROLE[c.group]||ROLE.crim)[r]);
+const roleName=(c,r)=>isTransfer(c.type)? (r==="o"?t("އިއުތިރާޒުކުރުމުގެ ހައްގު އޮތް، ނުވަތަ އެހެން ފަރާތް","Someone who may object, or another party"):c.type==="sale"?(r==="a"?t("ވިއްކާ ފަރާތް","Seller"):t("ގަންނަ ފަރާތް","Buyer")):(r==="a"?t("ދޭ ފަރާތް","Giver"):t("ލިބޭ ފަރާތް","Receiver"))): c.type==="domviol"&&r!=="o"? (r==="a"?t("އެދޭ ފަރާތް","Applicant"):t("އަމުރު ނިސްބަތްވާ ފަރާތް","Person the order binds")): c.type==="childprot"&&r!=="a"? (r==="b"?t("މައިންބަފައިން / ބެލެނިވެރިން","Parents or guardians"):t("ކުއްޖާއާއި އެހެން ފަރާތްތައް","The child and others")): r==="o"?t("އެހެން ފަރާތް","Other party"):t(...(ROLE[c.group]||ROLE.crim)[r]);
 const partiesOf=(c,r)=>(c.parties||[]).filter(p=>!r||p.role===r);
 /* the short fields the judgment pages and the AI read stay in step with the parties and charges */
 function syncAB(c){
@@ -87,7 +87,7 @@ function officeTasks(c){
   const A=(key,title,due,cite)=>{ if(due&&!isNaN(due)) out.push({key,title,due:isoDT(due),cite:cite||"",done:!!done[key],office:true}); };
   if(!(c.hearings||[]).length) A("t_first",t("ފުރަތަމަ އަޑުއެހުން ތާވަލުކުރުން","Schedule the first hearing"),addWD(created,protCase(c)?1:5));
   if(c.type==="trial"&&!x.papersServed) A("t_serve",t("މައްސަލައިގެ ހުރިހާ ލިޔެކިޔުމުގެ ކޮޕީ ދައުވާ ލިބޭ ފަރާތަށް ފޮނުވުން","Send copies of all the papers to the accused"),addWD(D(x.acceptedAt)||created,5),"ގަވާއިދު 108(ހ)");
-  if((c.group==="civ"||c.group==="fam")&&c.type!=="marriage"&&!protCase(c)&&!(c.type==="inherit"&&!partiesOf(c,"b").length)&&!x.servedOn) A("t_serve",t("ދައުވާ ދައުވާލިބޭ ފަރާތަށް ރައްދުކުރުން","Serve the claim on the respondent"),addWD(created,5));
+  if((c.group==="civ"||c.group==="fam")&&c.type!=="marriage"&&!protCase(c)&&!(UNC_TYPES.includes(c.type)&&!partiesOf(c,"b").length)&&!x.servedOn) A("t_serve",t("ދައުވާ ދައުވާލިބޭ ފަރާތަށް ރައްދުކުރުން","Serve the claim on the respondent"),addWD(created,5));
   if(c.type==="domviol"&&x.askedKind==="ordinary"&&!x.servedOn&&!x.judgedAt) A("t_serve",t("އަނެއް ފަރާތަށް އެންގުން","Tell the other side"),addWD(created,1),"ގެވެށި އަނިޔާ 37(ހ)");
   if(c.type==="childprot"&&!x.servedOn&&!+x.untold&&!x.judgedAt) A("t_serve",t("މައިންބަފައިންނަށް ނުވަތަ ބެލެނިވެރިންނަށް އެންގުން","Tell the parents or guardians"),addWD(created,1),"ކުޑަކުދިންގެ ހައްގު 94");
   (c.hearings||[]).filter(y=>y.status==="held"&&!y.recordDoc&&!y.noRecord).forEach(y=>A("t_min_"+y.id,t("ކާތިބުގެ ފުރިހަމަ މަހުޒަރު ހަވާލުކުރުން: ","File the clerk's full record: ")+fD(y.at),addWD(D(y.at),2)));
@@ -368,7 +368,7 @@ const ORDER_TPL={
     body:"މި ކޯޓުން {{refDate}} ގައި ނެރުނު {{refOrder}} ނަންބަރުގެ އަމުރު، މި އަމުރު ނެރުނު ތާރީހުން ފެށިގެން ބާތިލުކުރަމެވެ. މި އަމުރު ތަންފީޒުކުރުމަށް {{to}} އަށް އަންގަމެވެ.\n{{reason}}"}
 };
 /* the forms that fit the case: a protection order's own forms (only: its type) are for that kind of case, which takes no others but these two */
-const orderKeys=c=>Object.keys(ORDER_TPL).filter(k=>protCase(c)?ORDER_TPL[k].only===c.type||k==="summons"||k==="annul":!ORDER_TPL[k].only);
+const orderKeys=c=>Object.keys(ORDER_TPL).filter(k=>protCase(c)?ORDER_TPL[k].only===c.type||k==="summons"||k==="annul":!ORDER_TPL[k].only||ORDER_TPL[k].only.split(" ").includes(c.type));
 const AUTH_DEFAULT="ދިވެހި ފުލުހުންގެ ހިދުމަތް";
 function tplOf(k){ const T=ORDER_TPL[k]; const o=(Store.settings.orderTpl||{})[k]; return o&&o.body?Object.assign({},T,{body:o.body,approved:o.approved}):T; }
 function orderFill(c,o){

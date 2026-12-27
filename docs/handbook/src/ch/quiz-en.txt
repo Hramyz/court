@@ -50,3 +50,6 @@ fam|Does the law set a smallest size when a State plot is divided among heirs?|N
 fam|An heir dies before the estate is divided. What do you do?|First divide the first estate in full, then divide that heir's share among their own heirs (munasakha).
 app|What is the State's time limit to appeal a court order?|10 working days (CrPC s.198-3(ކ)). The 48-hour limit was removed.
 fam|A child was taken into State care and the case is filed here. Within what time must you decide?|Within 7 days, by a protection order or a supervision order (Law 19/2019 s.89).
+civ|A person selling a plot says they can live at their parents' house. Is that enough?|No. The court must make sure that another place really exists (Land Act s.18(ހ), 2023/SC-A/13).
+civ|A person wants to give a plot to one child. Another child is 10 and has no land. What do you do?|Treat that child as objecting, so the plot cannot be given that way (Land Act s.17(ރ), 2023/HC-A/224).
+civ|Who pays tax when a plot is sold, and how much?|The seller, 15% of the price (Land Act s.18(ރ)).

@@ -38,14 +38,14 @@ out.crim=L(...await p.evaluate(async()=>{ const bad=[], W=(k,i)=>Object.values(S
   if(!["ސާބިތުނުވާ ކަމަށް ކަނޑައަޅަމެވެ","އުފުލަން ނުޖެހޭ ކަމަށް ކަނޑައަޅަމެވެ","ސާބިތުވާ ކަމަށް ކަނޑައަޅަމެވެ"].every(z=>W("judg",0).includes(z))) bad.push("verdicts"); return bad; }));
 /* the civil scripts: the steps match the instructions, the sitting opens as the Regulation says, and the times and duties are those of the Civil Procedure Act */
 out.civil=L(...await p.evaluate(()=>{ const bad=[], full=k=>SCR_META[k].map(m=>[SAY0[k][m.t]].concat(m.r.map(r=>r[2])).join("\n")).join("\n"), has=(k,...z)=>z.forEach(x=>{ if(!full(k).includes(x)) bad.push(k+": "+x); });
-  for(const k of ["civ","civj"]) if(CIV_SCRIPTS[k].steps.map(x=>x[0]).join("|")!==Object.keys(SAY0[k]).join("|")) bad.push("order "+k);
-  for(const k of ["civ","civj","civorder","civenf","inherit"]) if(!Object.values(SAY0[k])[0].startsWith(SAY_OPEN)) bad.push("opens "+k);
+  for(const k of ["civ","civj","sale","gift"]) if(CIV_SCRIPTS[k].steps.map(x=>x[0]).join("|")!==Object.keys(SAY0[k]).join("|")) bad.push("order "+k);
+  for(const k of ["civ","civj","civorder","civenf","inherit","sale","gift"]) if(!Object.values(SAY0[k])[0].startsWith(SAY_OPEN)) bad.push("opens "+k);
   if(!SAY_OPEN.includes("{court}ގެ ޝަރީއަތުގެ މަޖިލިސް ފެށުނީ!")) bad.push("opening words");
   has("civ","ރައްދު ދައުވާއެކެވެ","އަޑުއެހުންތައް މިހިސާބުން ނިންމާލަމެވެ","30 ދުވަހަށްވުރެ","3 ފަހަރެވެ","28 ދުވަހުގެ ތެރޭގައި ޖަވާބެއް"); if(/އިޒާފީ ދައުވާ/.test(full("civ"))) bad.push("counterclaim word");
   has("civpre","އެންމެ ފަރާތަކުން އެދުނަސް","21 ދުވަސް ކުރިން","މަދުވެގެން 14 ދުވަސް ކުރިން"); has("civdef","(124(ހ))","(124(ށ))","30 ދުވަހުގެ ތެރޭގައި ހައިކޯޓަށް","6 މަސްވެ"); has("civadm","ކޯޓުގެ ހުއްދައާއެކުގައެވެ","(135)","(136)");
   has("civj","މުޅި ހުކުމުގެ އަސްލު މިހާރު","{appealDays}","ސާބިތުނުވާ ކަމަށް ކަނޑައަޅައި","14 ދުވަހުގެ ތެރޭގައި ދައްކަންވާނެއެވެ"); has("civorder","މުއްދަތަކީ 7 ދުވަހެވެ"); has("civenf","މުއްދަތަކީ 7 ދުވަހެވެ","(384)","(371(ނ))");
-  has("inherit","އާންމުކޮށް އިއުލާންކުރުމަށް","ވަކި މައްސަލައެއް ހުށަހަޅުއްވާށެވެ","ބަންޑާރަ ބިމަކީ");
-  for(const k of ["civ","civpre","civdef","civadm","civorder","civenf","inherit","civj"]) SCR_META[k].forEach(m=>m.r.forEach(r=>{ if(/^(He|She)\b/.test(r[0])) bad.push("label "+r[0]); })); return bad; }));
+  has("inherit","އާންމުކޮށް އިއުލާންކުރުމަށް","ވަކި މައްސަލައެއް ހުށަހަޅުއްވާށެވެ","ބަންޑާރަ ބިމަކީ"); has("sale","(2023/SC-A/13","މިލްކުވެރިކަން {respondent} އަށް ބަދަލުކުރަން","(175(ނ))".slice(1,-1),"{appealDays}","15%"); has("gift","އަމިއްލަ އިހްތިޔާރުގައި","(20(ހ))","(2023/HC-A/224","{appealDays}","ސައްހަ ހިބައެއްކަމަށް");
+  for(const k of ["civ","civpre","civdef","civadm","civorder","civenf","inherit","sale","gift","civj"]) SCR_META[k].forEach(m=>m.r.forEach(r=>{ if(/^(He|She)\b/.test(r[0])) bad.push("label "+r[0]); })); return bad; }));
 /* the family scripts: reconciliation, the kind of divorce, the order of custody, the minimums and the time limits are those of the Family Act, its Regulation and the family procedure rules */
 out.family=L(...await p.evaluate(async()=>{ const bad=[], full=k=>SCR_META[k].map(m=>[SAY0[k][m.t]].concat(m.r.map(r=>r[2])).join("\n")).join("\n"), has=(k,...z)=>z.forEach(x=>{ if(!full(k).includes(x)) bad.push(k+": "+x); }); await loadRules();
   for(const k of ["fam","famr"]) if(CIV_SCRIPTS[k].steps.map(x=>x[0]).join("|")!==Object.keys(SAY0[k]).join("|")) bad.push("order "+k);
@@ -94,7 +94,7 @@ await p.evaluate(()=>{ SCR.key="khul"; viewScripts(); }); await p.click('#view .
 out.own=await p.evaluate(async()=>{ const ok=/Your wording/.test(view.innerText)&&/މިއީ ޓެސްޓެކެވެ/.test(view.innerText); delete Store.settings.say.khul; await saveSettings(); return ok&&!/Your wording/.test(view.innerText); });
 /* the hearing screen, for each kind of case with a script of its own */
 out.hear=L(...await p.evaluate(async()=>{ const bad=[], w=ms=>new Promise(r=>setTimeout(r,ms));
-  for(const [ty,g,re] of [["trial","crim",null],["contempt","ord",/contempt/i],["inherit","civ",/inheritance/i],["custody","fam",/custody/i],["civenf","civ",/enforcing/i],["maint","fam",/maintenance/i]]){
+  for(const [ty,g,re] of [["trial","crim",null],["contempt","ord",/contempt/i],["inherit","civ",/inheritance/i],["custody","fam",/custody/i],["civenf","civ",/enforcing/i],["sale","civ",/sale of land/i],["gift","civ",/gift/i],["maint","fam",/maintenance/i]]){
     const base=Store.cases.find(c=>c.group===g); const c=JSON.parse(JSON.stringify(base)); c.id=uid(); c.type=ty; c.proc={}; c.hearings=[{id:"h1",at:isoD(new Date())+"T10:00",kind:ty==="trial"?"prelim":defaultHK(c),status:"sched",checks:{}}]; Store.cases.push(c);
     await runHearing(c.id,"h1"); const B=[...document.querySelectorAll('#mbox .scr-box')]; const names=B.map(x=>x.querySelector('summary').innerText).join('|');
     if(re?!re.test(names):B.length!==1) bad.push(ty+": "+names);

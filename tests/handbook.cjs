@@ -43,5 +43,5 @@ await p.setViewportSize({width:390,height:844}); const wide=[];
 for(const lang of ['dv','en']) for(let c=0;c<16;c++){ const w=await p.evaluate(async([l,c])=>{ Store.settings.lang=l; HBS.ch=c; route(); await new Promise(r=>setTimeout(r,120)); return document.documentElement.scrollWidth-innerWidth; },[lang,c]); if(w>0) wide.push(lang+c+':'+w); }
 r.phoneSel=await p.evaluate(()=>[...document.querySelectorAll('.pmain .psubsel')].filter(x=>x.offsetParent).length); r.wide=wide;
 console.log(JSON.stringify(r)); console.log('script texts',words.length); console.log('missing',bad.length,bad.slice(0,12)); console.log('errors',JSON.stringify(errs));
-const ok=!bad.length&&!errs.length&&r.title==='Handbook'&&r.chapters===16&&r.toc>5&&r.cited>60&&!r.unexplained.length&&r.opened&&r.closed&&r.hits>5&&r.jumped&&r.procs&&r.back&&r.look==='#precguide'&&r.law==='#preclaw'&&r.noted==='#preclistnoted'&&r.scr==='#scriptscivj'&&!r.dvrail&&r.phoneSel===2&&!wide.length;
+const ok=!bad.length&&!errs.length&&r.title==='Handbook'&&r.chapters===16&&r.toc>5&&r.cited>60&&!r.unexplained.length&&r.opened&&r.closed&&r.hits>5&&r.jumped&&r.procs&&r.back&&r.look==='#precguide'&&r.law==='#preclaw'&&r.noted==='#preclistnoted'&&r.scr==='#scriptssale'&&!r.dvrail&&r.phoneSel===2&&!wide.length;
 await b.close(); process.exit(ok?0:1);})();

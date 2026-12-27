@@ -17,6 +17,10 @@ CIVIL = {"މަދަނީ", "އާއިލީ", "ޢާއިލީ", "ފައިސާ ހޯދު�
 UNSORTED = {"", "އެހެނިހެން", "އިދާރީ", "އިސްތިއުނާފީ", "Appellate Matterއިސްތިއުނާފީ މައްސަލަ"}
 
 
+# What later happened to a judgment, where another judgment in the library says so in terms.
+LATER = {"2019HCA580_02022023060407": "Set aside by the Supreme Court: 2023/SC-A/13, [2026] SC 37 (11 October 2026)"}
+
+
 def category(row):
     if row[5] not in UNSORTED:
         return row[5]
@@ -70,7 +74,7 @@ def _build(app, cats, dest, what):
                           outcome=row[10], t=[row[8], row[9], row[13]], hn=notes,
                           url="" if details.get("own") else "https://saeedlex.com/c/" + quote(cid, safe="") + "/",
                           pdf=row[17], status="unverified",
-                          later="Verify subsequent treatment"))
+                          later=LATER.get(cid, "Verify subsequent treatment")))
     if not cases:
         raise ValueError("No classified %s judgments in the source index" % what)
     dest.write_text(json.dumps(cases, ensure_ascii=False, separators=(",", ":")))

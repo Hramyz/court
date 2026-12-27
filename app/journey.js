@@ -8,7 +8,7 @@
 /* ---------- which stage each thing belongs to ---------- */
 const JH_STAGE={
   crim:{prelim:"prelim",exp:"prelim",s115:"disc",status:"disc",ptm:"ptm",trial:"trial",closing:"trial",judg:"judg",sent:"judg"},
-  civ:{civfirst:"hear",civev:"evid",civjudg:"judg"},
+  civ:{civfirst:"hear",trsale:"hear",trgift:"hear",civev:"evid",civjudg:"judg"},
   fam:{famfirst:"served",famrecon:"recon",famjudg:"judg",famprot:"hear",famdv:"hear"},
   ord:{remand:"hear",ordh:"hear",review:"hear",enf:"hear"}
 };
@@ -147,7 +147,7 @@ function jJourney(c,body){
   const HST={sched:t("ތާވަލުކޮށްފައި","Scheduled"),held:t("ބޭއްވި","Held"),adj:t("ފަސްކޮށްފައި","Adjourned")};
   const state=cur?h("span",{class:"pill ok"},t("މިހާރުގެ މަރުހަލާ","Current stage")):i<ci?h("span",{class:"pill done"},t("ނިމިފައި","Done")):h("span",{class:"pill"},t("ކުރިއަށް","Ahead"));
   const top=cur? [nextCard(c),authorityPanel(c),jurisdictionBox(c),
-      c.group==="civ"&&c.status!=="closed"&&(c.type==="civil"||c.type==="inherit"||c.type==="civenf")&&servicePanel(c),
+      c.group==="civ"&&c.status!=="closed"&&servicePanel(c),
       c.group==="civ"&&aguPanel(c),
       c.group==="crim"&&priorCases(c),c.type==="bail"&&bailPanel(c),
       c.type==="enforce"&&enfPanel(c),(c.group==="ord"||c.group==="crim")&&custodyLink(c)] : [];

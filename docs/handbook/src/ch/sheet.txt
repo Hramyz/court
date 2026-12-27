@@ -99,6 +99,12 @@ A A decision of the enforcing court: 7 days | ހުކުމް ތަންފީޒުކު�
 L Where someone disputes it, receipt of the form is acknowledged in 14 days | ދެބަސްވާ ފަރާތެއް އޮތްނަމަ، ފޯމާ ހަވާލުވިކަން އެންގުން: 14 ދުވަސް | 32-2021:170
 A A judgment: 30 days | ހުކުމެއް: 30 ދުވަސް | 32-2021:283
 
+= sale gift
+L The other side answers within 14 days of being served | އަނެއް ފަރާތުގެ ޖަވާބު: ފޯމު ލިބޭތާ 14 ދުވަސް | 32-2021:170
+L Public announcement: 7 working days (the Civil Court's rule, as a guide) | އާންމު އިއުލާން: މަސައްކަތު 7 ދުވަސް (ސިވިލް ކޯޓުގެ ގޮތް، އިރުޝާދެއްގެ ގޮތުގައި) | 2022-R-105:107
+L Report to both sides: as soon as the case ends | ދެފަރާތަށް ރިޕޯޓު: ޝަރީއަތް ނިމުމާއެކު | 9-68:3
+A A judgment: 30 days | ހުކުމެއް: 30 ދުވަސް | 32-2021:283
+
 = talaq wife fam
 L Reconciliation: finished within 3 months | ސުލްހަކުރުވުން: 3 މަހުގެ ތެރޭގައި ނިންމުން | 4-2000:25
 L A divorce outside the court: reported within 3 days | ކޯޓުގެ ބޭރުގައި ކުރި ވަރި އެންގުން: 3 ދުވަސް | 2022-R-99:38

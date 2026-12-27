@@ -53,6 +53,8 @@ TRACK_CONST = {
 # judgments on appeal time limits. [2026] SC 06 is on the child's best interests (Act 19/2019 s.8) in a custody case.
 # fam-domviol: the High Court judgments on orders under Act 3/2012, each with the point that matters most here.
 TRACK_PICKED = {
+    "civ-sale": [["sc2026-a-13", 4], ["hc2021-a-425", 4], ["sc2025-a-87", 4], ["2021HCA06_06062023115048", 3], ["hc2015-a-45", 0], ["sc2009-a-33", 2], ["2017-221", 2], ["2022HCA317_08032023123812", 3]],
+    "civ-gift": [["hc2023-a-224", 1], ["2022HCA354_07032024092333", 0], ["2022HCA317_08032023123812", 1], ["sc2025-a-87", 4], ["hc2015-a-135", 0]],
     "fam-childprot": [["SC_3229c11c-4878-4326-b42c-f262ab250452", 0]],
     "fam-domviol": [["2022HCA169_05072022101017", 2], ["2024HCA205_22122025150548", 0], ["2024HCA35_21062026092717", 3], ["hc2023-b-48", 0], ["2026HCA60_10082026140454", 2], ["2017-_105", 2]],
 }

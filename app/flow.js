@@ -322,7 +322,7 @@ function ja26Note(c){
     d.added.map(f=>h("div",null,"✕ ",t("އާ ޖަދުވަލުގައި މި ކޯޓުން ނުބެލޭނެ: ","Not heard here under the new schedule: ")+f.txt+" ("+t("ޖަދުވަލު 5، ","Sch. 5, ")+f.n+")")));
 }
 function jurisdictionBox(c){
-  const neu=ja26On(c), F=jurisdictionFlags(c), diff=ja26Note(c), island=(c.group==="civ"||c.group==="fam")&&(c.type==="inherit"||/ބިނ|ބިމ|ގޯތި|ގޯއްޗ|ޢިމާރާތ|އިމާރާތ|ތަރިކަ/.test(DVN(c.title+" "+c.offence)));
+  const neu=ja26On(c), F=jurisdictionFlags(c), diff=ja26Note(c), island=(c.group==="civ"||c.group==="fam")&&(UNC_TYPES.includes(c.type)||/ބިނ|ބިމ|ގޯތި|ގޯއްޗ|ޢިމާރާތ|އިމާރާތ|ތަރިކަ/.test(DVN(c.title+" "+c.offence)));
   const needV=(c.group==="crim"&&/ވައްކަނ|ޓެކުނ|ހިޔާނާތ|މަކަރާއި|ހީލަތ|ފޭރުނ/.test(DVN(c.offence+" "+(c.charges||[]).map(x=>x.text).join(" "))))||c.group==="civ";
   const hayT=DVN([c.offence,c.laws].concat((c.charges||[]).map(x=>x.text+" "+x.law)).join(" ")), traf=(c.group==="crim"||c.type==="remand")&&/މަސްތުވާ|17\/2011/.test(hayT)&&/ޓްރެފިކ|traffick|އެތެރެކުރ/i.test(hayT);
   if(!F.length&&!island&&!needV&&!diff&&!(traf&&ja26On(c))) return null;

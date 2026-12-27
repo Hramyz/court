@@ -10,7 +10,7 @@
 const NT={tab:"ask",k:"",q:"",draft:{},edit:"",pid:{},mode:""};
 const SHT={key:"remand",caseId:"",words:true,notes:true};
 /* the script a checklist goes with: notes are kept once and shown beside both */
-const TRACK_SCR={"crim-trial":"trial","crim-adm":"exp","ord-remand":"remand","ord-bail":"side","ord-review":"review","ord-order":"side","ord-habeas":"side","ord-property":"side","ord-nocase":"s115","ord-ptm":"ptm","ord-contempt":"contempt","ord-civorder":"civorder","civ-small":"civ","civ-fast":"civ","civ-multi":"civ","civ-summary":"civ","civ-default":"civdef","civ-admit":"civadm","fam-talaq":"talaq","fam-wife":"wife","fam-khul":"khul","fam-fasakh":"fasakh","fam-custody":"custody","fam-maint":"maint","fam-marriage":"marriage","fam-domviol":"domviol","fam-childprot":"childprot","fam-paternity":"paternity"};
+const TRACK_SCR={"crim-trial":"trial","crim-adm":"exp","ord-remand":"remand","ord-bail":"side","ord-review":"review","ord-order":"side","ord-habeas":"side","ord-property":"side","ord-nocase":"s115","ord-ptm":"ptm","ord-contempt":"contempt","ord-civorder":"civorder","civ-small":"civ","civ-fast":"civ","civ-multi":"civ","civ-summary":"civ","civ-default":"civdef","civ-admit":"civadm","civ-sale":"sale","civ-gift":"gift","fam-talaq":"talaq","fam-wife":"wife","fam-khul":"khul","fam-fasakh":"fasakh","fam-custody":"custody","fam-maint":"maint","fam-marriage":"marriage","fam-domviol":"domviol","fam-childprot":"childprot","fam-paternity":"paternity"};
 const courtNotes=()=>(Store.settings.courtNotes=Store.settings.courtNotes||{});
 const askedOn=()=>(Store.settings.asked=Store.settings.asked||{});
 const notesFor=k=>Object.entries(courtNotes()).filter(([,n])=>!k||n.k===k).sort((a,b)=>String(b[1].at).localeCompare(String(a[1].at)));

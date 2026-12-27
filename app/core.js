@@ -50,6 +50,11 @@ const fixLaw=s=>String(s||"").replace(/ށަރީއަތ/g,"ޝަރީއަތ").replac
 const DV_M=["ޖަނަވަރީ","ފެބުރުއަރީ","މާރިޗު","އޭޕްރިލް","މެއި","ޖޫން","ޖުލައި","އޮގަސްޓު","ސެޕްޓެމްބަރު","އޮކްޓޫބަރު","ނޮވެމްބަރު","ޑިސެމްބަރު"];
 const DV_D=["އާދިއްތަ","ހޯމަ","އަންގާރަ","ބުދަ","ބުރާސްފަތި","ހުކުރު","ހޮނިހިރު"];
 const pad=n=>String(n).padStart(2,"0");
+/* text for a Word or Excel file without the hidden characters (they come with pasted text) that make the file unopenable */
+const xmlText=s=>String(s==null?"":s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]|[\ud800-\udbff][\udc00-\udfff]|[\ud800-\udfff]/g,m=>m.length===2?m:"");
+/* the same day n months on; a month without that day gives its last day (30 November and 3 months: 28 February).
+   Always a new date: the one passed in is left as it is */
+function addMonths(v,n){ const d0=D(v); if(!d0) return null; const d=new Date(d0), day=d.getDate(); d.setDate(1); d.setMonth(d.getMonth()+n); d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate())); return d; }
 function D(v){ if(!v) return null; if(v instanceof Date) return v; const m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/); if(!m) return null; return new Date(+m[1],+m[2]-1,+m[3],+(m[4]||0),+(m[5]||0)); }
 const isoD=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const isoDT=d=>isoD(d)+"T"+pad(d.getHours())+":"+pad(d.getMinutes());
@@ -226,7 +231,7 @@ DATES.domviol=[["#","ހުށަހެޅުން","","The application"],["askedKind","�
   ["#","ނިންމުން","","The decision"],["judgedAt","ނިންމި ދުވަސް","d","Decided"],["orderKind","ނެރުނު އަމުރު",DV_RESULTS,"Order made"],["untilAt","އަމުރު ހަމަވާ ދުވަސް (އަވަސް: 3 މަސް، އާންމު: 1 އަހަރު، އެންމެ ގިނަވެގެން)","d","The order ends (at most: urgent 3 months, ordinary 1 year)"],["copyAt","ކޮޕީ ފުލުހުންނަށާއި އޮތޯރިޓީއަށް ފޮނުވި ދުވަސް (44)","d","Copy sent to the police and the Authority (s.44)"],["toldAt","އަމުރު ނިސްބަތްވާ ފަރާތަށް ދީ، ކިޔައިދިން ދުވަސް (41، 43)","d","Handed and explained to the person bound (ss.41, 43)"],
   ["#","އަމުރަށްފަހު","","After the order"],["askedAt","އެދުމެއް ހުށަހެޅި ދުވަސް","d","Request filed"],["askedWhat","އެދެނީ",DV_ASKS,"Asks to"],["reviewAt","އެދުމާމެދު ނިންމި ދުވަސް","d","Request decided"],["reviewKind","ނިންމި ގޮތް",DV_REVIEW,"Decision on the request"]];
 /* n months on, at the end of that day; a month without that day ends on its last day */
-const monthsOn=(v,n)=>{ const d=D(v); if(!d) return null; const day=d.getDate(); d.setDate(1); d.setMonth(d.getMonth()+n); d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate())); d.setHours(23,59,0,0); return d; };
+const monthsOn=(v,n)=>{ const d=addMonths(v,n); if(d) d.setHours(23,59,0,0); return d; };
 const dvCap=(kind,on)=>kind==="urgent"?monthsOn(on,3):kind==="ordinary"?monthsOn(on,12):null;                       /* the longest the Act allows: ss.38(ހ), 32(ހ) */
 const dvEnds=x=>["urgent","ordinary"].includes(x.orderKind)&&D(x.untilAt)&&x.reviewKind!=="ended"?cpBy(x.untilAt,0):null;
 const dvAtCap=x=>{ const e=dvEnds(x), m=x.orderKind==="urgent"&&dvCap("urgent",x.judgedAt); return !!(e&&m&&dayDiff(e,m)>=0); };   /* an urgent order that runs its 3 months becomes permanent: s.38(ށ) */
@@ -305,7 +310,7 @@ function cpaDue(from,n){ const d0=D(from); if(!d0) return null; let d=n<7? addWD
 /* "at least n days before": neither the day it is done nor the day of the hearing counts; moved back off a holiday */
 function cpaBefore(at,n){ const d0=D(at); if(!d0) return null; let d=addD(d0,-(n+1)); while(isOff(d)) d=addD(d,-1); d.setHours(23,59,0,0); return d; }
 /* months, as the calendar has them (s.424(ހ)(4)) */
-function cpaMonths(from,m){ const d=new Date(D(from)); d.setMonth(d.getMonth()+m); while(isOff(d)) d.setDate(d.getDate()+1); d.setHours(23,59,0,0); return d; }
+function cpaMonths(from,m){ const d=addMonths(from,m); while(isOff(d)) d.setDate(d.getDate()+1); d.setHours(23,59,0,0); return d; }
 /* judgment, its report and the appeal: the same for civil and family cases */
 function cpaJudgment(c,x,A,M){
   if(x.closedAt&&!x.judgedAt){
@@ -389,7 +394,7 @@ function deadlines(c){
     if(unc){ if(x.servedOn&&!x.ackAt) A("ack170","ދައުވާ ފޯމާ ހަވާލުވިކަން އަންގާ ލިޔުން ހުށަހަޅަންވީ (14 ދުވަސް)",cpaDue(x.servedOn,14),M+"170"); }
     else if(x.servedOn&&!x.defenceAt&&!x.defaultReqAt&&!x.admitAt&&!x.judgedAt){ const n=(x.ackAt?28:14)+(+x.servedAbroad?14:0);
       A("defence","ދައުވާއަށް ރައްދު / ދިފާއު ހުށަހަޅަންވީ ("+n+" ދުވަސް)",cpaDue(x.servedOn,n),M+(x.ackAt?"142(ހ)(2)":"103، 142(ހ)(1)")+(+x.servedAbroad?"، 142(ށ)":""));
-      const lapse=cpaDue(x.servedOn,n); lapse.setMonth(lapse.getMonth()+6);
+      const lapse=addMonths(cpaDue(x.servedOn,n),6);
       A("nodef","ދިފާއު ހުށަނާޅައި 6 މަސް: ދައުވާ ކުރިއަށް ނުގެންދެވޭނެ",lapse,M+"150(ހ)(1)"); }
     if(x.ackAt&&!x.defenceAt&&!unc) A("juris","ކޯޓުގެ އިޚްތިސާސާމެދު ސުވާލު އުފައްދަންވީ (14 ދުވަސް)",cpaDue(x.ackAt,14),M+"106(ނ)، 110(ރ)");
     if(x.defenceCopyAt&&!x.defReplyAt&&!x.trackAt&&!x.closedAt&&!x.judgedAt) A("defreply","ދިފާއުގެ ރައްދުގައި ޖަވާބު ހުށަހަޅާނަމަ (14 ދުވަސް)",cpaDue(x.defenceCopyAt,14),M+"146");
@@ -444,7 +449,7 @@ function deadlines(c){
     if(dpProved(x)&&!x.certAt) x.certAskedAt? A("dpCert",t("ވަރީގެ ސެޓުފިކެޓު ދޫކުރަންވީ (10 ދުވަސް)","Issue the divorce certificate (10 days)"),cpBy(x.certAskedAt,10),M+"87(ހ)"): x.judgedAt&&A("dpCertAsk",t("ވަރީގެ ސެޓުފިކެޓަށް އެދެންވީ (7 ދުވަސް)","They must ask for the divorce certificate (7 days)"),cpBy(x.judgedAt,7),M+"87(ހ)");
     cpaJudgment(c,x,A,"މަދަނީ އިޖުރާއަތު ");
   } else if(TYPES[type]&&TYPES[type].g==="fam"){
-    if(x.reconFrom&&!x.reconAt) A("recon","ސުލްހަ ކުރުމުގެ މަސައްކަތް ނިންމަންވީ (3 މަސް)",(()=>{ const d=D(x.reconFrom); d.setMonth(d.getMonth()+3); return d; })(),"އާއިލާ 25(ހ)");
+    if(x.reconFrom&&!x.reconAt) A("recon","ސުލްހަ ކުރުމުގެ މަސައްކަތް ނިންމަންވީ (3 މަސް)",addMonths(x.reconFrom,3),"އާއިލާ 25(ހ)");
     cpaJudgment(c,x,A,"މަދަނީ އިޖުރާއަތު ");
     cpaEnforce(x,A,"މަދަނީ އިޖުރާއަތު ");
   } else if(type==="civorder"){
@@ -511,7 +516,7 @@ let RULES=null, CASELAW=null, ACTS=null;
 const LOADING={};
 const once=(k,f)=>LOADING[k]||(LOADING[k]=f().catch(e=>{ delete LOADING[k]; throw e; }));
 const getJSON=f=>once(f,()=>fetch(f).then(r=>{ if(!r.ok) throw new Error(f); return r.json(); }));
-const loadRules=()=>RULES? Promise.resolve(RULES): fetch("rules.json").then(r=>r.json()).then(j=>RULES=j);
+const loadRules=()=>RULES? Promise.resolve(RULES): getJSON("rules.json").then(j=>RULES=j);
 const LIBS={};
 const hayOf=c=>DVN([c.cite,c.no,c.parties,(c.t||[]).join(" "),c.outcome,c.question,c.facts,(c.hn||[]).map(x=>Array.isArray(x)?x[1]:(x&&x.t)||"").join(" ")].join(" "));
 const normHn=c=>{ c.hn=(c.hn||[]).map(x=>Array.isArray(x)?x:[(x&&x.p)||"",(x&&x.t)||""]); return c; };
@@ -573,7 +578,7 @@ function caseRecord(c,opts){
 
 /* ---------- the procedure: checklists that gate each stage ---------- */
 let PROC=null;
-const loadProc=()=>PROC? Promise.resolve(PROC): fetch("proc.json").then(r=>r.json()).then(j=>PROC=j);
+const loadProc=()=>PROC? Promise.resolve(PROC): getJSON("proc.json").then(j=>PROC=j);
 const tracksOf=c=>(PROC&&PROC.types[c.type])||[];
 function trackKey(c){ const L=tracksOf(c); if(c.proc&&c.proc.track&&L.includes(c.proc.track)) return c.proc.track; if(c.type==="trial"&&c.dates&&c.dates.prelimConfessed) return "crim-adm"; return L[0]||null; }
 const trackOf=c=>PROC&&PROC.tracks[trackKey(c)];
@@ -599,11 +604,11 @@ const checkCite=x=>t(x.cite,x.cite_en||x.cite);
 /* ---------- law articles for a citation: Court Desk's acts, then the library ---------- */
 const LIBLAW={};
 let LIBLAWS=null;
-const loadLibLaws=()=>LIBLAWS? Promise.resolve(LIBLAWS): fetch("lib-data/laws.json").then(r=>r.json()).then(j=>LIBLAWS=j);
+const loadLibLaws=()=>LIBLAWS? Promise.resolve(LIBLAWS): getJSON("lib-data/laws.json").then(j=>LIBLAWS=j);
 async function libLaw(file){
   if(LIBLAW[file]) return LIBLAW[file];
   const L=await loadLibLaws(); const row=L.find(r=>r[2]===file); if(!row||row[4]<0) return null;
-  const sh=await fetch("lib-data/l-"+String(row[4]).padStart(2,"0")+".json").then(r=>r.json());
+  const sh=await getJSON("lib-data/l-"+String(row[4]).padStart(2,"0")+".json");
   Object.keys(sh).forEach(k=>LIBLAW[k]=sh[k]);
   return LIBLAW[file]||null;
 }

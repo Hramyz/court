@@ -20,16 +20,18 @@ window.__cdUse=cdUse;
 /* ---------- writing ---------- */
 const pending={};          /* record -> its last write, still under way */
 const UNSAVED=new Map();   /* record -> {run, why, doc}: writes that failed and wait to be tried again */
+const SLOW=15000;           /* a write with no answer for this long is told on the bar; it may still arrive */
+const slowWrites=()=>Object.keys(pending).filter(k=>!UNSAVED.has(k)&&Date.now()-pending[k].at>=SLOW).length;
 const held=key=>key in pending||UNSAVED.has(key);
 /* resolves true when stored, false when it failed and is held; it never throws. In this browser the write is done at once */
 function keep(key,run,doc){
   const good=()=>{ UNSAVED.delete(key); return true; };
   const failed=e=>{ console.warn("not saved: "+key,e); UNSAVED.set(key,{run,why:e?(typeof e.code==="string"?e.code:e.name)||"":"",doc}); return false; };
   if(Store.mode!=="db"){ let ok; try{ run(); ok=good(); }catch(e){ ok=failed(e); } drawUnsaved(); return Promise.resolve(ok); }
-  const before=pending[key]?pending[key].p:Promise.resolve(), me={doc};
+  const before=pending[key]?pending[key].p:Promise.resolve(), me={doc,at:Date.now()};
   me.p=before.then(run).then(()=>pending[key]===me?good():true,e=>pending[key]===me?failed(e):false)   /* a later write of the same record decides */
     .then(ok=>{ if(pending[key]===me) delete pending[key]; drawUnsaved(); return ok; });
-  pending[key]=me; return me.p;
+  pending[key]=me; setTimeout(()=>{ if(pending[key]===me) drawUnsaved(); },SLOW+50); return me.p;
 }
 async function retryUnsaved(){ const L=[...UNSAVED]; const r=await Promise.all(L.filter(([k])=>!(k in pending)).map(([k,u])=>keep(k,u.run,u.doc))); return r.every(Boolean)&&!UNSAVED.size; }
 function whyUnsaved(){
@@ -41,15 +43,15 @@ function whyUnsaved(){
 /* the bar stays on the screen until everything is stored */
 let unsavedTimer=null;
 function drawUnsaved(){
-  let bar=$("unsaved"); const n=UNSAVED.size;
+  let bar=$("unsaved"); const failed=UNSAVED.size, n=failed+slowWrites();
   if(!n){ clearInterval(unsavedTimer); unsavedTimer=null; if(bar){ bar.remove(); toast(t("ހުރިހާ ބަދަލެއް މިހާރު ރައްކާވެއްޖެއެވެ.","Everything is stored now.")); } return; }
   if(!bar){ bar=h("div",{id:"unsaved",role:"alert"}); document.body.appendChild(bar); }
-  bar.replaceChildren(h("div",null,h("b",null,t(n+" ބަދަލެއް ރައްކާނުވޭ. މި ސަފްހާ ނުލައްޕަވާ.",n===1?"1 change is not saved. Keep this page open.":n+" changes are not saved. Keep this page open."))," ",whyUnsaved()),
-    h("button",{class:"btn sm",type:"button",onclick:async ev=>{ ev.currentTarget.disabled=true; await retryUnsaved(); drawUnsaved(); }},t("އަލުން ރައްކާކުރުން","Try again")));
+  bar.replaceChildren(h("div",null,h("b",null,t(n+" ބަދަލެއް ރައްކާނުވޭ. މި ސަފްހާ ނުލައްޕަވާ.",n===1?"1 change is not saved. Keep this page open.":n+" changes are not saved. Keep this page open."))," ",failed?whyUnsaved():t("އެކައުންޓުން އަދި ޖަވާބެއް ނުލިބޭ. ގުޅުން (އިންޓަރނެޓު) ބައްލަވާ.","Your account has not answered yet. Check the connection.")),
+    failed?h("button",{class:"btn sm",type:"button",onclick:async ev=>{ ev.currentTarget.disabled=true; await retryUnsaved(); drawUnsaved(); }},t("އަލުން ރައްކާކުރުން","Try again")):"");
   if(!unsavedTimer) unsavedTimer=setInterval(retryUnsaved,30000);
 }
 window.addEventListener("online",()=>{ if(UNSAVED.size) retryUnsaved(); });
-window.addEventListener("beforeunload",e=>{ if(UNSAVED.size){ e.preventDefault(); e.returnValue=""; } });
+window.addEventListener("beforeunload",e=>{ if(UNSAVED.size||Object.keys(pending).length){ e.preventDefault(); e.returnValue=""; } });
 
 /* ---------- starting: read everything, then follow changes made on another device ---------- */
 function fixSettings(){ const s=Store.settings; if(!Array.isArray(s.holidays)) s.holidays=clone(HOLIDAYS_SEED); s.closures=s.closures||[]; s.reviewedTracks=s.reviewedTracks||{}; s.lang=s.lang||"dv"; s.formatCiv=s.formatCiv||"hs"; s.counters=s.counters||{}; }

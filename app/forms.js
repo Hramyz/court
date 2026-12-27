@@ -194,7 +194,7 @@ function mkRun(doc,p,txt,bold){
   ["u","i","iCs","color","highlight","shd","vanish"].forEach(k=>kids(rPr,k).forEach(e=>rPr.removeChild(e)));
   if(!bold) ["b","bCs"].forEach(k=>kids(rPr,k).forEach(e=>rPr.removeChild(e)));
   r.appendChild(rPr);
-  String(txt).split("\n").forEach((line,i)=>{ if(i) r.appendChild(doc.createElementNS(WNS,"w:br")); const tt=doc.createElementNS(WNS,"w:t"); tt.setAttribute("xml:space","preserve"); tt.textContent=line; r.appendChild(tt); });
+  xmlText(txt).split("\n").forEach((line,i)=>{ if(i) r.appendChild(doc.createElementNS(WNS,"w:br")); const tt=doc.createElementNS(WNS,"w:t"); tt.setAttribute("xml:space","preserve"); tt.textContent=line; r.appendChild(tt); });
   return r;
 }
 function writeCell(doc,tc,txt){ let p=[...tc.getElementsByTagNameNS(WNS,"p")].filter(x=>wAnc(x,"tc")===tc)[0]; if(!p){ p=doc.createElementNS(WNS,"w:p"); tc.appendChild(p); }

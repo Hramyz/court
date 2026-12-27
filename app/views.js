@@ -719,7 +719,6 @@ function viewCal(){
       h("div",{class:"col1"},panel("cal",t("ކުރިއަށް ބާއްވާ","Coming up"),null,upcoming.length? h("div",{class:"list"},upcoming.map(a=>h("div",null,h("div",{class:"sm mut"},fDT(a.x.at)),h("button",{class:"btn ghost sm",style:"padding:0",type:"button",onclick:()=>runHearing(a.c.id,a.x.id)},DVU((HK[a.x.kind]||[a.x.kind])[0])+" · "),N(a.c.no||""),h("div",{class:"sm"},a.c.title||"")))):h("div",{class:"mut"},t("ތާވަލުކުރެވިފައިވާ އަޑުއެހުމެއް ނެތް.","Nothing scheduled.")),
         h("p",{class:"sm mut"},t("އަޑުއެހުމެއް ތާވަލުކުރެވޭނީ މައްސަލައިގެ ސަފުހާއިންނެވެ. ބަންދު ދުވަސްތައް ކަނޑައަޅަނީ ސެޓިންގްސްއިންނެވެ.","Hearings are scheduled from a case. Days off are in Settings."))))));
 }
-/* ---------- deadlines across cases ---------- */
 /* ---------- all documents ---------- */
 function viewDocs(){
   const L=[]; Store.cases.forEach(c=>(c.docs||[]).forEach(d=>L.push({c,d}))); L.sort((a,b)=>D(b.d.updated)-D(a.d.updated));
@@ -818,7 +817,7 @@ async function splitPdf(c,file,sections){
 async function exportDocx(title,text,c){
   try{
     if(!window.JSZip) await loadScript("lib/jszip.min.js");
-    const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    const esc=s=>xmlText(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
     const heads=new Set(["ދައުވާގެ ހުލާސާ","ދައުވާއަށް ޖަވާބުދީފައިވާ ގޮތް","ހެކިބަހުން ފާހަގަކުރެވޭ ކަންކަން","ދިފާއުގެ ކަންކަމަށް ޝަރީއަތުން ޖަވާބުދީފައިވުން","ހެކި އަދި ގަރީނާ ވަޒަންކުރި ގޮތް","ނިންމުމަށް ވާސިލްވި ސަބަބު","ހުކުމް","ކަނޑައެޅި އަދަބު","ފިޔަވަޅު އެޅުން","ހިންގާ ފިޔަވަޅުތަކާއި ޕްރޮގްރާމްތައް","ފިޔަވަޅުތަކުގެ މުރާޖައާ","ފަހު ނިންމުން","ތައާރަފު","ތަޢާރުފު","ނިންމުން","ޙުކުމް","މައްސަލައިގައި ކަން ހިނގާފައިވާ ގޮތް","ދެފަރާތުން ހުށަހެޅި ހެކި","ޚަރަދު","މައްސަލަ ނިންމަން ފެންނަ ގޮތް","ދައުވާގެ ގާނޫނީ އަސާސް","ޝަރީއަތް ހިނގައިދިޔަ ގޮތް","ދައުވާއާމެދު ނިންމާ ގޮތް","އަދަބު ކަނޑައެޅުން"]);
     /* every document carries this court's header: other courts' names in the heading lines become this court's, and a missing header is added */
     const court=Store.settings.court||"", isl=(COURT_ISLAND());

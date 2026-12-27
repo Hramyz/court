@@ -6,7 +6,7 @@ const TSH={}, DSH={};
 const loadLibIndex=()=>LIBIX? Promise.resolve(LIBIX): getJSON("lib-data/index.json").then(j=>{ if(LIBIX) return LIBIX;
   j.cases.forEach(r=>{ if(!r[3]) r[3]=/\/SC\/|SC-/.test(r[2])?"SC":/HC/.test(r[2])?"HC":""; r._h=DVN([r[1],r[2],r[5],r[6],r[7],r[8],r[9],r[10],r[11],r[12],r[13],r[14]].join(" ")); });
   return LIBIX=j; });
-const shard=(pre,i,M)=>M[i]? Promise.resolve(M[i]): fetch("lib-data/"+pre+"-"+String(i).padStart(2,"0")+".json").then(r=>r.json()).then(j=>M[i]=j);
+const shard=(pre,i,M)=>M[i]? Promise.resolve(M[i]): getJSON("lib-data/"+pre+"-"+String(i).padStart(2,"0")+".json").then(j=>M[i]=j);
 const courtName=k=>k==="SC"?t("ސުޕްރީމް ކޯޓު","Supreme Court"):k==="HC"?t("ހައިކޯޓު","High Court"):k==="CC"?t("ކްރިމިނަލް ކޯޓު","Criminal Court"):k==="CV"?t("ސިވިލް ކޯޓު","Civil Court"):t("ކޯޓު","Court");
 const terms=q=>DVN(q).split(/\s+/).filter(x=>x.length>1);
 
@@ -23,6 +23,8 @@ function viewResearch(){
   R(V,page(t("ގާނޫނުތަކާއި ހުކުމްތައް","Laws and judgments"),libSnap(),tabs),body);
   ({judg:resJudg,laws:resLaws,up:resUp,cur:resCur,new:resNew}[RS.tab]||resJudg)(body);
 }
+/* a file that did not arrive (a dropped connection): say so, with a button to try again */
+const notLoaded=(box,again)=>e=>{ console.warn(e); R(box,h("div",{class:"empty"},t("ލޯޑެއް ނުކުރެވުނެވެ.","It could not be loaded.")," ",h("button",{type:"button",class:"btn sm",onclick:again},t("އަލުން މަސައްކަތްކުރުން","Try again")))); };
 /* ---- judgments: index search, filters, opt-in full-text search ---- */
 function resJudg(body){
   R(body,h("div",{class:"empty"},h("span",{class:"spin"})," ",t("ހުކުމްތަކުގެ ލިސްޓު ލޯޑުކުރަނީ…","Loading the index…")));
@@ -84,7 +86,8 @@ function attachJudgment(r){
 }
 async function openJudg(r){
   openModal(h("div",{class:"empty"},h("span",{class:"spin"})));
-  const [d,tx]=await Promise.all([shard("d",r[15],DSH).then(s=>s[r[0]]||{}),r[16]>=0?shard("t",r[16],TSH).then(s=>s[r[0]]||[]):Promise.resolve([])]);
+  let d,tx; try{ [d,tx]=await Promise.all([shard("d",r[15],DSH).then(s=>s[r[0]]||{}),r[16]>=0?shard("t",r[16],TSH).then(s=>s[r[0]]||[]):Promise.resolve([])]); }
+  catch(e){ const box=h("div"); notLoaded(box,()=>openJudg(r))(e); openModal(mhead(N(r[2]||r[1]),courtName(r[3])),box); return; }
   const sum=d.sum||{};
   const sec=(lab,v)=>v?h("div",null,h("b",null,lab),h("p",{style:"margin:4px 0 10px;white-space:pre-wrap"},DVU(v))):null;
   const blocks=tx.map(b=>b[0]==="h"?h("h3",{style:"margin:14px 0 6px"},DVU(b[1])):b[0]==="li"?h("li",null,DVU(b[1])):h("p",{style:"margin:0 0 8px"},b[2]!=null?h("span",{class:"sm mut"},b[2]+". "):null,DVU(b[1])));
@@ -112,7 +115,7 @@ function resLaws(body){
     q.oninput=()=>{ RS.lawQ=q.value; draw(); };
     R(body,h("div",{class:"card bar"},q,h("span",{class:"sm mut"},L.length+" "+t("ގާނޫނު","laws"))),h("section",{class:"panel"},h("div",{class:"pb"},list)));
     draw();
-  });
+  }).catch(notLoaded(body,()=>resLaws(body)));
 }
 function lawReader(body){
   R(body,h("div",{class:"empty"},h("span",{class:"spin"})));
@@ -136,7 +139,7 @@ function lawReader(body){
       L.src==="gazette"&&!L.typed?gazNote(L.url):null,
       h("div",{class:"bar",style:"margin-top:8px"},q)),h("section",{class:"panel"},h("div",{class:"pb"},box)),L.url?h("div",{class:"sm mut",dir:"ltr"},t("އަސްލު: ","Source: ")+L.url):null);
     draw();
-  });
+  }).catch(notLoaded(body,()=>lawReader(body)));
 }
 /* ---- uploaded laws (text extracted from the files the magistrate added in Qaziyya) ---- */
 function resUp(body){
@@ -148,7 +151,7 @@ function resUp(body){
     q.oninput=()=>{ RS.upQ=q.value; draw(); };
     R(body,h("div",{class:"card bar"},q,h("span",{class:"sm mut"},U.length+" "+t("ފައިލު","files"))),h("section",{class:"panel"},h("div",{class:"pb"},list)));
     draw();
-  });
+  }).catch(notLoaded(body,()=>resUp(body)));
 }
 /* ---- curated precedents: the hand-checked criminal and civil sets the drafting AI uses ---- */
 function resCur(body){

@@ -132,17 +132,18 @@ function embedMount(kind){
       if(k==="scrollTo") return ()=>{};
       const v=Reflect.get(tg,k); return typeof v==="function"&&!/^[A-Z]/.test(String(k))?v.bind(tg):v; },
       set(tg,k,v){ tg[k]=v; return true; }});
-    let tmr=null;
+    const tmrs={};   /* one per case: opening another case must not drop the first one's change */
     const HOST={
       register(api){ E.api=api; },
       lang:()=>lang,
       inCase:()=>!!E.caseId,
-      changed(form){ clearTimeout(tmr); tmr=setTimeout(()=>embedSync(kind,form),700); },
+      changed(form){ const k=form&&form.courtId||""; clearTimeout(tmrs[k]); tmrs[k]=setTimeout(()=>{ delete tmrs[k]; embedSync(kind,form); },700); },
       async save(text,state){ const c=caseById(E.caseId); if(!c) return; c.tharikaState=state; c.tharikaAt=isoDT(new Date()); c.fields=c.fields||{}; c.fields["ތަރިކަ ބެހުމުގެ ހިސާބު"]=String(text||"").slice(0,20000);
         await newDocFromText(c,"ތަރިކަ ބެހުމުގެ ހިސާބު، "+fD(new Date()),"note",text||"",false); toast(t("ތަރިކަ ބެހުމުގެ ހިސާބު މައްސަލައަށް ރައްކާކުރެވިއްޖެ.","The inheritance working is saved to the case.")); }
     };
     if(lang==="dv"&&kind!=="tharika"&&window.DVI18N) window.DVI18N.attach(page);
     def.run.call(W,D,W,HOST);
+    if(kind==="tharika"){ let k=null; ["click","input","change"].forEach(ty=>sh.addEventListener(ty,()=>{ clearTimeout(k); k=setTimeout(()=>embedHeirsKeep(E),500); })); }
     return E;
   });
   return E.ready;
@@ -153,6 +154,32 @@ function embedFormat(kind,E){
   const s=E.host.shadowRoot.querySelector('select[data-k="format"]'); if(!s||s.value===want||![...s.options].some(o=>o.value===want)) return;
   s.value=want; s.dispatchEvent(new Event("input",{bubbles:true})); s.dispatchEvent(new Event("change",{bubbles:true}));
 }
+/* writing, matching, translating or checking a draft: until it ends, the part keeps the case it is working on */
+const embedWorking=E=>{ const a=E.host.shadowRoot.getElementById("auditRun"); return E.api.busy()||!!(a&&a.disabled); };
+async function embedOpen(kind,E,c){
+  if(E.caseId===c.id) return;
+  await E.api.ready();
+  if(embedWorking(E)) return;
+  const first=!c.bench;
+  await E.api.open(benchPayload(c));
+  const f=E.api.form(); E.caseId=f&&f.courtId||null;      /* the case that is really open, whatever was asked for */
+  if(first&&E.caseId===c.id) embedFormat(kind,E);
+}
+/* never another case's judgment under this case's name */
+function embedBusy(kind,E,box,c,view){
+  const o=E.caseId&&caseById(E.caseId);
+  return h("div",{class:"note"},t("ހުކުމުގެ ބައިގައި އެހެން މައްސަލައެއްގެ މަސައްކަތެއް ކުރަމުންދެއެވެ. އެ ނިމުމުން އަލުން ހުޅުއްވާ. ނުނިމޭނަމަ އެޕު އަލުން ލޯޑުކުރައްވާ.","The judgment part is still working on another case. Open this one again when it has finished. If it does not finish, reload the app.")," ",
+    o?h("a",{class:"btn sm",href:"#c-"+o.id+"/dv"},(o.no||"")+" ",t("ހުޅުވުން","Open")):null," ",
+    h("button",{class:"btn sm",type:"button",onclick:()=>embedShow(kind,box,c,view)},t("އަލުން މަސައްކަތްކުރުން","Try again")));
+}
+/* the inheritance calculator: a case starts with nobody entered (not with a worked example or the last case's heirs), and
+   what is entered stays with the case without pressing Save */
+const HEIRS_BLANK=JSON.stringify({sex:"male",counts:{},estate:{gross:"",funeral:"",debts:"",bequest:""},land:"",takh:"",srule:"bm",gfView:"zayd",arham:[],assets:[],foreign:[]});
+function embedHeirsKeep(E){
+  const c=E.caseId&&E.api&&caseById(E.caseId); if(!c) return;
+  const s=E.api.state(); if(s===E.heirs) return;
+  E.heirs=s; c.tharikaState=s; return saveCase(c);
+}
 /* draw a part in a container; with a case, open that case's record in it */
 async function embedShow(kind,box,c,view){
   R(box,h("div",{class:"empty"},h("span",{class:"spin"})));
@@ -160,8 +187,12 @@ async function embedShow(kind,box,c,view){
   if(!box.isConnected) return E;
   R(box,E.host);
   if(!E.api){ R(box,h("div",{class:"note"},t("މި ބައި ފެށިއެއް ނުގަނެވުނު.","This part did not start."))); return E; }
-  if(kind==="tharika"){ if(E.caseId!==(c?c.id:null)||!c){ E.caseId=c?c.id:null; E.api.open(c||null); } return E; }
-  if(c&&E.caseId!==c.id){ const first=!c.bench; E.caseId=c.id; await E.api.ready(); await E.api.open(benchPayload(c)); if(first&&E.caseId===c.id) embedFormat(kind,E); }
+  if(kind==="tharika"){ if(E.caseId!==(c?c.id:null)||!c){ embedHeirsKeep(E); E.caseId=c?c.id:null; E.api.open(c&&!c.tharikaState?{tharikaState:HEIRS_BLANK}:c||null); E.heirs=E.api.state(); } return E; }
+  if(c){ /* one opening at a time: with two at once the slower could end up on the page of the other */
+    await (E.opening=(E.opening||Promise.resolve()).catch(()=>{}).then(()=>embedOpen(kind,E,c)));
+    if(!box.isConnected) return null;
+    if(E.caseId!==c.id){ R(box,embedBusy(kind,E,box,c,view)); return null; }
+  }
   if(!c) E.caseId=null;
   E.host.dataset.view=view||"";
   if(view) E.api.show(view);

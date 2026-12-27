@@ -44,7 +44,7 @@ function xGet(X,doc,ref){ const c=xCell(doc,ref), v=xEls(c,"v")[0], is=xEls(c,"t
 function xSet(doc,ref,v){ const c=xCell(doc,ref); while(c.firstChild) c.removeChild(c.firstChild); c.removeAttribute("t");
   if(v==null||v==="") return;
   if(typeof v==="number"){ const e=doc.createElementNS(XNS,"v"); e.textContent=String(v); c.appendChild(e); return; }
-  c.setAttribute("t","inlineStr"); const is=doc.createElementNS(XNS,"is"), tt=doc.createElementNS(XNS,"t"); tt.setAttributeNS(XMLNS_XML,"xml:space","preserve"); tt.textContent=String(v); is.appendChild(tt); c.appendChild(is); }
+  c.setAttribute("t","inlineStr"); const is=doc.createElementNS(XNS,"is"), tt=doc.createElementNS(XNS,"t"); tt.setAttributeNS(XMLNS_XML,"xml:space","preserve"); tt.textContent=xmlText(v); is.appendChild(tt); c.appendChild(is); }
 /* add k rows after row `after`, copying its look; everything below moves down */
 function xInsertRows(doc,drawing,after,k){ if(k<=0) return;
   const shift=s=>s.replace(/(\$?[A-Z]{1,3}\$?)(\d+)/g,(m,a,n)=>+n>after?a+(+n+k):m);

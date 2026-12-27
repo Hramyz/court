@@ -9,8 +9,9 @@ const INK_W=1000, INK_H=1414, INK_LINE=56, INK_COLORS=["#1b1f2a","#1d4ed8","#b91
 /* strokes are kept as whole numbers, each point as the change from the one before */
 function inkEncode(strokes){ return JSON.stringify(strokes.map(s=>{ const o=[s.c,s.w]; let px=0,py=0,pp=0;
   s.p.forEach(([x,y,p])=>{ const X=Math.round(x*2),Y=Math.round(y*2),P=Math.round(p*20); o.push(X-px,Y-py,P-pp); px=X;py=Y;pp=P; }); return o; })); }
-function inkDecode(str){ try{ return JSON.parse(str||"[]").map(o=>{ const s={c:o[0],w:o[1],p:[]}; let x=0,y=0,p=0;
-  for(let i=2;i<o.length;i+=3){ x+=o[i];y+=o[i+1];p+=o[i+2]; s.p.push([x/2,y/2,p/20]); } return s; }); }catch(e){ return []; } }
+/* a page that cannot be read throws: shown as empty, the next save would write over it */
+function inkDecode(str){ return JSON.parse(str||"[]").map(o=>{ const s={c:o[0],w:o[1],p:[]}; let x=0,y=0,p=0;
+  for(let i=2;i<o.length;i+=3){ x+=o[i];y+=o[i+1];p+=o[i+2]; s.p.push([x/2,y/2,p/20]); } return s; }); }
 
 function inkPaper(g,scale){
   g.fillStyle="#fffdf6"; g.fillRect(0,0,INK_W*scale,INK_H*scale);

@@ -153,8 +153,9 @@ function editParty(c,p,isNew){
           if(!D(q.reviewedAt)||D(q.reviewedAt)>new Date()||D(q.reviewedAt)<D(c.dates.orderAt)){ toast(t("ތާރީޚު ބަލާ","Check the review date against the order date and today.")); return; }
           logEv(c,t("ބަންދު މުރާޖައާކުރި","Custody review recorded")+" · "+q.name+" · "+q.reviewedAt);
         }
+        const custodyWas=isNew?"":p.custody||"";
         if(isNew){ c.parties.push(q); logEv(c,t("ފަރާތް އިތުރުކުރީ: ","Party added: ")+q.name); } else { Object.assign(p,q); }
-        if(p.custody!==q.custody||isNew&&q.custody) logEv(c,(q.custody?t("ބަންދުގައި: ","In custody: "):t("ބަންދުން ދޫކުރެވުނު: ","Released: "))+q.name);
+        if(custodyWas!==(q.custody||"")) logEv(c,(q.custody?t("ބަންދުގައި: ","In custody: "):t("ބަންދުން ދޫކުރެވުނު: ","Released: "))+q.name);
         closeModal(); await saveSync(c); }},t("ރައްކާކުރުން","Save")),
       h("button",{class:"btn",type:"button",onclick:closeModal},t("ބާތިލުކުރުން","Cancel")),
       !isNew?h("button",{class:"btn ghost red",type:"button",onclick:async()=>{ c.parties=c.parties.filter(x=>x.id!==p.id); if(!partiesOf(c,p.role).length){ if(p.role==="a") c.partyA=""; if(p.role==="b") c.partyB=""; } logEv(c,t("ފަރާތް ނަގާލީ: ","Party removed: ")+p.name); closeModal(); await saveSync(c); }},t("ނަގާލުން","Remove")):null));

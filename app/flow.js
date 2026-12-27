@@ -49,7 +49,7 @@ function viewToday(){
     h("div",{class:"bd"},h("b",null,t("ހުއްޓިފައި: ","Stalled: ")+(c.title||c.no).slice(0,60)),h("span",{class:"mut"},h("span",{class:"n"},c.no)," · ",t(days+" ދުވަހު އަޑުއެހުމެއް ނެތް","no hearing for "+days+" days"))),h("span",null))}));
   W.sort((a,b)=>a.r-b.r||a.at-b.at);
   const SHOW=8, wl=h("div",{class:"qlist"}), drawW=all=>R(wl,W.length?(all?W:W.slice(0,SHOW)).map(x=>x.el):h("div",{class:"qempty"},t("މި ހަފްތާއަށް ކުރަން ބާކީ މަސައްކަތެއް ނެތް.","Nothing waiting on you this week.")),
-    !all&&W.length>SHOW?h("a",{class:"qmore",href:"javascript:void 0",onclick:()=>drawW(true)},t("ހުރިހާ "+W.length+" ދައްކާ","Show all "+W.length)):null);
+    !all&&W.length>SHOW?h("a",{class:"qmore",href:"#today",onclick:e=>{ e.preventDefault(); drawW(true); }},t("ހުރިހާ "+W.length+" ދައްކާ","Show all "+W.length)):null);
   drawW(false);
   /* 3. custody, soonest first */
   const cust=h("div",{class:"qlist"},det.length? det.slice(0,6).map(x=>h("a",{class:"qrow"+(hoursLeft(x.until)<48?" hot":""),href:"#c-"+x.c.id},h("span",{class:"dot "+(hoursLeft(x.until)<0?"over":hoursLeft(x.until)<48?"due":"ok")}),
@@ -296,7 +296,7 @@ const ja26On=c=>{ const d=D(c&&filedOn(c))||new Date(); return isoD(d)>=JA26_FRO
 function jurisdictionFlags(c,rules){
   const neu=rules===undefined? ja26On(c): rules==="2026";
   const hay=DVN([c.offence,c.laws,c.title].concat((c.charges||[]).map(x=>x.text+" "+x.law)).join(" ")), out=[];
-  if(c.group==="crim"||c.type==="remand"||c.type==="order") (neu?ja26Rules():SCH5).forEach(([re,n,dv,en])=>{ if(re.test(hay)||re.test(DVN(re.source))&&false) out.push({n,txt:t(dv,en)}); });
+  if(c.group==="crim"||c.type==="remand"||c.type==="order") (neu?ja26Rules():SCH5).forEach(([re,n,dv,en])=>{ if(re.test(hay)) out.push({n,txt:t(dv,en)}); });
   const v=+String(c.value||"").replace(/[^\d.]/g,"");
   if(c.group==="crim"&&/ވައްކަނ|ޓެކުނ|ހިޔާނާތ|މަކަރާއި|ހީލަތ|ފޭރުނ/.test(hay)&&v>=(neu?1000000:100000)) out.push({n:"2(ނ)",txt:neu?t("ވައްކަން، ޓެކުން، ހިޔާނާތް، މަކަރާއި ހީލަތް ނުވަތަ ފޭރުމުގައި 1,000,000 ރުފިޔާ ނުވަތަ އެއަށްވުރެ ގިނަ","Theft, embezzlement, fraud or robbery of MVR 1 million or more"):t("ވައްކަން، ޓެކުން، ހިޔާނާތް، މަކަރާއި ހީލަތް ނުވަތަ ފޭރުމުގައި 100,000 ރުފިޔާ ނުވަތަ އެއަށްވުރެ ގިނަ","Theft, embezzlement, fraud or robbery of MVR 100,000 or more")});
   if(c.type==="trial"){ const atOff=!!D(c.dates&&c.dates.offenceAt), ref=D(c.dates&&c.dates.offenceAt)||D(c.dates&&c.dates.arrestedAt)||D(filedOn(c))||new Date();

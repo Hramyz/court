@@ -11,7 +11,7 @@ const CA="މަދަނީ އިޖުރާއަތު ", CR="ގަވާއިދު 2026/R-60 ",
 /* the court's own targets (working days, days or months), agreed with the magistrate; Settings can change them */
 const CIV_T0={defjudg:7,prelim:7,track:3,judg:14,report:15,small:4,fast:9,multi:12,tharika:3,enf:6};
 const civT=k=>{ const v=(Store.settings.civTargets||{})[k]; return v===""||v==null||isNaN(+v)?CIV_T0[k]:+v; };
-const addM=(d,m)=>{ const x=new Date(D(d)); x.setMonth(x.getMonth()+m); return x; };
+const addM=addMonths;
 const DV=s=>DVU(s);
 
 /* ---------- the enforcement case: a case of its own, with its own number ---------- */
@@ -128,7 +128,7 @@ function recordService(c,preset){
       const p=P.find(z=>z.id===q.to), m=SERVE_M.find(z=>z[0]===q.method);
       logEv(c,DV((q.ok?"ރައްދުކުރެވުނީ: ":"ރައްދުނުކުރެވުނު: ")+(SERVE_W.find(w=>w[0]===q.what)||[,""])[1]+" · "+(p&&p.name||"")+" · "+(m?m[1]:"")+(q.note?" · "+q.note:"")));
       let to=null;
-      if(q.ok&&q.what==="claim"&&p&&p.role==="b"&&!c.dates.servedOn){ c.dates.servedOn=q.at; if(q.method==="island"||q.method==="post"){} to="served"; }
+      if(q.ok&&q.what==="claim"&&p&&p.role==="b"&&!c.dates.servedOn){ c.dates.servedOn=q.at; to="served"; }
       closeModal(); await saveCase(c); if(to&&stageIdx(c,to)>stageIdx(c,c.stage)) await moveStage(c,to);
     }},t("ރައްކާކުރުން","Save")),h("button",{class:"btn",type:"button",onclick:closeModal},t("ބާތިލުކުރުން","Cancel"))));
 }

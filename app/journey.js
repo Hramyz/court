@@ -323,6 +323,7 @@ async function jFillJudgment(c){
   const box=h("div",{style:"display:none"}); document.body.appendChild(box);
   toast(t("ހުކުމުގެ ފައިލު ފުރަނީ…","Filling the judgment's case file…"));
   let E=null; try{ E=await embedShow(kind,box,c,"in"); }catch(e){ console.error(e); }
+  if(!E&&EMB[kind]&&EMB[kind].api&&embedWorking(EMB[kind])){ box.remove(); toast(t("ހުކުމުގެ ބައިގައި މަސައްކަތެއް ކުރަމުން ދަނީ. ނިމުމުން އަލުން.","The judgment part is busy. Try again when it finishes.")); return; }
   if(!E||!E.api||typeof E.api.fill!=="function"){ box.remove(); toast(t("ހުކުމުގެ ބައި ލޯޑެއް ނުވި.","The judgment part did not load.")); return; }
   const pl=c.group==="ord"?jPayloadOrder(c):jPayload(c);
   const n=await E.api.fill(pl);

@@ -371,7 +371,7 @@ const ORDER_TPL={
 /* the forms that fit the case: a protection order's own forms (only: its type) are for that kind of case, which takes no others but these two */
 const orderKeys=c=>Object.keys(ORDER_TPL).filter(k=>protCase(c)?(ORDER_TPL[k].only||"").split(" ").includes(c.type)||k==="summons"||k==="annul":!ORDER_TPL[k].only||ORDER_TPL[k].only.split(" ").includes(c.type));
 const AUTH_DEFAULT="ދިވެހި ފުލުހުންގެ ހިދުމަތް";
-function tplOf(k){ const T=ORDER_TPL[k]; const o=(Store.settings.orderTpl||{})[k]; return o&&o.body?Object.assign({},T,{body:o.body,approved:o.approved}):T; }
+function tplOf(k){ const T=ORDER_TPL[k]; const o=(Store.settings.orderTpl||{})[k]; return o&&o.body?Object.assign({},T,{body:o.body,approved:o.approved}):T&&Object.assign({},T,{approved:APPROVED}); }
 function orderFill(c,o){
   const T=tplOf(o.tpl); const v=Object.assign({},o.fields,{to:o.to||AUTH_DEFAULT});
   (T.f||[]).forEach(([k,,ty])=>{ if(ty==="dt"&&v[k]) v[k]=fDT(v[k]); if(ty==="d"&&v[k]) v[k]=fD(v[k]); if(k==="reason"&&v[k]) v[k]="ސަބަބު: "+v[k]; if(k==="bond"&&v[k]) v[k]="ކަފާލަތުގެ ފައިސާ: "+v[k]+" ރުފިޔާ"; });

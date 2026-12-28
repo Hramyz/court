@@ -635,7 +635,13 @@ const loadProc=()=>PROC? Promise.resolve(PROC): getJSON("proc.json").then(j=>PRO
 const tracksOf=c=>(PROC&&PROC.types[c.type])||[];
 function trackKey(c){ const L=tracksOf(c); if(c.proc&&c.proc.track&&L.includes(c.proc.track)) return c.proc.track; if(c.type==="trial"&&c.dates&&c.dates.prelimConfessed) return "crim-adm"; return L[0]||null; }
 const trackOf=c=>PROC&&PROC.tracks[trackKey(c)];
-const trackReviewed=k=>!(PROC&&PROC.tracks[k]&&PROC.tracks[k].unrev)||!!(Store.settings.reviewedTracks||{})[k];
+/* on this day the magistrate approved every draft as a whole: checklists, hearing scripts, order forms and practice cases. A date in settings is a later
+   approval of one of them; an empty one means that the approval was taken back */
+const APPROVED="2026-12-28";
+const apprOn=(box,k)=>{ const v=(Store.settings[box]||{})[k]; return v===undefined?APPROVED:v||""; };
+const trackOn=k=>apprOn("reviewedTracks",k), sayOn=k=>apprOn("sayReviewed",k);
+async function setAppr(box,k,on){ (Store.settings[box]=Store.settings[box]||{})[k]=on?isoD(new Date()):""; await saveSettings(); }
+const trackReviewed=k=>!(PROC&&PROC.tracks[k]&&PROC.tracks[k].unrev)||!!trackOn(k);
 const stageIdx=(c,k)=>stagesOf(c).findIndex(s=>s[0]===k);
 const stageLabel=(g,k)=>{ const s=(STAGES[g]||[]).find(x=>x[0]===k); return t(s?s[1]:k,STAGES_EN[k]); };
 function checksFor(c,stage){ const T=trackOf(c); return T? T.checks.filter(x=>x.stage===stage):[]; }
@@ -645,7 +651,8 @@ const gatedStage=(c,k)=>stageIdx(c,k)>=Math.max(0,stageIdx(c,(c.proc&&c.proc.fro
 function openChecks(c,uptoIdx){
   const st=stagesOf(c), out=[];
   if(!trackReviewed(trackKey(c))) return out; /* a draft checklist the magistrate has not approved informs, it does not block */
-  for(let i=0;i<=uptoIdx;i++){ if(!gatedStage(c,st[i][0])) continue; checksFor(c,st[i][0]).forEach(x=>{ if(!x.soft&&checkState(c,x)==="open") out.push(x); }); } /* soft: a step added later the magistrate has not approved informs only */
+  const from=trackOf(c)&&trackOf(c).unrev&&(((c.timeline||[])[0]||{}).at||"")<APPROVED?Math.min(uptoIdx,stageIdx(c,c.stage)):0; /* a case older than the approval: stages passed while its checklist was a draft do not hold it back */
+  for(let i=Math.max(0,from);i<=uptoIdx;i++){ if(!gatedStage(c,st[i][0])) continue; checksFor(c,st[i][0]).forEach(x=>{ if(!x.soft&&checkState(c,x)==="open") out.push(x); }); } /* soft: a step that does not come up in every case; it informs only */
   return out;
 }
 /* moving back is always allowed; moving on needs every check of the stages passed done or excused */

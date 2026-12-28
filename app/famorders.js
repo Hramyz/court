@@ -83,7 +83,7 @@ function ftDecide(c){
     if(!q.r||!D(q.on)){ toast(t("ނިންމުމާއި ތާރީހު ހޮއްވާ.","Choose the decision and its date.")); return; }
     if(D(q.until)&&dayDiff(D(q.until),D(q.on))<0){ toast(t("ހަމަވާ ދުވަހަކީ ނިންމި ދުވަހަށްފަހުގެ ދުވަހަކަށްވާންވާނެ.","The end date must be after the day it was decided.")); return; }
     Object.assign(x,{ftResult:q.r,judgedAt:q.on,closedAt:x.closedAt||q.on,untilAt:q.r==="given"?q.until:"",toldAt:"",askedAt:"",reviewAt:""}); logEv(c,"ނިންމުން: "+dvDv(FT_RESULTS,q.r)+(x.untilAt?" · "+fD(x.untilAt)+" އަށް":""));
-    closeModal(); await saveCase(c); await moveStage(c,"appeal");
+    closeModal(); await saveCase(c); await moveStage(c,"appeal",true);
     if(q.r==="given"&&!$("modal").classList.contains("on")) orderForm(c,null,{tpl:"famtemp",fields:Object.assign({absent:x.servedOn?"ދެފަރާތުގެ ވާހަކަ އެހުމަށްފަހު":"އަނެއް ފަރާތުގެ ގައިރު ހާޒިރުގައި"},x.untilAt?{until:x.untilAt}:{})}); }));
 }
 function ftHearingQuick(c,x,Q,then){ if(!c.dates.judgedAt) Q(t("ނިންމައިފި · ރައްކާކުރުމުން ނިންމުން ޖަހަން","Decided · enter it after saving"),()=>then(()=>ftDecide(c))); }

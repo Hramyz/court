@@ -327,9 +327,10 @@ function caseMenu(c){
   ].map(m=>{ m[4]=m[4].filter(Boolean); return m; });
 }
 /* stage changes go through the checklist */
-async function moveStage(c,target){
+/* made: an order that protects someone was made. It is written and sent at once; steps still open stay on the list, and are needed before the case is closed */
+async function moveStage(c,target,made){
   const r=canMoveTo(c,target);
-  if(!r.ok){
+  if(!r.ok&&!made){
     openModal(mhead(t("ދެން މަރުހަލާއަށް ބަދަލުކުރެވޭނީ މި އިޖުރާއަތުތައް ފުރިހަމަވުމުންނެވެ","These steps come first"),N(c.no||"")),
       h("p",{class:"mut",style:"margin:0"},t("ކޮންމެ އިޖުރާއަތެއް ފުރިހަމަވިކަން ފާހަގަކުރުން، ނުވަތަ ނުކުރެވުނު ސަބަބާއި އެކަމަށް ބާރުދޭ މާއްދާ ލިޔުން.","Mark each step done, or record why it was not done and the authority for that.")),
       h("div",{class:"card list"},r.missing.map(x=>h("div",{class:"bar",style:"justify-content:space-between"},h("div",null,h("b",null,stageLabel(c.group,x.stage)+": "),checkText(x),x.cite?h("div",{class:"cite"},checkCite(x)):null),
@@ -340,7 +341,7 @@ async function moveStage(c,target){
   closeModal(); const before=c.stage;
   c.stage=target; c.status=target==="closed"?"closed":"open";
   c.timeline.push({at:isoDT(new Date()),text:"މަރުހަލާ: "+stageLabel(c.group,target)});
-  await saveCase(c); toast(t("މަރުހަލާ ބަދަލުކުރެވިއްޖެ.","Stage changed."));
+  await saveCase(c); toast(r.ok?t("މަރުހަލާ ބަދަލުކުރެވިއްޖެ.","Stage changed."):t("ނިންމުން ރެކޯޑުކުރެވިއްޖެ. އިޖުރާއަތުގެ ލިސްޓުގައި އަދި ބާކީ އެބަހުއްޓެވެ: ","The decision is recorded. Steps still open in the procedure list: ")+r.missing.length);
   toReady(c,before);
 }
 function markCheck(c,x,rec){ c.proc.recs=c.proc.recs||{}; if(rec) c.proc.recs[x.id]=Object.assign({},c.proc.recs[x.id]||{},rec); else delete c.proc.recs[x.id]; }
@@ -393,7 +394,7 @@ function caseProc(c,body){
     h("section",{class:"card bar",style:"justify-content:space-between"},h("div",{class:"bar"},h("span",{class:"mut"},t("ޓްރެކް:","Track:")),tsel),
       nextK? h("button",{class:"btn "+(can.ok?"dk":""),type:"button",onclick:()=>moveStage(c,nextK)},t("ދެން މަރުހަލާ: ","Next stage: ")+stageLabel(c.group,nextK),can.ok?null:h("span",{class:"pill due"},can.missing.length)):null,h("button",{class:"btn sm",type:"button",onclick:()=>sheetGo(sheetKey(c),c.id)},I("doc")," ",t("އަޑުއެހުމުގެ ޝީޓު","Hearing sheet"))),
     !rev? h("div",{class:"note ai bar",style:"justify-content:space-between"},h("span",null,I("info")," ",t("މި ލިސްޓަކީ ގާނޫނާއި ގަވާއިދުން ތައްޔާރުކުރި ޑްރާފްޓެކެވެ. ފަނޑިޔާރު ބައްލަވައި ކަށަވަރުކުރައްވަންދެން، މަރުހަލާ ބަދަލުކުރުމަށް ހުރަހެއް ނާޅާނެއެވެ.","This checklist is a draft made from the Act. Until you approve it, it informs but does not block.")),
-      h("button",{class:"btn sm",type:"button",onclick:async()=>{ Store.settings.reviewedTracks[key]=isoD(new Date()); await saveSettings(); toast(t("ކަށަވަރުކުރެވިއްޖެ.","Approved.")); }},I("check"),t("ބަލައި ކަށަވަރުކުރީމެވެ","I have reviewed it"))):null,
+      h("button",{class:"btn sm",type:"button",onclick:async()=>{ await setAppr("reviewedTracks",key,true); toast(t("ކަށަވަރުކުރެވިއްޖެ.","Approved.")); }},I("check"),t("ކަށަވަރުކުރުން","Approve"))):null,
     c.proc.from!==st[0][0]? h("div",{class:"note blue"},t("މި މައްސަލަ ކޯޓު ޑެސްކުން އައިސްފައިވާތީ، «"+stageLabel(c.group,c.proc.from)+"» ގެ ކުރީގެ މަރުހަލާތައް ހުއްޓުވާކަށް ނުބެލޭ.","This case came from Court Desk: stages before «"+stageLabel(c.group,c.proc.from)+"» are not gated.")):null,
     leadBox(key),
     h("section",{class:"panel"},blocks),noteBox(TRACK_SCR[key]||"gen"));

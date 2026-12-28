@@ -200,6 +200,6 @@ function curMarks(body){
 /* the checked marks at a glance, for Settings */
 function checkedSummary(){
   const n=Object.keys(CHK()).filter(k=>k.startsWith("prec:")).length;
-  const tr=Object.keys(Store.settings.reviewedTracks||{}).length;
+  const tr=PROC?Object.keys(PROC.tracks).filter(trackReviewed).length:0;
   return h("p",{class:"sm"},t("ތިޔަ ބެލި ސާބިގާ: "+n+" · ކަށަވަރުކުރި ޗެކްލިސްޓު: "+tr,"Precedents you have checked: "+n+" · Checklists you have approved: "+tr));
 }

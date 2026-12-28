@@ -62,7 +62,7 @@ function recordChildOrder(c){
       Object.assign(x,{orderKind:q.kind,judgedAt:q.on,assessDays:q.kind==="assess"?String(+q.days):"",extDays:"",copyAt:"",nextReportAt:q.kind==="super"?q.next:""});
       const o=CP_RESULTS.find(r=>r[0]===q.kind), end=cpEnds(x);
       logEv(c,"ނިންމުން: "+o[1]+(end?" · "+x.assessDays+" ދުވަސް":""));
-      closeModal(); await saveCase(c); await moveStage(c,"appeal");
+      closeModal(); await saveCase(c); await moveStage(c,"appeal",true);
       if(CP_FORM[q.kind]&&!$("modal").classList.contains("on")) childOrderForm(c); }},t("ރެކޯޑުކޮށް، އަމުރު ލިޔުން","Record, then write the order")),
     h("button",{class:"btn",type:"button",onclick:closeModal},t("ބާތިލުކުރުން","Cancel"))));
 }

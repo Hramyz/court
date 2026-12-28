@@ -87,18 +87,18 @@ function viewScripts(){
   const tSel=sel(typ||"",[["",t("ހުރިހާ ސްކްރިޕްޓެއް","All scripts")]].concat(Object.keys(SCR_PATH).filter(k=>TYPES[k]).map(k=>[k,t(DVU(TYPES[k].dv),TYPES_EN[k]||k)])),x=>{ SCR.type=x; SCR.caseId=""; SCR.key=x?SCR_PATH[x][0]:"prelim"; viewScripts(); });
   const cSel=sel(SCR.caseId,[["",t("މައްސަލައެއްގެ ނަންތަކެއް ނުޖަހާ","No case: leave the names blank")]].concat(Store.cases.filter(x=>x.status!=="closed").map(x=>[x.id,x.no+" · "+DVU(x.title||x.partyB||x.partyA||"")])),x=>{ SCR.caseId=x; const d=x&&caseById(x); if(d) SCR.key=scrTypeKey(d)||(SCR_PATH[d.type]||["prelim"])[0]; viewScripts(); });
   const q=h("input",{class:"inp",type:"search",value:SCR.q,placeholder:t("ހޯދާ (މިސާލު: ވަކީލު، ހާޒިރުނުވުން، ހަރަދު)","Search (e.g. lawyer, absent, maintenance)"),oninput:e=>{ SCR.q=e.target.value; draw(); }});
-  const railBtn=k=>h("button",{type:"button",class:"psub"+(SCR.key===k&&!SCR.q.trim()?" on":""),onclick:()=>go(k)},h("span",null,scrShort(k)),(S.sayReviewed||{})[k]?h("b",{title:t("ބެލިފައި","Reviewed")},"✓"):null);
+  const railBtn=k=>h("button",{type:"button",class:"psub"+(SCR.key===k&&!SCR.q.trim()?" on":""),onclick:()=>go(k)},h("span",null,scrShort(k)),sayOn(k)?h("b",{title:t("ކަށަވަރުކޮށްފައި","Approved")},"✓"):null);
   function draw(){
     R(rail,groups.map(g=>[h("div",{class:"scr-g"},I(g[3])," ",t(DV(g[1]),g[2])),g[4].map(railBtn)]));
     const w=terms(SCR.q);
     if(w.length){ const hit=SAY_KEYS.map(([k])=>[k,SCR_META[k].filter(m=>{ const y=scrHay(k,m); return w.every(z=>y.includes(z)); })]).filter(x=>x[1].length);
       const n=hit.reduce((a,x)=>a+x[1].length,0);
       R(body,h("div",{class:"sm mut"},t(n+" ތަނެއްގައި ފެނުނު",n+" found")),n?hit.map(([k,L])=>h("section",{class:"card scr"},h("div",{class:"bar",style:"justify-content:space-between"},h("h3",null,scrName(k)),h("button",{class:"btn sm ghost",type:"button",onclick:()=>go(k)},t("މުޅި ސްކްރިޕްޓް","The whole script"))),scrSteps(k,v,{only:L.map(m=>m.t),edit:true}))):h("div",{class:"empty"},t("ނުފެނުނު.","Nothing found."))); return; }
-    const k=SCR.key, rev=(S.sayReviewed||{})[k], i=all.indexOf(k);
+    const k=SCR.key, rev=sayOn(k), i=all.indexOf(k);
     const nav=(j,dv,en)=>all[j]?h("button",{class:"btn ghost",type:"button",onclick:()=>go(all[j])},t(dv,en)+": "+scrName(all[j])):h("span");
     R(body,h("section",{class:"card scr"},h("div",{class:"bar",style:"justify-content:space-between"},h("h2",null,scrName(k)),
-        h("div",{class:"bar",style:"gap:6px"},h("button",{class:"btn sm",type:"button",onclick:()=>sheetGo(k,SCR.caseId)},I("doc")," ",t("އެއް ސަފްހާގެ ޝީޓު","One-page sheet")),rev?h("span",{class:"pill done"},t("ބެލީ ","Reviewed ")+fD(rev)):h("span",{class:"pill due"},t("ޑްރާފްޓު · ނުބަލާ","Draft · not yet reviewed")),
-          h("button",{class:"btn sm "+(rev?"ghost":"dk"),type:"button",onclick:async()=>{ S.sayReviewed=S.sayReviewed||{}; if(rev) delete S.sayReviewed[k]; else S.sayReviewed[k]=isoD(new Date()); await saveSettings(); }},rev?t("ބެލިކަން ފުހެލުން","Mark as not reviewed"):t("ބަލައި ފާސްކުރީ","I have reviewed this script")))),
+        h("div",{class:"bar",style:"gap:6px"},h("button",{class:"btn sm",type:"button",onclick:()=>sheetGo(k,SCR.caseId)},I("doc")," ",t("އެއް ސަފްހާގެ ޝީޓު","One-page sheet")),rev?h("span",{class:"pill done"},t("ކަށަވަރު ","Approved ")+fD(rev)):h("span",{class:"pill due"},t("ޑްރާފްޓު","Draft")),
+          h("button",{class:"btn sm "+(rev?"ghost":"dk"),type:"button",onclick:async()=>{ await setAppr("sayReviewed",k,!rev); draw(); }},rev?t("ކަށަވަރުކުރުން އަނބުރާ ގެނައުން","Undo approval"):t("ކަށަވަރުކުރުން","Approve")))),
       scrSteps(k,v,{edit:true})),noteBox(k),h("div",{class:"bar",style:"justify-content:space-between"},nav(i-1,"ކުރީގެ","Before"),nav(i+1,"ދެން","Next")));
   }
   draw();

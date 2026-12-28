@@ -158,12 +158,12 @@ function sayFor(c,x,key,step){
 /* above the steps: show or hide the words, and whether the magistrate has reviewed this script */
 function sayBar(key,list){
   if(!SAY0[key]) return null;
-  const rev=((Store.settings.sayReviewed||{})[key]);
+  const rev=sayOn(key);
   const cb=h("input",{type:"checkbox",checked:Store.settings.sayShow!==false});
   cb.onchange=async()=>{ Store.settings.sayShow=cb.checked; await saveSettings(); list.classList.toggle("say-off",!cb.checked); };
   if(Store.settings.sayShow===false) list.classList.add("say-off");
   return h("div",{class:"bar say-bar"},h("label",{class:"bar",style:"gap:6px"},cb,t("ބުނާނެ ބަސްތައް","Words to say")),
-    rev?null:h("span",{class:"pill due",title:t("ސެޓިންގްސްގައި ބައްލަވައި ފާސްކުރައްވާ","Review it in Settings")},t("ޑްރާފްޓު · ނުބަލާ","Draft · not yet reviewed")));
+    rev?null:h("span",{class:"pill due",title:t("ސެޓިންގްސްގައި ބައްލަވައި ފާސްކުރައްވާ","Review it in Settings")},t("ޑްރާފްޓު","Draft")));
 }
 
 /* Settings: review and change the words, hearing by hearing */
@@ -172,9 +172,9 @@ function sayPanel(){
   const box=h("div");
   const draw=()=>{
     const titles=Object.keys(SAY0[key]||{}), own=k=>((S.say||{})[key]||{})[k]!=null&&String(S.say[key][k]).trim()!=="";
-    const rev=(S.sayReviewed||{})[key];
-    R(box,h("div",{class:"bar",style:"margin:6px 0;gap:8px"},rev?h("span",{class:"pill done"},t("ބެލީ ","Reviewed ")+fD(rev)):h("span",{class:"pill due"},t("ޑްރާފްޓު · ނުބަލާ","Draft · not yet reviewed")),
-        h("button",{class:"btn sm "+(rev?"ghost":"dk"),type:"button",onclick:async()=>{ S.sayReviewed=S.sayReviewed||{}; if(rev) delete S.sayReviewed[key]; else S.sayReviewed[key]=isoD(new Date()); await saveSettings(); draw(); }},rev?t("ބެލިކަން ފުހެލުން","Mark as not reviewed"):t("ބަލައި ފާސްކުރީ","I have reviewed this script"))),
+    const rev=sayOn(key);
+    R(box,h("div",{class:"bar",style:"margin:6px 0;gap:8px"},rev?h("span",{class:"pill done"},t("ކަށަވަރު ","Approved ")+fD(rev)):h("span",{class:"pill due"},t("ޑްރާފްޓު","Draft")),
+        h("button",{class:"btn sm "+(rev?"ghost":"dk"),type:"button",onclick:async()=>{ await setAppr("sayReviewed",key,!rev); draw(); }},rev?t("ކަށަވަރުކުރުން އަނބުރާ ގެނައުން","Undo approval"):t("ކަށަވަރުކުރުން","Approve"))),
       titles.map(tt=>{ const ta=area(own(tt)?S.say[key][tt]:DV(SAY0[key][tt]),()=>{},5,{dir:"rtl",class:"inp say-area"});
         return h("details",{class:"art say-item","data-k":key+"|"+tt},h("summary",null,DV(tt)," ",own(tt)?h("span",{class:"pill done"},t("ބަދަލުކޮށްފައި","Your wording")):null),ta,
           h("div",{class:"bar",style:"margin-top:6px;gap:6px"},

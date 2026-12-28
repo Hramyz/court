@@ -1,5 +1,5 @@
 /* Hearing scripts: the words to say appear under each step of every hearing kind, filled from the case;
-   the draft pill shows until reviewed; the toggle hides them; a wording saved in Settings replaces the draft. */
+   every script is approved, so no draft pill shows; the toggle hides them; a wording saved in Settings replaces the draft. */
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1366,height:850}});
 const errs=[];p.on('pageerror',e=>errs.push('PE '+e.message));
@@ -18,7 +18,7 @@ for(const kind of kinds){
     const out={kind,group:c.group,steps:li.length,withSay:says.filter(Boolean).length,unfilled:(txt.match(/\{\w+\}/g)||[]),hasNo:txt.includes(c.no),pill:!!document.querySelector("#mbox .say-bar .pill")};
     closeModal(); return out;
   },kind);
-  if(!r.steps||r.withSay!==r.steps||r.unfilled.length||!r.pill) fail.push(r);
+  if(!r.steps||r.withSay!==r.steps||r.unfilled.length||r.pill) fail.push(r);
   console.log(JSON.stringify(r));
 }
 // toggle off hides, review mark removes the pill, own wording replaces the draft
@@ -43,8 +43,9 @@ const r3=await p.evaluate(async()=>{
   const saved=((Store.settings.say||{}).trial||{})["މަޖިލިސް ފެށުން"]==="MY WORDS";
   panel.querySelector(".say-item .btn.ghost").click(); await new Promise(r=>setTimeout(r,200));
   const restored=!((Store.settings.say||{}).trial||{})["މަޖިލިސް ފެށުން"];
-  [...panel.querySelectorAll("button")].find(b=>/reviewed this|ބަލައި ފާސް/.test(b.innerText)).click(); await new Promise(r=>setTimeout(r,200));
-  return {panel:true,items,saved,restored,reviewed:!!(Store.settings.sayReviewed||{}).trial};
+  const appr=async()=>{ [...panel.querySelectorAll("button")].find(b=>/^\s*(Approve|Undo approval|ކަށަވަރުކުރުން|ކަށަވަރުކުރުން އަނބުރާ ގެނައުން)\s*$/.test(b.innerText)).click(); await new Promise(r=>setTimeout(r,200)); return sayOn("trial"); };
+  const undone=await appr()==="", again=!!await appr();
+  return {panel:true,items,saved,restored,reviewed:undone&&again};
 });
 console.log(JSON.stringify(r3)); if(!r3.panel||r3.items!==10||!r3.saved||!r3.restored||!r3.reviewed) fail.push(r3);
 console.log("fail:",JSON.stringify(fail)); console.log("errors:",JSON.stringify(errs)); await b.close(); process.exit(fail.length||errs.length?1:0);})();

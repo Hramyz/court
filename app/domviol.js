@@ -81,7 +81,7 @@ function recordDvOrder(c){
     if(q.kind!=="refused"&&!dvUntilOk(q.kind,q.on,q.until)){ toast(q.kind==="urgent"?t("އަވަސް އަމުރެއް އޮންނާނީ އެންމެ ގިނަވެގެން 3 މަހެވެ (38).","An urgent order lasts 3 months at most (s.38)."):t("ފުރަތަމަ އަމުރު އޮންނާނީ އެންމެ ގިނަވެގެން 1 އަހަރެވެ (32).","The first order lasts 1 year at most (s.32).")); return; }
     Object.assign(x,{orderKind:q.kind,judgedAt:q.on,untilAt:q.kind==="refused"?"":q.until,toldAt:"",copyAt:"",askedAt:"",askedWhat:"",reviewAt:"",reviewKind:""});
     logEv(c,"ނިންމުން: "+dvDv(DV_RESULTS,q.kind)+(x.untilAt?" · "+fD(x.untilAt)+" އަށް":""));
-    closeModal(); await saveCase(c); await moveStage(c,"appeal");
+    closeModal(); await saveCase(c); await moveStage(c,"appeal",true);
     if(DV_FORM[q.kind]&&!$("modal").classList.contains("on")) dvOrderForm(c); }));
 }
 function dvOrderForm(c){ const x=c.dates; orderForm(c,null,{tpl:DV_FORM[x.orderKind],fields:x.untilAt?{until:x.untilAt}:{}}); }

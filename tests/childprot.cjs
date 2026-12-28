@@ -3,7 +3,7 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch(); const bad=[]; const ok=(n,v)=>{ console.log((v?"ok   ":"BAD  ")+n); if(!v) bad.push(n); };
 async function open(lang,vp){ const p=await (await b.newContext({viewport:vp||{width:1366,height:850}})).newPage(); p.errs=[]; p.on('pageerror',e=>p.errs.push(e.message)); p.on('dialog',d=>d.accept());
-  await p.goto('http://127.0.0.1:8765/'); await p.waitForFunction(()=>Store.ready); await p.evaluate(async l=>{ Store.settings.lang=l; Store.settings.sayReviewed={}; await saveSettings(); await loadRules(); await loadProc(); },lang); return p; }
+  await p.goto('http://127.0.0.1:8765/'); await p.waitForFunction(()=>Store.ready); await p.evaluate(async l=>{ Store.settings.lang=l; Store.settings.sayReviewed={}; await saveSettings(); await loadRules(); await loadProc(); /* approval taken back: the lists inform only (approval.cjs has the approved ones) */ Store.settings.reviewedTracks=Object.fromEntries(Object.keys(PROC.tracks).map(k=>[k,""])); await saveSettings(); },lang); return p; }
 const p=await open("en"), W=n=>p.waitForTimeout(n||120), txt=()=>p.evaluate(()=>document.querySelector('#view').innerText), click=async t=>p.locator(await p.evaluate(()=>document.querySelector('#modal').classList.contains('on'))?'#mbox button:visible':'#view button:visible',{hasText:t}).first().click({timeout:4000});
 await p.evaluate(()=>location.hash='#new'); await p.waitForSelector('[data-type=childprot]'); await p.click('[data-type=childprot]'); await p.waitForFunction(()=>/^#c-/.test(location.hash));
 const id=await p.evaluate(()=>location.hash.slice(3).split('/')[0]), C=f=>p.evaluate(([id,f])=>(new Function('c','return ('+f+')(c)'))(caseById(id)),[id,f.toString()]);

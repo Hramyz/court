@@ -27,9 +27,10 @@ const r=await p.evaluate(async()=>{ const W=ms=>new Promise(r=>setTimeout(r,ms))
   const wp=window.print; let printed=0; window.print=()=>{ printed++; }; btn(/^\s*Print/).click(); await W(300); o.printed=printed===1&&!!$("#print .hs"); window.print=wp;
   /* still to check */
   const cnt=()=>+$(".ck-n").textContent; location.hash="#check"; await until(()=>$(".ck-n")); o.n0=cnt(); o.rows=$$(".ck").length;
-  Store.settings.sayReviewed=Object.assign({},Store.settings.sayReviewed,{prelim:"2026-12-25"}); const tr=Object.keys(PROC.tracks).find(k=>PROC.tracks[k].unrev);
-  location.hash="#procs"; await until(()=>btn(/I have reviewed it/)); btn(/I have reviewed it/).click(); await W(300); o.approved=Object.keys(Store.settings.reviewedTracks).length;
-  await setChecked("case:remand1",true); const id=Object.keys(PNOTES||{})[0]; await setChecked("prec:"+id,true);
+  const tr=Object.keys(PROC.tracks).find(k=>PROC.tracks[k].unrev); await setAppr("sayReviewed","prelim",false); await setAppr("reviewedTracks",tr,false);
+  location.hash="#today"; await W(200); location.hash="#check"; await until(()=>$(".ck-n")); await W(200); o.back=cnt()-o.n0;
+  location.hash="#procs"; await until(()=>btn(/^\s*Approve$/)); btn(/^\s*Approve$/).click(); await W(300); o.approved=trackReviewed(tr); await setAppr("sayReviewed","prelim",true);
+  const id=Object.keys(PNOTES||{})[0]; await setChecked("prec:"+id,true);
   location.hash="#check"; await until(()=>$(".ck-n")); await W(200); o.n1=cnt();
   btn(/Open the list/).click(); await until(()=>$(".plist2 > *")); o.toList=location.hash+PS.show;
   location.hash="#notes"; await until(()=>$(".nt-page")); NT.tab="mine"; viewNotes(); await W(200);
@@ -44,5 +45,5 @@ r.latin=await p.evaluate(async()=>{ Store.settings.lang="dv"; const J=await load
 await p.setViewportSize({width:390,height:844});
 r.wide=await p.evaluate(async()=>{ const out=[], W=ms=>new Promise(r=>setTimeout(r,ms)); for(const l of ["dv","en"]) for(const x of ["notes","sheet","check"]){ Store.settings.lang=l; location.hash="#"+x; route(); await W(500); if(document.documentElement.scrollWidth>innerWidth) out.push(l+x); } return out; });
 console.log(JSON.stringify(r)); console.log('errors',JSON.stringify(errs));
-const ok=!r.bad.length&&!Object.keys(r.fit).length&&r.asks===23&&r.answered&&r.notes==='2/1'&&r.flag&&r.procBox&&r.inProc&&r.inScript&&r.sheet==='#sheetremand'&&r.sheetNote&&r.printed&&r.rows>=7&&r.approved===1&&r.n1===r.n0-4&&r.toList==='#prectocheck'&&r.prefill==='Night requests by phone'&&r.changed==='Changed'&&r.sure===2&&r.deleted===1&&r.kept===1&&r.pages.every(n=>n===1)&&!r.latin.length&&!r.wide.length&&!errs.length;
+const ok=!r.bad.length&&!Object.keys(r.fit).length&&r.asks===23&&r.answered&&r.notes==='2/1'&&r.flag&&r.procBox&&r.inProc&&r.inScript&&r.sheet==='#sheetremand'&&r.sheetNote&&r.printed&&r.rows>=6&&r.approved===true&&r.back===2&&r.n1===r.n0&&r.toList==='#prectocheck'&&r.prefill==='Night requests by phone'&&r.changed==='Changed'&&r.sure===2&&r.deleted===1&&r.kept===1&&r.pages.every(n=>n===1)&&!r.latin.length&&!r.wide.length&&!errs.length;
 await b.close(); process.exit(ok?0:1);})();

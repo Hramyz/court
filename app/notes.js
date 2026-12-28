@@ -139,22 +139,22 @@ function viewSheet(){
 /* ======================= still to check ======================= */
 function viewCheck(){
   R(V,h("div",{class:"empty"},h("span",{class:"spin"})));
-  return Promise.all([loadProc(),loadPrecNotes(),getJSON("practice.json"),loadSheet()]).then(([,,P,J])=>{ if((location.hash||"")!=="#check") return;
-    const S=Store.settings, go=(f)=>()=>f(), rows=[];
+  return Promise.all([loadProc(),loadPrecNotes(),loadSheet()]).then(([,,J])=>{ if((location.hash||"")!=="#check") return;
+    const go=(f)=>()=>f(), rows=[];
     const sec=(ic,dv,en,all,open,name,on,note)=>rows.push({ic,dv,en,n:all.length,left:all.filter(open),name,on,note});
-    sec("chat","އަޑުއެހުމުގެ ސްކްރިޕްޓް","Hearing scripts",SAY_KEYS.map(x=>x[0]),k=>!(S.sayReviewed||{})[k],scrName,k=>hbGo("scripts",k),["ސްކްރިޕްޓް ކިޔުމަށްފަހު، «ބަލައި ފާސްކުރީ» އަށް ފިއްތަވާށެވެ.","Read the script, then press \"I have reviewed this script\"."]);
-    sec("list","އާއިލީ ޗެކްލިސްޓު","Family checklists",Object.keys(PROC.tracks).filter(k=>PROC.tracks[k].unrev),k=>!trackReviewed(k),k=>t(DVU(PROC.tracks[k].dv),PROC.tracks[k].en),k=>hbGo("procs",k),["ޗެކްލިސްޓު ކިޔުމަށްފަހު، އެތާ ކަށަވަރުކުރައްވާށެވެ.","Read the checklist, then approve it there."]);
+    sec("chat","އަޑުއެހުމުގެ ސްކްރިޕްޓް","Hearing scripts",SAY_KEYS.map(x=>x[0]),k=>!sayOn(k),scrName,k=>hbGo("scripts",k),["ސްކްރިޕްޓް ކިޔުމަށްފަހު، «ކަށަވަރުކުރުން» އަށް ފިއްތަވާށެވެ.","Read the script, then press \"Approve\"."]);
+    sec("list","ޗެކްލިސްޓު","Checklists",Object.keys(PROC.tracks).filter(k=>PROC.tracks[k].unrev),k=>!trackReviewed(k),k=>t(DVU(PROC.tracks[k].dv),PROC.tracks[k].en),k=>hbGo("procs",k),["ޗެކްލިސްޓު ކިޔުމަށްފަހު، އެތާ ކަށަވަރުކުރައްވާށެވެ.","Read the checklist, then approve it there."]);
     sec("pen","އަމުރުތަކުގެ ފޯމު","Order forms",Object.keys(ORDER_TPL),k=>!tplOf(k).approved,k=>DVU(ORDER_TPL[k].dv),()=>{ location.hash="#settings"; },["ސެޓިންގްސްގައި، ކޯޓުގެ ފޯމާ އެއްގޮތްތޯ ބައްލަވާށެވެ.","In Settings, match each to the court's own form."]);
-    sec("check","ފަރިތަކުރުމުގެ މައްސަލަތައް","Practice cases",P.cases,c=>!checkedOn("case:"+c.k),c=>prT(c.t),c=>{ Object.assign(PRS,{tab:"c",k:c.k,at:0,pick:[]}); location.hash="#practice"; },["މައްސަލަ ނިންމުމަށްފަހު، ޖަވާބުތައް ރަނގަޅުނަމަ ފާހަގަކުރައްވާށެވެ.","Finish the case, then mark it if the answers are right."]);
     sec("book","އަހަންވީ އަދި ކިޔަންޖެހޭ ކަންކަން","Questions to ask, and things to read",J.asks,q=>!answered(q),q=>prT(q.t),()=>{ NT.tab="ask"; location.hash="#notes"; });
     const flagged=notesFor().filter(([,n])=>n.chk); if(flagged.length) sec("pen","ގާނޫނުން ބަލަންޖެހޭ ނޯޓު","Notes to check against the law",flagged,()=>true,([,n])=>noteShort(n).slice(0,90),()=>{ NT.tab="mine"; location.hash="#notes"; });
     if(Store.inbox.length) sec("spark","އޭއައި އިންބޮކްސް","AI inbox",Store.inbox,()=>true,x=>x.title||x.name||t("ލިޔުމެއް","A draft"),()=>{ location.hash="#inbox"; });
-    const N=Object.keys(PNOTES||{}), nl=N.filter(id=>!checkedOn("prec:"+id)).length;
-    rows.push({ic:"scale",dv:"ހުކުމްތަކުގެ މާނަ","en":"Explained judgments",n:N.length,left:{length:nl},one:()=>{ Object.assign(PS,{mode:"list",subj:"",q:"",court:"",show:"tocheck",n:40}); location.hash="#prec"; },note:["ހުކުމް ކިޔުމަށްފަހު، މާނަ ރަނގަޅުނަމަ ފާހަގަކުރައްވާށެވެ. އެންމެ ފުރަތަމަ ތިޔަބޭފުޅާގެ މައްސަލަތަކުގައި ބޭނުންކުރައްވާ ހުކުމްތައް.","Read the judgment, then mark it if the explanation is right. Start with those you use in your own cases."]});
+    const N=Object.keys(PNOTES||{}), rd=N.filter(id=>checkedOn("prec:"+id)).length;
+    const read={ic:"scale",one:()=>{ Object.assign(PS,{mode:"list",subj:"",q:"",court:"",show:"tocheck",n:40}); location.hash="#prec"; },note:["މިއީ ބާކީ އޮތް ކަމެއް ނޫނެވެ. ހުކުމެއް ބޭނުންކުރެއްވުމުގެ ކުރިން، އެ ހުކުމް ކިޔުއްވުމަށްފަހު ފާހަގަކުރައްވާށެވެ.","This is not unfinished work. Before you rely on a judgment in a case, read it, then mark it."]};
     const tot=rows.reduce((a,x)=>a+x.n,0), left=rows.reduce((a,x)=>a+x.left.length,0), pc=tot?Math.round(100*(tot-left)/tot):100;
     R(V,page(t("ބަލަން ބާކީ ކަންކަން","Still to check"),t("ތިޔަބޭފުޅާގެ ރުހުމަށް ހުރި ހުރިހާ ކަމެއް އެއްތަނެއްގައި.","Everything waiting for your approval, in one place.")),
       h("section",{class:"card ck-top"},h("div",null,h("b",{class:"ck-n"},String(left))," ",t("ކަމެއް ބާކީ","left")," ",h("span",{class:"sm mut",dir:"ltr"},(tot-left)+" / "+tot)),h("div",{class:"pr-bar",role:"progressbar","aria-valuemin":"0","aria-valuemax":"100","aria-valuenow":String(pc),"aria-label":t("ބަލައި ނިމިފައި","Checked")},h("i",{style:"width:"+pc+"%"}))),
       rows.map(x=>{ const n=x.left.length, head=[I(x.ic)," ",h("b",null,t(x.dv,x.en))," ",h("span",{class:"pill "+(n?"due":"done")},n?t(n+" ބާކީ",n+" left"):t("ނިމިއްޖެ","Done"))," ",h("span",{class:"sm mut",dir:"ltr"},(x.n-n)+" / "+x.n)], note=x.note?h("p",{class:"sm mut"},t(...x.note)):null;
-        return !n?h("section",{class:"card ck"},head):x.one?h("section",{class:"card ck"},head,note,h("div",{class:"bar"},h("button",{type:"button",class:"btn sm dk",onclick:x.one},t("ލިސްޓު ހުޅުވުން","Open the list")))):h("details",{class:"card ck"},h("summary",null,head),note,h("div",{class:"ck-l"},x.left.map(y=>h("button",{type:"button",class:"psub",onclick:go(()=>x.on(y))},h("span",{dir:"auto"},x.name(y)))))); }));
+        return !n?h("section",{class:"card ck"},head):x.one?h("section",{class:"card ck"},head,note,h("div",{class:"bar"},h("button",{type:"button",class:"btn sm dk",onclick:x.one},t("ލިސްޓު ހުޅުވުން","Open the list")))):h("details",{class:"card ck"},h("summary",null,head),note,h("div",{class:"ck-l"},x.left.map(y=>h("button",{type:"button",class:"psub",onclick:go(()=>x.on(y))},h("span",{dir:"auto"},x.name(y)))))); }),
+      h("section",{class:"card ck"},I(read.ic)," ",h("b",null,t("ހުކުމްތަކުގެ މާނަ","Explained judgments"))," ",h("span",{class:"sm mut"},t("ކިޔުއްވާފައި: ","Read by you: "),h("span",{dir:"ltr"},rd+" / "+N.length)),h("p",{class:"sm mut"},t(...read.note)),h("div",{class:"bar"},h("button",{type:"button",class:"btn sm",onclick:read.one},t("ލިސްޓު ހުޅުވުން","Open the list")))));
   }).catch(loadFail("#check",viewCheck));
 }

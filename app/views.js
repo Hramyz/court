@@ -758,9 +758,9 @@ function viewIntake(){
       if(!fd.text.trim()&&!fd.images.length){ R(status,h("div",{class:"note"},t("މި ފައިލުން އެއްވެސް ލަފުޒެއް ނުކިޔެވުނެވެ.","Nothing could be read from this file."))); return; }
       stp(t("އޭއައި އިން ލިޔުން ކިޔަނީ…","The AI is reading it…"));
       const ex=UI.intakeCase? caseById(UI.intakeCase):null;
-      const r=await aiIntake(fd,ex,()=>stp(t("އޭއައި އިން ބައިތައް ފުރަނީ…","Filling in…")));
+      const r=await aiIntake(fd,ex,()=>stp(t("އޭއައި އިން ބައިތައް ފުރަނީ…","Filling in…")),stp);
       R(status,); showIntake(r,fd,ex,res,file);
-    }catch(e){ console.error(e); R(status,h("div",{class:"note"},e&&e.message==="img"?"ފޮޓޯ ކިޔެވޭނީ އޭއައި އަށް ފޮޓޯ ފޮނުވޭ ހާލަތުގައެވެ.":e&&e.message==="pdf"?"ޕީޑީއެފް ކިޔާ ލައިބްރަރީ ލޯޑެއް ނުވި.":aiErr(e))); }
+    }catch(e){ console.error(e); R(status,h("div",{class:"note"},e&&e.message==="img"?t("ފޮޓޯ ކިޔެވޭނީ އޭއައި އަށް ފޮޓޯ ފޮނުވޭ ހާލަތުގައެވެ.","A photo can be read only where the AI takes pictures."):e&&e.message==="pdf"?t("ޕީޑީއެފް ކިޔާ ލައިބްރަރީ ލޯޑެއް ނުވި.","The part that reads PDFs did not load."):aiErr(e))); }
     finally{ UI.hold=false; }
   };
   drop.querySelector("input").onchange=e=>{ const f=e.target.files[0]; if(f) go(f); };
@@ -800,6 +800,7 @@ function showIntake(r,fd,ex,res,file){
   };
   R(res,
     h("div",{class:"bar",style:"gap:8px"},h("span",{class:"chip ai"},"✓ "+t("އޭއައި ކިޔައިފި","Read by the AI")),h("span",{class:"pill done"},"✓ "+(r.paper||"ލިޔުން")),h("span",{class:"pill done"},"✓ "+st.fields.length+" ބައި"),st.fields.filter(f=>f.conf&&f.conf!=="hi").length?h("span",{class:"pill due"},st.fields.filter(f=>f.conf&&f.conf!=="hi").length+" ބަލަން ޖެހޭ"):null),
+    (fd.unread||[]).length? h("div",{class:"note"},t("މި ސަފްހާތައް ނުކިޔެވުނެވެ: ","These pages could not be read: "),h("span",{dir:"ltr"},fd.unread.join(", ")),t("، އަސްލު ލިޔުން ބައްލަވާށެވެ.",". Look at the paper itself.")):null,
     (r.conflicts||[]).length? h("div",{class:"note"},h("b",null,"ތަފާތުތައް: "),r.conflicts.join(" · ")):null,
     h("div",{class:"row"},
       h("section",{class:"card ai col3"},h("div",{class:"bar",style:"justify-content:space-between;margin-bottom:8px"},h("h2",null,t("އޭއައި އިން ފުރި ބައިތައް","Filled in by the AI")),tsel),

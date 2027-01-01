@@ -139,7 +139,7 @@ async function storeCase(c){
   else await keep("cases",storeCases);
   emit();
 }
-/* a case goes with the texts of its documents and its handwritten pages */
+/* a case goes with the texts of its documents */
 async function deleteCase(id){
   Store.cases=Store.cases.filter(c=>c.id!==id);
   if(Store.mode==="db"){

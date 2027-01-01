@@ -247,8 +247,6 @@ main>h2{font-size:20px;margin-top:6px}
 .kpi b{font-family:system-ui;font-size:30px}
 body{background-image:none}
 .chead{border-top:0}
-.ink-bar .btn.on{background:var(--bls);color:var(--ox);box-shadow:inset 0 0 0 2px var(--ox)}
-.ink-dot.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ox)}
 .modal.hearing .box{background:#fff}
 html[dir] aside#side .qtabs a.qt{background:none;color:var(--mut);border:0;box-shadow:none;border-radius:0;padding:0;min-height:58px;font-size:12px}
 html[dir] aside#side .qtabs a.qt.on{color:var(--ox);font-weight:700;background:none}
@@ -279,7 +277,7 @@ html[dir] aside#side .qtabs a.qt>span:not(.ct){display:inline}
 .modal.hearing .box>div:first-child>div:first-child{flex:1 1 auto;min-width:0}
 .modal.hearing .box>div:first-child h2{font-size:20px;line-height:1.35;margin:2px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .modal.hearing .box>div:first-child>.btn.ghost{order:9;flex:none;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
-.modal.hearing .hsteps-btn{flex:none;order:5}
+.modal.hearing .hout-btn{flex:none;order:5}
 .modal.hearing .hclock{order:6;flex:none;margin-inline-start:0}
 .modal.hearing .hclock .pill{background:var(--bls);color:var(--ox);white-space:nowrap}
 .modal.hearing .row>section.card{border:1px solid var(--line);box-shadow:none}

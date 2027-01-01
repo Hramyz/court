@@ -2,17 +2,13 @@ const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:744,height:1133},hasTouch:true});const p=await ctx.newPage();
 const errs=[];p.on('pageerror',e=>errs.push('PE '+e.message));
 await p.goto('http://127.0.0.1:8765/');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForFunction(()=>Store.ready);
-const id=await p.evaluate(async()=>{ await loadSamples(); const c=Store.cases.find(c=>c.type==="civil"); c.hearings.push({id:"j1",kind:"civfirst",at:isoDT(new Date()),status:"held",inkPages:1}); await saveCase(c); await putDocText("ink_j1_0",c.id,inkEncode([{c:1,w:3,p:[[100,150,.5],[400,180,.6],[700,150,.5]]}]),[]); return c.id; });
-// the script beside the notes: hidden in full screen, shown when the notes take half, hidden again
+const id=await p.evaluate(async()=>{ await loadSamples(); const c=Store.cases.find(c=>c.type==="civil"); c.hearings.push({id:"j1",kind:"civfirst",at:isoDT(new Date()),status:"held"}); await saveCase(c); return c.id; });
+// upright, the script comes first and one press goes to the outcome
 await p.evaluate(id=>runHearing(id,"j1"),id); await p.waitForTimeout(600);
-const vis=()=>p.evaluate(()=>{ const s=document.querySelector("#mbox .row>.col2"); return getComputedStyle(s).display; });
-const v0=await vis(); const press=k=>p.locator("#mbox .ink-views button",{hasText:k}).click(); await press("ސްކްރިޕްޓާއެކު"); const v1=await vis(); await press("މުޅި ސްކްރީން"); const v2=await vis();
-console.log('script',v0,v1,v2); if(v0+v1+v2!=='noneblocknone') process.exitCode=1;
-await p.keyboard.press("Escape");
-// thumbnail
-await p.evaluate(id=>{UI.caseTab="hear";location.hash="#c-"+id+"/hear"},id); await p.waitForTimeout(800);
-await p.screenshot({path:require('path').join(require('os').tmpdir(),'thumb.png')});
-console.log('thumb',await p.evaluate(()=>!!document.querySelector(".ink-tbtn canvas")));
+const at=()=>p.evaluate(()=>{ const q=s=>Math.round(document.querySelector("#mbox .row>"+s).getBoundingClientRect().top); return [q(".col2"),q(".col3"),innerHeight]; });
+const a0=await at(); await p.locator(".hout-btn").click(); await p.waitForTimeout(300); const a1=await at(); console.log('script, outcome',a0,a1);
+if(!(a0[0]>=0&&a0[0]<300&&a0[1]>a0[0]&&a1[1]<a1[2]&&a1[1]>=0)) process.exitCode=1;
+await p.keyboard.press("Escape"); await p.waitForTimeout(200);
 // checklist
 const res=await p.evaluate(id=>{ const c=caseById(id); const txt1="ހުކުމް ... "; const txt2="ދައުވާ ސާބިތުވީ. ޝަރީއަތުގެ ޚަރަދު ... މި ހުކުމަށް އިސްތިއުނާފުކުރެވޭނީ މަދަނީ އިޖުރާއަތުގެ ގާނޫނު 32/2021 ގެ 283 ވަނަ މާއްދާގެ ދަށުން 30 (ތިރީސް) ދުވަހުގެ ތެރޭގައެވެ."; const txt3=txt2.replace("30 (ތިރީސް)","10");
   c.charges=[{id:"a",text:"ދަރަނި",outcome:"granted",sentence:""}];

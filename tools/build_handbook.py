@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes app/handbook.json, the handbook inside Qaziyya, and app/practice.json, the questions and made-up cases of its
-Practice page, and app/sheet.json, the time limits and questions of its Hearing sheet and My notes pages, app/office.json, the lists of its Court office page, and app/syllabus.json, the words of its Attachment syllabus page, from the same chapter files and the same code as the Word book
+Practice page, and app/sheet.json, the time limits and questions of its Hearing sheet and Still to check pages, app/office.json, the lists of its Court office page, and app/syllabus.json, the words of its Attachment syllabus page, from the same chapter files and the same code as the Word book
 (docs/handbook/src/build.py). Run it after changing a chapter or the data the book pulls in:
     python3 tools/build_handbook.py            write app/handbook.json
     python3 tools/build_handbook.py --check    fail if app/handbook.json is not what the chapters give now

@@ -1,6 +1,6 @@
 /* Faults found by reading the code: a judgment part that is busy never shows (or sends) another case's text; heirs stay
    with their case and a new one starts empty; months end on the last day; custody changes are logged; a slow save is told;
-   an unreadable page of notes is not taken as empty; pasted hidden characters do not break a Word file; a file that does
+   pasted hidden characters do not break a Word file; a file that does
    not arrive gives a message and a second try. */
 const {chromium}=require('playwright');
 let bad=0; const ok=(n,v,i)=>{ if(!v) bad++; console.log((v?"ok   ":"FAIL ")+n+(v||i===undefined?"":" "+JSON.stringify(i))); };
@@ -34,8 +34,6 @@ const s=await p.evaluate(async()=>{ const L=Store.cases.filter(c=>benchKindOf(c)
   const box=document.createElement("div"); document.body.append(box); const E=await embedShow("crim",box,L[0],"in"); await new Promise(r=>setTimeout(r,900)); seen.length=0;
   const ty=()=>{ const i=E.host.shadowRoot.querySelector('[data-k="notes"]'); i.value="x"+Math.random(); i.dispatchEvent(new Event("input",{bubbles:true})); }; ty(); await embedShow("crim",box,L[1],"in"); ty(); await new Promise(r=>setTimeout(r,900)); embedSync=was; box.remove(); return {both:seen.includes(L[0].id)&&seen.includes(L[1].id)}; });
 ok("both cases' changes come back",s.both,s);
-const i=await p.evaluate(()=>{ let threw=false; try{ inkDecode("[[0,2,1"); }catch(e){ threw=true; } const st=[{c:0,w:2,p:[[1,2,.5],[3,4,.5]]}]; return {threw,empty:inkDecode("").length===0,same:JSON.stringify(inkDecode(inkEncode(st)))===JSON.stringify(st)}; });
-ok("unreadable notes are not empty notes",i.threw&&i.empty&&i.same,i);
 const w=await p.evaluate(()=>{ const x=xmlText("ހު\u000bކު\u0000މް \ud83d\ude00\ud800 a\tb\nc"); const d=new DOMParser().parseFromString("<a>"+x+"</a>","text/xml"); return {x,good:!d.querySelector("parsererror")&&x==="ހުކުމް \ud83d\ude00 a\tb\nc"}; });
 ok("hidden characters",w.good,w);
 const sl=await p.evaluate(async()=>{ Store.mode="db"; let done; const pr=keep("case_slow",()=>new Promise(r=>done=r)); await new Promise(r=>setTimeout(r,30)); const quiet=!document.getElementById("unsaved"); pending.case_slow.at-=20000; drawUnsaved(); const told=/not answered yet/.test(document.getElementById("unsaved").textContent);

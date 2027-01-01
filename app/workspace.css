@@ -108,7 +108,7 @@ button.pal{border-radius:7px;padding:9px 12px}.pal.on{color:#084e3f;background:#
 .modal.hearing .box>div:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding-bottom:8px}
 .modal.hearing .box>.row{min-height:0;height:100%;align-items:stretch;flex-wrap:nowrap;overflow:hidden}
 .modal.hearing .box>.row>section{overflow:auto;min-height:0;max-height:100%}
-.modal.hearing .box>.row>.col3 textarea[aria-label]{min-height:38vh;font-size:18px;line-height:1.9}
+.modal.hearing .box>.row>.col3 textarea[aria-label]{min-height:22vh;font-size:18px;line-height:1.9}
 .hclock{display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:auto}
 .hfoot{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:10px}
 .hquick{flex-wrap:wrap;gap:6px}
@@ -116,36 +116,17 @@ button.pal{border-radius:7px;padding:9px 12px}.pal.on{color:#084e3f;background:#
 .hsave{margin-inline-start:auto}
 /* (narrow hearing layout: see the iPad section below) */
 
-/* handwritten notes */
-.inkpad{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
-.ink-bar{flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:2;background:#fff;padding:4px 0}
-.ink-bar .btn.on{background:#e2f1e7;color:#0e5c4a;box-shadow:inset 0 0 0 2px #2d8166}
-.ink-dot{all:unset;cursor:pointer;width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3px #c8d2cc}
-.ink-dot.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #2d8166}
-.ink-sep{width:1px;height:24px;background:var(--line)}
-.ink-status{flex:none;white-space:nowrap}.ink-head{display:flex;align-items:center;gap:6px 12px;min-height:40px}.ink-title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ink-views{flex:none;flex-wrap:nowrap;gap:6px}.ink-views [hidden]{display:none}.ink-hint{position:absolute;top:14%;inset-inline:12% 14%;text-align:center;color:#8a948f;pointer-events:none}.ink-bar,.ink-bar button{touch-action:manipulation;-webkit-user-select:none;user-select:none}.ink-scroll{-webkit-user-select:none;user-select:none}
-.ink-scroll{height:62vh;overflow:auto;background:#e9ece8;border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:10px;overscroll-behavior:contain;scrollbar-gutter:stable}
-.ink-bar .ink-lead{width:auto;min-height:34px;padding:2px 8px;font-size:14px}.ink-wrap{position:relative;overflow:hidden;flex:none}.ink-tip{position:absolute;top:0;left:0;width:360px;height:360px;pointer-events:none;visibility:hidden;will-change:transform}
-.ink-page{display:block;touch-action:none;border-radius:4px;box-shadow:0 1px 4px #0003;background:#fffdf6;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.ink-no{position:absolute;bottom:6px;inset-inline-start:10px;font:12px system-ui;color:#8a948f}
-.ink-view{display:flex;flex-direction:column;align-items:center;gap:12px}
-.modal.hearing .ink-scroll{height:calc(100dvh - 250px);min-height:360px}
-
 /* the check before a judgment is finalised */
 .jlist{list-style:none;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:6px}
 .jlist li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:#f1f7f3}
 .jlist li.bad{background:#fdeceb}
 .jmark{font:700 16px system-ui;color:#1f7a55;min-width:18px}.jlist li.bad .jmark{color:#a11d2b}
 .jcheck textarea{width:100%;margin-top:4px}
-.ink-tbtn{all:unset;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border-radius:8px;border:1px solid var(--line);background:#fff}
-.ink-tbtn:hover{border-color:#2d8166}.ink-tbtn:focus-visible{outline:3px solid var(--focus)}
-.ink-thumb{display:block;border-radius:3px;box-shadow:0 1px 3px #0002}
 
 /* ---------- iPad mini (744 x 1133 upright, 1133 x 744 on its side) ---------- */
 /* fingers: buttons and links big enough to tap */
 @media(pointer:coarse){
   .btn{min-height:44px}.btn.sm{min-height:40px;padding-inline:12px}
-  .ink-dot{width:32px;height:32px}
   input[type=checkbox]{width:22px;height:22px}
   .mday .dn,.btn.dn{min-height:36px!important;min-width:36px;padding:8px 10px}
   .ci{min-height:36px;padding:8px 8px;margin:4px 0}
@@ -160,21 +141,18 @@ button.pal{border-radius:7px;padding:9px 12px}.pal.on{color:#084e3f;background:#
   .side nav a .ct{position:absolute;top:2px;inset-inline-end:2px;padding:1px 5px;font-size:10px}
 }
 /* Today, narrow: the header stacks in three tidy rows */
-/* hearing mode on its side: the order of proceedings narrower, record buttons in one row that slides */
-.modal.hearing .row>.col2{flex:0 0 34%}
+/* hearing mode: the script takes most of the screen, the outcome beside it; record buttons in one row that slides */
+.modal.hearing{backdrop-filter:none;-webkit-backdrop-filter:none}
+.modal.hearing .row>.col2{flex:1 1 62%}.modal.hearing .row>.col3{flex:1 1 38%}
 .hquick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
 .hquick .btn{flex:none}
-.modal.hearing .ink-scroll{height:calc(100dvh - 290px);min-height:300px}
-.hsteps-btn{display:none}
-/* hearing mode upright: the notes take the screen; the order of proceedings slides in when asked */
+.hout-btn{display:none}
+/* hearing mode upright: the script first, the outcome under it */
 @media(max-width:900px){
-  .modal.hearing .box{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;overflow:hidden}
   .modal.hearing .box>.row{display:block;height:auto;overflow:auto}
   .modal.hearing .box>.row>section{max-height:none;overflow:visible}
-  .modal.hearing .row>.col2{display:none}
-  .modal.hearing.show-steps .row>.col2{display:block;position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(88vw,520px);z-index:6;overflow:auto;border-radius:0;box-shadow:0 0 40px #0005}
-  .hsteps-btn{display:inline-flex}
-  .modal.hearing .ink-scroll{height:calc(100dvh - 330px)}
+  .modal.hearing .box>.row>.col3{margin-top:12px}
+  .hout-btn{display:inline-flex}
   .modal.hearing .box>div:first-child h2{font-size:18px}
 }
 
@@ -395,12 +373,10 @@ html[lang=en] :is(.hb-go,.hb-go .btn,.hb-nav,.hb-nav .btn){font-family:Inter,sys
 .pr-opt:disabled{cursor:default;opacity:1}.pr-opt:not(:disabled):hover{border-color:var(--blue2)}
 .pr-opt.ok{border:2px solid #1f7a4d;background:#eef8f2}.pr-opt.no{border:2px solid #b3402f;background:#fdf1ef}
 .pr-tag{flex:none;font-size:.86em;font-weight:700}
-/* my notes, still to check */
-.nt-page{display:flex;flex-direction:column;gap:12px;max-width:900px}.nt-h{font-size:1.15rem;margin:0 0 8px}
-.nt-n{padding:12px 0;border-top:1px solid var(--line);line-height:1.7;display:flex;flex-direction:column;gap:6px}.nt-n .nt-n{border:0;padding:8px 12px;background:var(--bls);border-radius:8px}
-.nt-q{display:flex;gap:8px;align-items:flex-start}.nt-n.ok .nt-q b{font-weight:500}.nt-n.ok .nt-q svg{flex:none;color:#1f7a4d;margin-top:5px}
-.nt-t{white-space:pre-wrap}.nt-ed{display:flex;flex-direction:column;gap:8px;margin:8px 0}.nt-chk{display:inline-flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}
-.nt-box>summary{cursor:pointer;min-height:28px}
+/* still to check */
+.ck-q{padding:12px 0;border-top:1px solid var(--line);line-height:1.7;display:flex;flex-direction:column;gap:6px;max-width:900px}
+.ck-qt{display:flex;gap:8px;align-items:flex-start}.ck-q.ok .ck-qt b{font-weight:500}.ck-q.ok .ck-qt svg{flex:none;color:#1f7a4d;margin-top:5px}
+.ck-box{display:inline-flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}
 .ck{margin-top:10px;line-height:1.7}.ck summary{cursor:pointer}.ck-top{display:flex;flex-direction:column;gap:10px}.ck-n{font-size:2rem;color:var(--focus)}
 .ck-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:4px;margin-top:6px}
 /* the hearing sheet: on the screen it reads as a page; in print its letters are sized to fit one A4 page */
@@ -409,46 +385,10 @@ html[lang=en] :is(.hb-go,.hb-go .btn,.hb-nav,.hb-nav .btn){font-family:Inter,sys
 .hs-h{display:flex;justify-content:space-between;gap:1em;align-items:baseline;border-bottom:2px solid #0b1f4b;padding-bottom:.3em;margin-bottom:.5em}.hs-h>b{font-size:1.35em}
 .hs-lim{display:grid;grid-template-columns:3fr 2fr;gap:.4em 1.4em;background:#eef2fb;border-radius:.5em;padding:.5em .8em;margin-bottom:.6em}
 .hs-s{margin-bottom:.6em}.hs-st{display:flex;gap:.5em;align-items:baseline;break-after:avoid}.hs-box{flex:none;width:.85em;height:.85em;border:1.5px solid #333;border-radius:2px;transform:translateY(.1em)}
-.hs-w{padding-inline-start:1.4em}.hs-w p{margin:0 0 .15em}.hs-w .say-dir{color:#555;font-size:.88em;margin:0;padding:0;background:none;border:0}.hs-n{border-top:1px solid #999;margin-top:.4em;padding-top:.3em}
+.hs-w{padding-inline-start:1.4em}.hs-w p{margin:0 0 .15em}.hs-w .say-dir{color:#555;font-size:.88em;margin:0;padding:0;background:none;border:0}
 .hs-view{margin-top:12px;max-width:1000px}
 .hs-measure{position:absolute;top:0;inset-inline-start:0;width:194mm;visibility:hidden;pointer-events:none;height:0;overflow:hidden}
 .hs-measure .hs-steps,#print .hs-steps{column-count:2;column-gap:1.6em}
 @media(max-width:600px){.hs-view .hs-lim{grid-template-columns:1fr}.hs-view .hs-h{flex-direction:column}}
 @page hs{size:A4;margin:8mm}
 @media print{html:has(#print .hs),body:has(#print .hs){background:#fff}#print .hs{page:hs;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
-.nt-ed .ink-scroll{height:min(58vh,620px)}.nt-mode .btn.on{background:#e2f1e7;color:#0e5c4a;box-shadow:inset 0 0 0 2px #2d8166}
-.ink-pic{display:flex;flex-direction:column;gap:8px}.ink-pic canvas{width:100%;max-width:760px;height:auto;border-radius:6px;box-shadow:0 1px 3px #0003}
-/* the notepad over the whole screen, over half of it, or as one bar at the foot. Nothing behind it is blurred or redrawn while the pen writes */
-.modal.hearing{backdrop-filter:none;-webkit-backdrop-filter:none}
-.inkpad.v-full,.inkpad.v-half,.inkpad.v-min{position:fixed;z-index:45;background:#fff;inset:0;padding:6px 10px max(6px,env(safe-area-inset-bottom));gap:4px}
-.inkpad.v-full .ink-scroll,.inkpad.v-half .ink-scroll{height:auto!important;min-height:0!important;flex:1 1 0;padding:4px;border-radius:0;gap:6px}
-.inkpad.v-full .ink-page,.inkpad.v-half .ink-page{border-radius:0;box-shadow:none}
-.inkpad.v-full .ink-title{white-space:normal;max-height:3.2em;line-height:1.6}
-.inkpad.v-half{top:auto;height:52dvh;border-top:3px solid var(--ox)}
-.inkpad.v-min{top:auto;border-top:3px solid var(--ox);box-shadow:0 -4px 18px #0003}.inkpad.v-min .ink-bar,.inkpad.v-min .ink-scroll{display:none}
-.inkpad.v-full .ink-wrap{align-self:center}.modal.hearing:has(.v-min){background:#fff}
-/* not sticky here: Safari measures a sticky bar from the script's scroller behind the pad and drops it into the middle of the page */
-.inkpad:is(.v-full,.v-half) .ink-bar{position:static;flex:none}.inkpad.v-half .ink-lead{display:none}
-.nt-open{min-height:52px;align-self:flex-start}
-body:has(.inkpad.v-full){overflow:hidden}
-body:has(#view .inkpad.v-full) #top,body:has(#view .inkpad:is(.v-full,.v-half,.v-min)) aside#side{display:none!important}
-body:has(#view .inkpad.v-half){padding-bottom:52dvh}body:has(#view .inkpad.v-min){padding-bottom:80px}
-.modal.hearing:has(.v-full) .box>*:not(.row),.modal.hearing:has(.v-full) .row>.col2{visibility:hidden}
-.modal.hearing:has(.v-min) .box{height:calc(100dvh - 62px)}
-/* with the script: the words to say on one side, the notepad on the other, nothing else */
-.modal.hearing:has(.v-half) :is(.box>div:first-child,.col2>*:not(.steps,.scr-box,div.mut),.col3>*:not(.inkpad)){display:none}
-.modal.hearing:has(.v-half) .box{grid-template-rows:minmax(0,1fr);padding:0}
-.modal.hearing:has(.v-half) .box>.row{padding:10px 14px}
-.modal.hearing:has(.v-half) .box>.row>section{border:0;padding:0}.modal.hearing:has(.v-half) .steps{margin-top:0}
-.modal.hearing:has(.v-half) .hfoot,.modal.hearing:has(:is(.v-full,.v-half,.v-min)) .hsteps-btn{display:none}
-.modal.hearing:has(:is(.v-half,.v-min)) .col3>h3:first-child{display:none}
-@media(orientation:portrait){
-  .modal.hearing:has(.v-half) .box{height:48dvh}
-  .modal.hearing:has(:is(.v-half,.v-min)) .row>.col2{display:block;position:static;margin-bottom:10px}
-}
-@media(orientation:landscape){
-  .modal.hearing .inkpad.v-half{top:0;height:auto;inset-inline-start:42vw;border-top:0;border-inline-start:3px solid var(--ox)}
-  .modal.hearing:has(.v-half) .box{width:42vw;margin-inline-end:auto}
-  .modal.hearing:has(.v-half) .box>.row{display:block;overflow:auto}
-  .modal.hearing:has(.v-half) .box>.row>section{max-height:none;overflow:visible;margin-bottom:10px}
-}

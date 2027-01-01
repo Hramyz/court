@@ -46,9 +46,6 @@ let bad=0; const ok=(name,v,info)=>{ if(!v) bad++; console.log((v?"ok   ":"FAIL 
     for(let i=1;i<5;i++) rec=await putDocText(d.id,C.id,one+i,[...(rec.versions||[]),{at:"2026-01-0"+i+"T00:00",text:rec.text}]); await new Promise(r=>setTimeout(r,60));
     const st=FAKE.D.get(FAKE.root+"/docs/"+d.id), huge=T.repeat(9000); await putDocText(d.id,C.id,huge,[]); const h=await getDocText(d.id); await putDocText(d.id,C.id,"short",[]); const s=await getDocText(d.id); await new Promise(r=>setTimeout(r,60));
     return {"with earlier versions is stored":!!st&&st.text===one+4,"very long text is stored whole":!!h&&h.text===huge,"and shortened again":s.text==="short","no left-over parts":![...FAKE.D.keys()].some(k=>k.includes(d.id+"~"))}; });
-  await run("handwriting",p,async()=>{ const c=C; c.hearings.push({id:"hh1",kind:"civprelim",at:isoDT(new Date()),status:"sched",inkPages:1}); await saveCase(c); await putDocText("ink_hh1_0",c.id,'[[0,2,1,1,1]]',[]); FAKE.failRead=/docs/; await runHearing(c.id,"hh1"); await new Promise(r=>setTimeout(r,250));
-    const pages=document.querySelectorAll(".inkpad canvas").length; FAKE.failRead=null; closeModal(); await new Promise(r=>setTimeout(r,50));
-    return {"pages that cannot be read are not shown empty":pages===0,"and stay as they were":FAKE.D.get(FAKE.root+"/docs/ink_hh1_0").text==='[[0,2,1,1,1]]'}; });
   await run("settings",p,async()=>{ const a=saveSettings(Store.settings.judge="A"); Store.settings.judge="B"; const b2=saveSettings(); await Promise.all([a,b2]); await new Promise(r=>setTimeout(r,60)); const st=FAKE.D.get(FAKE.root);
     return {"quick changes end with the last one":st.judge==="B"&&Store.settings.judge==="B"}; });
 
@@ -57,7 +54,7 @@ let bad=0; const ok=(name,v,info)=>{ if(!v) bad++; console.log((v?"ok   ":"FAIL 
     FAKE.D.set("data/users/u1/bench/civ/case_b1",{kind:"case",id:"b1",caseNo:"9",updated:5,form:{courtId:C.id,caseNo:"9"}}); FAKE.D.set("data/users/u1/bench/civ/out_b1",{kind:"out",id:"b1",out:{dv:{sections:["DRAFT JUDGMENT"]}}}); FAKE.keep(); });
   const zip=async()=>{ const [dl,r]=await Promise.all([p.waitForEvent("download"),p.evaluate(()=>makeBackup(false).then(r=>({r}),e=>({e:e.message})))]); const f=require("os").tmpdir()+"/qz-save-"+process.pid+".zip"; await dl.saveAs(f); return {b64:require("fs").readFileSync(f).toString("base64"),r}; };
   const Z=await zip();
-  await p.evaluate(()=>{ FAKE.failRead=/docs\/ink_/; }); const Z2=await zip(); await p.evaluate(()=>{ FAKE.failRead=null; });
+  await p.evaluate(()=>{ FAKE.failRead=/\/docs\//; }); const Z2=await zip(); await p.evaluate(()=>{ FAKE.failRead=null; });
   ok("backup: names what it could not read",!!(Z2.r.r&&Z2.r.r.missing.length),Z2.r);
   const q=await open(true);
   await run("restore into an empty account",q,async(b64)=>{ const f=new File([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],"b.zip"); await restoreBackup(f); await new Promise(r=>setTimeout(r,80)); const v=[...FAKE.D.entries()], has=s=>v.some(([k,x])=>JSON.stringify(x).includes(s));

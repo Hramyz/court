@@ -15,7 +15,6 @@ The app is plain HTML, CSS and JavaScript in `app/`, with no build step except t
 | `flow.js` | Today, next step, people, the register, statistics, search box |
 | `forms.js`, `reports.js`, `disposal.js` | Official forms, monthly returns, the disposal report |
 | `civil.js` | Civil steps under Act 32/2021 and 2026/R-60 |
-| `ink.js` | Handwritten hearing notes |
 | `checks.js` | The check before a judgment is finalised |
 | `say.js`, `scripts-data.js`, `scripts-matters.js`, `scripts.js` | Hearing scripts |
 | `famorders.js` | Family temporary order, guardianship, child's choice; hearing steps of the court orders |
@@ -23,6 +22,7 @@ The app is plain HTML, CSS and JavaScript in `app/`, with no build step except t
 | `journey.js` | The case page, stage by stage |
 | `protect.js` | Backup, restore, checked marks |
 | `leading.js`, `precs.js`, `lookout.js`, `bylaw.js` | Precedents |
+| `sheet.js` | Hearing sheet and Still to check |
 | `guard.js` | The question about unsaved typing |
 | `start.js` | Starts the app; must stay last |
 

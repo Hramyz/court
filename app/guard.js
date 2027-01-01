@@ -16,7 +16,7 @@ function findSave(root,withAdd){
 }
 /* the button that keeps what was typed: in a window, its Save; on a page, the Save or Add of the box the field is in */
 function saveBtnIn(scope){ if(GUARD.btn&&GUARD.btn.isConnected&&GUARD.btn.getClientRects().length) return GUARD.btn; return scope==="modal"?findSave($("mbox"),true):null; }
-const quiet=el=>!!el.closest(".qsearch,.qfilters,.qfilter,.qjump,.embed,.ink-bar,[data-nodirty]")||el.type==="search"||el.type==="file";
+const quiet=el=>!!el.closest(".qsearch,.qfilters,.qfilter,.qjump,.embed,[data-nodirty]")||el.type==="search"||el.type==="file";
 /* a picture of the cases and settings as they were before the first change, to put back if the change is dropped */
 function guardTake(){ return {cases:new Map(Store.cases.map(c=>[c.id,JSON.stringify(c)])),settings:JSON.stringify(Store.settings)}; }
 function guardRestore(){

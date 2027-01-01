@@ -21,7 +21,7 @@ function openModal(...kids){
   if(GUARD.dirty!=="view") guardReset();   /* a new window starts with nothing to ask about */
   const modal=$("modal"), box=$("mbox");
   if(!modal.classList.contains("on")) modalTrigger=document.activeElement;
-  modal.classList.remove("hearing","show-steps");
+  modal.classList.remove("hearing");
   R(box,...kids);
   modal.classList.add("on");
   for(const node of [$("side"),document.querySelector(".ws")]) node.inert=true;
@@ -44,7 +44,7 @@ function closeModal(restoreRoute=true){
   if(GUARD.dirty==="modal") guardReset();
   const modal=$("modal");
   if(!modal.classList.contains("on")) return;
-  modal.classList.remove("on","hearing","show-steps");
+  modal.classList.remove("on","hearing");
   for(const node of [$("side"),document.querySelector(".ws")]) node.inert=false;
   R($("mbox"));
   const target=modalTrigger?.isConnected?modalTrigger:modalTrigger?.matches?.(".qsearch")?document.querySelector(".qsearch"):null;
@@ -77,7 +77,7 @@ const NAV_MAIN=[["today","home","މިއަދު","Today"],["cases","folder","މަ�
 const NAV_MORE=[
   [["ކޮންމެ ދުވަހެއްގެ މަސައްކަތް","Daily work"],[["remand","users","ބަންދުގައި ތިބޭ މީހުން","Custody board","ބަންދުގެ މުއްދަތު ހަމަވާ ތާރީޚާއެކު","Who is held, and until when"],["deadlines","clock","މުއްދަތުތަކާއި މަސައްކަތްތައް","Time limits","ހަމަވާ ތާރީޚުގެ ތަރުތީބުން","Every time limit, soonest first"],["office","list","ކޯޓުގެ އޮފީސް","Court office","ދުވަހުގެ، ހަފްތާގެ އަދި މަހުގެ ލިސްޓު","Daily, weekly and monthly lists"],["orders","pen","އަމުރުތަކާއި ހުށަހެޅުންތައް","Orders and applications","ނިންމަން ބާކީ ހުށަހެޅުންތައް","Applications waiting for a decision"],["inbox","spark","ކަށަވަރުކުރަން ހުށަހެޅުނު ލިޔުން","AI inbox","AI ލިޔުނު ލިޔުން، ކަށަވަރުކުރަން","What the AI drafted, to check"]]],
   [["ރެކޯޑު","Records"],[["people","users","މީހުން","People","ކޮންމެ މީހެއްގެ ފައިލު","Everyone in the court's cases"],["reg","doc","ރަޖިސްޓަރީކުރާ ލިޔުންތައް","Registrations","ކައިވެނި، ވަރި، އަދި އެހެނިހެން","Marriages, divorces and other records"],["docs","doc","ލިޔެކިޔުން","Documents","ހުރިހާ ލިޔުމެއް އެއްތަނެއްގައި","Every paper in one place"],["intake","upload","ލިޔުމެއް އަޕްލޯޑުކުރުން","Upload a file","PDF ނުވަތަ ފޮޓޯ، މައްސަލައަކަށް","A PDF or photo, into a case"]]],
-  [["ދަސްކުރުމާއި ތައްޔާރުވުން","Learn and prepare"],[["handbook","book","އަތްމަތީ ފޮތް","Handbook","މުޅި ފޮތް، ސާޗުކުރެވޭ ގޮތަށް","The whole book, searchable"],["syllabus","list","އެޓޭޗްމަންޓުގެ މަންހަޖު","Attachment syllabus","މަންހަޖުގެ ކޮންމެ ކަމެއް ވަކިން","Every word of it, on its own"],["practice","check","ފަރިތަކުރުން","Practice","ސުވާލުތަކާއި އުފައްދާފައިވާ މައްސަލަތައް","Questions and made-up cases"],["sheet","doc","އަޑުއެހުމުގެ ޝީޓު","Hearing sheet","އެއް އަޑުއެހުން އެއް ސަފްހާގައި","One hearing on one page, to print"],["notes","pen","އަމިއްލަ ނޯޓު","My notes","އަހަންވީ ކަންކަމާއި ދަސްކުރެވޭ ކަންކަން","What to ask, and what you learn"],["check","list","ބަލަން ބާކީ ކަންކަން","Still to check","ތިޔަބޭފުޅާގެ ރުހުމަށް ހުރި ކަންކަން","Everything waiting for your approval"]]],
+  [["ދަސްކުރުމާއި ތައްޔާރުވުން","Learn and prepare"],[["handbook","book","އަތްމަތީ ފޮތް","Handbook","މުޅި ފޮތް، ސާޗުކުރެވޭ ގޮތަށް","The whole book, searchable"],["syllabus","list","އެޓޭޗްމަންޓުގެ މަންހަޖު","Attachment syllabus","މަންހަޖުގެ ކޮންމެ ކަމެއް ވަކިން","Every word of it, on its own"],["practice","check","ފަރިތަކުރުން","Practice","ސުވާލުތަކާއި އުފައްދާފައިވާ މައްސަލަތައް","Questions and made-up cases"],["sheet","doc","އަޑުއެހުމުގެ ޝީޓު","Hearing sheet","އެއް އަޑުއެހުން އެއް ސަފްހާގައި","One hearing on one page, to print"],["check","list","ބަލަން ބާކީ ކަންކަން","Still to check","ތިޔަބޭފުޅާގެ ރުހުމަށް ހުރި ކަންކަން","Everything waiting for your approval"]]],
   [["ރިޕޯޓު","Reports"],[["stats","list","ތަފްސީލީ ހިސާބު","Statistics","މަހުގެ ރިޕޯޓާއި ޖަދުވަލުތައް","Monthly report and tables"],["dash","home","ކޯޓުގެ ހާލަތު","Court overview","ހުރިހާ މައްސަލައެއްގެ ހާލަތު","Where every case stands"]]],
   [["އެހެނިހެން","Tools"],[["prec","scale","ސާބިގާ","Precedents","މައުޒޫއުން، މާނައާއެކު","By subject, with what each means"],["scripts","chat","އަޑުއެހުމުގެ ސްކްރިޕްޓް","Hearing scripts","ބުނާނެ ބަސްތަކާއި ޖަވާބު","What to say, and to each answer"],["tharika","calc","ތަރިކަ ބެހުން","Inheritance","ވާރިސުންނަށް ބެހޭ މިންވަރު","Shares of an estate"],["settings","gear","ސެޓިންގްސް","Settings","ކޯޓު، ފަނޑިޔާރު، ބެކަޕް","Court, magistrate, backups"]]]
 ];
@@ -96,7 +96,7 @@ function drawShell(r){
   const moreLink=cls=>h("a",{href:"#more",class:cls+(onMore?" on":""),"aria-current":onMore?"page":null},I("grid"),h("span",null,t("އިތުރު","More")),moreRed?h("span",{class:"ct red"},moreRed):null);
   const search=h("button",{type:"button",class:"qsearch",onclick:()=>palette(),title:t("ހޯދުން","Search")},I("search"),h("span",null,t("މައްސަލަ، މީހަކު، ނުވަތަ ގާނޫނެއް ހޯދާ","Find a case, a person or a law")),h("kbd",null,/Mac/.test(navigator.platform)?"⌘K":"Ctrl K"));
   const lang=h("button",{class:"qlang",type:"button",title:t("English ސްކްރީން","ދިވެހި ސްކްރީން")},en?"ދިވެހި":"EN");
-  lang.onclick=async()=>{ Store.settings.lang=en?"dv":"en"; await saveSettings(); if(document.querySelector("#view .inkpad")) route(); };
+  lang.onclick=async()=>{ Store.settings.lang=en?"dv":"en"; await saveSettings(); };
   R($("top"),
     h("a",{class:"qbrand",href:"#today",title:DVU(Store.settings.court||"")},h("span",{class:"mk"},I("scale")),h("span",{class:"nm"},h("b",null,t("ގަޒިއްޔާ","Qaziyya")),h("small",null,DVU(Store.settings.court||"")))),
     h("nav",{class:"qnav","aria-label":t("މެނޫ","Menu")},NAV_MAIN.map(x=>link(x,"qn")),moreLink("qn")),
@@ -132,7 +132,7 @@ function drawPage(){
     }
     if(r==="tharika") return viewTharika();
     if(r.startsWith("p-")) return viewPerson(decodeURIComponent(r.slice(2)));
-    ({more:viewMore,today:viewToday,people:viewPeople,reg:viewReg,stats:viewStats,dash:viewDash,cases:viewCases,cal:viewCal,deadlines:viewLimits,remand:viewRemand,orders:viewOrders,inbox:viewInbox,docs:viewDocs,research:viewResearch,prec:viewPrec,procs:viewProcs,scripts:()=>viewScripts(),handbook:()=>viewHandbook(),practice:()=>viewPractice(),office:()=>viewOffice(),syllabus:()=>viewSyllabus(),sheet:()=>viewSheet(),notes:()=>viewNotes(),check:()=>viewCheck(),intake:viewIntake,settings:viewSettings,new:viewNew}[r]||viewToday)();
+    ({more:viewMore,today:viewToday,people:viewPeople,reg:viewReg,stats:viewStats,dash:viewDash,cases:viewCases,cal:viewCal,deadlines:viewLimits,remand:viewRemand,orders:viewOrders,inbox:viewInbox,docs:viewDocs,research:viewResearch,prec:viewPrec,procs:viewProcs,scripts:()=>viewScripts(),handbook:()=>viewHandbook(),practice:()=>viewPractice(),office:()=>viewOffice(),syllabus:()=>viewSyllabus(),sheet:()=>viewSheet(),check:()=>viewCheck(),intake:viewIntake,settings:viewSettings,new:viewNew}[r]||viewToday)();
   }catch(e){ console.error(e); R(V,h("div",{class:"card"},t("ސަފްހާ ދައްކާއިރު މައްސަލައެއް ދިމާވެއްޖެ.","Something went wrong showing this page."))); }
   window.scrollTo(0,r==="cases"?registerScroll:0);
 }
@@ -175,7 +175,7 @@ window.addEventListener("hashchange",()=>{
   route();
 });
 onStore(()=>{ const r=(location.hash||"#today").slice(1)||"today";
-  const busy=document.querySelector("#view .embed")||$("modal").classList.contains("on")||(()=>{ const ae=document.activeElement; return ae&&ae.closest&&ae.closest("#view")&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName); })()||UI.hold||document.querySelector("#view .inkpad");
+  const busy=document.querySelector("#view .embed")||$("modal").classList.contains("on")||(()=>{ const ae=document.activeElement; return ae&&ae.closest&&ae.closest("#view")&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName); })()||UI.hold;
   if(busy){ if($("modal").classList.contains("on")&&!document.querySelector("#view .embed")) UI.staleView=true; if(Store.ready&&!$("modal").classList.contains("on")) drawShell(r.startsWith("c-")?"cases":r.startsWith("p-")?"people":r); return; } UI.staleView=false; route(); });
 
 /* ---------- home ---------- */
@@ -397,7 +397,7 @@ function caseProc(c,body){
       h("button",{class:"btn sm",type:"button",onclick:async()=>{ await setAppr("reviewedTracks",key,true); toast(t("ކަށަވަރުކުރެވިއްޖެ.","Approved.")); }},I("check"),t("ކަށަވަރުކުރުން","Approve"))):null,
     c.proc.from!==st[0][0]? h("div",{class:"note blue"},t("މި މައްސަލަ ކޯޓު ޑެސްކުން އައިސްފައިވާތީ، «"+stageLabel(c.group,c.proc.from)+"» ގެ ކުރީގެ މަރުހަލާތައް ހުއްޓުވާކަށް ނުބެލޭ.","This case came from Court Desk: stages before «"+stageLabel(c.group,c.proc.from)+"» are not gated.")):null,
     leadBox(key),
-    h("section",{class:"panel"},blocks),noteBox(TRACK_SCR[key]||"gen"));
+    h("section",{class:"panel"},blocks));
   UI.openStage=null;
 }
 function overviewPanels(c,body){
@@ -437,7 +437,7 @@ function nextHint(c){
 function caseHearings(c,body){
   const L=(c.hearings||[]).slice().sort((a,b)=>D(b.at)-D(a.at));
   R(body,lookBox(c,"hearing"),panel("cal",t("އަޑުއެހުންތައް","Hearings"),h("button",{class:"btn dk sm",type:"button",onclick:()=>addHearing(c)},I("plus"),t("ތާވަލުކުރުން","Schedule")),
-    L.length? h("div",{class:"list"},L.map(x=>h("div",{class:"hrow"},h("div",{class:"tp"},fT(x.at)),h("div",{class:"main"},h("b",null,DVU((HK[x.kind]||[x.kind])[0]))," ",h("span",{class:"pill "+(x.status==="held"?"done":x.status==="adj"?"due":"ok")},{sched:t("ތާވަލުކޮށްފައި","Scheduled"),held:t("ބޭއްވި","Held"),adj:t("ފަސްކޮށްފައި","Adjourned")}[x.status]),h("div",{class:"sm mut"},fD(x.at)),x.minutes?h("div",{class:"sm mut",style:"white-space:pre-wrap"},x.minutes.slice(0,240)+(x.minutes.length>240?"…":"")):null),h("div",{class:"bar"},inkBtn(c,x),h("button",{class:"btn sm dk",type:"button",onclick:()=>runHearing(c.id,x.id)},x.status==="held"?t("ބެލުން","View"):t("ފެށުން","Start"))))))
+    L.length? h("div",{class:"list"},L.map(x=>h("div",{class:"hrow"},h("div",{class:"tp"},fT(x.at)),h("div",{class:"main"},h("b",null,DVU((HK[x.kind]||[x.kind])[0]))," ",h("span",{class:"pill "+(x.status==="held"?"done":x.status==="adj"?"due":"ok")},{sched:t("ތާވަލުކޮށްފައި","Scheduled"),held:t("ބޭއްވި","Held"),adj:t("ފަސްކޮށްފައި","Adjourned")}[x.status]),h("div",{class:"sm mut"},fD(x.at)),x.minutes?h("div",{class:"sm mut",style:"white-space:pre-wrap"},x.minutes.slice(0,240)+(x.minutes.length>240?"…":"")):null),h("div",{class:"bar"},h("button",{class:"btn sm dk",type:"button",onclick:()=>runHearing(c.id,x.id)},x.status==="held"?t("ބެލުން","View"):t("ފެށުން","Start"))))))
       : h("div",{class:"empty"},t("އަޑުއެހުމެއް ނެތް.","No hearings."))));
 }
 function hkOpts(c){ return Object.entries(HK).filter(([k,v])=>c.group==="civ"? v[2]==="civ"&&(isTransfer(c.type)?k===defaultHK(c)||k==="civjudg":!isTrKind(k)): c.group==="fam"? v[2]==="fam"&&(noRecon(c)?k===defaultHK(c)||(k==="famjudg"&&["childchoice","guardian"].includes(c.type)):["famfirst","famrecon","famjudg"].includes(k)): v[2]!=="civ"&&v[2]!=="fam"&&(!/^or(?!dh)/.test(k)||k===defaultHK(c))).map(([k,v])=>[k,DVU(v[0])]); }
@@ -504,8 +504,7 @@ async function runHearing(caseId,hid){
     h("div",{class:"row"},
       h("section",{class:"card col2"},briefBox(c),h("h3",{style:"margin-bottom:6px"},sc?(sc.t||"ތަރުތީބު"):"ތަރުތީބު"),sc&&sc.lead?h("p",{class:"sm mut",style:"margin:0 0 6px"},sc.lead):null,sc&&sayBar(k[1],steps),steps,qa,scrBoxes(c,x),lookBox(c,"hearing",x.kind)),
       h("section",{class:"card col3",style:"display:flex;flex-direction:column;gap:10px"},
-        h("h3",null,t("ނޯޓު","Notes")),
-        inkPad(c,x), x.minutes?h("details",{class:"art"},h("summary",null,t("ކުރިން ޓައިޕްކުރި ނޯޓު","Earlier typed notes")),h("div",{style:"white-space:pre-wrap"},x.minutes)):null,
+        x.minutes?h("details",{class:"art"},h("summary",null,t("މަހުޒަރު","Minutes")),h("div",{style:"white-space:pre-wrap"},x.minutes)):null,
         h("h3",null,t("ނަތީޖާ","Outcome")),outcome,attRow,h("div",{class:"fgrid"},adjWhy,adjBy),recBox)),
     h("div",{class:"hfoot"},quick.length?h("div",{class:"bar hquick"},h("span",{class:"sm mut"},t("ރެކޯޑުކުރުން:","Record:")),...quick):null,
     h("div",{class:"bar"},h("button",{class:"btn dk big",type:"button",onclick:async()=>{ await save("held"); closeModal(); toast(t("ރައްކާކުރެވިއްޖެ.","Saved.")); if(nextStage&&stageIdx(c,nextStage)>stageIdx(c,c.stage)) await moveStage(c,nextStage); if(after&&!$("modal").classList.contains("on")) after(); }},t("އަޑުއެހުން ބޭއްވި · ރައްކާކުރުން","Held · save")),
@@ -522,10 +521,9 @@ function hearingMode(c,x,outcome,autoNote){
   const modal=$("modal"); modal.classList.add("hearing");
   const opened=new Date(), clock=h("div",{class:"hclock",role:"timer","aria-live":"off"});
   const head=$("mbox").querySelector("div:first-child");
-  const steps=h("button",{class:"btn sm hsteps-btn",type:"button","aria-expanded":"false"},I("list"),t("ތަރުތީބު","Order of proceedings"));
-  steps.onclick=()=>{ const on=modal.classList.toggle("show-steps"); steps.setAttribute("aria-expanded",String(on)); };
-  const mc=modal.onclick; modal.onclick=e=>{ if(modal.classList.contains("show-steps")&&!e.target.closest(".col2")&&!e.target.closest(".hsteps-btn")){ modal.classList.remove("show-steps"); steps.setAttribute("aria-expanded","false"); } mc&&mc(e); };
-  if(head) head.append(steps,clock);
+  /* on a narrow screen the outcome comes after the script: one press goes there */
+  const toOut=h("button",{class:"btn sm hout-btn",type:"button",onclick:()=>outcome.closest("section").scrollIntoView()},I("check"),t("ނަތީޖާ","Outcome"));
+  if(head) head.append(toOut,clock);
   const tick=()=>{ if(!modal.classList.contains("hearing")){ clearInterval(iv); return; }
     const now=new Date(), run=Math.floor((now-opened)/60000), late=Math.floor((now-D(x.at))/60000);
     R(clock,h("span",{class:"pill"},I("clock")," ",t("ފެށީ ","Open since ")+fT(opened)+" · "+t(run+" މިނެޓު",run+" min")),
@@ -533,10 +531,10 @@ function hearingMode(c,x,outcome,autoNote){
   const iv=setInterval(tick,30000); tick();
   /* the outcome is kept while it is typed, so nothing is lost if the window closes */
   let tm=null;
-  const keep=()=>{ clearTimeout(tm); R(autoNote,t("ލިޔަމުން…","Typing…")); tm=setTimeout(async()=>{ x.outcome=outcome.value; const i=c.hearings.findIndex(y=>y.id===x.id); if(i>=0){ c.hearings[i]=x; await saveCase(c); R(autoNote,t("ނޯޓު ރައްކާވެއްޖެ ","Notes kept ")+fT(new Date())); } },1500); };
+  const keep=()=>{ clearTimeout(tm); R(autoNote,t("ލިޔަމުން…","Typing…")); tm=setTimeout(async()=>{ x.outcome=outcome.value; const i=c.hearings.findIndex(y=>y.id===x.id); if(i>=0){ c.hearings[i]=x; await saveCase(c); R(autoNote,t("ރައްކާވެއްޖެ ","Saved ")+fT(new Date())); } },1500); };
   outcome.addEventListener("input",keep);
   /* Esc closes the window but keeps what was typed */
-  const flush=()=>{ clearTimeout(tm); $("mbox").querySelector(".inkpad")?.flush?.(); x.outcome=outcome.value; saveCase(c); };
+  const flush=()=>{ clearTimeout(tm); x.outcome=outcome.value; saveCase(c); };
   head?.querySelector("button.ghost")?.addEventListener("pointerdown",flush);
   const kd=modal.onkeydown; modal.onkeydown=e=>{ if(e.key==="Escape"&&modal.classList.contains("hearing")) flush(); kd&&kd(e); };
 }

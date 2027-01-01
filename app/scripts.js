@@ -99,7 +99,7 @@ function viewScripts(){
     R(body,h("section",{class:"card scr"},h("div",{class:"bar",style:"justify-content:space-between"},h("h2",null,scrName(k)),
         h("div",{class:"bar",style:"gap:6px"},h("button",{class:"btn sm",type:"button",onclick:()=>sheetGo(k,SCR.caseId)},I("doc")," ",t("އެއް ސަފްހާގެ ޝީޓު","One-page sheet")),rev?h("span",{class:"pill done"},t("ކަށަވަރު ","Approved ")+fD(rev)):h("span",{class:"pill due"},t("ޑްރާފްޓު","Draft")),
           h("button",{class:"btn sm "+(rev?"ghost":"dk"),type:"button",onclick:async()=>{ await setAppr("sayReviewed",k,!rev); draw(); }},rev?t("ކަށަވަރުކުރުން އަނބުރާ ގެނައުން","Undo approval"):t("ކަށަވަރުކުރުން","Approve")))),
-      scrSteps(k,v,{edit:true})),noteBox(k),h("div",{class:"bar",style:"justify-content:space-between"},nav(i-1,"ކުރީގެ","Before"),nav(i+1,"ދެން","Next")));
+      scrSteps(k,v,{edit:true})),h("div",{class:"bar",style:"justify-content:space-between"},nav(i-1,"ކުރީގެ","Before"),nav(i+1,"ދެން","Next")));
   }
   draw();
   R(V,page(t("އަޑުއެހުމުގެ ސްކްރިޕްޓް","Hearing scripts"),t("ކޮންމެ ބާވަތެއްގެ މައްސަލައެއްގައި ބުނާނެ ބަސްތަކާއި، ލިބޭ ޖަވާބަކަށް ދެން ބުނާނެ ބަސް.","What to say in each kind of hearing, and what to say next to each likely answer.")),
